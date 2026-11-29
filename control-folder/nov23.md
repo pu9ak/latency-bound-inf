@@ -20,6 +20,27 @@ For a result cell, let T be the time between scheduled input frames and N the nu
 
 ## Code and evidence for closure
 
+### Sorcar workflow checkpoints for M4
+
+Trial both checkpoints on one completed S4 comparison. Use the saved experiment
+records and profile captures. Review the output before it goes into an issue or
+paper. Record the time spent preparing and reviewing each output.
+
+- [ ] **Run planning and reproduction (#16).** Draft a run sheet with the
+  tested commit, config cells, commands, baseline, cadence, deadline, scheduled
+  frame count, warm-up, repeats, and device settings. After the run, add the
+  settings recorded by the device and the paths to the raw records. Verify that
+  another lab member can use the sheet to reproduce the report from the saved
+  records and identify the commands needed to repeat the run.
+- [ ] **Results explanation (#17).** Use the existing reporter to quantify the
+  change in latency and deadline misses. Compare matched frames in the saved
+  profiles to investigate the slowdown. Link each claim to a record or capture.
+  Identify hypotheses that need another measurement.
+
+Record the two checkpoint outcomes when reconciling the experiment tracker (#20).
+
+### Evidence for individual issues
+
 Keep each change focused on one issue. Preserve existing run readers and test the normal controller and report paths. Save each run in its own directory with the commit, configuration, input sequence, clock, power mode, and partition settings. Keep interrupted runs identifiable. For each closure, link the change, reproduction command, raw results, and a figure or table that answers the issue. State which tenants were measured.
 
 Use the [issue closure rule](../AGENTS.md#issue-closure) and the [results comment template](../.github/issue-results-comment.md) for each closure decision.
