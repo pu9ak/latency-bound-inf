@@ -1,7 +1,15 @@
 """Run the cells of a config: one model, one fixed-rate frame stream, one log per cell.
 
     uv run python -m harness.controller configs/stack_a.toml [--cells alone-T20 ...]
-                                        [--engine llama|dummy] [--max-minutes N]
+                                        [--engine llama|dummy] [--max-minutes N] [--check]
+
+Before any cell starts, the controller checks every selected cell's MPS
+partition sizes against the GPU (harness.mps.check_partition_sizes), so a bad
+size cannot fail hours into an overnight run. `--check` runs only that check
+(and the config load) and exits 0 if every cell would start, 1 if not. Run it
+on the Thor before leaving a matrix overnight:
+
+    uv run python -m harness.controller configs/space_multitenancy.toml --cells s4-n1-6sm --check
 
 For each cell the controller first samples total GPU load (harness/preflight.py).
 While it is over the cell's limit the controller waits, up to preflight_wait_s;
@@ -25,12 +33,14 @@ import argparse
 import asyncio
 import hashlib
 import json
+import sys
 import time
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
 from harness import config as config_module
+from harness import mps
 from harness.config import CellConfig, Config
 from harness.device import (
     GpuUtilization,
@@ -243,6 +253,23 @@ def cell_estimate_s(config: Config, cell: CellConfig) -> float:
     return config.harness.preflight_window_s + cell_run_s(config, cell)
 
 
+def check_cells(config: Config, cells: list[CellConfig], engine: str, check_only: bool) -> None:
+    """Exit before anything runs if a selected cell would fail its device checks."""
+    mps_dir = config.tenancy.mps_dir if config.tenancy else None
+    result = mps.check_partition_sizes(cells, mps_dir, use_device=engine != "dummy")
+    if result.skipped:
+        print(f"check: skipped: {result.skipped}")
+    for problem in result.problems:
+        print(f"check: {problem}", file=sys.stderr)
+    if result.problems:
+        raise SystemExit(f"check: {len(result.problems)} problem(s); no cell was run")
+    if check_only:
+        print(
+            f"check: {len(cells)} cell(s) OK{' (device checks skipped)' if result.skipped else ''}"
+        )
+        raise SystemExit(0)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("config", type=Path)
@@ -253,12 +280,14 @@ def main() -> None:
         type=float,
         help="stop starting cells, and cut the running one short, after this long",
     )
+    parser.add_argument("--check", action="store_true", help="check the cells, run none")
     args = parser.parse_args()
 
     config = config_module.load(args.config)
     cells = [config.cell(i) for i in args.cells] if args.cells else config.cells
     if not cells:
         parser.error(f"{args.config} defines no cells")
+    check_cells(config, cells, args.engine, args.check)
 
     stop_at = time.monotonic() + args.max_minutes * 60 if args.max_minutes else None
     model_hash = None

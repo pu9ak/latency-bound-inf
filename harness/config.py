@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from harness.engines.dummy import SleepDistribution
+from harness.mps import partition_sms
 
 # What the controller can do today. Co-runners and power-mode changes are
 # later extensions; a config that asks for them is refused up front rather
@@ -90,6 +91,7 @@ class CellConfig:
     placement: str = (
         "host"  # where the measured tenant runs; background tenants are always containers
     )
+    sms_per_tenant: tuple[int, ...] | None = None  # mps-partitioned; None: equal split
 
 
 @dataclass(frozen=True)
@@ -123,6 +125,11 @@ def _cell(raw: dict) -> CellConfig:
         load=raw.get("load", "none"),
         sharing=raw.get("sharing", "timeslice"),
         placement=raw.get("placement", "host"),
+        sms_per_tenant=(
+            partition_sms(raw["sms_per_tenant"], int(raw.get("tenants", 1)))
+            if "sms_per_tenant" in raw
+            else None
+        ),
     )
     if cell.cadence_s <= 0 or cell.frames <= 0:
         raise ValueError(f"cell {cell.id}: cadence_s and frames must be positive")
@@ -133,6 +140,8 @@ def _cell(raw: dict) -> CellConfig:
     ]:
         if value not in allowed:
             raise ValueError(f"cell {cell.id}: {name} must be one of {allowed}, not {value!r}")
+    if cell.sms_per_tenant is not None and cell.sharing != "mps-partitioned":
+        raise ValueError(f"cell {cell.id}: sms_per_tenant needs sharing = 'mps-partitioned'")
     if cell.tenants < 1:
         raise ValueError(f"cell {cell.id}: tenants must be at least 1")
     if (cell.tenants > 1) != (cell.load != "none"):

@@ -69,3 +69,20 @@ def test_ncu_summary_averages_launches_and_turns_stall_samples_into_shares():
     # the _not_issued counters are a different view of the same samples and are left out
     assert summary["stalls_pct"] == {"math_pipe_throttle": 60.0, "long_scoreboard": 40.0}
     assert summary["pipes_pct"] == {"fma": 55.0}
+
+
+def test_assigned_sms_come_from_the_mps_read_back_not_the_config():
+    from visualizer.bundle import sms_assigned
+
+    meta = {"sharing": "mps-partitioned", "tenancy": {"sms_requested": [6], "sms_verified": [6]}}
+    assert sms_assigned(meta, THOR) == {
+        "sms": 6, "of": 20, "source": "MPS partition, read back by lspart"
+    }  # fmt: skip
+    # An older partitioned capture has no read-back; the old manifest's size is labelled as such.
+    old = {"sharing": "mps-partitioned", "tenancy": {"sms_per_tenant": 6}}
+    assert sms_assigned(old, THOR) == {
+        "sms": 6, "of": 20, "source": "MPS partition, from config (not read back)"
+    }  # fmt: skip
+    # Neither the read-back nor the old field: unknown, not guessed.
+    assert sms_assigned({"sharing": "mps-partitioned", "tenancy": {}}, THOR)["sms"] is None
+    assert sms_assigned({"sharing": "timeslice"}, THOR)["sms"] == 20

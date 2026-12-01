@@ -13,6 +13,13 @@ const fmt = (x, digits = 0) => (x == null ? "–" : x.toLocaleString(undefined, 
 const median = (xs) => { const s = xs.filter((x) => x != null).sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
 const el = (tag, props = {}, children = []) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
 
+// SMs the measured tenant could use (MPS-verified partition size, or the whole GPU).
+// Bundles built before sms_assigned existed fall back to the whole GPU.
+const assigned = (b) => b.sms_assigned || { sms: b.gpu.sms, of: b.gpu.sms, source: "whole GPU" };
+const smsText = (a) => (a.sms == null ? `? of ${a.of} SMs (${a.source})` : `${a.sms} of ${a.of} SMs (${a.source})`);
+// The wave model divides blocks over the SMs the tenant has; it is an estimate, not a measurement.
+const modelSms = () => assigned(bundle).sms || bundle.gpu.sms;
+
 let bundle = null;
 let bundleId = null;
 let view = null; // {frame, t0, t1} in µs
@@ -23,7 +30,7 @@ async function loadLibrary() {
   ul.replaceChildren(...list.map((b) => {
     const li = el("li", {}, [
       el("div", { className: "name", textContent: b.meta.name || b.id }),
-      el("div", { className: "line", textContent: `${b.id.slice(0, 15)} · ${b.meta.tenants || 1} tenant(s) · ${b.meta.sharing || "timeslice"}` }),
+      el("div", { className: "line", textContent: `${b.id.slice(0, 15)} · ${b.meta.tenants || 1} tenant(s) · ${b.meta.sharing || "timeslice"}${b.sms_assigned && b.sms_assigned.sms != null ? ` · ${b.sms_assigned.sms} SMs` : ""}` }),
       el("div", { className: "line", textContent: `frame ${fmt(b.client_latency_ms)} ms · GPU ${fmt(b.gpu_span_ms)} ms · idle ${fmt(b.idle_ms, 1)} ms${b.notes ? " · 📝" : ""}` }),
     ]);
     li.onclick = () => select(b.id, li);
@@ -48,6 +55,7 @@ async function select(id, li) {
   $("#frame-select").value = frames.length > 1 ? 1 : 0;
   resetView();
   renderKernels();
+  $("#waves-note").textContent = `(waves = blocks / (SMs × blocks per SM) on the ${modelSms()} assigned SMs: an estimate from an occupancy model, not a measurement)`;
   const summary = (await (await fetch("/api/bundles")).json()).find((b) => b.id === id);
   $("#notes").value = summary ? summary.notes : "";
   $("#notes-status").textContent = "";
@@ -59,7 +67,7 @@ function renderHeader() {
   const m = bundle.meta;
   $("#title").textContent = m.name || bundleId;
   const extra = (m.server_args || []).join(" ");
-  $("#subtitle").textContent = `${bundleId} · ${bundle.gpu.name}, ${bundle.gpu.sms} SMs · ${m.tenants || 1} tenant(s), ${m.load || "none"} neighbours, ${m.sharing || "timeslice"}${extra ? " · " + extra : ""}${m.notes ? " · " + m.notes : ""}`;
+  $("#subtitle").textContent = `${bundleId} · ${bundle.gpu.name} · ${smsText(assigned(bundle))} · ${m.tenants || 1} tenant(s), ${m.load || "none"} neighbours, ${m.sharing || "timeslice"}${extra ? " · " + extra : ""}${m.notes ? " · " + m.notes : ""}`;
   $("#warnings").replaceChildren(...(bundle.warnings || []).map((w) => el("li", { textContent: w })));
 }
 
@@ -71,9 +79,10 @@ function renderTiles() {
     ["GPU idle inside the frame", median(f.map((x) => x.idle_ms)), "ms", 1],
     ["outside the GPU", median(f.map((x) => x.client_latency_ms - x.gpu_span_ms)), "ms"],
     ["kernels per frame", median(f.map((x) => x.kernels)), ""],
+    ["SMs assigned", assigned(bundle).sms, `of ${assigned(bundle).of}`, 0, assigned(bundle).source],
   ];
-  $("#tiles").replaceChildren(...tiles.map(([label, value, unit, digits]) =>
-    el("div", { className: "tile" }, [el("div", { className: "label", textContent: label }), el("div", { className: "value", textContent: `${fmt(value, digits || 0)} ${unit}` })])));
+  $("#tiles").replaceChildren(...tiles.map(([label, value, unit, digits, source]) =>
+    el("div", { className: "tile", title: source || "" }, [el("div", { className: "label", textContent: label }), el("div", { className: "value", textContent: `${fmt(value, digits || 0)} ${unit}` }), ...(source ? [el("div", { className: "line muted small", textContent: source })] : [])])));
 }
 
 function stackedBar(label, parts) {
@@ -186,8 +195,8 @@ function wireTimeline() {
     const slack = (2 * (view.t1 - view.t0)) / (g.w - g.left - g.right);
     const hit = view.rows.find((r) => r.stream === stream && t >= r.start - slack && t <= r.start + r.dur + slack);
     if (!hit) { tip.hidden = true; return; }
-    const waves = hit.blocks / (bundle.gpu.sms * hit.bps);
-    tip.innerHTML = `<b>${hit.name.short}</b> · ${hit.name.family}<br>${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms<br>${hit.blocks} blocks, ${fmt(waves, 2)} waves (model)`;
+    const waves = hit.blocks / (modelSms() * hit.bps);
+    tip.innerHTML = `<b>${hit.name.short}</b> · ${hit.name.family}<br>${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms<br>${hit.blocks} blocks, ${fmt(waves, 2)} waves on ${modelSms()} SMs (estimate)`;
     tip.hidden = false;
     tip.style.left = `${Math.min(px + 12, canvas.clientWidth - 260)}px`;
     tip.style.top = `${py + 12}px`;
@@ -212,7 +221,7 @@ function renderKernels() {
     if (!frames.includes(k.frame[i])) continue;
     const key = `${k.name[i]}|${k.stream[i]}`;
     const a = agg.get(key) || { name: bundle.names[k.name[i]], stream: k.stream[i], calls: 0, us: 0, blocks: 0, waves: 0 };
-    a.calls += 1; a.us += k.dur_us[i]; a.blocks += k.blocks[i]; a.waves += k.blocks[i] / (bundle.gpu.sms * k.blocks_per_sm[i]);
+    a.calls += 1; a.us += k.dur_us[i]; a.blocks += k.blocks[i]; a.waves += k.blocks[i] / (modelSms() * k.blocks_per_sm[i]);
     agg.set(key, a);
   }
   const frameMs = median(steadyFrames().map((f) => f.gpu_span_ms));

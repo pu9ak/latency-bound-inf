@@ -10,12 +10,15 @@ files are never changed.
 What goes in:
 
 - gpu: name, SMs, limits per SM (for the wave model), memory bandwidth.
+- sms_assigned: the SMs the measured tenant could use. For an MPS partition
+  this is the count MPS reported (`lspart`) when the capture made it, carried
+  from meta.json; otherwise the whole GPU. The wave model uses this count.
 - frames: client latency, engine time, GPU span, kernel time, idle gaps,
   time per kernel family and per stream.
 - kernels: one row per kernel launch, columnar, times in µs from the frame's
   first kernel. Blocks per SM come from a simple occupancy model (registers,
   shared memory, warps, block limit), so waves = blocks / (SMs x blocks per SM)
-  is a model, not a measurement. It is labelled as such in the viewer.
+  is an estimate, not a measurement. It is labelled as such in the viewer.
 - names: short name, full name and family for each kernel name.
 - streams: what runs on each stream. The stream that runs the patch embedding
   (`im2col`) is the vision encoder; the others are the language model.
@@ -76,6 +79,23 @@ def read_gpu(db: sqlite3.Connection) -> dict:
         "cc_major", "cc_minor",
     ]  # fmt: skip
     return dict(zip(keys, row, strict=True))
+
+
+def sms_assigned(meta: dict, gpu: dict) -> dict:
+    """The measured tenant's SMs: the MPS-verified partition size, or the whole GPU."""
+    tenancy = meta.get("tenancy") or {}
+    if tenancy.get("sms_verified"):
+        return {
+            "sms": tenancy["sms_verified"][0],
+            "of": gpu["sms"],
+            "source": "MPS partition, read back by lspart",
+        }
+    if meta.get("sharing") == "mps-partitioned":  # a capture made before the read-back existed
+        if tenancy.get("sms_per_tenant"):  # older captures: the equal split the harness computed
+            source = "MPS partition, from config (not read back)"
+            return {"sms": tenancy["sms_per_tenant"], "of": gpu["sms"], "source": source}
+        return {"sms": None, "of": gpu["sms"], "source": "MPS partition, size not recorded"}
+    return {"sms": gpu["sms"], "of": gpu["sms"], "source": "whole GPU, no partition"}
 
 
 def read_kernels(db: sqlite3.Connection) -> list[tuple]:
@@ -296,6 +316,7 @@ def build(bundle_dir: Path) -> dict:
         "format": 1,
         "meta": meta,
         "gpu": gpu,
+        "sms_assigned": sms_assigned(meta, gpu),
         "streams": {str(s): label for s, label in streams.items()},
         "names": name_rows,
         "frames": frames_out,

@@ -9,7 +9,12 @@
 #           at random (Poisson) times so they never phase-lock with tenant 0
 #           (about half the GPU for one tenant alone); bursty sends burst_size back to back.
 # sharing:  timeslice (no MPS) | mps (one MPS server, all SMs) |
-#           mps-partitioned (equal static SM partitions, 2-SM chunks; 2 and 5 tenants split 20 SMs exactly)
+#           mps-partitioned (static SM partitions, 2-SM chunks; 2 and 5 tenants split 20 SMs exactly)
+# sms_per_tenant: mps-partitioned only; partition size in SMs, one number or one per tenant.
+#           Without it the SMs are split equally. Each size must be a multiple of the GPU's
+#           SM chunk, and the total must fit the GPU (Thor: 2-SM chunks, 20 SMs). Those two
+#           limits come from MPS `lspart` when the cell starts, so a bad size fails then,
+#           not at config load.
 
 [harness]
 runs_dir = "/data/projects/rohan/runs/space-multitenancy-v1"
@@ -397,4 +402,42 @@ frames = 60
 tenants = 3
 load = "saturating"
 sharing = "mps-partitioned"
+placement = "container"
+
+# ---- S4 (#13, #14): one tenant on MPS partitions of 20, 10, 6 and 4 SMs ----
+# Same as q-n1-alone, but the tenant gets a partition of the given size; 6 SMs is
+# what each of 3 tenants gets in q-n3-*-partitioned. The 20-SM point is also an
+# MPS partition, so the sweep differs only in SM count, not in whether MPS is
+# involved. The manifest records the SMs MPS reports.
+
+[[cells]]
+id = "s4-n1-20sm"
+cadence_s = 6.0
+frames = 60
+sharing = "mps-partitioned"
+sms_per_tenant = 20
+placement = "container"
+
+[[cells]]
+id = "s4-n1-10sm"
+cadence_s = 6.0
+frames = 60
+sharing = "mps-partitioned"
+sms_per_tenant = 10
+placement = "container"
+
+[[cells]]
+id = "s4-n1-6sm"
+cadence_s = 6.0
+frames = 60
+sharing = "mps-partitioned"
+sms_per_tenant = 6
+placement = "container"
+
+[[cells]]
+id = "s4-n1-4sm"
+cadence_s = 6.0
+frames = 60
+sharing = "mps-partitioned"
+sms_per_tenant = 4
 placement = "container"
