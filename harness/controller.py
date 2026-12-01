@@ -9,7 +9,7 @@ size cannot fail hours into an overnight run. `--check` runs only that check
 (and the config load) and exits 0 if every cell would start, 1 if not. Run it
 on the Thor before leaving a matrix overnight:
 
-    uv run python -m harness.controller configs/space_multitenancy.toml --cells ... --check
+    uv run python -m harness.controller configs/space_multitenancy.toml --cells s4-n1-6sm --check
 
 For each cell the controller starts the samplers, starts the engine, sends the
 warm-up frames, runs the emitter through the mailbox for the cell's frames,
