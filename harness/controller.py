@@ -45,7 +45,7 @@ from harness.engines.base import NO_REPLY, Engine
 from harness.engines.dummy import DummyEngine
 from harness.feeder import MailboxRun, run_mailbox
 from harness.mailbox import Frame
-from harness.preflight import GpuBusy, require, wait_for_quiet_gpu
+from harness.preflight import GpuBusy, PreflightFailed, require, wait_for_quiet_gpu
 from harness.records import RequestRecord, write_records
 from harness.report import report
 from harness.runner import harness_commit
@@ -272,9 +272,11 @@ def main() -> None:
             continue
         try:
             run_cell(config, cell, args.engine, stop_at, model_hash)
-        except GpuBusy as exc:  # anything else (PreflightFailed included) stops the run
+        except GpuBusy as exc:  # anything else stops the run
             print(f"skipping {cell.id} before its first frame: {exc}")
             skipped.append((cell.id, str(exc)))
+        except PreflightFailed as exc:  # a setup problem, not a crash: no traceback
+            raise SystemExit(f"stopped before the first frame of {cell.id}: {exc}") from None
     if skipped:
         lines = [f"  {cell_id}: {why}" for cell_id, why in skipped]
         raise SystemExit("\n".join([f"{len(skipped)} cell(s) skipped, GPU busy:", *lines]))

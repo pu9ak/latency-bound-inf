@@ -29,7 +29,7 @@ The controller measures the total GPU load before each cell. Unit tests and runs
 
 **Known problems:**
 
-- With no `nvidia-smi`, the controller stops correctly but prints a Python traceback, not only the message.
+- With no `nvidia-smi`, the Thor run printed a Python traceback after the message. The controller now exits with only the message and status 1 (`test_no_nvidia_smi_with_a_real_engine_stops_the_whole_run_at_once` PASSED); not rerun on the Thor.
 - `test_sleep_until_wakes_on_time_after_a_long_wait` fails on the Thor (Linux), not only on macOS. It also fails on the base branch. This is a feeder timing problem for #15.
 
 **Reproduce:**

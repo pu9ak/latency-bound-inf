@@ -259,7 +259,11 @@ def test_no_nvidia_smi_with_a_real_engine_stops_the_whole_run_at_once(
 ):
     # The preflight runs before the engine is built, so the config needs no [llama_server].
     # model_hash is only read when [llama_server] exists, so --engine llama gets this far.
-    with pytest.raises(PreflightFailed, match="nvidia-smi not found.*limit 10%"):
+    # The run ends with a message and exit status 1, not a traceback.
+    with pytest.raises(
+        SystemExit,
+        match="stopped before the first frame of first: .*nvidia-smi not found.*limit 10%",
+    ):
         run_main(tmp_path, monkeypatch, "--engine", "llama", wait_s=30, cells=("first", "second"))
 
     assert events == ["preflight no nvidia-smi"]  # no wait, no retry, no second cell
