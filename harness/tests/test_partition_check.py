@@ -113,19 +113,29 @@ def test_no_partitioned_cells_start_no_daemon(fake_mps, run_controller):
     assert fake_mps["started"] == 0 and fake_mps["commands"] == []
 
 
-def test_without_mps_control_or_with_the_dummy_engine_device_checks_are_skipped(
-    fake_mps, monkeypatch, run_controller, capsys
-):
+def test_the_dummy_engine_skips_the_device_checks(fake_mps, run_controller, capsys):
     # The dummy engine (gate 1) does not touch MPS, even with a partitioned cell.
     with pytest.raises(SystemExit) as dummy:
         run_controller({"a": PARTITIONED.format(7)}, "--engine", "dummy", "--check")
-    assert dummy.value.code == 0 and "skipped: dummy engine" in capsys.readouterr().out
-    # A Mac: no nvidia-cuda-mps-control on the PATH.
+    out = capsys.readouterr().out
+    assert dummy.value.code == 0 and "skipped: dummy engine" in out
+    assert "(device checks skipped)" in out and fake_mps["started"] == 0
+
+
+def test_without_mps_control_a_real_engine_refuses_partitioned_cells(
+    fake_mps, monkeypatch, run_controller, capsys
+):
+    # A Mac: no nvidia-cuda-mps-control on the PATH. The cells would fail at start.
     monkeypatch.setattr("harness.mps.shutil.which", lambda name: None)
     with pytest.raises(SystemExit) as mac:
-        run_controller({"a": PARTITIONED.format(6)}, "--check")
-    assert mac.value.code == 0 and "skipped: no nvidia-cuda-mps-control" in capsys.readouterr().out
+        run_controller({"a": PARTITIONED.format(6), "b": PARTITIONED.format(4)}, "--check")
+    assert mac.value.code not in (0, None)
+    assert "cells a, b: mps-partitioned, but no nvidia-cuda-mps-control" in capsys.readouterr().err
     assert fake_mps["started"] == 0
-    # Device-independent checks still run: config load refuses a size of 0.
+    # Cells that need no MPS partitions still run without it.
+    assert run_controller({"alone": ""}) == ["alone"]
+
+
+def test_device_independent_checks_run_at_config_load(fake_mps, run_controller):
     with pytest.raises(ValueError, match="not a positive whole number"):
         run_controller({"a": PARTITIONED.format(0)}, "--check")

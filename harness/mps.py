@@ -246,8 +246,11 @@ def check_partition_sizes(
         return PartitionCheck([], None)
     if not use_device:
         return PartitionCheck([], "dummy engine: SM chunk and GPU size not checked")
-    if shutil.which("nvidia-cuda-mps-control") is None:
-        return PartitionCheck([], "no nvidia-cuda-mps-control: SM chunk and GPU size not checked")
+    if shutil.which("nvidia-cuda-mps-control") is None:  # these cells would fail at start
+        names = ", ".join(c.id for c in partitioned)
+        return PartitionCheck(
+            [f"cells {names}: mps-partitioned, but no nvidia-cuda-mps-control"], None
+        )
     mps_dir.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="chk-", dir=mps_dir))  # short: socket path limit
     probe = Mps("mps-partitioned", 1, directory)
