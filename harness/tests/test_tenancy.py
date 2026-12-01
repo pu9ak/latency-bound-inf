@@ -249,7 +249,7 @@ def test_bad_partition_sizes_are_refused_at_load(tmp_path, extra, error):
         load(tmp_path, cell(extra))
 
 
-S4_SWEEP = {"s4-n1-20sm": 20, "s4-n1-10sm": 10, "s4-n1-6sm": 6, "s4-n1-4sm": 4}
+S4_SWEEP = {"s4-n1-20sm": 20, "s4-n1-12sm": 12, "s4-n1-10sm": 10, "s4-n1-6sm": 6, "s4-n1-4sm": 4}
 
 
 def test_the_s4_sweep_differs_only_in_the_partition_size():
