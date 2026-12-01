@@ -6,17 +6,21 @@ Three ways for tenants to share the GPU (a cell's `sharing`):
   time-slices between them.
 - `mps`: one MPS server; all tenants share one context and may use every SM.
 - `mps-partitioned`: MPS in static partitioning mode (`-S`). The SMs are split
-  into disjoint partitions, one per tenant. On the Thor the unit is a chunk of
-  2 SMs (10 chunks of 20 SMs). A cell's `sms_per_tenant` sets the size of each
-  partition (one number for all tenants, or one per tenant). Without it the
-  split is equal: each tenant gets floor(chunks / tenants) chunks and any
-  remainder stays idle. With 2 or 5 tenants nothing is left over; with 3
-  tenants 2 SMs are idle, with 4 tenants 4.
+  into disjoint partitions, one per tenant, in whole chunks of SMs. A cell's
+  `sms_per_tenant` sets the size of each partition (one number for all
+  tenants, or one per tenant). Without it the split is equal: each tenant gets
+  floor(chunks / tenants) chunks and any remainder stays idle. On the Thor (10
+  chunks of 2 SMs) 2 or 5 tenants leave nothing over; 3 tenants leave 2 SMs
+  idle, 4 tenants leave 4.
 
-After each `sm_partition add` the SM count is read back from MPS (`lspart`):
-the drop in the GPU's free SMs is that partition's size. `describe()` records
-the read-back counts and the raw `lspart` text, so a manifest says what MPS
-gave each tenant, not what the config asked for.
+Nothing here assumes a particular GPU. The SMs and the chunk size come from
+MPS (`lspart`) when the daemon starts, and the partition sizes are checked
+against them before any tenant starts. Config load checks only what does not
+depend on the device. After each `sm_partition add` the SM count is read back
+from `lspart`: the drop in the GPU's free SMs is that partition's size.
+`describe()` records the detected GPU, the read-back counts and the raw
+`lspart` text, so a manifest says what MPS gave each tenant, not what the
+config asked for.
 
 The daemon uses its own pipe directory, so labmates' CUDA processes, which use
 the default one, never connect to it. Unix socket paths are limited to 108
@@ -28,22 +32,22 @@ import re
 import subprocess
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 SHARING = ("timeslice", "mps", "mps-partitioned")
-SMS_PER_CHUNK = 2  # Thor; `lspart` reports both chunks and SMs, and we check
-GPU_SMS = 20  # Thor
 
 
 def partition_sms(raw: int | list[int], tenants: int) -> tuple[int, ...]:
-    """A cell's `sms_per_tenant` (one number, or one per tenant) as one size per tenant."""
+    """A cell's `sms_per_tenant` (one number, or one per tenant) as one size per tenant.
+
+    Only the device-independent checks; chunk size and total are checked by `Mps`.
+    """
     sizes = tuple(raw) if isinstance(raw, list) else (raw,) * tenants
     if len(sizes) != tenants:
         raise ValueError(f"sms_per_tenant has {len(sizes)} sizes for {tenants} tenants")
     for sms in sizes:
-        if not isinstance(sms, int) or sms <= 0 or sms % SMS_PER_CHUNK:
-            raise ValueError(f"sms_per_tenant: {sms!r} is not a multiple of {SMS_PER_CHUNK} SMs")
-    if sum(sizes) > GPU_SMS:
-        raise ValueError(f"sms_per_tenant: {sum(sizes)} SMs in all, the GPU has {GPU_SMS}")
+        if not isinstance(sms, int) or isinstance(sms, bool) or sms <= 0:
+            raise ValueError(f"sms_per_tenant: {sms!r} is not a positive whole number of SMs")
     return sizes
 
 
@@ -69,6 +73,8 @@ class Mps:
         self.partitions: list[str] = []  # "<GPU UUID>/<partition id>", one per tenant
         self.sms_verified: list[int] = []  # one per tenant, as MPS reports it
         self.lspart: str | None = None  # raw `lspart` after the last partition was made
+        self.gpu_sms: int | None = None  # from `lspart` when the daemon starts
+        self.sms_per_chunk: int | None = None
 
     @property
     def active(self) -> bool:
@@ -103,36 +109,55 @@ class Mps:
         subprocess.run(daemon, env=env, check=True)
         time.sleep(1)
         if self.sharing == "mps-partitioned":
-            self._partition()
+            try:
+                self._partition()
+            except BaseException:
+                self.__exit__()  # a `with` does not call __exit__ when __enter__ fails
+                raise
         return self
 
     def _partition(self) -> None:
-        free_chunks, free_sms = free_chunks_and_sms(self._control("lspart"))
-        if free_sms != free_chunks * SMS_PER_CHUNK:
-            raise RuntimeError(f"expected {SMS_PER_CHUNK} SMs per chunk, lspart says otherwise")
-        if self.sms_requested is None:
-            chunks = free_chunks // self.n_tenants
-            if chunks == 0:
-                raise ValueError(f"{self.n_tenants} tenants do not fit in {free_chunks} chunks")
-            self.sms_requested = (chunks * SMS_PER_CHUNK,) * self.n_tenants
-        if sum(self.sms_requested) > free_sms:
-            raise ValueError(f"partitions of {self.sms_requested} SMs need more than {free_sms}")
+        gpu = read_lspart(self._control("lspart"))
+        self.gpu_sms = gpu.free_sms + gpu.used_sms
+        chunks = gpu.free_chunks + gpu.used_chunks
+        if chunks == 0 or self.gpu_sms % chunks:
+            raise RuntimeError(f"lspart reports {self.gpu_sms} SMs in {chunks} chunks")
+        self.sms_per_chunk = self.gpu_sms // chunks
+        self._check_sizes(gpu.free_chunks, gpu.free_sms)
+        free_sms = gpu.free_sms
         uuid = gpu_uuid()
         for sms in self.sms_requested:
-            reply = self._control(f"sm_partition add {uuid} {sms // SMS_PER_CHUNK}")
+            reply = self._control(f"sm_partition add {uuid} {sms // self.sms_per_chunk}")
             created = re.search(r"Partition (\S+) created", reply)
             if created is None:
                 raise RuntimeError(f"could not create an MPS partition: {reply!r}; see the MPS log")
             self.partitions.append(created.group(1))
             # Read the size back from MPS: the free SMs drop by the partition's SMs.
             self.lspart = self._control("lspart")
-            _, now_free = free_chunks_and_sms(self.lspart)
+            now_free = read_lspart(self.lspart).free_sms
             self.sms_verified.append(free_sms - now_free)
             free_sms = now_free
         if self.sms_verified != list(self.sms_requested):
             raise RuntimeError(
                 f"asked MPS for partitions of {list(self.sms_requested)} SMs, "
                 f"lspart reports {self.sms_verified}:\n{self.lspart}"
+            )
+
+    def _check_sizes(self, free_chunks: int, free_sms: int) -> None:
+        """Fill in the equal split, or check the cell's sizes against this GPU. Before any add."""
+        if self.sms_requested is None:
+            chunks = free_chunks // self.n_tenants
+            if chunks == 0:
+                raise ValueError(f"{self.n_tenants} tenants do not fit in {free_chunks} chunks")
+            self.sms_requested = (chunks * self.sms_per_chunk,) * self.n_tenants
+        gpu = f"this GPU has {self.gpu_sms} SMs in chunks of {self.sms_per_chunk}"
+        odd = [sms for sms in self.sms_requested if sms % self.sms_per_chunk]
+        if odd:
+            raise ValueError(f"sms_per_tenant {odd} is not a whole number of chunks: {gpu}")
+        if sum(self.sms_requested) > free_sms:
+            raise ValueError(
+                f"sms_per_tenant {list(self.sms_requested)} needs {sum(self.sms_requested)} SMs, "
+                f"{free_sms} are free: {gpu}"
             )
 
     def env(self, tenant: int) -> dict[str, str]:
@@ -151,6 +176,8 @@ class Mps:
             "sms_per_tenant": self.sms_verified[0] if self.sms_verified else None,
             "sms_requested": list(self.sms_requested) if self.partitions else None,
             "sms_verified": self.sms_verified or None,  # from lspart, one per tenant
+            "gpu_sms": self.gpu_sms,  # detected from lspart, not configured
+            "sms_per_chunk": self.sms_per_chunk,
             "partitions": self.partitions,
             "lspart": self.lspart,
         }
@@ -161,12 +188,19 @@ class Mps:
             time.sleep(1)
 
 
-def free_chunks_and_sms(lspart: str) -> tuple[int, int]:
-    """Free chunks and SMs from `lspart`'s GPU line (the first line after the two headers)."""
+class LspartGpu(NamedTuple):
+    free_chunks: int
+    used_chunks: int
+    free_sms: int
+    used_sms: int
+
+
+def read_lspart(lspart: str) -> LspartGpu:
+    """Chunks and SMs from `lspart`'s GPU line (the first 5-field line after the two headers)."""
     for line in lspart.splitlines()[2:]:
         fields = line.split()
         if len(fields) == 5:  # GPU, free chunks, used chunks, free SMs, used SMs
-            return int(fields[1]), int(fields[3])
+            return LspartGpu(*(int(x) for x in fields[1:]))
     raise RuntimeError(f"could not read lspart output:\n{lspart}")
 
 
