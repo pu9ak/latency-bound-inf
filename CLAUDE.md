@@ -46,6 +46,7 @@ uv run pytest && uv run ruff check && uv run ruff format --check     # local che
 uv run python -m harness.controller configs/gate1.toml --engine dummy  # gate 1, no GPU needed
 uv run python -m harness.gate1 runs/gate1-T1-<timestamp>              # gate 1 checks
 uv run python -m harness.controller configs/stack_a.toml --cells alone-T20 --max-minutes 90  # Stack A
+uv run python -m harness.controller configs/space_multitenancy.toml --cells <ids> --check  # validate cells, run none (before an overnight run)
 /data/projects/pulak/envs/lerobot/bin/python -m harness.run_b1 --policy smolvla latency  # Stack B
 uv run python -m harness.report <cell dir> [--figures DIR]            # quick look at one raw cell, printed
 uv run python -m harness.collect <cell dirs...> -o results/<date>-<question>  # raw cells -> results folder
