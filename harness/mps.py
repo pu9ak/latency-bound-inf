@@ -13,6 +13,9 @@ Three ways for tenants to share the GPU (a cell's `sharing`):
   chunks of 2 SMs) 2 or 5 tenants leave nothing over; 3 tenants leave 2 SMs
   idle, 4 tenants leave 4.
 
+`check_partition_sizes` runs the same size checks for every selected cell
+before the controller starts any of them (and alone with `--check`).
+
 Nothing here assumes a particular GPU. The SMs and the chunk size come from
 MPS (`lspart`) when the daemon starts, and the partition sizes are checked
 against them before any tenant starts. Config load checks only what does not
@@ -29,7 +32,9 @@ bytes, so the directory must have a short path.
 
 import os
 import re
+import shutil
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 from typing import NamedTuple
@@ -93,6 +98,16 @@ class Mps:
     def __enter__(self) -> "Mps":
         if not self.active:
             return self
+        self._start_daemon()
+        if self.sharing == "mps-partitioned":
+            try:
+                self._partition()
+            except BaseException:
+                self.__exit__()  # a `with` does not call __exit__ when __enter__ fails
+                raise
+        return self
+
+    def _start_daemon(self) -> None:
         if len(str(self.pipe_dir / "control_privileged")) > 100:
             raise ValueError(f"MPS pipe directory path too long for a socket: {self.pipe_dir}")
         if (self.pipe_dir / "control").exists() and self._control("get_server_list").strip():
@@ -108,22 +123,16 @@ class Mps:
         }
         subprocess.run(daemon, env=env, check=True)
         time.sleep(1)
-        if self.sharing == "mps-partitioned":
-            try:
-                self._partition()
-            except BaseException:
-                self.__exit__()  # a `with` does not call __exit__ when __enter__ fails
-                raise
-        return self
+
+    def _read_gpu(self) -> "LspartGpu":
+        """The GPU's SMs and chunk size, from this daemon's `lspart`."""
+        gpu = read_lspart(self._control("lspart"))
+        self.gpu_sms, self.sms_per_chunk = gpu.sms, gpu.sms_per_chunk
+        return gpu
 
     def _partition(self) -> None:
-        gpu = read_lspart(self._control("lspart"))
-        self.gpu_sms = gpu.free_sms + gpu.used_sms
-        chunks = gpu.free_chunks + gpu.used_chunks
-        if chunks == 0 or self.gpu_sms % chunks:
-            raise RuntimeError(f"lspart reports {self.gpu_sms} SMs in {chunks} chunks")
-        self.sms_per_chunk = self.gpu_sms // chunks
-        self._check_sizes(gpu.free_chunks, gpu.free_sms)
+        gpu = self._read_gpu()
+        self.sms_requested = plan_partitions(self.sms_requested, self.n_tenants, gpu)
         free_sms = gpu.free_sms
         uuid = gpu_uuid()
         for sms in self.sms_requested:
@@ -141,23 +150,6 @@ class Mps:
             raise RuntimeError(
                 f"asked MPS for partitions of {list(self.sms_requested)} SMs, "
                 f"lspart reports {self.sms_verified}:\n{self.lspart}"
-            )
-
-    def _check_sizes(self, free_chunks: int, free_sms: int) -> None:
-        """Fill in the equal split, or check the cell's sizes against this GPU. Before any add."""
-        if self.sms_requested is None:
-            chunks = free_chunks // self.n_tenants
-            if chunks == 0:
-                raise ValueError(f"{self.n_tenants} tenants do not fit in {free_chunks} chunks")
-            self.sms_requested = (chunks * self.sms_per_chunk,) * self.n_tenants
-        gpu = f"this GPU has {self.gpu_sms} SMs in chunks of {self.sms_per_chunk}"
-        odd = [sms for sms in self.sms_requested if sms % self.sms_per_chunk]
-        if odd:
-            raise ValueError(f"sms_per_tenant {odd} is not a whole number of chunks: {gpu}")
-        if sum(self.sms_requested) > free_sms:
-            raise ValueError(
-                f"sms_per_tenant {list(self.sms_requested)} needs {sum(self.sms_requested)} SMs, "
-                f"{free_sms} are free: {gpu}"
             )
 
     def env(self, tenant: int) -> dict[str, str]:
@@ -193,6 +185,87 @@ class LspartGpu(NamedTuple):
     used_chunks: int
     free_sms: int
     used_sms: int
+
+    @property
+    def sms(self) -> int:
+        return self.free_sms + self.used_sms
+
+    @property
+    def sms_per_chunk(self) -> int:
+        chunks = self.free_chunks + self.used_chunks
+        if chunks == 0 or self.sms % chunks:
+            raise RuntimeError(f"lspart reports {self.sms} SMs in {chunks} chunks")
+        return self.sms // chunks
+
+
+def plan_partitions(
+    sizes: tuple[int, ...] | None, n_tenants: int, gpu: LspartGpu
+) -> tuple[int, ...]:
+    """Partition sizes for this GPU: the equal split if `sizes` is None, else `sizes` checked.
+
+    Raises ValueError if a size is not a whole number of chunks or the sizes do not fit.
+    """
+    chunk = gpu.sms_per_chunk
+    if sizes is None:
+        chunks = gpu.free_chunks // n_tenants
+        if chunks == 0:
+            raise ValueError(f"{n_tenants} tenants do not fit in {gpu.free_chunks} chunks")
+        return (chunks * chunk,) * n_tenants
+    this_gpu = f"this GPU has {gpu.sms} SMs in chunks of {chunk}"
+    odd = [sms for sms in sizes if sms % chunk]
+    if odd:
+        raise ValueError(f"sms_per_tenant {odd} is not a whole number of chunks: {this_gpu}")
+    if sum(sizes) > gpu.free_sms:
+        raise ValueError(
+            f"sms_per_tenant {list(sizes)} needs {sum(sizes)} SMs, "
+            f"{gpu.free_sms} are free: {this_gpu}"
+        )
+    return sizes
+
+
+class PartitionCheck(NamedTuple):
+    problems: list[str]  # one line per problem, naming the cell; empty if every cell fits
+    skipped: str | None  # why the device-dependent checks did not run, if they did not
+
+
+def check_partition_sizes(
+    cells: list, mps_dir: Path | None, use_device: bool = True
+) -> PartitionCheck:
+    """Check every mps-partitioned cell's sizes against this GPU, before any cell runs.
+
+    Starts a short-lived private MPS daemon (`-S`) in a temporary directory under
+    `mps_dir`, reads `lspart` once, checks each cell with `plan_partitions`, and
+    stops the daemon, also on error. It creates no partitions. Like a cell's own
+    daemon it has its own pipe directory, so `lspart` talks only to it: a
+    labmate's MPS daemon (default pipe directory) is neither seen nor touched, and
+    its partitions, if any, are not counted against ours. Returns problems; never
+    raises for a bad size.
+    """
+    partitioned = [c for c in cells if c.sharing == "mps-partitioned"]
+    if not partitioned:
+        return PartitionCheck([], None)
+    if not use_device:
+        return PartitionCheck([], "dummy engine: SM chunk and GPU size not checked")
+    if shutil.which("nvidia-cuda-mps-control") is None:
+        return PartitionCheck([], "no nvidia-cuda-mps-control: SM chunk and GPU size not checked")
+    mps_dir.mkdir(parents=True, exist_ok=True)
+    directory = Path(tempfile.mkdtemp(prefix="chk-", dir=mps_dir))  # short: socket path limit
+    probe = Mps("mps-partitioned", 1, directory)
+    try:
+        probe._start_daemon()
+        gpu = probe._read_gpu()
+    except Exception as exc:  # reported: no cell can be checked without the GPU's sizes
+        return PartitionCheck([f"could not read the GPU from a private MPS daemon: {exc}"], None)
+    finally:
+        probe.__exit__()
+        shutil.rmtree(directory, ignore_errors=True)
+    problems = []
+    for cell in partitioned:
+        try:
+            plan_partitions(cell.sms_per_tenant, cell.tenants, gpu)
+        except ValueError as exc:
+            problems.append(f"cell {cell.id}: {exc}")
+    return PartitionCheck(problems, None)
 
 
 def read_lspart(lspart: str) -> LspartGpu:
