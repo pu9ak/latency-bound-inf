@@ -92,6 +92,8 @@ def test_assigned_sms_come_from_the_mps_read_back_not_the_config():
 
 
 def test_mps_captures_use_the_software_cuda_trace():
+    import pytest
+
     from visualizer.capture import cuda_trace_args
 
     # The hardware trace records no kernels for an MPS client on the Thor.
@@ -100,6 +102,11 @@ def test_mps_captures_use_the_software_cuda_trace():
         assert "--trace=cuda-sw,nvtx" in args and kind == "software"
     args, kind = cuda_trace_args("timeslice")
     assert "--trace=cuda,nvtx" in args and kind == "hardware"
+    # Forcing the software trace on a timeslice capture makes it comparable with an MPS one.
+    args, kind = cuda_trace_args("timeslice", "software")
+    assert "--trace=cuda-sw,nvtx" in args and kind == "software"
+    with pytest.raises(ValueError, match="no kernels under MPS"):
+        cuda_trace_args("mps-partitioned", "hardware")
 
 
 def test_a_report_without_kernels_fails_with_a_clear_message():

@@ -4,6 +4,7 @@
         [--cell CELL_ID]             neighbours and GPU sharing from that cell of CONFIG
         [--server-arg=--flash-attn=off ...]
         [--notes "why this capture"]
+        [--cuda-trace auto|hardware|software]
 
 The measured server runs on the host under `nsys launch`, so model loading and
 warm-up frames are not traced; tracing starts just before the first measured
@@ -51,8 +52,12 @@ def nsys(*args: str) -> str:
     return result.stdout
 
 
-def cuda_trace_args(sharing: str) -> tuple[list[str], str]:
+def cuda_trace_args(sharing: str, kind: str = "auto") -> tuple[list[str], str]:
     """nsys CUDA trace options for this sharing mode, and the trace kind for meta.json.
+
+    kind "auto" picks the software trace under MPS and the hardware trace
+    otherwise; "software" forces it everywhere, so a timeslice capture can be
+    compared with an MPS one; "hardware" under MPS records no kernels and is refused.
 
     On the Thor nsys times kernels with the hardware trace by default, which does
     not support MPS clients. Under MPS it gives up on it only when the trace stops
@@ -60,7 +65,11 @@ def cuda_trace_args(sharing: str) -> tuple[list[str], str]:
     table). Asking for the software trace from the start works under MPS. It costs
     a little more per kernel, so meta.json records which trace a capture used.
     """
-    kind = "software" if sharing.startswith("mps") else "hardware"
+    mps = sharing.startswith("mps")
+    if kind == "hardware" and mps:
+        raise ValueError("the hardware CUDA trace records no kernels under MPS")
+    if kind == "auto":
+        kind = "software" if mps else "hardware"
     cuda = "cuda-sw" if kind == "software" else "cuda"
     return [f"--trace={cuda},nvtx", "--cuda-graph-trace=node"], kind
 
@@ -145,7 +154,7 @@ def capture(args: argparse.Namespace) -> Path:
     with Tenants(config, cell, bundle_dir) as tenants:
         meta["tenancy"] = tenants.describe()
         server = server_config(config, config.llama_server.port, None, tenants.tenant0_env())
-        trace, meta["cuda_trace"] = cuda_trace_args(cell.sharing)
+        trace, meta["cuda_trace"] = cuda_trace_args(cell.sharing, args.cuda_trace)
         if args.gpu_metrics:
             trace += ["--gpu-metrics-devices=all"]
         command = ["nsys", "launch", f"--session-new={session}", *trace]
@@ -190,6 +199,12 @@ def main() -> None:
     parser.add_argument("--server-arg", action="append", default=[], help="extra llama-server arg")
     parser.add_argument("--notes", default="")
     parser.add_argument("--gpu-metrics", action="store_true", help="needs root")
+    parser.add_argument(
+        "--cuda-trace",
+        choices=["auto", "hardware", "software"],
+        default="auto",
+        help="nsys CUDA trace; auto = software under MPS, hardware otherwise",
+    )
     parser.add_argument("--out", type=Path, default=PROFILES_DIR)
     args = parser.parse_args()
     bundle_dir = capture(args)
