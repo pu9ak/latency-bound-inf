@@ -33,6 +33,7 @@ import httpx
 
 from harness import config as config_module
 from harness.config import CellConfig
+from harness.device import device_snapshot
 from harness.engines.llama_server import encode_request, send, server_command
 from harness.runner import harness_commit
 from harness.tenancy import Tenants, server_config
@@ -138,6 +139,7 @@ def capture(args: argparse.Namespace) -> Path:
         "measured_tenant": "host process under nsys",
         "nsys_version": nsys("--version").strip(),
         "gpu_metrics": args.gpu_metrics,
+        "device": device_snapshot(),
     }
 
     with Tenants(config, cell, bundle_dir) as tenants:

@@ -71,6 +71,8 @@ Readability matters for `harness/` (reviewed and reused). `setup/` scripts only 
 ## Key design decisions
 
 - The GPU is shared with labmates. Check `nvidia-smi --query-compute-apps` and `nvpmodel -q` before trusting any run.
+- The GPU's SM count is fixed at boot by its power-gating mask, not by the live `nvpmodel` mode (the Thor had 12 SMs, not 20, under 120W on 2026-11-30).
+  Manifests record the mask in force and the one the next boot loads (`device.gpu_pg_mask`, `device.gpu_pg_mask_next_boot`). Compare runs only with the same mask.
 - Power mode and clocks need sudo (`nvpmodel`, `jetson_clocks`), which we have. Put the mode back after a run: the box is shared.
 - Record both client-side and engine-side timings; the gap is the transport/queue/Python share of latency.
 - Git push uses SSH (`git@github.com:pulak999/latency-bound-inf.git`); the HTTPS remote has no credentials.

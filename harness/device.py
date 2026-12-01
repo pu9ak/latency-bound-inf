@@ -21,6 +21,11 @@ from pathlib import Path
 
 HWMON = Path("/sys/class/hwmon")
 GPU_CLOCK_FILE = Path("/sys/class/devfreq/gpu-gpc-0/cur_freq")  # Hz, readable without root
+# The GPU power-gating mask fixes how many SMs the GPU has. It is loaded once at boot
+# from GPU_PG_MASK_NEXT_BOOT and does not follow the live nvpmodel mode: on 2026-11-30
+# the Thor had 12 SMs, not 20, while nvpmodel still said 120W.
+GPU_PG_MASK = Path("/sys/module/nv_gpu_static_pg/parameters/gpu_pg_mask_param")
+GPU_PG_MASK_NEXT_BOOT = Path("/opt/nvidia/l4t-gpusetup/gpu_pg_mask")
 
 
 @dataclass
@@ -254,15 +259,25 @@ def power_mode() -> str:
     return first_line.split(":", 1)[1].strip()
 
 
+def _file_text(path: Path) -> str | None:
+    """A file's text, or None if it is missing or unreadable."""
+    try:
+        return path.read_text()
+    except OSError:
+        return None
+
+
 def device_snapshot() -> dict[str, str | None]:
-    """Raw text of the device-describing commands, for a cell's manifest."""
+    """Raw text of the device-describing commands and files, for a cell's manifest.
+
+    gpu_pg_mask is the mask in force (it sets the SM count); gpu_pg_mask_next_boot
+    is the file the next boot loads, so a difference means a change is pending.
+    """
     return {
         "nvpmodel_q": _command_output(["nvpmodel", "-q"]),
         "jetson_release": _command_output(["jetson_release", "-v"]),
-        "nv_tegra_release": (
-            Path("/etc/nv_tegra_release").read_text()
-            if Path("/etc/nv_tegra_release").exists()
-            else None
-        ),
+        "nv_tegra_release": _file_text(Path("/etc/nv_tegra_release")),
         "nvidia_smi": _command_output(["nvidia-smi"]),
+        "gpu_pg_mask": _file_text(GPU_PG_MASK),
+        "gpu_pg_mask_next_boot": _file_text(GPU_PG_MASK_NEXT_BOOT),
     }
