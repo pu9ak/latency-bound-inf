@@ -7,11 +7,12 @@ import json
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from harness import config as config_module
-from harness import controller
+from harness import controller, preflight
 from harness.preflight import GpuBusy, check_gpu_load
 
 FAKE_NVIDIA_SMI = """\
@@ -70,8 +71,8 @@ def events(monkeypatch):
     log: list[str] = []
     real_check = controller.check_gpu_load
 
-    def check(*args):
-        result = real_check(*args)
+    def check(*args, **kwargs):
+        result = real_check(*args, **kwargs)
         log.append("preflight")
         return result
 
@@ -97,13 +98,19 @@ def events(monkeypatch):
     return log
 
 
-def run(tmp_path: Path) -> tuple[Path, BaseException | None]:
+@pytest.fixture
+def no_nvidia_smi(monkeypatch):
+    """Hide nvidia-smi from the preflight only (git and the rest stay on PATH)."""
+    monkeypatch.setattr(preflight, "shutil", SimpleNamespace(which=lambda name: None))
+
+
+def run(tmp_path: Path, engine: str = "dummy") -> tuple[Path, BaseException | None]:
     path = tmp_path / "c.toml"
     path.write_text(CONFIG.format(runs=tmp_path / "runs"))
     config = config_module.load(path)
     error = None
     try:
-        controller.run_cell(config, config.cell("c"), "dummy", stop_at=None, model_hash=None)
+        controller.run_cell(config, config.cell("c"), engine, stop_at=None, model_hash=None)
     except GpuBusy as exc:
         error = exc
     (cell_dir,) = (tmp_path / "runs").iterdir()
@@ -152,14 +159,33 @@ def test_main_exits_with_the_load_and_the_limit(tmp_path, fake_gpu, events, monk
 
 def test_unreadable_load_fails(fake_gpu):
     fake_gpu("[N/A]")
-    preflight = check_gpu_load(limit_pct=10.0, window_s=0.3)
-    assert preflight.verdict == "fail" and "unreadable" in preflight.message()
+    result = check_gpu_load(limit_pct=10.0, window_s=0.3, allow_unmeasured=True)
+    assert result.verdict == "fail" and "unreadable" in result.message()
 
 
-def test_no_nvidia_smi_is_unmeasured_not_a_failure(monkeypatch):
-    monkeypatch.setenv("PATH", "/nonexistent")
-    preflight = check_gpu_load(limit_pct=10.0, window_s=5.0)
-    assert preflight.verdict == "unmeasured" and preflight.samples == []
+def test_no_nvidia_smi_with_the_dummy_engine_runs_unmeasured(tmp_path, no_nvidia_smi, events):
+    cell_dir, error = run(tmp_path, engine="dummy")
+
+    assert error is None
+    assert events == ["preflight", "co-runner start", "co-runner stop"]
+    manifest = json.loads((cell_dir / "manifest.json").read_text())
+    assert manifest["preflight"]["verdict"] == "unmeasured"
+    assert manifest["preflight"]["samples"] == []
+    assert manifest["frames_served"] == 3
+
+
+def test_no_nvidia_smi_with_a_real_engine_stops_before_the_first_frame(
+    tmp_path, no_nvidia_smi, events
+):
+    # The preflight runs before the engine is built, so the config needs no [llama_server].
+    cell_dir, error = run(tmp_path, engine="llama")
+
+    assert isinstance(error, GpuBusy)
+    assert "nvidia-smi not found" in str(error) and "limit 10%" in str(error)
+    assert events == ["preflight"]
+    manifest = json.loads((cell_dir / "manifest.json").read_text())
+    assert manifest["preflight"]["verdict"] == "fail"
+    assert manifest["frames_emitted"] == 0
 
 
 def test_limit_out_of_range_is_refused(tmp_path):

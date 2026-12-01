@@ -183,7 +183,9 @@ def run_cell(
     try:
         # Before the samplers, the tenant and any co-runner: is the GPU idle enough?
         preflight = check_gpu_load(
-            config.harness.gpu_load_limit_pct, config.harness.preflight_window_s
+            config.harness.gpu_load_limit_pct,
+            config.harness.preflight_window_s,
+            allow_unmeasured=engine_kind == "dummy",
         )
         manifest["preflight"] = preflight.manifest()
         print(f"{cell.id}: preflight {preflight.verdict}: {preflight.message()}")

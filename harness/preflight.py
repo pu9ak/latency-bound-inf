@@ -11,8 +11,14 @@ The source is the same nvidia-smi stream as gpu_util.csv. It reports total
 load only: the Thor has no per-process GPU load, so our own idle processes and
 a labmate's count the same.
 
+Without nvidia-smi there is nothing to measure. That is expected only on a
+laptop running the dummy engine (gate 1), where the verdict is `unmeasured` and
+the cell runs. With a real engine a missing nvidia-smi fails the check: a broken
+PATH on the Thor must not silently turn it off.
+
 The manifest keeps the raw samples, the limit and the verdict. The peak is not
-stored; it is recomputed from the samples when needed.
+stored; it is recomputed from the samples when needed. Load during the run is
+checked afterwards, from gpu_util.csv, by harness/report.py.
 """
 
 import shutil
@@ -33,7 +39,8 @@ class Preflight:
     limit_pct: float
     window_s: float
     samples: list[tuple[float, str]]  # (monotonic t, nvidia-smi line as printed)
-    verdict: str  # "pass", "fail", or "unmeasured" (no nvidia-smi on this machine)
+    verdict: str  # "pass", "fail", or "unmeasured" (no nvidia-smi, dummy engine only)
+    found_nvidia_smi: bool = True
 
     def loads(self) -> list[float]:
         """The samples that parse as a percentage."""
@@ -47,8 +54,10 @@ class Preflight:
 
     def message(self) -> str:
         loads = self.loads()
-        if self.verdict == "unmeasured":
-            return "GPU load not measured: no nvidia-smi on this machine"
+        if not self.found_nvidia_smi:
+            if self.verdict == "unmeasured":
+                return "GPU load not measured: no nvidia-smi on this machine (dummy engine)"
+            return f"GPU load not measured: nvidia-smi not found on PATH; limit {self.limit_pct:g}%"
         if not loads:
             return (
                 f"GPU load unreadable: none of {len(self.samples)} nvidia-smi lines "
@@ -66,6 +75,7 @@ class Preflight:
             "gpu_load_limit_pct": self.limit_pct,
             "window_s": self.window_s,
             "verdict": self.verdict,
+            "found_nvidia_smi": self.found_nvidia_smi,
             "samples": [{"t": round(t, 6), "gpu_util_pct": text} for t, text in self.samples],
         }
 
@@ -95,11 +105,15 @@ def sample_gpu_load(window_s: float, interval_ms: int = 100) -> list[tuple[float
     return list(samples)
 
 
-def check_gpu_load(limit_pct: float, window_s: float) -> Preflight:
-    """Sample total GPU load and judge it against the limit. Never raises; see `require`."""
+def check_gpu_load(limit_pct: float, window_s: float, allow_unmeasured: bool) -> Preflight:
+    """Sample total GPU load and judge it against the limit. Never raises; see `require`.
+
+    `allow_unmeasured` lets the cell run when there is no nvidia-smi (dummy engine only).
+    """
     samples = sample_gpu_load(window_s)
     if samples is None:
-        return Preflight(limit_pct, window_s, [], "unmeasured")
+        verdict = "unmeasured" if allow_unmeasured else "fail"
+        return Preflight(limit_pct, window_s, [], verdict, found_nvidia_smi=False)
     preflight = Preflight(limit_pct, window_s, samples, "pass")
     loads = preflight.loads()
     if not loads or max(loads) > limit_pct:
@@ -108,6 +122,6 @@ def check_gpu_load(limit_pct: float, window_s: float) -> Preflight:
 
 
 def require(preflight: Preflight) -> None:
-    """Raise GpuBusy unless the preflight passed or there was nothing to measure."""
+    """Raise GpuBusy unless the preflight passed or was allowed to go unmeasured."""
     if preflight.verdict == "fail":
         raise GpuBusy(preflight.message())

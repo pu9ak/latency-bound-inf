@@ -17,8 +17,14 @@ warmup_frames = 2
 start_delay_s = 1.0
 emitter_max_late_fraction = 0.10
 sampler_interval_s = 0.01
-gpu_load_limit_pct = 10.0   # preflight: stop the cell if total GPU load exceeds this
-preflight_window_s = 10.0   # ... in any sample over this window, before anything starts
+# Preflight (harness/preflight.py): before anything starts, sample total GPU load
+# for preflight_window_s and stop the cell if any sample exceeds gpu_load_limit_pct.
+# The window must be longer than the period of the longest known periodic labmate
+# job: run_formal_robotwin.py bursts ~1 s every ~14 s, which a 10 s window catches
+# only ~79% of the time. Both the window and the 10% limit still need calibrating
+# on the Thor (idle nvidia-smi samples on a quiet GPU).
+gpu_load_limit_pct = 10.0
+preflight_window_s = 20.0
 
 [model]
 name = "gemma-3-4b-it"
