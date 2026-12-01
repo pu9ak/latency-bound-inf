@@ -8,6 +8,10 @@ is computed: no latency, no miss flag, no percentile. Values are copied as
 recorded (floats round-trip exactly), and an unknown field is an error rather
 than being dropped.
 
+A cell the controller skipped before its first frame (`"skipped"` in its
+manifest, e.g. the GPU stayed busy) measured nothing: it is left out and listed,
+never counted as a cell with no frames.
+
 Rewrites the folder's tables and manifests/ from the cells given, so pass every
 cell of the experiment each time. README.md and figures/ are left alone.
 Engine and server logs and tegrastats.log stay in the raw directory (`raw_dir`).
@@ -114,13 +118,26 @@ def sample_rows(cell: str, path: Path, columns: list[str]) -> list[dict]:
         return [{"cell": cell, **row} for row in reader]
 
 
-def collect(cell_dirs: list[Path], out: Path) -> None:
+def skipped_cells(cell_dirs: list[Path]) -> dict[Path, str]:
+    """Cell directories whose manifest says the cell was skipped, and why."""
+    skipped = {}
+    for cell_dir in cell_dirs:
+        reason = json.loads((cell_dir / "manifest.json").read_text()).get("skipped")
+        if reason:
+            skipped[cell_dir] = reason
+    return skipped
+
+
+def collect(cell_dirs: list[Path], out: Path) -> dict[Path, str]:
+    """Write the results folder; return the cells left out because they were skipped."""
     names = [d.name for d in cell_dirs]
     if len(set(names)) != len(names):
         raise ValueError("two cell directories have the same name")
     not_cells = [str(d) for d in cell_dirs if not (d / "manifest.json").exists()]
     if not_cells:  # checked before anything in `out` is touched
         raise FileNotFoundError(f"not cell directories (no manifest.json): {not_cells}")
+    skipped = skipped_cells(cell_dirs)
+    cell_dirs = [d for d in cell_dirs if d not in skipped]
     cells, requests, co_tenants, power, gpu_util = [], [], [], [], []
     manifests = out / results.MANIFESTS
     if manifests.exists():
@@ -145,6 +162,7 @@ def collect(cell_dirs: list[Path], out: Path) -> None:
     results.write_csv(out / results.POWER, results.POWER_COLUMNS, power)
     results.write_csv(out / results.GPU_UTIL, results.GPU_UTIL_COLUMNS, gpu_util)
     (out / results.FIGURES).mkdir(exist_ok=True)
+    return skipped
 
 
 def main() -> None:
@@ -152,8 +170,10 @@ def main() -> None:
     parser.add_argument("cell_dirs", nargs="+", type=Path)
     parser.add_argument("-o", "--out", type=Path, required=True, help="results folder")
     args = parser.parse_args()
-    collect(args.cell_dirs, args.out)
-    print(f"wrote {len(args.cell_dirs)} cells to {args.out}")
+    skipped = collect(args.cell_dirs, args.out)
+    for cell_dir, reason in skipped.items():
+        print(f"left out {cell_dir.name}: skipped ({reason}), nothing measured")
+    print(f"wrote {len(args.cell_dirs) - len(skipped)} cells to {args.out}")
 
 
 if __name__ == "__main__":

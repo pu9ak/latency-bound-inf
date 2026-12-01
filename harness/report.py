@@ -415,7 +415,10 @@ def report(run_dir: Path, figures_dir: Path | None = None) -> dict:
     manifest, records, power = load_cell(run_dir)
     period_s = manifest.get("period_s")
 
-    summary = {"run": run_dir.name, "cell_id": manifest.get("cell_id")} | summarize(records, power)
+    summary = {"run": run_dir.name, "cell_id": manifest.get("cell_id")}
+    if manifest.get("skipped"):
+        summary["skipped"] = manifest["skipped"]  # nothing was measured
+    summary |= summarize(records, power)
     if period_s is not None and records:
         summary["miss_rate_at_cadence"] = round(miss_rate_at(records, period_s), 4)
     gpu_util = read_gpu_utilization_csv(run_dir / "gpu_util.csv")

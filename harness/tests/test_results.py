@@ -121,3 +121,20 @@ def test_collect_checks_every_input_before_writing(tmp_path):
     with pytest.raises(FileNotFoundError, match="run.log"):
         collect([cell_dir, stray], out)
     assert not out.exists()
+
+
+def test_a_skipped_cell_is_left_out_not_counted_as_empty(tmp_path):
+    measured = tmp_path / "n2-bursty-20261119-120000"
+    make_cell(measured)
+    skipped = tmp_path / "alone-20261119-130000"
+    skipped.mkdir()
+    manifest = {"cell_id": "alone", "cadence_s": 6.0, "skipped": "gpu_busy", "frames_emitted": 0}
+    (skipped / "manifest.json").write_text(json.dumps(manifest))
+    (skipped / "records.jsonl").write_text("")
+    (skipped / "power.csv").write_text("t,gpu_w,board_w,gpu_mhz\n")
+    out = tmp_path / "out"
+
+    assert collect([measured, skipped], out) == {skipped: "gpu_busy"}
+    loaded = results.load(out)
+    assert [c["cell"] for c in loaded.cells] == [measured.name]
+    assert not (out / results.MANIFESTS / f"{skipped.name}.json").exists()
