@@ -221,10 +221,16 @@ def test_bad_partition_sizes_are_refused(tmp_path, extra, error):
         load(tmp_path, cell(extra))
 
 
-def test_the_s4_config_has_a_one_tenant_6_sm_cell():
+S4_SWEEP = {"s4-n1-20sm": 20, "s4-n1-10sm": 10, "s4-n1-6sm": 6, "s4-n1-4sm": 4}
+
+
+def test_the_s4_sweep_differs_only_in_the_partition_size():
     config = config_module.load(Path(__file__).parents[2] / "configs/space_multitenancy.toml")
-    s4 = config.cell("s4-n1-6sm")
-    assert (s4.tenants, s4.sharing, s4.sms_per_tenant) == (1, "mps-partitioned", (6,))
+    sweep = [config.cell(cell_id) for cell_id in S4_SWEEP]
+    for s4, sms in zip(sweep, S4_SWEEP.values(), strict=True):
+        # The 20-SM baseline is an MPS partition too, so MPS is not the difference.
+        assert (s4.tenants, s4.sharing, s4.sms_per_tenant) == (1, "mps-partitioned", (sms,))
+    assert len({(c.cadence_s, c.frames, c.placement, c.load) for c in sweep}) == 1
     assert all(
-        c.sms_per_tenant is None for c in config.cells if c.id != "s4-n1-6sm"
+        c.sms_per_tenant is None for c in config.cells if c.id not in S4_SWEEP
     )  # the other cells keep the equal split
