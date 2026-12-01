@@ -1,31 +1,36 @@
-<!-- Draft results comment for issue #11. Do not post until the commit is pushed
-     and the Thor check below is done. Replace each <LINK: ...> with a permanent link. -->
+<!-- Draft results comment for issue #11. Not posted. Post it after PR #21 merges,
+     and change the commit links to the merged commit. -->
 
-**Decision:** Keep the issue open
+**Decision:** Close the issue after PR #21 merges
 
-The controller measures the total GPU load before each cell. The unit tests show both expected outcomes. The check on the Thor is not done yet.
+The controller measures the total GPU load before each cell. Unit tests and runs on the Thor show both expected outcomes.
 
 | Required outcome | Observed result | Verify here | Remaining work |
 |---|---|---|---|
-| Set the GPU load at or below the limit. Make sure that the run starts. If the run includes a co-runner, make sure that it starts after the GPU load check. | Fake `nvidia-smi` gives 10 % load. The limit is 10 %. Verdict is `pass`. The order of events is `preflight pass`, `co-runner start`, `co-runner stop`. With 60 % load for the first attempt and 5 % after it, the verdicts are `busy`, `pass` and the cell runs (`test_busy_then_quiet_within_the_wait_runs_the_cell` PASSED). All 3 of 3 scheduled frames have the outcome `ok`. The last preflight sample comes before the first `t_send`. Test: `test_load_at_the_limit_starts_the_run_after_the_check` PASSED. | <LINK: harness/tests/test_preflight.py at the pushed commit> | Do one run on the Thor with the real `nvidia-smi`. Record `manifest.json` → `preflight`. The SSH connection to `jetson-thor` timed out on 2026-11-30. |
-| Set the GPU load above the limit. Make sure that the run stops before the first frame. Make sure that the message shows the measured load and the limit. | Fake `nvidia-smi` gives 37 % load. The limit is 10 %. Verdict is `busy`. The co-runner does not start. `frames_emitted` is 0, `records.jsonl` is empty and the manifest has `"skipped": "gpu_busy"`. The controller exits with status 1 and this message: `1 cell(s) skipped, GPU busy: gate1-T1: GPU load peak 37% over 1 s (mean 37.0%, 17 of 17 samples above the limit); limit 10%; gave up after preflight_wait_s = 3 s`. Tests: `test_load_over_the_limit_skips_the_cell_before_the_first_frame` and `test_busy_for_the_whole_wait_skips_the_cell_and_runs_the_next` PASSED. | <LINK: harness/tests/test_preflight.py at the pushed commit> | Do one run on the Thor with a load above the limit, for example during a labmate job. |
+| Set the GPU load at or below the limit. Make sure that the run starts. If the run includes a co-runner, make sure that it starts after the GPU load check. | Thor, 2026-11-30, limit 10 %, window 20 s. Cell `chk-alone-b`: attempt 1 `busy` (200 samples, peak 97 %, matmul loop running), attempt 2 `pass` (190 samples, peak 2 %). The cell then sent 5 of 5 scheduled frames, 0 misses at D = T = 6 s. The S4 cells passed on the first attempt (peak 1 % to 3 %, 188 to 194 samples). Co-runner order: no co-runner on the Thor; unit test `test_load_at_the_limit_starts_the_run_after_the_check` PASSED (order `preflight pass`, `co-runner start`, `co-runner stop`). | `/data/projects/rohan/runs/pr-checks-20261130/chk-alone-b-20261130-202538/manifest.json` → `preflight.attempts`; [a7578a9](https://github.com/pu9ak/latency-bound-inf/commit/a7578a945ad9bab0cf662799f7998c6e7bc42d98) `harness/tests/test_preflight.py` | None |
+| Set the GPU load above the limit. Make sure that the run stops before the first frame. Make sure that the message shows the measured load and the limit. | Thor, `preflight_wait_s = 60`, matmul loop for the full wait. Cell `chk-alone-a`: 2 attempts `busy`, 200 samples each, peak 97 %. `frames_emitted` = 0, `"skipped": "gpu_busy"`, `stopped_waiting` = `wait_s`. The controller printed the peak load and the 10 % limit, listed the skipped cell and exited with status 1. `harness.collect` left the cell out. With no `nvidia-smi` on `PATH` and the real engine, the run stopped before the first frame: `GPU load not measured: nvidia-smi not found on PATH; limit 10%`. | `/data/projects/rohan/runs/pr-checks-20261130/chk-alone-a-20261130-202448/manifest.json`, `.../chk-alone-a-20261130-202427/manifest.json` | None |
 
-**Tested revision:** <LINK: the last commit on branch claude/gpu-load-preflight-21966d> (local, not pushed yet). The preflight is in c9423a6 and 9dae78c. The in-run check is in ec5c3ad. The wait and the skip are in the last commit. There are no changes that are not in the commit.
+**Tested revision:** PR head [a7578a9](https://github.com/pu9ak/latency-bound-inf/commit/a7578a945ad9bab0cf662799f7998c6e7bc42d98). The Thor ran a local merge of PR #21 and PR #22 (5d0e127, not pushed), copied by rsync to `~/lbi-pr21-22`, because the Thor cannot reach GitHub. The check configs `configs/pr-checks.toml`, `pr-checks-wait30.toml` and `pr-checks-wait60.toml` exist only on the Thor. They set the runs directory, 5 frames per cell, and the wait.
 
 **Run conditions:**
 
-- The check runs in `harness/controller.py` `run_cell`. It runs before `tegrastats`, `gpu_util.csv`, the MPS daemon, the background tenants (`harness/tenancy.py`) and the measured tenant. Both the alone path and the multi-tenant path go through `run_cell`.
-- Source: `nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits -lms=100`. This is the same source as `gpu_util.csv`. The value is the total load for the GPU. The Thor has no per-process GPU load.
-- Settings in `[harness]`: `gpu_load_limit_pct = 10.0`, `preflight_window_s = 20.0` (`configs/stack_a.toml`, `configs/space_multitenancy*.toml`). The check compares the peak sample with the limit. The window is longer than the period of `run_formal_robotwin.py` (a burst of about 1 s every about 14 s). The window and the limit are not calibrated on the Thor yet.
-- `manifest.json` → `preflight` has the limit, the window, the wait, and `attempts`: one entry for each check, with its raw samples (`t`, `gpu_util_pct` as printed) and its verdict. It has no statistics.
-- Wait and skip: while the GPU is busy, the controller checks again (a new window, a 10 s pause between) for up to `preflight_wait_s` (600 s in the Thor configs; 0 by default). It does not start a new attempt if the cell would then not finish before `--max-minutes` (`test_max_minutes_cuts_the_wait_short` PASSED). If the GPU stays busy, the controller skips the cell and starts the next cell. At the end it lists the skipped cells and exits with status 1.
-- The skip goes a little beyond the words of the issue. The issue says "stop before the first frame". Each skipped cell stops before its first frame, but the run continues with the next cell.
-- `harness.collect` leaves out skipped cells and lists them, so a skipped cell is never a cell with 0 frames in `results/` (`test_a_skipped_cell_is_left_out_not_counted_as_empty` PASSED). `harness.compare` reads only the collected folder.
-- If `nvidia-smi` is missing, or prints no numbers, the check fails for a real engine and the whole run stops at once, with no wait and no skip. The verdict is `unmeasured` only for the `dummy` engine. Tests: `test_no_nvidia_smi_with_a_real_engine_stops_the_whole_run_at_once` and `test_unreadable_load_stops_the_run` PASSED.
-- Extra check after the run (not an expected outcome of this issue): `harness.report` compares the `gpu_util.csv` samples between our own requests with the preflight limit. It skips samples less than 200 ms after a request ends. The verdict is `clean`, `contaminated` or `not applicable` (other tenants or a co-runner). The report calculates it and stores nothing. Tests in `harness/tests/test_report.py` PASSED.
-- Local test run (macOS) at the last commit: 73 passed, 1 failed. The failed test is `test_sleep_until_wakes_on_time_after_a_long_wait`, which fails on macOS because of timer jitter (CLAUDE.md). It also fails on the base branch.
+- Tenant: one measured tenant (Gemma 3 4B, llama-server in container `lbi-llama-server:v1`), timeslice sharing, T = 6 s, D = 6 s, time origin = the feeder clock start, 5 scheduled frames per cell.
+- Power mode `120W` (`nvpmodel -q`). Clocks not pinned (no `jetson_clocks`). The GPU showed 12 SMs, not 20 (see the note below). These checks test the preflight logic, not latency, so the clock and SM state do not change the result.
+- Load source: `nvidia-smi --query-gpu=utilization.gpu -lms=100`, total for the GPU.
+- Load for the busy checks: a torch matmul loop (8192 × 8192) in the lerobot env.
 
-**Thor output:** Not available. `ssh jetson-thor` gave `connect to host 100.64.123.2 port 22: Operation timed out` two times on 2026-11-30.
+**Limit calibration:** 60 s of samples on an idle GPU: 574 samples, peak 3 %, mean 0.09 %, 0 samples above 10 %. File: `/data/projects/rohan/runs/pr-checks-20261130/idle-gpu-util-60s.csv`.
+
+**In-run check (extra, not an expected outcome):** `harness.report` → `gpu_load_between_requests`.
+
+- Quiet cell `chk-alone-b`: 136 samples between requests, 0 above the limit, peak 2 %, verdict `clean`.
+- Cell `chk-alone-a-20261130-202733`, with 1 s bursts started during the run: 133 samples, 22 above the limit, peak 98 %, verdict `contaminated`.
+- The S4 cells gave "no samples between requests", because the frame time was longer than T and the requests did not stop.
+
+**Known problems:**
+
+- With no `nvidia-smi`, the controller stops correctly but prints a Python traceback, not only the message.
+- `test_sleep_until_wakes_on_time_after_a_long_wait` fails on the Thor (Linux), not only on macOS. It also fails on the base branch. This is a feeder timing problem for #15.
 
 **Reproduce:**
 
@@ -33,57 +38,12 @@ The controller measures the total GPU load before each cell. The unit tests show
 uv run pytest -v harness/tests/test_preflight.py
 ```
 
-On the Thor:
+On the Thor, with a copy of `configs/space_multitenancy.toml` that sets `preflight_wait_s = 60`, start the matmul loop, then:
 
 ```bash
-uv run python -m harness.controller configs/space_multitenancy.toml --cells q-n1-alone
-```
-
-## Thor checks still needed
-
-Do these checks on the Thor at the pushed commit. Before each check, record `nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv` and `nvpmodel -q`.
-
-1. Calibrate the limit. Record one minute of idle samples on a quiet GPU:
-
-```bash
-timeout 60 nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits -lms=100 > /data/projects/rohan/runs/idle-gpu-util-$(date +%Y%m%d-%H%M%S).txt
-```
-
-2. Do one preflight that passes:
-
-```bash
-uv run python -c "from harness.preflight import check_gpu_load as c; a = c(10.0, 20.0, allow_unmeasured=False); print(a.verdict, max(a.loads()), len(a.samples))"
-```
-
-3. Force a failure. Start a 60 s matmul loop in the lerobot env, then start a cell while the loop runs:
-
-```bash
-/data/projects/pulak/envs/lerobot/bin/python -c "import torch, time; a = torch.randn(8192, 8192, device='cuda'); end = time.time() + 60
-while time.time() < end: a @ a; torch.cuda.synchronize()" &
+uv run python -m harness.controller configs/pr-checks-wait60.toml --cells chk-alone-a chk-alone-b; echo "exit=$?"
 ```
 
 ```bash
-uv run python -m harness.controller configs/space_multitenancy.toml --cells q-n1-alone
+uv run python -m harness.report /data/projects/rohan/runs/pr-checks-20261130/chk-alone-b-20261130-202538
 ```
-
-While the loop runs, make sure that the controller prints `preflight busy` with the peak load and the limit, and sends no frame. With `preflight_wait_s = 600`, the cell starts after the loop ends. To see a skip, run the loop for longer than 600 s, or set `preflight_wait_s = 0` in a copy of the config. Then make sure that the exit status is 1.
-
-4. Do one short alone cell (60 frames at T = 6 s), then read the in-run verdict in `gpu_load_between_requests`:
-
-```bash
-uv run python -m harness.controller configs/space_multitenancy.toml --cells q-n1-alone
-```
-
-```bash
-uv run python -m harness.report /data/projects/rohan/runs/space-multitenancy-v1/q-n1-alone-<timestamp>
-```
-
-5. Check wait and skip across two cells. Start a short GPU load (the matmul loop from check 3, with `time.time() + 60`). Then run two cells:
-
-```bash
-uv run python -m harness.controller configs/space_multitenancy.toml --cells q-n1-alone q3-n1-alone
-```
-
-Make sure that the first cell waits until the load ends and then runs, or is skipped. Make sure that the second cell runs after the load ends. Look at `preflight.attempts` in each manifest.
-
-Note: use `space_multitenancy.toml` for checks 3 to 5. An alone cell in `stack_a.toml` or `gate1.toml` (no `[tenancy]` section) stops in `Tenants.describe()` after the preflight. This problem is already on the `deadline-harness` branch.
