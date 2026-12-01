@@ -78,6 +78,11 @@ def test_assigned_sms_come_from_the_mps_read_back_not_the_config():
     assert sms_assigned(meta, THOR) == {
         "sms": 6, "of": 20, "source": "MPS partition, read back by lspart"
     }  # fmt: skip
-    # An older partitioned capture has no read-back: unknown, not guessed from the config.
+    # An older partitioned capture has no read-back; the old manifest's size is labelled as such.
+    old = {"sharing": "mps-partitioned", "tenancy": {"sms_per_tenant": 6}}
+    assert sms_assigned(old, THOR) == {
+        "sms": 6, "of": 20, "source": "MPS partition, from config (not read back)"
+    }  # fmt: skip
+    # Neither the read-back nor the old field: unknown, not guessed.
     assert sms_assigned({"sharing": "mps-partitioned", "tenancy": {}}, THOR)["sms"] is None
     assert sms_assigned({"sharing": "timeslice"}, THOR)["sms"] == 20
