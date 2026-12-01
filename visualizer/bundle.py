@@ -82,12 +82,16 @@ def read_gpu(db: sqlite3.Connection) -> dict:
 
 
 def sms_assigned(meta: dict, gpu: dict) -> dict:
-    """The measured tenant's SMs: the MPS-verified partition size, or the whole GPU."""
+    """The measured tenant's SMs: the MPS-verified partition size, or the whole GPU.
+
+    Inside a partition nsys reports the partition's SMs as the GPU's, so the
+    whole-GPU total comes from the harness's `lspart` read-back when it has one.
+    """
     tenancy = meta.get("tenancy") or {}
     if tenancy.get("sms_verified"):
         return {
             "sms": tenancy["sms_verified"][0],
-            "of": gpu["sms"],
+            "of": tenancy.get("gpu_sms") or gpu["sms"],
             "source": "MPS partition, read back by lspart",
         }
     if meta.get("sharing") == "mps-partitioned":  # a capture made before the read-back existed
@@ -99,6 +103,12 @@ def sms_assigned(meta: dict, gpu: dict) -> dict:
 
 
 def read_kernels(db: sqlite3.Connection) -> list[tuple]:
+    tables = {row[0] for row in db.execute("select name from sqlite_master where type = 'table'")}
+    if "CUPTI_ACTIVITY_KIND_KERNEL" not in tables:
+        raise ValueError(
+            "the nsys report has no kernels (no CUPTI_ACTIVITY_KIND_KERNEL table); "
+            "see its DIAGNOSTIC_EVENT table for why"
+        )
     return db.execute(
         """select k.start, k.end, s.value, d.value, k.streamId, k.graphId,
                   k.gridX * k.gridY * k.gridZ, k.blockX * k.blockY * k.blockZ,

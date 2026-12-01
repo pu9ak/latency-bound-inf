@@ -15,6 +15,9 @@ Writes <profiles dir>/<YYYYmmdd-HHMMSS>-<name>/ with profile.nsys-rep,
 profile.sqlite, frames.jsonl, meta.json, server.log and bundle.json.
 GPU metrics (SM activity, DRAM bandwidth over time) need root: pass
 --gpu-metrics and run under sudo.
+
+Under MPS (cells with sharing = "mps" or "mps-partitioned") the CUDA trace is
+the software one; see cuda_trace_args.
 """
 
 import argparse
@@ -45,6 +48,20 @@ def nsys(*args: str) -> str:
     if result.returncode != 0:
         raise RuntimeError(f"nsys {' '.join(args)} failed:\n{result.stdout}{result.stderr}")
     return result.stdout
+
+
+def cuda_trace_args(sharing: str) -> tuple[list[str], str]:
+    """nsys CUDA trace options for this sharing mode, and the trace kind for meta.json.
+
+    On the Thor nsys times kernels with the hardware trace by default, which does
+    not support MPS clients. Under MPS it gives up on it only when the trace stops
+    and records no kernels at all (seen 2026-11-30: no CUPTI_ACTIVITY_KIND_KERNEL
+    table). Asking for the software trace from the start works under MPS. It costs
+    a little more per kernel, so meta.json records which trace a capture used.
+    """
+    kind = "software" if sharing.startswith("mps") else "hardware"
+    cuda = "cuda-sw" if kind == "software" else "cuda"
+    return [f"--trace={cuda},nvtx", "--cuda-graph-trace=node"], kind
 
 
 def wait_until_healthy(url: str, process: subprocess.Popen, timeout_s: float = 180) -> None:
@@ -126,7 +143,7 @@ def capture(args: argparse.Namespace) -> Path:
     with Tenants(config, cell, bundle_dir) as tenants:
         meta["tenancy"] = tenants.describe()
         server = server_config(config, config.llama_server.port, None, tenants.tenant0_env())
-        trace = ["--trace=cuda,nvtx", "--cuda-graph-trace=node"]
+        trace, meta["cuda_trace"] = cuda_trace_args(cell.sharing)
         if args.gpu_metrics:
             trace += ["--gpu-metrics-devices=all"]
         command = ["nsys", "launch", f"--session-new={session}", *trace]

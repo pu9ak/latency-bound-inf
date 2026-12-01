@@ -78,6 +78,9 @@ def test_assigned_sms_come_from_the_mps_read_back_not_the_config():
     assert sms_assigned(meta, THOR) == {
         "sms": 6, "of": 20, "source": "MPS partition, read back by lspart"
     }  # fmt: skip
+    # Inside a partition nsys reports only the partition's SMs; the total comes from lspart.
+    meta["tenancy"]["gpu_sms"] = 12
+    assert sms_assigned(meta, THOR | {"sms": 6})["of"] == 12
     # An older partitioned capture has no read-back; the old manifest's size is labelled as such.
     old = {"sharing": "mps-partitioned", "tenancy": {"sms_per_tenant": 6}}
     assert sms_assigned(old, THOR) == {
@@ -86,3 +89,25 @@ def test_assigned_sms_come_from_the_mps_read_back_not_the_config():
     # Neither the read-back nor the old field: unknown, not guessed.
     assert sms_assigned({"sharing": "mps-partitioned", "tenancy": {}}, THOR)["sms"] is None
     assert sms_assigned({"sharing": "timeslice"}, THOR)["sms"] == 20
+
+
+def test_mps_captures_use_the_software_cuda_trace():
+    from visualizer.capture import cuda_trace_args
+
+    # The hardware trace records no kernels for an MPS client on the Thor.
+    for sharing in ("mps", "mps-partitioned"):
+        args, kind = cuda_trace_args(sharing)
+        assert "--trace=cuda-sw,nvtx" in args and kind == "software"
+    args, kind = cuda_trace_args("timeslice")
+    assert "--trace=cuda,nvtx" in args and kind == "hardware"
+
+
+def test_a_report_without_kernels_fails_with_a_clear_message():
+    import sqlite3
+
+    import pytest
+
+    from visualizer.bundle import read_kernels
+
+    with pytest.raises(ValueError, match="no kernels"):
+        read_kernels(sqlite3.connect(":memory:"))
