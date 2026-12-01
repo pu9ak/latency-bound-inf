@@ -3,11 +3,13 @@
     uv run python -m harness.controller configs/stack_a.toml [--cells alone-T20 ...]
                                         [--engine llama|dummy] [--max-minutes N]
 
-For each cell the controller starts the samplers, starts the engine, sends the
-warm-up frames, runs the emitter through the mailbox for the cell's frames,
-stops everything, and writes manifest.json, records.jsonl, power.csv, gpu_util.csv
-and tegrastats.log into runs/<cell id>-<timestamp>/. The cell directory holds only
-what was measured; the summary printed at the end is computed and not saved.
+For each cell the controller first samples total GPU load and stops if it is
+over the cell's limit (harness/preflight.py). Then it starts the samplers, the
+other tenants and the engine, sends the warm-up frames, runs the emitter through
+the mailbox for the cell's frames, stops everything, and writes manifest.json,
+records.jsonl, power.csv, gpu_util.csv and tegrastats.log into
+runs/<cell id>-<timestamp>/. The cell directory holds only what was measured;
+the summary printed at the end is computed and not saved.
 
 Power modes and co-runners are later extensions. The config loader refuses a
 cell that asks for either, so a run never silently lacks what it was meant to have.
@@ -41,6 +43,7 @@ from harness.engines.base import NO_REPLY, Engine
 from harness.engines.dummy import DummyEngine
 from harness.feeder import MailboxRun, run_mailbox
 from harness.mailbox import Frame
+from harness.preflight import GpuBusy, check_gpu_load, require
 from harness.records import RequestRecord, write_records
 from harness.report import report
 from harness.runner import harness_commit
@@ -178,6 +181,13 @@ def run_cell(
     container_name = f"lbi-{cell.id}-tenant0" if cell.placement == "container" else None
     run = MailboxRun()
     try:
+        # Before the samplers, the tenant and any co-runner: is the GPU idle enough?
+        preflight = check_gpu_load(
+            config.harness.gpu_load_limit_pct, config.harness.preflight_window_s
+        )
+        manifest["preflight"] = preflight.manifest()
+        print(f"{cell.id}: preflight {preflight.verdict}: {preflight.message()}")
+        require(preflight)
         with Tegrastats(cell_dir / "tegrastats.log"), GpuUtilization(cell_dir / "gpu_util.csv"):
             with sampler, tenants:
                 manifest["tenancy"] = tenants.describe()
@@ -208,7 +218,8 @@ def run_cell(
 
 
 def cell_estimate_s(config: Config, cell: CellConfig) -> float:
-    return (config.harness.warmup_frames + cell.frames) * cell.cadence_s + ENGINE_START_ALLOWANCE_S
+    frames_s = (config.harness.warmup_frames + cell.frames) * cell.cadence_s
+    return config.harness.preflight_window_s + ENGINE_START_ALLOWANCE_S + frames_s
 
 
 def main() -> None:
@@ -237,7 +248,10 @@ def main() -> None:
         if stop_at is not None and time.monotonic() + cell_estimate_s(config, cell) > stop_at:
             print(f"skipping {cell.id}: would exceed --max-minutes")
             continue
-        run_cell(config, cell, args.engine, stop_at, model_hash)
+        try:
+            run_cell(config, cell, args.engine, stop_at, model_hash)
+        except GpuBusy as exc:
+            raise SystemExit(f"stopping before {cell.id}'s first frame: {exc}") from exc
 
 
 if __name__ == "__main__":

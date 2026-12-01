@@ -8,6 +8,8 @@ warmup_frames = 20          # sent before the emitter starts; not recorded
 start_delay_s = 1.0
 emitter_max_late_fraction = 0.10   # a tick later than this fraction of T is an emitter fault
 sampler_interval_s = 0.01
+gpu_load_limit_pct = 10.0   # preflight: stop the cell if total GPU load exceeds this
+preflight_window_s = 10.0   # ... in any sample over this window, before anything starts
 
 [model]
 name = "gemma-3-4b-it"

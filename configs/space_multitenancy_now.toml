@@ -17,6 +17,8 @@ warmup_frames = 2
 start_delay_s = 1.0
 emitter_max_late_fraction = 0.10
 sampler_interval_s = 0.01
+gpu_load_limit_pct = 10.0   # preflight: stop the cell if total GPU load exceeds this
+preflight_window_s = 10.0   # ... in any sample over this window, before anything starts
 
 [model]
 name = "gemma-3-4b-it"
