@@ -109,3 +109,122 @@ def test_alone_host_cells_need_no_container_or_tenancy_sections(tmp_path):
             tmp_path,
             plain + '[[cells]]\nid = "a"\ncadence_s = 3\nframes = 5\nplacement = "container"\n',
         )
+
+
+class FakeMpsControl:
+    """Answers `lspart` and `sm_partition add` like the Thor's MPS daemon: 10 chunks of 2 SMs.
+
+    `sms_per_chunk_given` lets a test make MPS hand out a different size than asked for.
+    """
+
+    def __init__(self, sms_per_chunk_given: int = 2):
+        self.chunks_requested: list[int] = []
+        self.used_chunks = 0
+        self.used_sms = 0
+        self.sms_per_chunk_given = sms_per_chunk_given
+
+    def __call__(self, command: str) -> str:
+        if command == "lspart":
+            return LSPART.replace(
+                "10       0        20     0",
+                f"{10 - self.used_chunks}       {self.used_chunks}        "
+                f"{20 - self.used_sms}     {self.used_sms}",
+            )
+        uuid, chunks = command.removeprefix("sm_partition add ").split()
+        self.chunks_requested.append(int(chunks))
+        self.used_chunks += int(chunks)
+        self.used_sms += int(chunks) * self.sms_per_chunk_given
+        return f"Partition {uuid}/p{len(self.chunks_requested)} created\n"
+
+
+def partitioned(monkeypatch, tenants: int, sms, control: FakeMpsControl) -> Mps:
+    monkeypatch.setattr("harness.mps.gpu_uuid", lambda: "GPU-a7")
+    mps = Mps("mps-partitioned", tenants, Path("/x"), sms)
+    mps._control = control
+    mps._partition()
+    return mps
+
+
+def test_a_6_sm_partition_asks_mps_for_3_chunks_and_records_what_lspart_reports(monkeypatch):
+    control = FakeMpsControl()
+    mps = partitioned(monkeypatch, 1, (6,), control)
+    assert control.chunks_requested == [3]
+    assert mps.env(0)["CUDA_MPS_SM_PARTITION"] == "GPU-a7/p1"
+    described = mps.describe()
+    assert described["sms_verified"] == [6] and described["sms_per_tenant"] == 6
+    assert described["sms_requested"] == [6]
+    assert "14" in described["lspart"]  # 20 - 6 SMs free, the raw MPS text is kept
+
+
+def test_partition_sizes_can_differ_per_tenant(monkeypatch):
+    control = FakeMpsControl()
+    mps = partitioned(monkeypatch, 3, (10, 4, 2), control)
+    assert control.chunks_requested == [5, 2, 1]
+    assert mps.describe()["sms_verified"] == [10, 4, 2]
+
+
+def test_without_a_size_the_split_stays_equal(monkeypatch):
+    control = FakeMpsControl()
+    mps = partitioned(monkeypatch, 3, None, control)
+    assert control.chunks_requested == [3, 3, 3]
+    assert mps.describe()["sms_verified"] == [6, 6, 6]
+
+
+def test_a_partition_of_another_size_than_asked_is_an_error(monkeypatch):
+    with pytest.raises(RuntimeError, match=r"lspart reports \[12\]"):
+        partitioned(monkeypatch, 1, (6,), FakeMpsControl(sms_per_chunk_given=4))
+
+
+def cell(extra: str) -> str:
+    return (
+        BASE + '[[cells]]\nid = "a"\ncadence_s = 3\nframes = 5\nplacement = "container"\n' + extra
+    )
+
+
+def test_sms_per_tenant_is_one_size_or_one_per_tenant(tmp_path):
+    one = load(tmp_path, cell('sharing = "mps-partitioned"\nsms_per_tenant = 6\n'))
+    assert one.cell("a").sms_per_tenant == (6,)
+    three = load(
+        tmp_path,
+        cell('tenants = 3\nload = "idle"\nsharing = "mps-partitioned"\nsms_per_tenant = 4\n'),
+    )
+    assert three.cell("a").sms_per_tenant == (4, 4, 4)
+    mixed = load(
+        tmp_path,
+        cell('tenants = 2\nload = "idle"\nsharing = "mps-partitioned"\nsms_per_tenant = [10, 6]\n'),
+    )
+    assert mixed.cell("a").sms_per_tenant == (10, 6)
+    # Absent: None, and Mps splits equally (as before).
+    assert load(tmp_path, cell('sharing = "mps-partitioned"\n')).cell("a").sms_per_tenant is None
+
+
+@pytest.mark.parametrize(
+    ("extra", "error"),
+    [
+        ('sharing = "mps-partitioned"\nsms_per_tenant = 5\n', "multiple of 2"),
+        ('sharing = "mps-partitioned"\nsms_per_tenant = 0\n', "multiple of 2"),
+        ('sharing = "mps-partitioned"\nsms_per_tenant = 22\n', "the GPU has 20"),
+        (
+            'tenants = 3\nload = "idle"\nsharing = "mps-partitioned"\nsms_per_tenant = 8\n',
+            "24 SMs in all",
+        ),
+        (
+            'tenants = 2\nload = "idle"\nsharing = "mps-partitioned"\nsms_per_tenant = [6]\n',
+            "1 sizes for 2 tenants",
+        ),
+        ('sharing = "mps"\nsms_per_tenant = 6\n', "needs sharing = 'mps-partitioned'"),
+        ("sms_per_tenant = 6\n", "needs sharing = 'mps-partitioned'"),
+    ],
+)
+def test_bad_partition_sizes_are_refused(tmp_path, extra, error):
+    with pytest.raises(ValueError, match=error):
+        load(tmp_path, cell(extra))
+
+
+def test_the_s4_config_has_a_one_tenant_6_sm_cell():
+    config = config_module.load(Path(__file__).parents[2] / "configs/space_multitenancy.toml")
+    s4 = config.cell("s4-n1-6sm")
+    assert (s4.tenants, s4.sharing, s4.sms_per_tenant) == (1, "mps-partitioned", (6,))
+    assert all(
+        c.sms_per_tenant is None for c in config.cells if c.id != "s4-n1-6sm"
+    )  # the other cells keep the equal split

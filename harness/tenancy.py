@@ -55,7 +55,7 @@ class Tenants:
         self.cell_dir = cell_dir
         # A plain alone cell (one tenant, no MPS) needs no [tenancy] section; config.load checks.
         mps_dir = config.tenancy.mps_dir if config.tenancy else Path()
-        self.mps = Mps(cell.sharing, cell.tenants, mps_dir)
+        self.mps = Mps(cell.sharing, cell.tenants, mps_dir, cell.sms_per_tenant)
         self._stack = ExitStack()
         self._generators: list[subprocess.Popen] = []
 
