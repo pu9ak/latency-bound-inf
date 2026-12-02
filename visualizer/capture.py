@@ -52,6 +52,10 @@ def nsys(*args: str) -> str:
     return result.stdout
 
 
+class TraceRefused(ValueError):
+    """A CUDA trace that records no kernels for this cell: a usage error."""
+
+
 def cuda_trace_args(sharing: str, kind: str = "auto") -> tuple[list[str], str]:
     """nsys CUDA trace options for this sharing mode, and the trace kind for meta.json.
 
@@ -67,7 +71,9 @@ def cuda_trace_args(sharing: str, kind: str = "auto") -> tuple[list[str], str]:
     """
     mps = sharing.startswith("mps")
     if kind == "hardware" and mps:
-        raise ValueError("the hardware CUDA trace records no kernels under MPS")
+        raise TraceRefused(
+            f"--cuda-trace hardware records no kernels under MPS (sharing = {sharing!r})"
+        )
     if kind == "auto":
         kind = "software" if mps else "hardware"
     cuda = "cuda-sw" if kind == "software" else "cuda"
@@ -123,6 +129,10 @@ def capture(args: argparse.Namespace) -> Path:
         if args.cell
         else CellConfig(id=args.name, cadence_s=args.period, frames=args.frames)
     )
+    # Before anything starts: a trace that cannot record this cell is a usage error.
+    trace, cuda_trace = cuda_trace_args(cell.sharing, args.cuda_trace)
+    if args.gpu_metrics:
+        trace += ["--gpu-metrics-devices=all"]
     bundle_dir = args.out / f"{datetime.now():%Y%m%d-%H%M%S}-{args.name}"
     bundle_dir.mkdir(parents=True)
     tiles, tile_source = load_tiles(config.tiles)
@@ -154,9 +164,7 @@ def capture(args: argparse.Namespace) -> Path:
     with Tenants(config, cell, bundle_dir) as tenants:
         meta["tenancy"] = tenants.describe()
         server = server_config(config, config.llama_server.port, None, tenants.tenant0_env())
-        trace, meta["cuda_trace"] = cuda_trace_args(cell.sharing, args.cuda_trace)
-        if args.gpu_metrics:
-            trace += ["--gpu-metrics-devices=all"]
+        meta["cuda_trace"] = cuda_trace
         command = ["nsys", "launch", f"--session-new={session}", *trace]
         command += server_command(server) + args.server_arg
         with (bundle_dir / "server.log").open("w") as log:
@@ -207,7 +215,10 @@ def main() -> None:
     )
     parser.add_argument("--out", type=Path, default=PROFILES_DIR)
     args = parser.parse_args()
-    bundle_dir = capture(args)
+    try:
+        bundle_dir = capture(args)
+    except TraceRefused as exc:
+        parser.error(str(exc))
     print(f"bundle: {bundle_dir}")
 
 

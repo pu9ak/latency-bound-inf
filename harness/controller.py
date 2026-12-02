@@ -242,6 +242,7 @@ def run_cell(
         raise
     except mps.DoesNotFit as exc:  # this boot's GPU has too few SMs for the cell's partitions
         manifest["skipped"] = "does_not_fit"  # no tenant started, no frame sent
+        manifest["tenancy"] = tenants.describe()  # what the cell asked for: sharing, sizes
         # The GPU as MPS saw it: from the pre-run check, or from this cell's own daemon.
         manifest["does_not_fit"] = does_not_fit or {
             "why": str(exc),

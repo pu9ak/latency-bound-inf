@@ -275,8 +275,11 @@ def _file_text(path: Path) -> str | None:
 def device_snapshot() -> dict[str, str | None]:
     """Raw text of the device-describing commands and files, for a cell's manifest.
 
-    gpu_pg_mask is the mask in force (it sets the SM count); gpu_pg_mask_next_boot
-    is the file the next boot loads, so a difference means a change is pending.
+    gpu_pg_mask is the mask in force (it sets the SM count): one number, raw text.
+    gpu_pg_mask_next_boot is the whole file the next boot loads: a licence header
+    and several masks, so the two texts always differ. A change is pending when
+    the file's `gpu_pg_mask_param=` value differs from gpu_pg_mask (on 2026-12-02:
+    17353 in force, 512 in the file).
     """
     return {
         "nvpmodel_q": _command_output(["nvpmodel", "-q"]),

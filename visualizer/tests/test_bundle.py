@@ -135,3 +135,34 @@ def test_a_report_without_kernels_fails_with_a_clear_message():
 
     with pytest.raises(ValueError, match="no kernels"):
         read_kernels(sqlite3.connect(":memory:"))
+
+
+def test_a_refused_trace_starts_nothing(tmp_path, monkeypatch):
+    # --cuda-trace hardware on an MPS cell: refused before any folder, daemon or tenant.
+    import argparse
+
+    import pytest
+
+    from harness.tests.test_preflight import CELL, CONFIG
+    from visualizer import capture
+
+    config = tmp_path / "c.toml"
+    config.write_text(
+        CONFIG.format(runs=tmp_path / "runs", wait=0)
+        + f'[tenancy]\nmps_dir = "{tmp_path / "mps"}"\n'
+        + CELL.format(id="m")
+        + 'sharing = "mps"\n'
+    )
+
+    def must_not_start(*args, **kwargs):
+        raise AssertionError("started before the trace was checked")
+
+    monkeypatch.setattr(capture, "Tenants", must_not_start)
+    monkeypatch.setattr(capture, "nsys", must_not_start)
+    args = argparse.Namespace(
+        config=config, cell="m", name="x", period=1.0, frames=1, out=tmp_path / "out",
+        cuda_trace="hardware", gpu_metrics=False,
+    )  # fmt: skip
+    with pytest.raises(capture.TraceRefused, match="sharing = 'mps'"):
+        capture.capture(args)
+    assert not (tmp_path / "out").exists()

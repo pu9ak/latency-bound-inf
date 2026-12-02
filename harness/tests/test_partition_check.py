@@ -255,3 +255,22 @@ def test_a_cell_that_turns_out_not_to_fit_at_its_start_is_skipped_too(
     assert first["skipped"] == "does_not_fit" and "aborted" not in first
     assert first["does_not_fit"]["gpu_sms"] == 12 and first["does_not_fit"]["lspart"]
     assert manifest_of(tmp_path, "second")["frames_served"] == 3
+
+
+def test_a_skipped_manifest_says_what_the_cell_asked_for(tmp_path):
+    # The real Tenants, never entered: describe() gives the cell's sharing and sizes.
+    from harness.tests.test_preflight import CELL, CONFIG
+
+    path = tmp_path / "c.toml"
+    path.write_text(
+        CONFIG.format(runs=tmp_path / "runs", wait=0)
+        + f'[tenancy]\nmps_dir = "{tmp_path / "mps"}"\n'
+        + CELL.format(id="big")
+        + 'sharing = "mps-partitioned"\nsms_per_tenant = 20\n'
+    )
+    config = config_module.load(path)
+    with pytest.raises(DoesNotFit):
+        controller.run_cell(config, config.cell("big"), "dummy", None, None, NOT_FIT)
+    tenancy = manifest_of(tmp_path, "big")["tenancy"]
+    assert tenancy["sharing"] == "mps-partitioned" and tenancy["sms_requested"] == [20]
+    assert tenancy["tenants"] == 1 and tenancy["sms_verified"] is None  # nothing was made
