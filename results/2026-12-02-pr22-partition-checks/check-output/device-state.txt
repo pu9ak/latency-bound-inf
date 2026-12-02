@@ -1,0 +1,9 @@
+2026-12-02T15:29:04-05:00
+boot: 2026-11-30 16:39:19
+NV Power Mode: 120W
+gpu_pg_mask: 17353
+next boot: gpu_pg_mask_param=512
+pid, process_name, used_gpu_memory [MiB]
+577650, /home/yanxiang/wam/5OpenWAM/.venv/bin/python, 17899 MiB
+gpu load: 0 %
+code: 8ac211e

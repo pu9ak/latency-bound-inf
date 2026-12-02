@@ -1,0 +1,6 @@
+$ uv run python -m harness.controller results/2026-11-30-preflight-and-partition-checks/check-configs/pr-checks.toml --cells s4-n1-10sm s4-n1-6sm s4-n1-4sm --check
+check: s4-n1-10sm: partitions of [10] SMs on a 12-SM GPU
+check: s4-n1-6sm: partitions of [6] SMs on a 12-SM GPU
+check: s4-n1-4sm: partitions of [4] SMs on a 12-SM GPU
+check: 3 of 3 cell(s) would run
+exit=0

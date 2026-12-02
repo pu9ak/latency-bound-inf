@@ -1,0 +1,23 @@
+$ uv run python -m harness.controller configs/space_multitenancy.toml --check
+check: s4-n1-12sm: partitions of [12] SMs on a 12-SM GPU
+check: s4-n1-10sm: partitions of [10] SMs on a 12-SM GPU
+check: s4-n1-6sm: partitions of [6] SMs on a 12-SM GPU
+check: s4-n1-4sm: partitions of [4] SMs on a 12-SM GPU
+check: smoke-3-partitioned-bursty: will be skipped, does not fit this GPU: sms_per_tenant [6, 6, 6] needs 18 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: n2-idle-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [10, 10] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: n5-idle-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [4, 4, 4, 4, 4] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: n2-steady-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [10, 10] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: n2-bursty-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [10, 10] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: n2-saturating-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [10, 10] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: n5-steady-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [4, 4, 4, 4, 4] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: n5-bursty-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [4, 4, 4, 4, 4] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: n5-saturating-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [4, 4, 4, 4, 4] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: q-n3-steady-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [6, 6, 6] needs 18 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: q-n3-bursty-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [6, 6, 6] needs 18 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: q-n3-saturating-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [6, 6, 6] needs 18 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: q3-n3-steady-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [6, 6, 6] needs 18 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: q3-n3-bursty-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [6, 6, 6] needs 18 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: q3-n3-saturating-partitioned: will be skipped, does not fit this GPU: sms_per_tenant [6, 6, 6] needs 18 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: s4-n1-20sm: will be skipped, does not fit this GPU: sms_per_tenant [20] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: 28 of 44 cell(s) would run
+exit=3

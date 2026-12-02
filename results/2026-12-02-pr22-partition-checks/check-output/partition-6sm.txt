@@ -1,0 +1,27 @@
+mps processes before: ''
+mps processes during: ' 820725 rohan    nvidia-cuda-mps-control -d -S\n'
+mps processes after quit: ''
+{
+ "sharing": "mps-partitioned",
+ "sms_per_tenant": 6,
+ "sms_requested": [
+  6
+ ],
+ "sms_planned": [
+  6
+ ],
+ "sms_verified": [
+  6
+ ],
+ "gpu_sms": 12,
+ "sms_per_chunk": 2,
+ "partitions": [
+  "GPU-a7c66ad2-6dbb-0ab8-c1a2-37ba6dba3600/EwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+ ],
+ "other_mps_at_start": ""
+}
+GPU                  Partition                            free     used     free   used   clients
+                                                          chunks   chunks   SM     SM           
+GPU-a7                                                    3        3        6      6     
+GPU-a7               EwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA          3               6      No    
+

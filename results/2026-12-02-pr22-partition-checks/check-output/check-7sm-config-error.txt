@@ -1,0 +1,5 @@
+$ uv run python -m harness.controller results/2026-11-30-preflight-and-partition-checks/check-configs/pr-checks.toml --cells chk-bad-7sm s4-n1-6sm --check
+check: cell chk-bad-7sm: sms_per_tenant [7] is not a whole number of chunks: this GPU has 12 SMs in chunks of 2
+check: 1 problem(s); no cell was run
+check: s4-n1-6sm: partitions of [6] SMs on a 12-SM GPU
+exit=1

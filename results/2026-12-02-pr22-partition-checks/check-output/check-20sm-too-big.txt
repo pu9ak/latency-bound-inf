@@ -1,0 +1,4 @@
+$ uv run python -m harness.controller results/2026-11-30-preflight-and-partition-checks/check-configs/pr-checks.toml --cells s4-n1-20sm --check
+check: s4-n1-20sm: will be skipped, does not fit this GPU: sms_per_tenant [20] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: 0 of 1 cell(s) would run
+exit=3
