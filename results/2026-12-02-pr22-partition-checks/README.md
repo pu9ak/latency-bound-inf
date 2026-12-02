@@ -36,10 +36,10 @@ latency results: no frame was sent to a model.
 
 ## Reproduce
 
-Copy `thor_check.sh` into the code tree on the Thor, write the commit to `COMMIT`, then:
+In a copy of the code on the Thor, at the repository root, write the commit to `COMMIT`, then:
 
 ```bash
-bash thor_check.sh
+cp results/2026-12-02-pr22-partition-checks/check-output/thor_check.sh . && bash thor_check.sh
 ```
 
 It writes to `/data/projects/rohan/runs/pr22-checks-<commit>/`.
