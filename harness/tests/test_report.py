@@ -142,26 +142,27 @@ def test_summary_of_a_cell_with_nothing_answered_has_only_counts():
 
 
 def write_cell(cell_dir, burst_at=None, tenants=1):
-    """Four 1 s requests every 2 s, load samples every 0.1 s, limit 10 %.
+    """Four 1 s requests every 3 s, load samples every 0.1 s, limit 10 %.
 
-    Our requests run at 90 %, with a tail sample 0.1 s after each ends (guarded).
-    Between requests the GPU idles at 2 %, unless a burst of 60 % is at `burst_at`.
+    Our requests run at 90 %, and nvidia-smi keeps showing that for 0.5 s after
+    each one ends, as on the Thor (guarded). Between requests the GPU idles at
+    2 %, unless a burst of 60 % is at `burst_at`.
     """
     cell_dir.mkdir()
     manifest = {
         "cell_id": "c",
-        "cadence_s": 2.0,
+        "cadence_s": 3.0,
         "co_runner": "none",
         "preflight": {"gpu_load_limit_pct": 10.0, "attempts": [{"attempt": 1, "verdict": "pass"}]},
         "tenancy": {"tenants": tenants},
     }
     (cell_dir / "manifest.json").write_text(json.dumps(manifest))
-    write_records(cell_dir / "records.jsonl", [make_record(i, 2.0 * i, 1.0) for i in range(4)])
+    write_records(cell_dir / "records.jsonl", [make_record(i, 3.0 * i, 1.0) for i in range(4)])
     (cell_dir / "power.csv").write_text("t,gpu_w,board_w,gpu_mhz\n")
     rows = ["t,gpu_util_pct"]
-    for i in range(80):
+    for i in range(120):
         t = round(i * 0.1, 1)
-        busy = t % 2 <= 1.1  # in a request, or its tail
+        busy = t % 3 <= 1.5  # in a request, or its 0.5 s tail
         rows.append(f"{t},{60 if t == burst_at else 90 if busy else 2}")
     (cell_dir / "gpu_util.csv").write_text("\n".join(rows) + "\n")
     return cell_dir
@@ -169,10 +170,10 @@ def write_cell(cell_dir, burst_at=None, tenants=1):
 
 def test_quiet_gaps_between_requests_are_clean(tmp_path):
     load = report(write_cell(tmp_path / "cell"))["gpu_load_between_requests"]
-    # Gaps [1.2, 2), [3.2, 4), [5.2, 6): 8 samples each; the 1.1 s tails are guarded out.
+    # Gaps [2, 3), [5, 6), [8, 9): 10 samples each; the 0.5 s tails are guarded out.
     assert load == {
         "limit_pct": 10.0,
-        "n_gap_samples": 24,
+        "n_gap_samples": 30,
         "n_over_limit": 0,
         "peak_pct": 2.0,
         "verdict": "clean",
@@ -180,12 +181,12 @@ def test_quiet_gaps_between_requests_are_clean(tmp_path):
 
 
 def test_a_burst_in_a_gap_contaminates_the_cell(tmp_path):
-    load = report(write_cell(tmp_path / "cell", burst_at=3.5))["gpu_load_between_requests"]
+    load = report(write_cell(tmp_path / "cell", burst_at=5.5))["gpu_load_between_requests"]
     assert load["verdict"] == "contaminated"
     assert load["n_over_limit"] == 1 and load["peak_pct"] == 60.0
 
 
 def test_a_multi_tenant_cell_is_not_applicable(tmp_path):
-    cell = write_cell(tmp_path / "cell", burst_at=3.5, tenants=3)
+    cell = write_cell(tmp_path / "cell", burst_at=5.5, tenants=3)
     load = report(cell)["gpu_load_between_requests"]
     assert load["verdict"] == "not applicable" and "other tenants" in load["reason"]

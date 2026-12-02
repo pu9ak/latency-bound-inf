@@ -14,9 +14,11 @@ at every deadline D, and the default reported D is the cadence T.
 GPU load during the run is checked here too, against the preflight limit in the
 manifest (harness/preflight.py). gpu_util.csv holds total load, so only the gaps
 between our own requests say anything about other jobs: a gap runs from one
-record's last token to the next record's send. Our engine's tail can spill a
-sample or two past the last token (nvidia-smi averages load over its own
-sampling period), so samples within GAP_GUARD_S of a request's end are skipped.
+record's last token to the next record's send. nvidia-smi holds each load value
+for a while, so our own request still shows after its last token: on the Thor
+(2026-11-30, 16 gaps in results/2026-11-30-preflight-and-partition-checks) the
+first quiet sample came 0.10 to 0.49 s after it. Samples within GAP_GUARD_S of a
+request's end are skipped.
 A cell with other tenants or a co-runner gets `not applicable`: those
 neighbours are ours, and total load cannot tell them from a labmate's job.
 """
@@ -37,7 +39,7 @@ from harness import paper_style as ps
 from harness.device import PowerSample, read_gpu_utilization_csv, read_power_csv
 from harness.records import RequestRecord, read_records
 
-GAP_GUARD_S = 0.2  # skip load samples this soon after one of our requests ends
+GAP_GUARD_S = 1.0  # skip load samples this soon after our request ends: 2x the longest tail seen
 
 
 def load_between_requests(
