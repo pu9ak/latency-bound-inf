@@ -6,6 +6,12 @@ Prints a table with one row per cell and draws figures/miss_vs_deadline.png and
 .pdf (one curve per cell, in the paper style of harness/paper_style.py). Every
 number is computed here from the folder's raw tables (harness.report does the
 arithmetic); the table is printed, not saved.
+
+The table's "GPU load" column is harness.report's check of the GPU load
+between our requests: `clean`, `contaminated` (another job ran during the
+cell) or `n/a`. A contaminated cell stays in the table but is left out of the
+figure, and the leftover cells are printed; --keep-contaminated draws them too.
+Cells skipped before their first frame are listed after the table.
 """
 
 import argparse
@@ -18,7 +24,9 @@ import matplotlib.pyplot as plt
 
 from harness import paper_style as ps
 from harness import results
-from harness.report import miss_rate_at, miss_rate_curve, summarize
+from harness.report import load_between_requests, miss_rate_at, miss_rate_curve, summarize
+
+LOAD_SHORT = {"clean": "clean", "contaminated": "contaminated", "not applicable": "n/a"}
 
 COLUMNS = [
     ("cell", lambda s: s.get("cell_id") or s["run"]),
@@ -32,6 +40,7 @@ COLUMNS = [
     ("prefill mean ms", lambda s: s.get("prefill_ms", {}).get("mean")),
     ("J/frame GPU", lambda s: s.get("energy_per_request_j", {}).get("gpu")),
     ("GPU MHz mean", lambda s: s.get("gpu_mhz", {}).get("mean")),
+    ("GPU load", lambda s: LOAD_SHORT[s["gpu_load_between_requests"]["verdict"]]),
 ]
 
 
@@ -48,6 +57,9 @@ def cell_summary(loaded: results.Results, cell: dict) -> dict:
     summary |= summarize(records, loaded.power(cell["cell"]))
     if cell["cadence_s"] is not None and records:
         summary["miss_rate_at_cadence"] = round(miss_rate_at(records, cell["cadence_s"]), 4)
+    summary["gpu_load_between_requests"] = load_between_requests(
+        loaded.manifest(cell["cell"]), records, loaded.gpu_util(cell["cell"])
+    )
     return summary
 
 
@@ -55,20 +67,23 @@ def is_alone(cell: dict) -> bool:
     return (cell.get("tenants") or 1) == 1 and (cell.get("load") or "none") == "none"
 
 
-def plot_miss_rate_curves(loaded: results.Results, path: Path) -> None:
+def plot_miss_rate_curves(
+    loaded: results.Results, path: Path, leave_out: frozenset[str] = frozenset()
+) -> None:
     """Share of frames that miss each deadline D, one line per cell, in the paper style.
 
     Blue and orange keep their one meaning: if the folder has exactly one cell
     running alone and the others have neighbours, alone is blue and the rest are
     orange. Otherwise (e.g. a sweep over T) every cell is black, told apart by its
     dash pattern. Each cell's frame period T is marked with a dotted line.
+    Cells named in `leave_out` are not drawn.
     """
     ps.apply()
     curves = []
     longest = 0.0
     for cell in loaded.cells:
         records = loaded.records(cell["cell"])
-        if not records:
+        if not records or cell["cell"] in leave_out:
             continue
         latencies = [r.latency_s for r in records if r.latency_s is not None]
         longest = max(longest, max(latencies, default=0.0), cell["cadence_s"] or 0.0)
@@ -126,13 +141,32 @@ def plot_miss_rate_curves(loaded: results.Results, path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folder", type=Path, help="a results folder written by harness.collect")
+    parser.add_argument(
+        "--keep-contaminated",
+        action="store_true",
+        help="draw cells whose GPU load between requests was over the limit",
+    )
     args = parser.parse_args()
 
     loaded = results.load(args.folder)
-    print(summary_table([cell_summary(loaded, c) for c in loaded.cells]))
+    summaries = [cell_summary(loaded, c) for c in loaded.cells]
+    print(summary_table(summaries))
+    for cell, reason in loaded.skipped().items():
+        print(f"skipped before its first frame: {cell} ({reason})")
+    contaminated = frozenset(
+        s["run"] for s in summaries if s["gpu_load_between_requests"]["verdict"] == "contaminated"
+    )
+    for cell in sorted(contaminated):
+        load = next(s for s in summaries if s["run"] == cell)["gpu_load_between_requests"]
+        drawn = "drawn anyway" if args.keep_contaminated else "left out of the figure"
+        print(
+            f"contaminated: {cell}: {load['n_over_limit']} of {load['n_gap_samples']} samples "
+            f"between requests over {load['limit_pct']:g}% (peak {load['peak_pct']:g}%), {drawn}"
+        )
     figures = args.folder / results.FIGURES
     figures.mkdir(exist_ok=True)
-    plot_miss_rate_curves(loaded, figures / "miss_vs_deadline.png")
+    leave_out = frozenset() if args.keep_contaminated else contaminated
+    plot_miss_rate_curves(loaded, figures / "miss_vs_deadline.png", leave_out)
     print(f"figure: {figures / 'miss_vs_deadline.png'}")
 
 

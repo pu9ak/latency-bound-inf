@@ -11,11 +11,19 @@ on the Thor before leaving a matrix overnight:
 
     uv run python -m harness.controller configs/space_multitenancy.toml --cells s4-n1-6sm --check
 
-For each cell the controller starts the samplers, starts the engine, sends the
-warm-up frames, runs the emitter through the mailbox for the cell's frames,
-stops everything, and writes manifest.json, records.jsonl, power.csv, gpu_util.csv
-and tegrastats.log into runs/<cell id>-<timestamp>/. The cell directory holds only
-what was measured; the summary printed at the end is computed and not saved.
+For each cell the controller first samples total GPU load (harness/preflight.py).
+While it is over the cell's limit the controller waits, up to preflight_wait_s;
+if the GPU stays busy the cell is skipped before its first frame and the next
+cell runs. Otherwise it starts the samplers, the other tenants and the engine,
+sends the warm-up frames, runs the emitter through the mailbox for the cell's
+frames, stops everything, and writes manifest.json, records.jsonl, power.csv,
+gpu_util.csv, tegrastats.log and preflight.csv into runs/<cell id>-<timestamp>/.
+The cell directory holds only what was measured; the summary printed at the end
+is computed and not saved.
+
+Exit status: 0 if every selected cell ran; 3 if the run finished but skipped
+cells (GPU busy, or no time left before --max-minutes), so a wrapper can rerun
+just those; 1 if the run stopped on an error; 2 for a usage error (argparse).
 
 Power modes and co-runners are later extensions. The config loader refuses a
 cell that asks for either, so a run never silently lacks what it was meant to have.
@@ -51,6 +59,7 @@ from harness.engines.base import NO_REPLY, Engine
 from harness.engines.dummy import DummyEngine
 from harness.feeder import MailboxRun, run_mailbox
 from harness.mailbox import Frame
+from harness.preflight import GpuBusy, PreflightFailed, require, wait_for_quiet_gpu
 from harness.records import RequestRecord, write_records
 from harness.report import report
 from harness.runner import harness_commit
@@ -58,6 +67,7 @@ from harness.tenancy import Tenants, server_config
 from harness.tiles import Tile, load_tiles
 
 ENGINE_START_ALLOWANCE_S = 120  # model load, counted against --max-minutes
+EXIT_SKIPPED = 3  # the run finished, but some selected cells did not run
 
 
 def make_engine(
@@ -188,6 +198,19 @@ def run_cell(
     container_name = f"lbi-{cell.id}-tenant0" if cell.placement == "container" else None
     run = MailboxRun()
     try:
+        # Before the samplers, the tenant and any co-runner: is the GPU idle enough?
+        preflight = wait_for_quiet_gpu(
+            config.harness.gpu_load_limit_pct,
+            config.harness.preflight_window_s,
+            config.harness.preflight_wait_s,
+            allow_unmeasured=engine_kind == "dummy",
+            run_s=cell_run_s(config, cell),
+            stop_at=stop_at,
+            on_attempt=lambda p: print(f"{cell.id}: preflight {p.verdict}: {p.message()}"),
+        )
+        manifest["preflight"] = preflight.manifest()
+        preflight.write_csv(cell_dir / "preflight.csv")
+        require(preflight)
         with Tegrastats(cell_dir / "tegrastats.log"), GpuUtilization(cell_dir / "gpu_util.csv"):
             with sampler, tenants:
                 manifest["tenancy"] = tenants.describe()
@@ -197,6 +220,9 @@ def run_cell(
                 with engine:
                     manifest["engine"] = {"name": engine.name, "version": engine.version}
                     asyncio.run(measure(engine, config, cell, tiles, run, stop_at))
+    except GpuBusy:
+        manifest["skipped"] = "gpu_busy"  # no tenant started, no frame sent
+        raise
     except BaseException as exc:
         manifest["aborted"] = repr(exc)
         raise
@@ -217,8 +243,20 @@ def run_cell(
     return cell_dir
 
 
+def cell_run_s(config: Config, cell: CellConfig) -> float:
+    """How long a cell takes once its preflight has passed."""
+    return ENGINE_START_ALLOWANCE_S + (config.harness.warmup_frames + cell.frames) * cell.cadence_s
+
+
 def cell_estimate_s(config: Config, cell: CellConfig) -> float:
-    return (config.harness.warmup_frames + cell.frames) * cell.cadence_s + ENGINE_START_ALLOWANCE_S
+    """How long a cell takes if the GPU is quiet at the first preflight attempt.
+
+    preflight_wait_s is left out on purpose: counting the whole wait would skip
+    cells that fit when the GPU is quiet, which is the usual case. The wait
+    itself never starts a retry that would leave the cell too little time
+    before --max-minutes (harness.preflight.wait_for_quiet_gpu).
+    """
+    return config.harness.preflight_window_s + cell_run_s(config, cell)
 
 
 def check_cells(config: Config, cells: list[CellConfig], engine: str, check_only: bool) -> None:
@@ -264,11 +302,23 @@ def main() -> None:
     if args.engine == "llama" and config.llama_server is not None:
         model_hash = file_sha256(config.llama_server.model)
 
+    skipped = []  # (cell id, why): a skipped cell does not stop the run
     for cell in cells:
         if stop_at is not None and time.monotonic() + cell_estimate_s(config, cell) > stop_at:
             print(f"skipping {cell.id}: would exceed --max-minutes")
+            skipped.append((cell.id, "would exceed --max-minutes"))
             continue
-        run_cell(config, cell, args.engine, stop_at, model_hash)
+        try:
+            run_cell(config, cell, args.engine, stop_at, model_hash)
+        except GpuBusy as exc:  # anything else stops the run
+            print(f"skipping {cell.id} before its first frame: {exc}")
+            skipped.append((cell.id, f"GPU busy: {exc}"))
+        except PreflightFailed as exc:  # a setup problem, not a crash: no traceback
+            raise SystemExit(f"stopped before the first frame of {cell.id}: {exc}") from None
+    if skipped:
+        lines = [f"  {cell_id}: {why}" for cell_id, why in skipped]
+        print("\n".join([f"{len(skipped)} cell(s) skipped:", *lines]), file=sys.stderr)
+        raise SystemExit(EXIT_SKIPPED)
 
 
 if __name__ == "__main__":

@@ -28,6 +28,16 @@ GPU_PG_MASK = Path("/sys/module/nv_gpu_static_pg/parameters/gpu_pg_mask_param")
 GPU_PG_MASK_NEXT_BOOT = Path("/opt/nvidia/l4t-gpusetup/gpu_pg_mask")
 
 
+def gpu_util_command(interval_ms: int) -> list[str]:
+    """nvidia-smi streaming total GPU load in percent, one line per interval."""
+    return [
+        "nvidia-smi",
+        "--query-gpu=utilization.gpu",
+        "--format=csv,noheader,nounits",
+        f"-lms={interval_ms}",
+    ]
+
+
 @dataclass
 class PowerSample:
     t: float  # monotonic seconds
@@ -183,12 +193,7 @@ class GpuUtilization:
     def __enter__(self) -> "GpuUtilization":
         if shutil.which("nvidia-smi"):
             self._process = subprocess.Popen(
-                [
-                    "nvidia-smi",
-                    "--query-gpu=utilization.gpu",
-                    "--format=csv,noheader,nounits",
-                    f"-lms={self.interval_ms}",
-                ],
+                gpu_util_command(self.interval_ms),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
                 text=True,

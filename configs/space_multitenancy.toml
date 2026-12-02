@@ -26,6 +26,19 @@ warmup_frames = 5
 start_delay_s = 1.0
 emitter_max_late_fraction = 0.10
 sampler_interval_s = 0.01
+# Preflight (harness/preflight.py): before anything starts, sample total GPU load
+# for preflight_window_s; any sample above gpu_load_limit_pct means the GPU is busy.
+# The window must be longer than the period of the longest known periodic labmate
+# job: run_formal_robotwin.py bursts ~1 s every ~14 s, which a 10 s window catches
+# only ~79% of the time. Both the window and the 10% limit still need calibrating
+# on the Thor (idle nvidia-smi samples on a quiet GPU).
+gpu_load_limit_pct = 10.0
+preflight_window_s = 20.0
+# While the GPU is busy, check again (a fresh window, a short pause between) for up
+# to preflight_wait_s, then skip the cell and go on to the next one, so one labmate
+# job does not stop an overnight run. 10 minutes rides out a short job; the wait
+# counts against --max-minutes. 0 (the default) checks once and skips at once.
+preflight_wait_s = 600.0
 
 [model]
 name = "gemma-3-4b-it"

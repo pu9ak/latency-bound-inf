@@ -2,11 +2,17 @@
 
     uv run python -m harness.collect RAW_CELL_DIR... -o results/<YYYY-MM-DD>-<question>
 
-Reads each cell's manifest.json, records.jsonl, background-*.jsonl, power.csv
-and gpu_util.csv and writes the tables described in harness/results.py. Nothing
+Reads each cell's manifest.json, records.jsonl, background-*.jsonl, power.csv,
+gpu_util.csv and preflight.csv and writes the tables described in harness/results.py. Nothing
 is computed: no latency, no miss flag, no percentile. Values are copied as
 recorded (floats round-trip exactly), and an unknown field is an error rather
 than being dropped.
+
+A cell the controller skipped before its first frame (`"skipped"` in its
+manifest, e.g. the GPU stayed busy) measured nothing: it gets no row in
+cells.csv or requests.csv, so it is never counted as a cell with no frames. Its
+manifest and preflight samples are still copied: they are the record of why it
+did not run.
 
 Rewrites the folder's tables and manifests/ from the cells given, so pass every
 cell of the experiment each time. README.md and figures/ are left alone.
@@ -114,14 +120,26 @@ def sample_rows(cell: str, path: Path, columns: list[str]) -> list[dict]:
         return [{"cell": cell, **row} for row in reader]
 
 
-def collect(cell_dirs: list[Path], out: Path) -> None:
+def skipped_cells(cell_dirs: list[Path]) -> dict[Path, str]:
+    """Cell directories whose manifest says the cell was skipped, and why."""
+    skipped = {}
+    for cell_dir in cell_dirs:
+        reason = json.loads((cell_dir / "manifest.json").read_text()).get("skipped")
+        if reason:
+            skipped[cell_dir] = reason
+    return skipped
+
+
+def collect(cell_dirs: list[Path], out: Path) -> dict[Path, str]:
+    """Write the results folder; return the cells that were skipped, and why."""
     names = [d.name for d in cell_dirs]
     if len(set(names)) != len(names):
         raise ValueError("two cell directories have the same name")
     not_cells = [str(d) for d in cell_dirs if not (d / "manifest.json").exists()]
     if not_cells:  # checked before anything in `out` is touched
         raise FileNotFoundError(f"not cell directories (no manifest.json): {not_cells}")
-    cells, requests, co_tenants, power, gpu_util = [], [], [], [], []
+    skipped = skipped_cells(cell_dirs)
+    cells, requests, co_tenants, power, gpu_util, preflight = [], [], [], [], [], []
     manifests = out / results.MANIFESTS
     if manifests.exists():
         shutil.rmtree(manifests)
@@ -131,6 +149,10 @@ def collect(cell_dirs: list[Path], out: Path) -> None:
         cell = cell_dir.name
         manifest = json.loads((cell_dir / "manifest.json").read_text())
         shutil.copyfile(cell_dir / "manifest.json", manifests / f"{cell}.json")
+        # Cells from before preflight.csv keep their samples in the manifest copied above.
+        preflight += sample_rows(cell, cell_dir / "preflight.csv", results.PREFLIGHT_COLUMNS)
+        if cell_dir in skipped:
+            continue
 
         measured, seen, static = measured_rows(cell, cell_dir)
         cells.append(cell_row(cell_dir, manifest, static))
@@ -144,7 +166,9 @@ def collect(cell_dirs: list[Path], out: Path) -> None:
     results.write_csv(out / results.CO_TENANTS, results.CO_TENANT_COLUMNS, co_tenants)
     results.write_csv(out / results.POWER, results.POWER_COLUMNS, power)
     results.write_csv(out / results.GPU_UTIL, results.GPU_UTIL_COLUMNS, gpu_util)
+    results.write_csv(out / results.PREFLIGHT, results.PREFLIGHT_COLUMNS, preflight)
     (out / results.FIGURES).mkdir(exist_ok=True)
+    return skipped
 
 
 def main() -> None:
@@ -152,8 +176,10 @@ def main() -> None:
     parser.add_argument("cell_dirs", nargs="+", type=Path)
     parser.add_argument("-o", "--out", type=Path, required=True, help="results folder")
     args = parser.parse_args()
-    collect(args.cell_dirs, args.out)
-    print(f"wrote {len(args.cell_dirs)} cells to {args.out}")
+    skipped = collect(args.cell_dirs, args.out)
+    for cell_dir, reason in skipped.items():
+        print(f"{cell_dir.name}: skipped ({reason}), nothing measured; manifest kept")
+    print(f"wrote {len(args.cell_dirs) - len(skipped)} cells to {args.out}")
 
 
 if __name__ == "__main__":
