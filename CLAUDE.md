@@ -64,7 +64,7 @@ Readability matters for `harness/` (reviewed and reused). `setup/` scripts only 
 - Every cell writes `manifest.json`, `records.jsonl`, `power.csv`, `gpu_util.csv`, `tegrastats.log` and `preflight.csv` into its own directory; a rerun gets a new directory, nothing is overwritten.
   A cell skipped before its first frame (GPU busy) has no `gpu_util.csv` or `tegrastats.log`, and its `manifest.json` says `"skipped"`.
 - File format follows the data: time series as CSV, one record per request as JSON lines, per-cell settings and facts in `manifest.json`.
-- The controller exits 0 if every selected cell ran, 3 if it finished but skipped cells, 1 on an error.
+- The controller exits 0 if every selected cell ran, 3 if it finished but skipped cells (GPU busy, out of time, or an MPS partition too big for this boot), 1 on an error. `--check` exits with the status a run would.
 - Store raw measurements, never statistics. Cell directories and `results/` folders hold timestamps and samples; p50, p99, miss rates, energy are computed offline from them (`harness/report.py`), so any new statistic can be computed later. No `summary.json`, no derived fields in `records.jsonl`, no hand-typed numbers in tables.
 - Every record carries engine, model, quant, power mode, co-tenant GPU processes at send time, and an `outcome` (`ok`, `overwritten`, `error`).
 - The feeder never waits for the model. Frames fire on a monotonic clock into a depth-1 mailbox; a replaced frame is a miss.

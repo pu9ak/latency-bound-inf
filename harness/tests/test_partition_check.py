@@ -44,12 +44,15 @@ def fake_mps(monkeypatch):
 
 @pytest.fixture
 def run_controller(monkeypatch, tmp_path):
-    """Runs controller.main() on a config; returns the ids of the cells it ran."""
+    """Runs controller.main() on a config; returns the ids of the cells it ran.
+
+    They are also left in `run.ran`, for a run that ends in SystemExit.
+    """
 
     def run(cells: dict[str, str], *flags: str) -> list[str]:
         path = tmp_path / "c.toml"
         path.write_text(config_text(tmp_path, cells))
-        ran = []
+        ran = run.ran = []
         monkeypatch.setattr(controller, "run_cell", lambda c, cell, *a: ran.append(cell.id))
         monkeypatch.setattr(sys, "argv", ["controller", str(path), *flags])
         controller.main()
@@ -71,26 +74,54 @@ def test_when_every_size_fits_the_cells_run(fake_mps, run_controller, capsys):
     assert fake_mps["commands"] == ["lspart", "quit"]  # no partition was created
 
 
-def test_one_bad_cell_stops_everything_and_is_named(fake_mps, run_controller, capsys):
+def test_a_config_error_stops_everything_and_is_named(fake_mps, run_controller, capsys):
     cells = {"good": PARTITIONED.format(6), "bad": PARTITIONED.format(7), "big": ""}
     cells["big"] = PARTITIONED.format(22)
-    with pytest.raises(SystemExit, match="2 problem"):
+    with pytest.raises(SystemExit, match="1 problem"):
         run_controller(cells)
-    err = capsys.readouterr().err
-    assert "cell bad: sms_per_tenant [7] is not a whole number of chunks" in err
-    assert "cell big: sms_per_tenant [22] needs 22 SMs, 20 are free" in err
-    assert "cell good" not in err
+    captured = capsys.readouterr()
+    assert "cell bad: sms_per_tenant [7] is not a whole number of chunks" in captured.err
+    assert "cell good" not in captured.err
+    # Too big for this GPU is not a config error, but it is still reported.
+    assert "big: will be skipped, does not fit this GPU: sms_per_tenant [22] needs 22 SMs" in (
+        captured.out
+    )
     assert fake_mps["commands"][-1] == "quit"
 
 
-def test_check_flag_runs_no_cell_and_exits_0_or_1(fake_mps, run_controller, capsys):
+def test_a_cell_too_big_for_this_gpu_is_skipped_and_the_rest_run(fake_mps, run_controller, capsys):
+    # 22 SMs fits no 20-SM GPU, but it may fit another boot: skip it, like a busy GPU.
+    cells = {"s4-6": PARTITIONED.format(6), "s4-22": PARTITIONED.format(22), "plain": ""}
+    with pytest.raises(SystemExit) as exit_info:
+        run_controller(cells)
+    assert exit_info.value.code == controller.EXIT_SKIPPED
+    assert run_controller.ran == ["s4-6", "plain"]
+    err = capsys.readouterr().err
+    assert "1 cell(s) skipped:" in err
+    assert "s4-22: does not fit this GPU: sms_per_tenant [22] needs 22 SMs, 20 are free" in err
+
+
+def test_an_equal_split_with_too_many_tenants_is_skipped(fake_mps, monkeypatch, tmp_path):
+    # 3 tenants on a GPU of 2 chunks: no chunk each, on this boot.
+    monkeypatch.setattr(Mps, "_control", lambda self, text: FakeMpsControl(chunks=2)(text))
+    cells = [CellConfig("q-n3", 3.0, 5, tenants=3, load="idle", sharing="mps-partitioned")]
+    result = check_partition_sizes(cells, tmp_path)
+    assert result.problems == [] and result.plans == {}
+    assert result.does_not_fit == {"q-n3": "3 tenants do not fit in 2 chunks"}
+
+
+def test_check_flag_exits_with_the_status_a_run_would(fake_mps, run_controller, capsys):
     with pytest.raises(SystemExit) as ok:
         run_controller({"a": PARTITIONED.format(6)}, "--check")
-    assert ok.value.code == 0 and "1 cell(s) OK" in capsys.readouterr().out
+    assert ok.value.code == 0 and "1 of 1 cell(s) would run" in capsys.readouterr().out
+    with pytest.raises(SystemExit) as too_big:
+        run_controller({"a": PARTITIONED.format(6), "c": PARTITIONED.format(22)}, "--check")
+    assert too_big.value.code == controller.EXIT_SKIPPED
+    assert "1 of 2 cell(s) would run" in capsys.readouterr().out
     a_good_and_a_bad_cell = {"a": PARTITIONED.format(6), "b": PARTITIONED.format(7)}
     with pytest.raises(SystemExit) as bad:
         run_controller(a_good_and_a_bad_cell, "--check")
-    assert bad.value.code not in (0, None)  # a message: Python exits with status 1
+    assert bad.value.code not in (0, None, controller.EXIT_SKIPPED)  # a message: status 1
     # --cells applies: leaving out the bad cell passes.
     with pytest.raises(SystemExit) as selected:
         run_controller(a_good_and_a_bad_cell, "--cells", "a", "--check")

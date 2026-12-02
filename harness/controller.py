@@ -5,9 +5,12 @@
 
 Before any cell starts, the controller checks every selected cell's MPS
 partition sizes against the GPU (harness.mps.check_partition_sizes), so a bad
-size cannot fail hours into an overnight run. `--check` runs only that check
-(and the config load) and exits 0 if every cell would start, 1 if not. Run it
-on the Thor before leaving a matrix overnight:
+size cannot fail hours into an overnight run. A size that is not a whole number
+of SM chunks is a config error: nothing runs. A size this GPU cannot hold at
+this boot (e.g. 20 SMs on a 12-SM boot) skips that cell, like a busy GPU does.
+`--check` runs only that check (and the config load) and exits with the status
+a run would: 0 if every cell would start, 3 if some would be skipped, 1 on a
+config error. Run it on the Thor before leaving a matrix overnight:
 
     uv run python -m harness.controller configs/space_multitenancy.toml --cells s4-n1-6sm --check
 
@@ -22,7 +25,8 @@ The cell directory holds only what was measured; the summary printed at the end
 is computed and not saved.
 
 Exit status: 0 if every selected cell ran; 3 if the run finished but skipped
-cells (GPU busy, or no time left before --max-minutes), so a wrapper can rerun
+cells (GPU busy, no time left before --max-minutes, or an MPS partition this
+GPU cannot hold), so a wrapper can rerun
 just those; 1 if the run stopped on an error; 2 for a usage error (argparse).
 
 Power modes and co-runners are later extensions. The config loader refuses a
@@ -259,23 +263,30 @@ def cell_estimate_s(config: Config, cell: CellConfig) -> float:
     return config.harness.preflight_window_s + cell_run_s(config, cell)
 
 
-def check_cells(config: Config, cells: list[CellConfig], engine: str, check_only: bool) -> None:
-    """Exit before anything runs if a selected cell would fail its device checks."""
+def check_cells(
+    config: Config, cells: list[CellConfig], engine: str, check_only: bool
+) -> dict[str, str]:
+    """The cells this GPU cannot hold, and why. Exits before anything runs on a config error."""
     mps_dir = config.tenancy.mps_dir if config.tenancy else None
     result = mps.check_partition_sizes(cells, mps_dir, use_device=engine != "dummy")
     if result.skipped:
         print(f"check: skipped: {result.skipped}")
     for cell_id, sizes in result.plans.items():
         print(f"check: {cell_id}: partitions of {list(sizes)} SMs on a {result.gpu_sms}-SM GPU")
+    for cell_id, why in result.does_not_fit.items():
+        print(f"check: {cell_id}: will be skipped, does not fit this GPU: {why}")
     for problem in result.problems:
         print(f"check: {problem}", file=sys.stderr)
     if result.problems:
         raise SystemExit(f"check: {len(result.problems)} problem(s); no cell was run")
     if check_only:
-        print(
-            f"check: {len(cells)} cell(s) OK{' (device checks skipped)' if result.skipped else ''}"
-        )
-        raise SystemExit(0)
+        will_run = len(cells) - len(result.does_not_fit)
+        unchecked = " (device checks skipped)" if result.skipped else ""
+        print(f"check: {will_run} of {len(cells)} cell(s) would run{unchecked}")
+        raise SystemExit(EXIT_SKIPPED if result.does_not_fit else 0)
+    return {
+        cell_id: f"does not fit this GPU: {why}" for cell_id, why in result.does_not_fit.items()
+    }
 
 
 def main() -> None:
@@ -295,15 +306,17 @@ def main() -> None:
     cells = [config.cell(i) for i in args.cells] if args.cells else config.cells
     if not cells:
         parser.error(f"{args.config} defines no cells")
-    check_cells(config, cells, args.engine, args.check)
+    does_not_fit = check_cells(config, cells, args.engine, args.check)
 
     stop_at = time.monotonic() + args.max_minutes * 60 if args.max_minutes else None
     model_hash = None
     if args.engine == "llama" and config.llama_server is not None:
         model_hash = file_sha256(config.llama_server.model)
 
-    skipped = []  # (cell id, why): a skipped cell does not stop the run
+    skipped = list(does_not_fit.items())  # (cell id, why): a skipped cell does not stop the run
     for cell in cells:
+        if cell.id in does_not_fit:
+            continue
         if stop_at is not None and time.monotonic() + cell_estimate_s(config, cell) > stop_at:
             print(f"skipping {cell.id}: would exceed --max-minutes")
             skipped.append((cell.id, "would exceed --max-minutes"))

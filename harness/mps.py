@@ -200,25 +200,31 @@ class LspartGpu(NamedTuple):
         return self.sms // chunks
 
 
+class DoesNotFit(ValueError):
+    """Valid sizes, but this GPU, as booted, has too few SMs for them: skip the cell."""
+
+
 def plan_partitions(
     sizes: tuple[int, ...] | None, n_tenants: int, gpu: LspartGpu
 ) -> tuple[int, ...]:
     """Partition sizes for this GPU: the equal split if `sizes` is None, else `sizes` checked.
 
-    Raises ValueError if a size is not a whole number of chunks or the sizes do not fit.
+    Raises ValueError if a size is not a whole number of chunks (a config error),
+    and DoesNotFit if the sizes need more SMs than this GPU has free (the SM
+    count can change between boots, so the same config may fit on another boot).
     """
     chunk = gpu.sms_per_chunk
     if sizes is None:
         chunks = gpu.free_chunks // n_tenants
         if chunks == 0:
-            raise ValueError(f"{n_tenants} tenants do not fit in {gpu.free_chunks} chunks")
+            raise DoesNotFit(f"{n_tenants} tenants do not fit in {gpu.free_chunks} chunks")
         return (chunks * chunk,) * n_tenants
     this_gpu = f"this GPU has {gpu.sms} SMs in chunks of {chunk}"
     odd = [sms for sms in sizes if sms % chunk]
     if odd:
         raise ValueError(f"sms_per_tenant {odd} is not a whole number of chunks: {this_gpu}")
     if sum(sizes) > gpu.free_sms:
-        raise ValueError(
+        raise DoesNotFit(
             f"sms_per_tenant {list(sizes)} needs {sum(sizes)} SMs, "
             f"{gpu.free_sms} are free: {this_gpu}"
         )
@@ -226,8 +232,9 @@ def plan_partitions(
 
 
 class PartitionCheck(NamedTuple):
-    problems: list[str]  # one line per problem, naming the cell; empty if every cell fits
+    problems: list[str]  # config or setup errors, one line each, naming the cell: stop the run
     skipped: str | None  # why the device-dependent checks did not run, if they did not
+    does_not_fit: dict[str, str] = {}  # cell id -> why this GPU cannot hold it: skip the cell
     plans: dict[str, tuple[int, ...]] = {}  # cell id -> partition sizes on this GPU
     gpu_sms: int | None = None  # the GPU's SMs, from lspart
 
@@ -242,9 +249,10 @@ def check_partition_sizes(
     stops the daemon, also on error. It creates no partitions. Like a cell's own
     daemon it has its own pipe directory, so `lspart` talks only to it: a
     labmate's MPS daemon (default pipe directory) is neither seen nor touched, and
-    its partitions, if any, are not counted against ours. Returns problems, and
-    the sizes each good cell will get (an equal split depends on the GPU's SM
-    count, which can differ between boots); never raises for a bad size.
+    its partitions, if any, are not counted against ours. Returns problems
+    (config errors), the cells this GPU cannot hold, and the sizes each other
+    cell will get (an equal split depends on the GPU's SM count, which can
+    differ between boots); never raises for a bad size.
     """
     partitioned = [c for c in cells if c.sharing == "mps-partitioned"]
     if not partitioned:
@@ -267,13 +275,15 @@ def check_partition_sizes(
     finally:
         probe.__exit__()
         shutil.rmtree(directory, ignore_errors=True)
-    problems, plans = [], {}
+    problems, does_not_fit, plans = [], {}, {}
     for cell in partitioned:
         try:
             plans[cell.id] = plan_partitions(cell.sms_per_tenant, cell.tenants, gpu)
+        except DoesNotFit as exc:
+            does_not_fit[cell.id] = str(exc)
         except ValueError as exc:
             problems.append(f"cell {cell.id}: {exc}")
-    return PartitionCheck(problems, None, plans, gpu.sms)
+    return PartitionCheck(problems, None, does_not_fit, plans, gpu.sms)
 
 
 def read_lspart(lspart: str) -> LspartGpu:
