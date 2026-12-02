@@ -10,11 +10,23 @@ cell directory: it holds only what was measured.
 
 The deadline is applied here, not during the run: one log gives the miss rate
 at every deadline D, and the default reported D is the cadence T.
+
+GPU load during the run is checked here too, against the preflight limit in the
+manifest (harness/preflight.py). gpu_util.csv holds total load, so only the gaps
+between our own requests say anything about other jobs: a gap runs from one
+record's last token to the next record's send. nvidia-smi holds each load value
+for a while, so our own request still shows after its last token: on the Thor
+(2026-11-30, 16 gaps in results/2026-11-30-preflight-and-partition-checks) the
+first quiet sample came 0.10 to 0.49 s after it. Samples within GAP_GUARD_S of a
+request's end are skipped.
+A cell with other tenants or a co-runner gets `not applicable`: those
+neighbours are ours, and total load cannot tell them from a labmate's job.
 """
 
 import argparse
 import json
 import math
+from itertools import pairwise
 from pathlib import Path
 
 import matplotlib
@@ -26,6 +38,45 @@ import numpy as np
 from harness import paper_style as ps
 from harness.device import PowerSample, read_gpu_utilization_csv, read_power_csv
 from harness.records import RequestRecord, read_records
+
+GAP_GUARD_S = 1.0  # skip load samples this soon after our request ends: 2x the longest tail seen
+
+
+def load_between_requests(
+    manifest: dict, records: list[RequestRecord], gpu_util: list[tuple[float, float]]
+) -> dict:
+    """GPU load samples in the gaps between our requests, against the preflight limit.
+
+    Verdict `clean` (no gap sample over the limit), `contaminated` (at least one),
+    or `not applicable` (other tenants, a co-runner, no limit, or no gap samples).
+    """
+    limit = manifest.get("preflight", {}).get("gpu_load_limit_pct")
+    tenants = manifest.get("tenancy", {}).get("tenants", 1)
+    reason = None
+    if tenants > 1 or manifest.get("co_runner", "none") != "none":
+        reason = "other tenants share the GPU; total load cannot separate them"
+    elif limit is None:
+        reason = "no preflight limit in the manifest"
+
+    sent = sorted((r for r in records if r.t_send is not None), key=lambda r: r.t_send)
+    gaps = [
+        (before.t_last_token + GAP_GUARD_S, after.t_send)
+        for before, after in pairwise(sent)
+        if before.t_last_token is not None
+    ]
+    in_gaps = [load for t, load in gpu_util if any(start <= t < end for start, end in gaps)]
+    if reason is None and not in_gaps:
+        reason = "no GPU load samples fell between requests"
+
+    result = {
+        "limit_pct": limit,
+        "n_gap_samples": len(in_gaps),
+        "n_over_limit": sum(load > limit for load in in_gaps) if limit is not None else None,
+        "peak_pct": max(in_gaps, default=None),
+    }
+    if reason is not None:
+        return result | {"verdict": "not applicable", "reason": reason}
+    return result | {"verdict": "contaminated" if result["n_over_limit"] else "clean"}
 
 
 def wilson_interval(successes: int, trials: int, z: float = 1.96) -> tuple[float, float]:
@@ -366,16 +417,20 @@ def report(run_dir: Path, figures_dir: Path | None = None) -> dict:
     manifest, records, power = load_cell(run_dir)
     period_s = manifest.get("period_s")
 
-    summary = {"run": run_dir.name, "cell_id": manifest.get("cell_id")} | summarize(records, power)
+    summary = {"run": run_dir.name, "cell_id": manifest.get("cell_id")}
+    if manifest.get("skipped"):
+        summary["skipped"] = manifest["skipped"]  # nothing was measured
+    summary |= summarize(records, power)
     if period_s is not None and records:
         summary["miss_rate_at_cadence"] = round(miss_rate_at(records, period_s), 4)
+    gpu_util = read_gpu_utilization_csv(run_dir / "gpu_util.csv")
+    summary["gpu_load_between_requests"] = load_between_requests(manifest, records, gpu_util)
 
     if figures_dir is not None and answered_records(records):
         figures_dir.mkdir(parents=True, exist_ok=True)
         ps.apply()
         plot_latency_cdf(records, period_s, figures_dir / "latency_cdf.png")
         plot_miss_rate_vs_deadline(records, period_s, figures_dir / "miss_vs_deadline.png")
-        gpu_util = read_gpu_utilization_csv(run_dir / "gpu_util.csv")
         plot_timeline(records, power, gpu_util, period_s, figures_dir / "timeline.png")
     return summary
 

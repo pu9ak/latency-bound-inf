@@ -1,0 +1,859 @@
+{
+  "cell_id": "s4-n1-10sm",
+  "config_path": "configs/pr-checks.toml",
+  "config_sha256": "9346b156974b361aebfb8751d47c5e035c144b4b262481e0c5440a2cf250fa89",
+  "harness_commit": "",
+  "engine_kind": "llama",
+  "model": "gemma-3-4b-it",
+  "quant": "QAT Q4_0",
+  "model_file_sha256": "76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2",
+  "prompt": "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.",
+  "max_tokens": 1,
+  "labels": [
+    "keep",
+    "drop"
+  ],
+  "tiles": "sentinel2:/data/projects/rohan/tiles",
+  "n_tiles": 83,
+  "cadence_s": 6.0,
+  "co_runner": "none",
+  "power_mode_requested": "current",
+  "power_mode_before": "120W",
+  "power_mode_during": "120W",
+  "warmup_frames": 5,
+  "frames_requested": 5,
+  "wall_start": "2026-11-30T20:19:57-05:00",
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Mon Nov 30 20:19:57 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    Off |   00000000:01:00.0 Off |                  N/A |\n| N/A   36C  N/A               1W /  N/A  | Not Supported          |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2615      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2693      G   /usr/bin/gnome-shell                      5MiB |\n+-----------------------------------------------------------------------------------------+\n"
+  },
+  "sensors": {
+    "gpu_power": true,
+    "board_power": true,
+    "gpu_clock": true
+  },
+  "preflight": {
+    "gpu_load_limit_pct": 10.0,
+    "window_s": 20.0,
+    "wait_s": 600.0,
+    "stopped_waiting": null,
+    "attempts": [
+      {
+        "verdict": "pass",
+        "samples": [
+          {
+            "t": 13237.746683,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13237.847003,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13237.947129,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13238.047443,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13238.147523,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13238.247653,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13238.347946,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13238.44807,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13238.548195,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13238.648481,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13238.748584,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13238.848705,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13238.948987,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13239.049114,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13239.149236,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13239.249562,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13239.349653,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13239.449777,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13239.550062,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13239.650187,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13239.750314,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13239.850594,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13239.950723,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13240.050848,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13240.151135,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13240.251262,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13240.351395,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13240.451681,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13240.551808,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13240.651933,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13240.752094,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13240.852184,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13240.95216,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13241.05245,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13241.152582,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13241.252716,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13241.353019,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13241.453147,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13241.55328,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13241.653568,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13241.753703,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13241.853828,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13241.954122,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13242.054239,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13242.154378,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13242.254676,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13242.354804,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13242.454935,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13242.555233,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13242.655348,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13242.985835,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13243.085858,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13243.186042,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13243.286183,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13243.386304,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13243.486434,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13243.586566,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13243.686697,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13243.786832,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13243.886967,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13243.987099,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13244.087225,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13244.187371,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13244.287379,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13244.387444,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13244.487509,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13244.587583,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13244.687647,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13244.787711,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13244.887776,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13244.987842,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13245.087904,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13245.187974,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13245.288093,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13245.388105,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13245.488169,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13245.588232,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13245.6883,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13245.788363,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13245.888431,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13245.988491,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13246.088561,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13246.188619,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13246.288778,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13246.388914,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13246.489044,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13246.589331,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13246.689465,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13246.789607,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13246.889741,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13246.98976,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13247.089946,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13247.190079,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13247.290214,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13247.390349,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13247.490649,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13247.59078,
+            "gpu_util_pct": "1"
+          },
+          {
+            "t": 13247.690915,
+            "gpu_util_pct": "1"
+          },
+          {
+            "t": 13247.791202,
+            "gpu_util_pct": "1"
+          },
+          {
+            "t": 13247.891337,
+            "gpu_util_pct": "1"
+          },
+          {
+            "t": 13247.991465,
+            "gpu_util_pct": "1"
+          },
+          {
+            "t": 13248.286299,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13248.38632,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13248.486509,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13248.586628,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13248.686764,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13248.786899,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13248.88719,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13248.987321,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13249.087456,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13249.187747,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13249.287879,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13249.388025,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13249.488303,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13249.588763,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13249.688554,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13249.788842,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13249.888971,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13249.989108,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13250.089388,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13250.189519,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13250.289652,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13250.389944,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13250.490075,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13250.590095,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13250.690434,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13250.790566,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13250.89062,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13250.990653,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13251.090723,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13251.190788,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13251.290852,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13251.390919,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13251.490983,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13251.591048,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13251.691113,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13251.791179,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13251.891244,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13251.991309,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13252.091374,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13252.191438,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13252.291504,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13252.39157,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13252.491634,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13252.591706,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13252.69177,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13252.791836,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13252.891898,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13252.992277,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13253.092391,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13253.192521,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13253.292649,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13253.592539,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13253.692557,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13253.792745,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13253.89304,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13253.993172,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13254.0933,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13254.193595,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13254.293724,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13254.393859,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13254.494153,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13254.594266,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13254.6944,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13254.794534,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13254.894667,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13254.994803,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13255.094935,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13255.195066,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13255.2952,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13255.395333,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13255.495464,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13255.595599,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13255.695739,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13255.796038,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13255.896147,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13255.996278,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13256.096566,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13256.196695,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13256.296827,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13256.397123,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13256.497251,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13256.597375,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13256.697512,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13256.797646,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13256.897784,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13256.998073,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13257.098205,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13257.198337,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13257.298625,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13257.398755,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13257.498889,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13257.599183,
+            "gpu_util_pct": "0"
+          },
+          {
+            "t": 13257.699316,
+            "gpu_util_pct": "0"
+          }
+        ]
+      }
+    ]
+  },
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": 3.0,
+    "burst_size": 5,
+    "placement": "container",
+    "image": "lbi-llama-server:v1",
+    "sharing": "mps-partitioned",
+    "sms_per_tenant": 10,
+    "sms_requested": [
+      10
+    ],
+    "sms_verified": [
+      10
+    ],
+    "gpu_sms": 12,
+    "sms_per_chunk": 2,
+    "partitions": [
+      "GPU-a7c66ad2-6dbb-0ab8-c1a2-37ba6dba3600/MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    ],
+    "lspart": "GPU                  Partition                            free     used     free   used   clients\n                                                          chunks   chunks   SM     SM           \nGPU-a7                                                    1        5        2      10    \nGPU-a7               MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA          5               10     No    \n"
+  },
+  "engine": {
+    "name": "llama.cpp",
+    "version": "bee23322f1baa3d2dd16b8339bed6aff4a8eb663"
+  },
+  "wall_end": "2026-11-30T20:21:06-05:00",
+  "frames_emitted": 5,
+  "frames_served": 5,
+  "frames_overwritten": 0,
+  "frames_error": 0,
+  "emitter_faults": [],
+  "power_mode_after": "120W"
+}

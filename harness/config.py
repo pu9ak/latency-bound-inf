@@ -31,6 +31,12 @@ class HarnessConfig:
     start_delay_s: float = 1.0
     emitter_max_late_fraction: float = 0.1
     sampler_interval_s: float = 0.01
+    # Preflight (harness/preflight.py): total GPU load is sampled for this long
+    # before anything starts; a sample above the limit means the GPU is busy.
+    # While busy, the check repeats for up to preflight_wait_s, then the cell is skipped.
+    gpu_load_limit_pct: float = 10.0
+    preflight_window_s: float = 10.0
+    preflight_wait_s: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -167,6 +173,15 @@ def load(path: Path) -> Config:
         if (cell.tenants > 1 or cell.sharing != "timeslice") and tenancy is None:
             raise ValueError(f"cell {cell.id} needs a [tenancy] section in {path}")
 
+    limit = float(harness.get("gpu_load_limit_pct", 10.0))
+    window = float(harness.get("preflight_window_s", 10.0))
+    wait = float(harness.get("preflight_wait_s", 0.0))
+    if not 0 <= limit <= 100 or window <= 0 or wait < 0:
+        raise ValueError(
+            f"{path}: need 0 <= gpu_load_limit_pct <= 100, preflight_window_s > 0 "
+            "and preflight_wait_s >= 0"
+        )
+
     return Config(
         path=path,
         sha256=hashlib.sha256(data).hexdigest(),
@@ -176,6 +191,9 @@ def load(path: Path) -> Config:
             start_delay_s=float(harness.get("start_delay_s", 1.0)),
             emitter_max_late_fraction=float(harness.get("emitter_max_late_fraction", 0.1)),
             sampler_interval_s=float(harness.get("sampler_interval_s", 0.01)),
+            gpu_load_limit_pct=limit,
+            preflight_window_s=window,
+            preflight_wait_s=wait,
         ),
         model=ModelConfig(
             name=model["name"],

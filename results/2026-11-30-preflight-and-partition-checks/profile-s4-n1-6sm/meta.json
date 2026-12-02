@@ -1,0 +1,45 @@
+{
+  "name": "mps-sw-trace-check-p15",
+  "notes": "check of --trace=cuda-sw under MPS, period 15 s so frames split; 12-SM GPU, clocks unpinned, labmate load; not a result",
+  "created": "2026-11-30T21:41:47-05:00",
+  "harness_commit": "",
+  "config": "configs/pr-checks.toml",
+  "cell": "s4-n1-6sm",
+  "tenants": 1,
+  "load": "none",
+  "sharing": "mps-partitioned",
+  "server_args": [],
+  "frames": 5,
+  "warmup_frames": 3,
+  "period_s": 15.0,
+  "tile": "00000",
+  "tiles": "sentinel2:/data/projects/rohan/tiles",
+  "measured_tenant": "host process under nsys",
+  "nsys_version": "NVIDIA Nsight Systems version 2026.3.1.157-263138048394v0",
+  "gpu_metrics": false,
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": 3.0,
+    "burst_size": 5,
+    "placement": "container",
+    "image": "lbi-llama-server:v1",
+    "sharing": "mps-partitioned",
+    "sms_per_tenant": 6,
+    "sms_requested": [
+      6
+    ],
+    "sms_verified": [
+      6
+    ],
+    "gpu_sms": 12,
+    "sms_per_chunk": 2,
+    "partitions": [
+      "GPU-a7c66ad2-6dbb-0ab8-c1a2-37ba6dba3600/EwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    ],
+    "lspart": "GPU                  Partition                            free     used     free   used   clients\n                                                          chunks   chunks   SM     SM           \nGPU-a7                                                    3        3        6      6     \nGPU-a7               EwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA          3               6      No    \n"
+  },
+  "cuda_trace": "software",
+  "gpu_clock_mhz_before": 1386.0,
+  "gpu_clock_mhz_after": 846.0
+}

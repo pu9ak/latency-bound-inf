@@ -10,6 +10,7 @@ can be computed later from the same data.
 | [2026-11-04-gate1-dummy](2026-11-04-gate1-dummy/) | Does the harness keep time and count misses as the dummy model predicts? | Yes on the Thor (all four checks pass); macOS descheduling breaks (a) | done; raw cells lost, only checker output kept |
 | [2026-11-04-gate2-real-model](2026-11-04-gate2-real-model/) | Does Gemma 3 4B answer keep/drop in one token, correctly, at steady latency? | One token and 96% agreement yes; latency spread failed because a labmate shared the GPU | done |
 | [2026-11-19-space-multitenancy-initial](2026-11-19-space-multitenancy-initial/) | Do other VLM tenants on the GPU make tenant 0 miss its deadline? | Yes: two busy neighbours make every frame ~2.9x slower; equal MPS partitions isolate but are always slow | first look, 12 frames per cell |
+| [2026-11-30-preflight-and-partition-checks](2026-11-30-preflight-and-partition-checks/) | Do the GPU-load preflight (#11) and MPS partition sizes (#13) work on the Thor? | Yes: busy GPU waited or skipped; MPS reported 10, 6 and 4 SMs as asked | checks, not results; 5 frames per cell |
 
 ## What a folder holds
 
@@ -20,7 +21,8 @@ requests.csv     one row per request; `tenant` 0 is the measured one, 1, 2, ... 
 co_tenants.csv   other GPU processes seen when each measured request was sent
 power.csv        GPU and board watts and GPU clock, one row per sample (100 Hz)
 gpu_util.csv     GPU load, one row per sample (10 Hz)
-manifests/       each cell's manifest.json, verbatim
+preflight.csv    GPU load sampled before each cell started, one row per sample
+manifests/       each cell's manifest.json, verbatim (skipped cells too)
 figures/         drawn from the tables by a harness command; never edited by hand
 ```
 

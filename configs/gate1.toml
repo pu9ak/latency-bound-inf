@@ -9,6 +9,8 @@ warmup_frames = 5
 start_delay_s = 0.5
 emitter_max_late_fraction = 0.10
 sampler_interval_s = 0.01
+gpu_load_limit_pct = 10.0
+preflight_window_s = 1.0    # not measured on a machine without nvidia-smi (dummy engine)
 
 [model]
 name = "dummy"

@@ -121,3 +121,31 @@ def test_collect_checks_every_input_before_writing(tmp_path):
     with pytest.raises(FileNotFoundError, match="run.log"):
         collect([cell_dir, stray], out)
     assert not out.exists()
+
+
+def test_a_skipped_cell_is_kept_as_evidence_not_counted_as_empty(tmp_path):
+    measured = tmp_path / "n2-bursty-20261119-120000"
+    make_cell(measured)
+    (measured / "preflight.csv").write_text("attempt,t,gpu_util_pct\n1,99.0,2\n")
+    skipped = tmp_path / "alone-20261119-130000"
+    skipped.mkdir()
+    manifest = {"cell_id": "alone", "cadence_s": 6.0, "skipped": "gpu_busy", "frames_emitted": 0}
+    (skipped / "manifest.json").write_text(json.dumps(manifest))
+    (skipped / "records.jsonl").write_text("")
+    (skipped / "power.csv").write_text("t,gpu_w,board_w,gpu_mhz\n")
+    (skipped / "preflight.csv").write_text("attempt,t,gpu_util_pct\n1,5.0,97\n2,25.0,[N/A]\n")
+    out = tmp_path / "out"
+
+    assert collect([measured, skipped], out) == {skipped: "gpu_busy"}
+    loaded = results.load(out)
+    # No row in cells.csv: a skipped cell is not a cell with no frames.
+    assert [c["cell"] for c in loaded.cells] == [measured.name]
+    assert skipped.name not in loaded.requests
+    # Its manifest and preflight samples are the record of why it did not run.
+    assert loaded.skipped() == {skipped.name: "gpu_busy"}
+    assert loaded.manifest(skipped.name)["skipped"] == "gpu_busy"
+    assert loaded.preflight_rows[skipped.name] == [
+        {"cell": skipped.name, "attempt": "1", "t": "5.0", "gpu_util_pct": "97"},
+        {"cell": skipped.name, "attempt": "2", "t": "25.0", "gpu_util_pct": "[N/A]"},
+    ]
+    assert len(loaded.preflight_rows[measured.name]) == 1
