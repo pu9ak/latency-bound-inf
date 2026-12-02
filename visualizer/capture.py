@@ -4,6 +4,7 @@
         [--cell CELL_ID]             neighbours and GPU sharing from that cell of CONFIG
         [--server-arg=--flash-attn=off ...]
         [--notes "why this capture"]
+        [--cuda-trace auto|hardware|software]
 
 The measured server runs on the host under `nsys launch`, so model loading and
 warm-up frames are not traced; tracing starts just before the first measured
@@ -15,6 +16,9 @@ Writes <profiles dir>/<YYYYmmdd-HHMMSS>-<name>/ with profile.nsys-rep,
 profile.sqlite, frames.jsonl, meta.json, server.log and bundle.json.
 GPU metrics (SM activity, DRAM bandwidth over time) need root: pass
 --gpu-metrics and run under sudo.
+
+Under MPS (cells with sharing = "mps" or "mps-partitioned") the CUDA trace is
+the software one; see cuda_trace_args.
 """
 
 import argparse
@@ -30,6 +34,7 @@ import httpx
 
 from harness import config as config_module
 from harness.config import CellConfig
+from harness.device import device_snapshot
 from harness.engines.llama_server import encode_request, send, server_command
 from harness.runner import harness_commit
 from harness.tenancy import Tenants, server_config
@@ -45,6 +50,34 @@ def nsys(*args: str) -> str:
     if result.returncode != 0:
         raise RuntimeError(f"nsys {' '.join(args)} failed:\n{result.stdout}{result.stderr}")
     return result.stdout
+
+
+class TraceRefused(ValueError):
+    """A CUDA trace that records no kernels for this cell: a usage error."""
+
+
+def cuda_trace_args(sharing: str, kind: str = "auto") -> tuple[list[str], str]:
+    """nsys CUDA trace options for this sharing mode, and the trace kind for meta.json.
+
+    kind "auto" picks the software trace under MPS and the hardware trace
+    otherwise; "software" forces it everywhere, so a timeslice capture can be
+    compared with an MPS one; "hardware" under MPS records no kernels and is refused.
+
+    On the Thor nsys times kernels with the hardware trace by default, which does
+    not support MPS clients. Under MPS it gives up on it only when the trace stops
+    and records no kernels at all (seen 2026-11-30: no CUPTI_ACTIVITY_KIND_KERNEL
+    table). Asking for the software trace from the start works under MPS. It costs
+    a little more per kernel, so meta.json records which trace a capture used.
+    """
+    mps = sharing.startswith("mps")
+    if kind == "hardware" and mps:
+        raise TraceRefused(
+            f"--cuda-trace hardware records no kernels under MPS (sharing = {sharing!r})"
+        )
+    if kind == "auto":
+        kind = "software" if mps else "hardware"
+    cuda = "cuda-sw" if kind == "software" else "cuda"
+    return [f"--trace={cuda},nvtx", "--cuda-graph-trace=node"], kind
 
 
 def wait_until_healthy(url: str, process: subprocess.Popen, timeout_s: float = 180) -> None:
@@ -96,6 +129,10 @@ def capture(args: argparse.Namespace) -> Path:
         if args.cell
         else CellConfig(id=args.name, cadence_s=args.period, frames=args.frames)
     )
+    # Before anything starts: a trace that cannot record this cell is a usage error.
+    trace, cuda_trace = cuda_trace_args(cell.sharing, args.cuda_trace)
+    if args.gpu_metrics:
+        trace += ["--gpu-metrics-devices=all"]
     bundle_dir = args.out / f"{datetime.now():%Y%m%d-%H%M%S}-{args.name}"
     bundle_dir.mkdir(parents=True)
     tiles, tile_source = load_tiles(config.tiles)
@@ -121,14 +158,13 @@ def capture(args: argparse.Namespace) -> Path:
         "measured_tenant": "host process under nsys",
         "nsys_version": nsys("--version").strip(),
         "gpu_metrics": args.gpu_metrics,
+        "device": device_snapshot(),
     }
 
     with Tenants(config, cell, bundle_dir) as tenants:
         meta["tenancy"] = tenants.describe()
         server = server_config(config, config.llama_server.port, None, tenants.tenant0_env())
-        trace = ["--trace=cuda,nvtx", "--cuda-graph-trace=node"]
-        if args.gpu_metrics:
-            trace += ["--gpu-metrics-devices=all"]
+        meta["cuda_trace"] = cuda_trace
         command = ["nsys", "launch", f"--session-new={session}", *trace]
         command += server_command(server) + args.server_arg
         with (bundle_dir / "server.log").open("w") as log:
@@ -171,9 +207,18 @@ def main() -> None:
     parser.add_argument("--server-arg", action="append", default=[], help="extra llama-server arg")
     parser.add_argument("--notes", default="")
     parser.add_argument("--gpu-metrics", action="store_true", help="needs root")
+    parser.add_argument(
+        "--cuda-trace",
+        choices=["auto", "hardware", "software"],
+        default="auto",
+        help="nsys CUDA trace; auto = software under MPS, hardware otherwise",
+    )
     parser.add_argument("--out", type=Path, default=PROFILES_DIR)
     args = parser.parse_args()
-    bundle_dir = capture(args)
+    try:
+        bundle_dir = capture(args)
+    except TraceRefused as exc:
+        parser.error(str(exc))
     print(f"bundle: {bundle_dir}")
 
 

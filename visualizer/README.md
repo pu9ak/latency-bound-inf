@@ -57,6 +57,9 @@ Bundles live in `/data/projects/rohan/profiles/<YYYYmmdd-HHMMSS>-<name>/` (heavy
 ## What to trust
 
 - **Measured** (nsys/CUPTI): kernel start/end, grid, block, registers, shared memory, stream, memcpys.
+  Under MPS the capture uses nsys's software CUDA trace (`--trace=cuda-sw`), because the hardware
+  trace records no kernels for an MPS client. Software timestamps cost more for each kernel, so
+  compare kernel times only between captures with the same `meta.json` → `cuda_trace`.
 - **Modeled**: blocks per SM and waves come from an occupancy model (warps, registers, shared
   memory, block limit), not a counter. The viewer says so.
 - **Labelled by rule**: the stream that runs the patch embedding (`im2col`) is the vision encoder;

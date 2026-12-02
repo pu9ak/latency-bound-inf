@@ -41,6 +41,7 @@ def summarize(bundle_dir: Path) -> dict:
         "id": bundle_dir.name,
         "meta": bundle["meta"],
         "gpu": bundle["gpu"]["name"],
+        "sms_assigned": bundle.get("sms_assigned"),
         "frames": len(bundle["frames"]),
         "client_latency_ms": median("client_latency_ms"),
         "gpu_span_ms": median("gpu_span_ms"),

@@ -1,0 +1,1 @@
+cell,cell_id,raw_dir,wall_start,wall_end,harness_commit,config_path,config_sha256,engine_kind,engine,model,quant,model_file_sha256,power_mode,cadence_s,frames_requested,warmup_frames,tenants,load,sharing,sms_per_tenant,placement,background_period_s,burst_size,aborted

@@ -1,3 +1,4 @@
+import subprocess
 from itertools import islice
 from pathlib import Path
 
@@ -6,7 +7,7 @@ import pytest
 from harness import config as config_module
 from harness.background import send_times
 from harness.engines.llama_server import Container, LlamaServerConfig, docker_command
-from harness.mps import Mps, free_chunks_and_sms
+from harness.mps import LspartGpu, Mps, read_lspart
 from harness.tenancy import Tenants
 
 LSPART = """\
@@ -53,8 +54,8 @@ def test_steady_and_bursty_send_at_the_same_mean_rate():
     assert list(islice(send_times("steady", 0.0, 3.0, 5, seed=1), 5)) == steady[:5]
 
 
-def test_lspart_gives_free_chunks_and_sms():
-    assert free_chunks_and_sms(LSPART) == (10, 20)
+def test_lspart_gives_chunks_and_sms():
+    assert read_lspart(LSPART) == LspartGpu(free_chunks=10, used_chunks=0, free_sms=20, used_sms=0)
 
 
 def test_timeslice_needs_no_mps_environment():
@@ -112,6 +113,189 @@ def test_alone_host_cells_need_no_container_or_tenancy_sections(tmp_path):
         )
 
 
+class FakeMpsControl:
+    """Answers `lspart` and `sm_partition add` like an MPS daemon in static partitioning mode.
+
+    The default is the Thor: 10 chunks of 2 SMs. `sms_per_chunk_given` lets a
+    test make MPS hand out a different size than asked for.
+    """
+
+    def __init__(self, chunks: int = 10, sms_per_chunk: int = 2, sms_per_chunk_given=None):
+        self.chunks = chunks
+        self.sms_per_chunk = sms_per_chunk
+        self.sms_per_chunk_given = sms_per_chunk_given or sms_per_chunk
+        self.chunks_requested: list[int] = []
+        self.used_chunks = 0
+        self.used_sms = 0
+
+    def __call__(self, command: str, check: bool = True) -> str:
+        if command == "lspart":
+            free_sms = self.chunks * self.sms_per_chunk - self.used_sms
+            gpu = f"GPU-a7  {self.chunks - self.used_chunks}  {self.used_chunks}  "
+            return "\n".join([*LSPART.splitlines()[:2], gpu + f"{free_sms}  {self.used_sms}", ""])
+        if not command.startswith("sm_partition add "):
+            return ""  # quit, get_server_list: nothing the tests read
+        uuid, chunks = command.removeprefix("sm_partition add ").split()
+        self.chunks_requested.append(int(chunks))
+        self.used_chunks += int(chunks)
+        self.used_sms += int(chunks) * self.sms_per_chunk_given
+        return f"Partition {uuid}/p{len(self.chunks_requested)} created\n"
+
+
+def partitioned(monkeypatch, tenants: int, sms, control: FakeMpsControl) -> Mps:
+    monkeypatch.setattr("harness.mps.gpu_uuid", lambda: "GPU-a7")
+    mps = Mps("mps-partitioned", tenants, Path("/x"), sms)
+    mps._control = control
+    mps._partition()
+    return mps
+
+
+def test_a_6_sm_partition_asks_mps_for_3_chunks_and_records_what_lspart_reports(monkeypatch):
+    control = FakeMpsControl()
+    mps = partitioned(monkeypatch, 1, (6,), control)
+    assert control.chunks_requested == [3]
+    assert mps.env(0)["CUDA_MPS_SM_PARTITION"] == "GPU-a7/p1"
+    described = mps.describe()
+    assert described["sms_verified"] == [6] and described["sms_per_tenant"] == 6
+    assert described["sms_requested"] == [6]
+    assert "14" in described["lspart"]  # 20 - 6 SMs free, the raw MPS text is kept
+    assert (described["gpu_sms"], described["sms_per_chunk"]) == (20, 2)  # from lspart
+
+
+def test_partition_sizes_can_differ_per_tenant(monkeypatch):
+    control = FakeMpsControl()
+    mps = partitioned(monkeypatch, 3, (10, 4, 2), control)
+    assert control.chunks_requested == [5, 2, 1]
+    assert mps.describe()["sms_verified"] == [10, 4, 2]
+
+
+def test_without_a_size_the_split_stays_equal(monkeypatch):
+    control = FakeMpsControl()
+    mps = partitioned(monkeypatch, 3, None, control)
+    assert control.chunks_requested == [3, 3, 3]
+    described = mps.describe()
+    assert described["sms_verified"] == [6, 6, 6]
+    # The config asked for no size: the split is recorded as planned, not as requested.
+    assert described["sms_requested"] is None and described["sms_planned"] == [6, 6, 6]
+
+
+def test_a_partition_of_another_size_than_asked_is_an_error(monkeypatch):
+    with pytest.raises(RuntimeError, match=r"lspart reports \[12\]"):
+        partitioned(monkeypatch, 1, (6,), FakeMpsControl(sms_per_chunk_given=4))
+
+
+def test_the_gpu_size_and_chunk_come_from_lspart_not_from_constants(monkeypatch):
+    # A GPU that is not the Thor: 8 chunks of 4 SMs.
+    control = FakeMpsControl(chunks=8, sms_per_chunk=4)
+    mps = partitioned(monkeypatch, 2, (12, 20), control)
+    assert control.chunks_requested == [3, 5]
+    described = mps.describe()
+    assert (described["gpu_sms"], described["sms_per_chunk"]) == (32, 4)
+    assert described["sms_verified"] == [12, 20]
+    assert partitioned(monkeypatch, 3, None, FakeMpsControl(8, 4)).sms_verified == [8, 8, 8]
+
+
+@pytest.mark.parametrize(
+    ("tenants", "sms", "error"),
+    [
+        (1, (5,), r"\[5\] is not a whole number of chunks: this GPU has 20 SMs in chunks of 2"),
+        (1, (22,), "needs 22 SMs, 20 are free"),
+        (3, (8, 8, 8), "needs 24 SMs, 20 are free"),
+    ],
+)
+def test_sizes_that_do_not_fit_this_gpu_fail_before_any_partition_is_made(
+    monkeypatch, tenants, sms, error
+):
+    control = FakeMpsControl()
+    with pytest.raises(ValueError, match=error):
+        partitioned(monkeypatch, tenants, sms, control)
+    assert control.chunks_requested == []
+
+
+def cell(extra: str) -> str:
+    return (
+        BASE + '[[cells]]\nid = "a"\ncadence_s = 3\nframes = 5\nplacement = "container"\n' + extra
+    )
+
+
+def test_sms_per_tenant_is_one_size_or_one_per_tenant(tmp_path):
+    one = load(tmp_path, cell('sharing = "mps-partitioned"\nsms_per_tenant = 6\n'))
+    assert one.cell("a").sms_per_tenant == (6,)
+    three = load(
+        tmp_path,
+        cell('tenants = 3\nload = "idle"\nsharing = "mps-partitioned"\nsms_per_tenant = 4\n'),
+    )
+    assert three.cell("a").sms_per_tenant == (4, 4, 4)
+    mixed = load(
+        tmp_path,
+        cell('tenants = 2\nload = "idle"\nsharing = "mps-partitioned"\nsms_per_tenant = [10, 6]\n'),
+    )
+    assert mixed.cell("a").sms_per_tenant == (10, 6)
+    # Absent: None, and Mps splits equally (as before).
+    assert load(tmp_path, cell('sharing = "mps-partitioned"\n')).cell("a").sms_per_tenant is None
+
+
+@pytest.mark.parametrize(
+    ("extra", "error"),
+    [
+        ('sharing = "mps-partitioned"\nsms_per_tenant = 0\n', "not a positive whole number"),
+        ('sharing = "mps-partitioned"\nsms_per_tenant = 2.5\n', "not a positive whole number"),
+        ('sharing = "mps-partitioned"\nsms_per_tenant = true\n', "not a positive whole number"),
+        (
+            'tenants = 2\nload = "idle"\nsharing = "mps-partitioned"\nsms_per_tenant = [6]\n',
+            "1 sizes for 2 tenants",
+        ),
+        ('sharing = "mps"\nsms_per_tenant = 6\n', "needs sharing = 'mps-partitioned'"),
+        ("sms_per_tenant = 6\n", "needs sharing = 'mps-partitioned'"),
+    ],
+)
+def test_bad_partition_sizes_are_refused_at_load(tmp_path, extra, error):
+    with pytest.raises(ValueError, match=error):
+        load(tmp_path, cell(extra))
+
+
+S4_SWEEP = {"s4-n1-20sm": 20, "s4-n1-12sm": 12, "s4-n1-10sm": 10, "s4-n1-6sm": 6, "s4-n1-4sm": 4}
+
+
+def test_the_s4_sweep_differs_only_in_the_partition_size():
+    config = config_module.load(Path(__file__).parents[2] / "configs/space_multitenancy.toml")
+    sweep = [config.cell(cell_id) for cell_id in S4_SWEEP]
+    for s4, sms in zip(sweep, S4_SWEEP.values(), strict=True):
+        # The 20-SM baseline is an MPS partition too, so MPS is not the difference.
+        assert (s4.tenants, s4.sharing, s4.sms_per_tenant) == (1, "mps-partitioned", (sms,))
+    assert len({(c.cadence_s, c.frames, c.placement, c.load) for c in sweep}) == 1
+    # Every other partitioned cell pins the 20-SM equal split, so a smaller boot skips
+    # it instead of quietly giving each tenant fewer SMs.
+    for c in config.cells:
+        if c.sharing == "mps-partitioned" and c.id not in S4_SWEEP:
+            assert c.sms_per_tenant == (2 * (10 // c.tenants),) * c.tenants, c.id
+
+
+def test_device_limits_are_not_checked_at_config_load(tmp_path):
+    # An odd size or one larger than the Thor is not refused here: another GPU may take it.
+    # Mps checks it against lspart when the cell starts (see the tests above).
+    odd = load(tmp_path, cell('sharing = "mps-partitioned"\nsms_per_tenant = 5\n'))
+    assert odd.cell("a").sms_per_tenant == (5,)
+    big = load(tmp_path, cell('sharing = "mps-partitioned"\nsms_per_tenant = 64\n'))
+    assert big.cell("a").sms_per_tenant == (64,)
+
+
+def test_a_size_that_does_not_fit_stops_the_daemon_it_started(monkeypatch):
+    monkeypatch.setattr("harness.mps.subprocess.run", lambda *a, **k: None)  # daemon start
+    monkeypatch.setattr("harness.mps.mps_processes", lambda: "")
+    monkeypatch.setattr(Path, "mkdir", lambda *a, **k: None)
+    monkeypatch.setattr("harness.mps.time.sleep", lambda s: None)
+    monkeypatch.setattr("harness.mps.gpu_uuid", lambda: "GPU-a7")
+    control = FakeMpsControl()
+    commands = []
+    mps = Mps("mps-partitioned", 1, Path("/x"), (22,))
+    mps._control = lambda command, check=True: commands.append(command) or control(command)
+    with pytest.raises(ValueError, match="needs 22 SMs"):
+        with mps:
+            pass
+    assert commands[-1] == "quit" and control.chunks_requested == []
+
+
 def test_alone_cell_without_tenancy_section_can_be_described(tmp_path):
     plain = BASE.split("[container]")[0]
     config = load(tmp_path, plain + '[[cells]]\nid = "a"\ncadence_s = 3\nframes = 5\n')
@@ -119,3 +303,37 @@ def test_alone_cell_without_tenancy_section_can_be_described(tmp_path):
     assert described["tenants"] == 1
     assert described["background_period_s"] is None and described["burst_size"] is None
     assert described["image"] is None
+
+
+def test_a_failed_mps_control_command_raises_with_its_stderr(monkeypatch):
+    def failed(*args, **kwargs):
+        return subprocess.CompletedProcess(args, 1, stdout="", stderr="cannot connect")
+
+    monkeypatch.setattr("harness.mps.subprocess.run", failed)
+    mps = Mps("mps-partitioned", 1, Path("/x"))
+    with pytest.raises(RuntimeError, match="'lspart' exited 1: .*stderr 'cannot connect'"):
+        mps._control("lspart")
+    assert mps._control("quit", check=False) == ""  # stopping a daemon that never started
+
+
+def test_other_mps_processes_are_recorded_and_warned_about(monkeypatch, capsys):
+    ps = (
+        "  PID USER ARGS\n 41 pulak nvidia-cuda-mps-control -d\n 42 rohan python run.py\n"
+        " 43 root /usr/bin/nvidia-cuda-mps-server -force-tegra\n"
+        " 44 rohan grep nvidia-cuda-mps\n"  # names MPS but is not MPS
+        " 45 rohan bash -c ps | grep nvidia-cuda-mps-control\n"
+    )
+
+    def run(command, **kwargs):  # `ps`, then the daemon start
+        return subprocess.CompletedProcess(command, 0, stdout=ps, stderr="")
+
+    monkeypatch.setattr("harness.mps.subprocess.run", run)
+    monkeypatch.setattr(Path, "mkdir", lambda *a, **k: None)
+    monkeypatch.setattr("harness.mps.time.sleep", lambda s: None)
+    mps = Mps("mps-partitioned", 1, Path("/x"))
+    mps._start_daemon()
+    assert mps.describe()["other_mps_at_start"] == (
+        " 41 pulak nvidia-cuda-mps-control -d\n"
+        " 43 root /usr/bin/nvidia-cuda-mps-server -force-tegra\n"
+    )
+    assert "other MPS processes are running" in capsys.readouterr().err

@@ -38,12 +38,12 @@
       </div>
       <div class="legend" id="legend"></div>
 
-      <h3>Top kernels <span class="muted small">(waves = blocks / (SMs × blocks per SM), a model)</span></h3>
+      <h3>Top kernels <span class="muted small" id="waves-note">(waves = blocks / (SMs × blocks per SM): an estimate from an occupancy model)</span></h3>
       <table id="kernels">
         <thead><tr>
           <th>kernel</th><th>family</th><th>stream</th><th class="num">calls</th>
           <th class="num">total ms</th><th class="num">% of frame</th><th class="num">mean ms</th>
-          <th class="num">blocks</th><th class="num">waves</th>
+          <th class="num">blocks</th><th class="num" title="Estimate from an occupancy model, not a measurement">waves (est.)</th>
           <th class="num" title="Nsight Compute: SM throughput as % of peak (profiled launches only)">SM % (ncu)</th>
           <th title="Nsight Compute: the most common reasons warps could not issue">warps mostly (ncu)</th>
         </tr></thead>

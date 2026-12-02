@@ -10,12 +10,16 @@ files are never changed.
 What goes in:
 
 - gpu: name, SMs, limits per SM (for the wave model), memory bandwidth.
+- sms_assigned: the SMs the measured tenant could use. For an MPS partition
+  this is the count MPS reported (`lspart`) when the capture made it, carried
+  from meta.json, checked against the SM count nsys saw inside the partition
+  (a mismatch is a warning); otherwise the whole GPU. The wave model uses it.
 - frames: client latency, engine time, GPU span, kernel time, idle gaps,
   time per kernel family and per stream.
 - kernels: one row per kernel launch, columnar, times in µs from the frame's
   first kernel. Blocks per SM come from a simple occupancy model (registers,
   shared memory, warps, block limit), so waves = blocks / (SMs x blocks per SM)
-  is a model, not a measurement. It is labelled as such in the viewer.
+  is an estimate, not a measurement. It is labelled as such in the viewer.
 - names: short name, full name and family for each kernel name.
 - streams: what runs on each stream. The stream that runs the patch embedding
   (`im2col`) is the vision encoder; the others are the language model.
@@ -78,7 +82,39 @@ def read_gpu(db: sqlite3.Connection) -> dict:
     return dict(zip(keys, row, strict=True))
 
 
+def sms_assigned(meta: dict, gpu: dict) -> dict:
+    """The measured tenant's SMs: the MPS partition size, or the whole GPU.
+
+    The harness's `sms_verified` is MPS's own accounting (`lspart`), not a
+    measurement. Inside a partition nsys reports the partition's SMs as the
+    GPU's, which is what the tenant's CUDA context saw: an independent check.
+    `agrees` says whether the two match (None when there is nothing to compare).
+    The whole-GPU total comes from the harness's `lspart` when it has one.
+    """
+    tenancy = meta.get("tenancy") or {}
+    seen = gpu["sms"]  # by the tenant's own CUDA context, through nsys
+    if meta.get("sharing") != "mps-partitioned" and not tenancy.get("sms_verified"):
+        return {"sms": seen, "of": seen, "source": "whole GPU, no partition", "agrees": None}
+    if tenancy.get("sms_verified"):
+        sms, of, label = tenancy["sms_verified"][0], tenancy.get("gpu_sms"), "MPS lspart"
+    elif tenancy.get("sms_per_tenant"):  # a capture made before the read-back existed
+        # The equal split the harness computed; the whole GPU's count is unknown here.
+        sms, of, label = tenancy["sms_per_tenant"], None, "from config (not read back)"
+    else:
+        return {"sms": None, "of": None, "source": "MPS partition, size not recorded",
+                "agrees": None}  # fmt: skip
+    agrees = sms == seen
+    check = "nsys agrees" if agrees else f"nsys saw {seen} SMs"
+    return {"sms": sms, "of": of, "source": f"MPS partition, {label}; {check}", "agrees": agrees}
+
+
 def read_kernels(db: sqlite3.Connection) -> list[tuple]:
+    tables = {row[0] for row in db.execute("select name from sqlite_master where type = 'table'")}
+    if "CUPTI_ACTIVITY_KIND_KERNEL" not in tables:
+        raise ValueError(
+            "the nsys report has no kernels (no CUPTI_ACTIVITY_KIND_KERNEL table); "
+            "see its DIAGNOSTIC_EVENT table for why"
+        )
     return db.execute(
         """select k.start, k.end, s.value, d.value, k.streamId, k.graphId,
                   k.gridX * k.gridY * k.gridZ, k.blockX * k.blockY * k.blockZ,
@@ -292,10 +328,17 @@ def build(bundle_dir: Path) -> dict:
     warnings = []
     if len(frames_out) != len(client):
         warnings.append(f"{len(frames_out)} frames in the trace, {len(client)} sent by the client")
+    assigned = sms_assigned(meta, gpu)
+    if assigned["agrees"] is False:
+        warnings.append(
+            f"MPS says the partition has {assigned['sms']} SMs, but the tenant's CUDA context "
+            f"saw {gpu['sms']} (nsys): the partition may not hold"
+        )
     bundle = {
         "format": 1,
         "meta": meta,
         "gpu": gpu,
+        "sms_assigned": assigned,
         "streams": {str(s): label for s, label in streams.items()},
         "names": name_rows,
         "frames": frames_out,

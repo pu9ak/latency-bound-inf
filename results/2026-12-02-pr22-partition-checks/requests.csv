@@ -1,0 +1,1 @@
+cell,tenant,req_id,tile_id,outcome,error,t_scheduled,t_arrival,t_send,t_first_token,t_last_token,deadline,n_prompt_tokens,n_output_tokens,output_text,engine_prompt_ms,engine_decode_ms,engine_stages_ms,n_actions

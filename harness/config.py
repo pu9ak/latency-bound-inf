@@ -24,6 +24,20 @@ SHARING = ("timeslice", "mps", "mps-partitioned")
 PLACEMENTS = ("host", "container")
 
 
+def partition_sms(raw: int | list[int], tenants: int) -> tuple[int, ...]:
+    """A cell's `sms_per_tenant` (one number, or one per tenant) as one size per tenant.
+
+    Only the device-independent checks; chunk size and total are checked by harness.mps.
+    """
+    sizes = tuple(raw) if isinstance(raw, list) else (raw,) * tenants
+    if len(sizes) != tenants:
+        raise ValueError(f"sms_per_tenant has {len(sizes)} sizes for {tenants} tenants")
+    for sms in sizes:
+        if not isinstance(sms, int) or isinstance(sms, bool) or sms <= 0:
+            raise ValueError(f"sms_per_tenant: {sms!r} is not a positive whole number of SMs")
+    return sizes
+
+
 @dataclass(frozen=True)
 class HarnessConfig:
     runs_dir: Path
@@ -90,6 +104,7 @@ class CellConfig:
     placement: str = (
         "host"  # where the measured tenant runs; background tenants are always containers
     )
+    sms_per_tenant: tuple[int, ...] | None = None  # mps-partitioned; None: equal split
 
 
 @dataclass(frozen=True)
@@ -123,6 +138,11 @@ def _cell(raw: dict) -> CellConfig:
         load=raw.get("load", "none"),
         sharing=raw.get("sharing", "timeslice"),
         placement=raw.get("placement", "host"),
+        sms_per_tenant=(
+            partition_sms(raw["sms_per_tenant"], int(raw.get("tenants", 1)))
+            if "sms_per_tenant" in raw
+            else None
+        ),
     )
     if cell.cadence_s <= 0 or cell.frames <= 0:
         raise ValueError(f"cell {cell.id}: cadence_s and frames must be positive")
@@ -133,6 +153,8 @@ def _cell(raw: dict) -> CellConfig:
     ]:
         if value not in allowed:
             raise ValueError(f"cell {cell.id}: {name} must be one of {allowed}, not {value!r}")
+    if cell.sms_per_tenant is not None and cell.sharing != "mps-partitioned":
+        raise ValueError(f"cell {cell.id}: sms_per_tenant needs sharing = 'mps-partitioned'")
     if cell.tenants < 1:
         raise ValueError(f"cell {cell.id}: tenants must be at least 1")
     if (cell.tenants > 1) != (cell.load != "none"):

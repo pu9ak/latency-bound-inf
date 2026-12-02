@@ -46,6 +46,7 @@ uv run pytest && uv run ruff check && uv run ruff format --check     # local che
 uv run python -m harness.controller configs/gate1.toml --engine dummy  # gate 1, no GPU needed
 uv run python -m harness.gate1 runs/gate1-T1-<timestamp>              # gate 1 checks
 uv run python -m harness.controller configs/stack_a.toml --cells alone-T20 --max-minutes 90  # Stack A
+uv run python -m harness.controller configs/space_multitenancy.toml --cells <ids> --check  # validate cells, run none (before an overnight run)
 /data/projects/pulak/envs/lerobot/bin/python -m harness.run_b1 --policy smolvla latency  # Stack B
 uv run python -m harness.report <cell dir> [--figures DIR]            # quick look at one raw cell, printed
 uv run python -m harness.collect <cell dirs...> -o results/<date>-<question>  # raw cells -> results folder
@@ -61,9 +62,9 @@ Readability matters for `harness/` (reviewed and reused). `setup/` scripts only 
 ## Conventions
 
 - Every cell writes `manifest.json`, `records.jsonl`, `power.csv`, `gpu_util.csv`, `tegrastats.log` and `preflight.csv` into its own directory; a rerun gets a new directory, nothing is overwritten.
-  A cell skipped before its first frame (GPU busy) has no `gpu_util.csv` or `tegrastats.log`, and its `manifest.json` says `"skipped"`.
+  A cell skipped before its first frame has a `manifest.json` that says `"skipped"` (`gpu_busy` or `does_not_fit`). A busy-GPU skip, or a `does_not_fit` skip found by the check before the run, has no `gpu_util.csv` or `tegrastats.log`. A `does_not_fit` skip found when the cell's own MPS daemon starts comes after the preflight and the samplers, so it has `preflight.csv`, `gpu_util.csv` and `tegrastats.log`.
 - File format follows the data: time series as CSV, one record per request as JSON lines, per-cell settings and facts in `manifest.json`.
-- The controller exits 0 if every selected cell ran, 3 if it finished but skipped cells, 1 on an error.
+- The controller exits 0 if every selected cell ran, 3 if it finished but skipped cells (GPU busy, out of time, or an MPS partition too big for this boot), 1 on an error. `--check` exits with the status a run would.
 - Store raw measurements, never statistics. Cell directories and `results/` folders hold timestamps and samples; p50, p99, miss rates, energy are computed offline from them (`harness/report.py`), so any new statistic can be computed later. No `summary.json`, no derived fields in `records.jsonl`, no hand-typed numbers in tables.
 - Every record carries engine, model, quant, power mode, co-tenant GPU processes at send time, and an `outcome` (`ok`, `overwritten`, `error`).
 - The feeder never waits for the model. Frames fire on a monotonic clock into a depth-1 mailbox; a replaced frame is a miss.
@@ -73,6 +74,9 @@ Readability matters for `harness/` (reviewed and reused). `setup/` scripts only 
 ## Key design decisions
 
 - The GPU is shared with labmates. Check `nvidia-smi --query-compute-apps` and `nvpmodel -q` before trusting any run.
+- The GPU's SM count can differ from what the live `nvpmodel` mode says: on 2026-11-30 the Thor had 12 SMs, not 20, under 120W.
+  The probable cause is the GPU power-gating mask, which is loaded at boot (not yet confirmed).
+  Manifests record the mask in force and the one the next boot loads (`device.gpu_pg_mask`, `device.gpu_pg_mask_next_boot`), and partitioned cells record `gpu_sms`. Compare runs only with the same SM count.
 - Power mode and clocks need sudo (`nvpmodel`, `jetson_clocks`), which we have. Put the mode back after a run: the box is shared.
 - Record both client-side and engine-side timings; the gap is the transport/queue/Python share of latency.
 - Git push uses SSH (`git@github.com:pulak999/latency-bound-inf.git`); the HTTPS remote has no credentials.
