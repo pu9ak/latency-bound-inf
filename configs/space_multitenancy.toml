@@ -9,10 +9,14 @@
 #           at random (Poisson) times so they never phase-lock with tenant 0
 #           (about half the GPU for one tenant alone); bursty sends burst_size back to back.
 # sharing:  timeslice (no MPS) | mps (one MPS server, all SMs) |
-#           mps-partitioned (static SM partitions, 2-SM chunks; 2 and 5 tenants split 20 SMs exactly)
+#           mps-partitioned (static SM partitions, 2-SM chunks; 2 and 5 tenants split 20 SMs exactly).
+#           Without sms_per_tenant the split is equal over the SMs the GPU has at that boot,
+#           so it changes with the SM count (on a 12-SM boot, 3 tenants get 4 SMs each, not 6);
+#           --check prints the sizes each partitioned cell will get.
 # sms_per_tenant: mps-partitioned only; partition size in SMs, one number or one per tenant.
 #           Without it the SMs are split equally. Each size must be a multiple of the GPU's
-#           SM chunk, and the total must fit the GPU (Thor: 2-SM chunks, 20 SMs). Those two
+#           SM chunk, and the total must fit the GPU (Thor: 2-SM chunks, 20 SMs, or 12 on
+#           some boots). Those two
 #           limits come from MPS `lspart` when the cell starts, so a bad size fails then,
 #           not at config load.
 
@@ -393,7 +397,7 @@ placement = "container"
 
 # ---- S4 (#13, #14): one tenant on MPS partitions of 20, 10, 6 and 4 SMs ----
 # Same as q-n1-alone, but the tenant gets a partition of the given size; 6 SMs is
-# what each of 3 tenants gets in q-n3-*-partitioned. The 20-SM point is also an
+# what each of 3 tenants gets in q-n3-*-partitioned on a 20-SM boot. The 20-SM point is also an
 # MPS partition, so the sweep differs only in SM count, not in whether MPS is
 # involved. The manifest records the SMs MPS reports.
 

@@ -171,7 +171,10 @@ def test_without_a_size_the_split_stays_equal(monkeypatch):
     control = FakeMpsControl()
     mps = partitioned(monkeypatch, 3, None, control)
     assert control.chunks_requested == [3, 3, 3]
-    assert mps.describe()["sms_verified"] == [6, 6, 6]
+    described = mps.describe()
+    assert described["sms_verified"] == [6, 6, 6]
+    # The config asked for no size: the split is recorded as planned, not as requested.
+    assert described["sms_requested"] is None and described["sms_planned"] == [6, 6, 6]
 
 
 def test_a_partition_of_another_size_than_asked_is_an_error(monkeypatch):

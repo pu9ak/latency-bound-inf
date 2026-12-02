@@ -96,9 +96,10 @@ def sms_assigned(meta: dict, gpu: dict) -> dict:
         }
     if meta.get("sharing") == "mps-partitioned":  # a capture made before the read-back existed
         if tenancy.get("sms_per_tenant"):  # older captures: the equal split the harness computed
+            # nsys counts only the partition's SMs, so the whole GPU's count is unknown here.
             source = "MPS partition, from config (not read back)"
-            return {"sms": tenancy["sms_per_tenant"], "of": gpu["sms"], "source": source}
-        return {"sms": None, "of": gpu["sms"], "source": "MPS partition, size not recorded"}
+            return {"sms": tenancy["sms_per_tenant"], "of": None, "source": source}
+        return {"sms": None, "of": None, "source": "MPS partition, size not recorded"}
     return {"sms": gpu["sms"], "of": gpu["sms"], "source": "whole GPU, no partition"}
 
 

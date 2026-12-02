@@ -227,6 +227,8 @@ def check_cells(config: Config, cells: list[CellConfig], engine: str, check_only
     result = mps.check_partition_sizes(cells, mps_dir, use_device=engine != "dummy")
     if result.skipped:
         print(f"check: skipped: {result.skipped}")
+    for cell_id, sizes in result.plans.items():
+        print(f"check: {cell_id}: partitions of {list(sizes)} SMs on a {result.gpu_sms}-SM GPU")
     for problem in result.problems:
         print(f"check: {problem}", file=sys.stderr)
     if result.problems:

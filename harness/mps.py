@@ -74,7 +74,8 @@ class Mps:
         self.n_tenants = n_tenants
         self.pipe_dir = directory / "pipe"
         self.log_dir = directory / "log"
-        self.sms_requested = sms_per_tenant
+        self.sms_requested = sms_per_tenant  # as configured; None: equal split
+        self.sms_planned: tuple[int, ...] | None = None  # the sizes asked of MPS, one per tenant
         self.partitions: list[str] = []  # "<GPU UUID>/<partition id>", one per tenant
         self.sms_verified: list[int] = []  # one per tenant, as MPS reports it
         self.lspart: str | None = None  # raw `lspart` after the last partition was made
@@ -132,10 +133,10 @@ class Mps:
 
     def _partition(self) -> None:
         gpu = self._read_gpu()
-        self.sms_requested = plan_partitions(self.sms_requested, self.n_tenants, gpu)
+        self.sms_planned = plan_partitions(self.sms_requested, self.n_tenants, gpu)
         free_sms = gpu.free_sms
         uuid = gpu_uuid()
-        for sms in self.sms_requested:
+        for sms in self.sms_planned:
             reply = self._control(f"sm_partition add {uuid} {sms // self.sms_per_chunk}")
             created = re.search(r"Partition (\S+) created", reply)
             if created is None:
@@ -146,9 +147,9 @@ class Mps:
             now_free = read_lspart(self.lspart).free_sms
             self.sms_verified.append(free_sms - now_free)
             free_sms = now_free
-        if self.sms_verified != list(self.sms_requested):
+        if self.sms_verified != list(self.sms_planned):
             raise RuntimeError(
-                f"asked MPS for partitions of {list(self.sms_requested)} SMs, "
+                f"asked MPS for partitions of {list(self.sms_planned)} SMs, "
                 f"lspart reports {self.sms_verified}:\n{self.lspart}"
             )
 
@@ -166,7 +167,8 @@ class Mps:
         return {
             "sharing": self.sharing,
             "sms_per_tenant": self.sms_verified[0] if self.sms_verified else None,
-            "sms_requested": list(self.sms_requested) if self.partitions else None,
+            "sms_requested": list(self.sms_requested) if self.sms_requested else None,  # config
+            "sms_planned": list(self.sms_planned) if self.sms_planned else None,  # asked of MPS
             "sms_verified": self.sms_verified or None,  # from lspart, one per tenant
             "gpu_sms": self.gpu_sms,  # detected from lspart, not configured
             "sms_per_chunk": self.sms_per_chunk,
@@ -226,6 +228,8 @@ def plan_partitions(
 class PartitionCheck(NamedTuple):
     problems: list[str]  # one line per problem, naming the cell; empty if every cell fits
     skipped: str | None  # why the device-dependent checks did not run, if they did not
+    plans: dict[str, tuple[int, ...]] = {}  # cell id -> partition sizes on this GPU
+    gpu_sms: int | None = None  # the GPU's SMs, from lspart
 
 
 def check_partition_sizes(
@@ -238,8 +242,9 @@ def check_partition_sizes(
     stops the daemon, also on error. It creates no partitions. Like a cell's own
     daemon it has its own pipe directory, so `lspart` talks only to it: a
     labmate's MPS daemon (default pipe directory) is neither seen nor touched, and
-    its partitions, if any, are not counted against ours. Returns problems; never
-    raises for a bad size.
+    its partitions, if any, are not counted against ours. Returns problems, and
+    the sizes each good cell will get (an equal split depends on the GPU's SM
+    count, which can differ between boots); never raises for a bad size.
     """
     partitioned = [c for c in cells if c.sharing == "mps-partitioned"]
     if not partitioned:
@@ -262,13 +267,13 @@ def check_partition_sizes(
     finally:
         probe.__exit__()
         shutil.rmtree(directory, ignore_errors=True)
-    problems = []
+    problems, plans = [], {}
     for cell in partitioned:
         try:
-            plan_partitions(cell.sms_per_tenant, cell.tenants, gpu)
+            plans[cell.id] = plan_partitions(cell.sms_per_tenant, cell.tenants, gpu)
         except ValueError as exc:
             problems.append(f"cell {cell.id}: {exc}")
-    return PartitionCheck(problems, None)
+    return PartitionCheck(problems, None, plans, gpu.sms)
 
 
 def read_lspart(lspart: str) -> LspartGpu:

@@ -16,7 +16,7 @@ const el = (tag, props = {}, children = []) => { const e = Object.assign(documen
 // SMs the measured tenant could use (MPS-verified partition size, or the whole GPU).
 // Bundles built before sms_assigned existed fall back to the whole GPU.
 const assigned = (b) => b.sms_assigned || { sms: b.gpu.sms, of: b.gpu.sms, source: "whole GPU" };
-const smsText = (a) => (a.sms == null ? `? of ${a.of} SMs (${a.source})` : `${a.sms} of ${a.of} SMs (${a.source})`);
+const smsText = (a) => `${a.sms ?? "?"} of ${a.of ?? "?"} SMs (${a.source})`;
 // The wave model divides blocks over the SMs the tenant has; it is an estimate, not a measurement.
 const modelSms = () => assigned(bundle).sms || bundle.gpu.sms;
 
@@ -79,7 +79,7 @@ function renderTiles() {
     ["GPU idle inside the frame", median(f.map((x) => x.idle_ms)), "ms", 1],
     ["outside the GPU", median(f.map((x) => x.client_latency_ms - x.gpu_span_ms)), "ms"],
     ["kernels per frame", median(f.map((x) => x.kernels)), ""],
-    ["SMs assigned", assigned(bundle).sms, `of ${assigned(bundle).of}`, 0, assigned(bundle).source],
+    ["SMs assigned", assigned(bundle).sms, `of ${assigned(bundle).of ?? "?"}`, 0, assigned(bundle).source],
   ];
   $("#tiles").replaceChildren(...tiles.map(([label, value, unit, digits, source]) =>
     el("div", { className: "tile", title: source || "" }, [el("div", { className: "label", textContent: label }), el("div", { className: "value", textContent: `${fmt(value, digits || 0)} ${unit}` }), ...(source ? [el("div", { className: "line muted small", textContent: source })] : [])])));

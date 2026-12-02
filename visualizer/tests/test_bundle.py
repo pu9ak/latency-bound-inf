@@ -82,9 +82,10 @@ def test_assigned_sms_come_from_the_mps_read_back_not_the_config():
     meta["tenancy"]["gpu_sms"] = 12
     assert sms_assigned(meta, THOR | {"sms": 6})["of"] == 12
     # An older partitioned capture has no read-back; the old manifest's size is labelled as such.
+    # Its whole-GPU total is unknown: nsys reports only the partition's SMs.
     old = {"sharing": "mps-partitioned", "tenancy": {"sms_per_tenant": 6}}
-    assert sms_assigned(old, THOR) == {
-        "sms": 6, "of": 20, "source": "MPS partition, from config (not read back)"
+    assert sms_assigned(old, THOR | {"sms": 6}) == {
+        "sms": 6, "of": None, "source": "MPS partition, from config (not read back)"
     }  # fmt: skip
     # Neither the read-back nor the old field: unknown, not guessed.
     assert sms_assigned({"sharing": "mps-partitioned", "tenancy": {}}, THOR)["sms"] is None

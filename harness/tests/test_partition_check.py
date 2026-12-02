@@ -61,9 +61,12 @@ def run_controller(monkeypatch, tmp_path):
 PARTITIONED = 'sharing = "mps-partitioned"\nsms_per_tenant = {}\n'
 
 
-def test_when_every_size_fits_the_cells_run(fake_mps, run_controller):
+def test_when_every_size_fits_the_cells_run(fake_mps, run_controller, capsys):
     cells = {"s4-6": PARTITIONED.format(6), "s4-20": PARTITIONED.format(20), "plain": ""}
     assert run_controller(cells) == ["s4-6", "s4-20", "plain"]
+    out = capsys.readouterr().out  # the sizes each cell will get on this GPU
+    assert "check: s4-6: partitions of [6] SMs on a 20-SM GPU" in out
+    assert "check: s4-20: partitions of [20] SMs on a 20-SM GPU" in out
     assert fake_mps["started"] == 1  # one short-lived daemon for the whole check
     assert fake_mps["commands"] == ["lspart", "quit"]  # no partition was created
 
@@ -139,3 +142,12 @@ def test_without_mps_control_a_real_engine_refuses_partitioned_cells(
 def test_device_independent_checks_run_at_config_load(fake_mps, run_controller):
     with pytest.raises(ValueError, match="not a positive whole number"):
         run_controller({"a": PARTITIONED.format(0)}, "--check")
+
+
+def test_the_check_shows_an_equal_split_shrinking_with_the_gpu(fake_mps, monkeypatch, tmp_path):
+    # A 12-SM boot (6 chunks): 3 tenants get 4 SMs each, not the 6 of a 20-SM boot.
+    monkeypatch.setattr(Mps, "_control", lambda self, text: FakeMpsControl(chunks=6)(text))
+    cells = [CellConfig("q-n3", 3.0, 5, tenants=3, load="idle", sharing="mps-partitioned")]
+    result = check_partition_sizes(cells, tmp_path)
+    assert result.problems == [] and result.gpu_sms == 12
+    assert result.plans == {"q-n3": (4, 4, 4)}
