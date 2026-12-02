@@ -7,6 +7,7 @@ from harness import config as config_module
 from harness.background import send_times
 from harness.engines.llama_server import Container, LlamaServerConfig, docker_command
 from harness.mps import Mps, free_chunks_and_sms
+from harness.tenancy import Tenants
 
 LSPART = """\
 GPU                  Partition                            free     used     free   used   clients
@@ -109,3 +110,12 @@ def test_alone_host_cells_need_no_container_or_tenancy_sections(tmp_path):
             tmp_path,
             plain + '[[cells]]\nid = "a"\ncadence_s = 3\nframes = 5\nplacement = "container"\n',
         )
+
+
+def test_alone_cell_without_tenancy_section_can_be_described(tmp_path):
+    plain = BASE.split("[container]")[0]
+    config = load(tmp_path, plain + '[[cells]]\nid = "a"\ncadence_s = 3\nframes = 5\n')
+    described = Tenants(config, config.cells[0], tmp_path).describe()
+    assert described["tenants"] == 1
+    assert described["background_period_s"] is None and described["burst_size"] is None
+    assert described["image"] is None

@@ -118,12 +118,12 @@ class Tenants:
                 process.kill()
 
     def describe(self) -> dict:
-        tenancy = self.config.tenancy
+        tenancy = self.config.tenancy  # None for a plain alone cell
         return {
             "tenants": self.cell.tenants,
             "load": self.cell.load,
-            "background_period_s": tenancy.background_period_s,
-            "burst_size": tenancy.burst_size,
+            "background_period_s": tenancy.background_period_s if tenancy else None,
+            "burst_size": tenancy.burst_size if tenancy else None,
             "placement": self.cell.placement,
             "image": self.config.container.image if self.config.container else None,
         } | self.mps.describe()
