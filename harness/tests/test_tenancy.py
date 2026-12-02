@@ -317,7 +317,12 @@ def test_a_failed_mps_control_command_raises_with_its_stderr(monkeypatch):
 
 
 def test_other_mps_processes_are_recorded_and_warned_about(monkeypatch, capsys):
-    ps = "  PID USER ARGS\n 41 pulak nvidia-cuda-mps-control -d\n 42 rohan python run.py\n"
+    ps = (
+        "  PID USER ARGS\n 41 pulak nvidia-cuda-mps-control -d\n 42 rohan python run.py\n"
+        " 43 root /usr/bin/nvidia-cuda-mps-server -force-tegra\n"
+        " 44 rohan grep nvidia-cuda-mps\n"  # names MPS but is not MPS
+        " 45 rohan bash -c ps | grep nvidia-cuda-mps-control\n"
+    )
 
     def run(command, **kwargs):  # `ps`, then the daemon start
         return subprocess.CompletedProcess(command, 0, stdout=ps, stderr="")
@@ -327,5 +332,8 @@ def test_other_mps_processes_are_recorded_and_warned_about(monkeypatch, capsys):
     monkeypatch.setattr("harness.mps.time.sleep", lambda s: None)
     mps = Mps("mps-partitioned", 1, Path("/x"))
     mps._start_daemon()
-    assert mps.describe()["other_mps_at_start"] == " 41 pulak nvidia-cuda-mps-control -d\n"
+    assert mps.describe()["other_mps_at_start"] == (
+        " 41 pulak nvidia-cuda-mps-control -d\n"
+        " 43 root /usr/bin/nvidia-cuda-mps-server -force-tegra\n"
+    )
     assert "other MPS processes are running" in capsys.readouterr().err

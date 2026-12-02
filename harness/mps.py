@@ -327,8 +327,13 @@ def mps_processes() -> str | None:
         )
     except (OSError, subprocess.CalledProcessError):
         return None
-    lines = [line for line in result.stdout.splitlines() if "nvidia-cuda-mps" in line]
-    return "".join(f"{line}\n" for line in lines)
+    return "".join(f"{line}\n" for line in result.stdout.splitlines() if _is_mps(line))
+
+
+def _is_mps(ps_line: str) -> bool:
+    """Whether a `ps -eo pid,user,args` line runs an MPS program (not just names one)."""
+    fields = ps_line.split(None, 2)
+    return len(fields) == 3 and Path(fields[2].split()[0]).name.startswith("nvidia-cuda-mps-")
 
 
 def gpu_uuid() -> str:
