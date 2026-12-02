@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from visualizer.bundle import blocks_per_sm, family, idle_ns, label_streams, split_frames
 
 THOR = {
@@ -71,25 +73,39 @@ def test_ncu_summary_averages_launches_and_turns_stall_samples_into_shares():
     assert summary["pipes_pct"] == {"fma": 55.0}
 
 
-def test_assigned_sms_come_from_the_mps_read_back_not_the_config():
+def test_assigned_sms_come_from_mps_and_are_checked_against_nsys():
     from visualizer.bundle import sms_assigned
 
-    meta = {"sharing": "mps-partitioned", "tenancy": {"sms_requested": [6], "sms_verified": [6]}}
-    assert sms_assigned(meta, THOR) == {
-        "sms": 6, "of": 20, "source": "MPS partition, read back by lspart"
+    # Inside a partition nsys reports only the partition's SMs: the tenant's own view.
+    meta = {"sharing": "mps-partitioned", "tenancy": {"sms_verified": [6], "gpu_sms": 12}}
+    assert sms_assigned(meta, THOR | {"sms": 6}) == {
+        "sms": 6, "of": 12, "source": "MPS partition, MPS lspart; nsys agrees", "agrees": True
     }  # fmt: skip
-    # Inside a partition nsys reports only the partition's SMs; the total comes from lspart.
-    meta["tenancy"]["gpu_sms"] = 12
-    assert sms_assigned(meta, THOR | {"sms": 6})["of"] == 12
+    # MPS's accounting and the CUDA context disagree: the partition may not hold.
+    assert sms_assigned(meta, THOR)["agrees"] is False
+    assert sms_assigned(meta, THOR)["source"].endswith("nsys saw 20 SMs")
     # An older partitioned capture has no read-back; the old manifest's size is labelled as such.
     # Its whole-GPU total is unknown: nsys reports only the partition's SMs.
     old = {"sharing": "mps-partitioned", "tenancy": {"sms_per_tenant": 6}}
     assert sms_assigned(old, THOR | {"sms": 6}) == {
-        "sms": 6, "of": None, "source": "MPS partition, from config (not read back)"
+        "sms": 6, "of": None, "agrees": True,
+        "source": "MPS partition, from config (not read back); nsys agrees",
     }  # fmt: skip
     # Neither the read-back nor the old field: unknown, not guessed.
     assert sms_assigned({"sharing": "mps-partitioned", "tenancy": {}}, THOR)["sms"] is None
-    assert sms_assigned({"sharing": "timeslice"}, THOR)["sms"] == 20
+    timeslice = sms_assigned({"sharing": "timeslice"}, THOR)
+    assert timeslice["sms"] == 20 and timeslice["agrees"] is None
+
+
+def test_the_saved_6_sm_capture_agrees_with_nsys():
+    # Thor, 2026-11-30: MPS said 6 SMs; nsys inside the partition also saw 6.
+    import json
+
+    from visualizer.bundle import sms_assigned
+
+    folder = Path(__file__).parents[2] / "results/2026-11-30-preflight-and-partition-checks"
+    bundle = json.loads((folder / "profile-s4-n1-6sm/bundle.json").read_text())
+    assert sms_assigned(bundle["meta"], bundle["gpu"])["agrees"] is True
 
 
 def test_mps_captures_use_the_software_cuda_trace():

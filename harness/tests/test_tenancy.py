@@ -1,3 +1,4 @@
+import subprocess
 from itertools import islice
 from pathlib import Path
 
@@ -127,7 +128,7 @@ class FakeMpsControl:
         self.used_chunks = 0
         self.used_sms = 0
 
-    def __call__(self, command: str) -> str:
+    def __call__(self, command: str, check: bool = True) -> str:
         if command == "lspart":
             free_sms = self.chunks * self.sms_per_chunk - self.used_sms
             gpu = f"GPU-a7  {self.chunks - self.used_chunks}  {self.used_chunks}  "
@@ -263,9 +264,11 @@ def test_the_s4_sweep_differs_only_in_the_partition_size():
         # The 20-SM baseline is an MPS partition too, so MPS is not the difference.
         assert (s4.tenants, s4.sharing, s4.sms_per_tenant) == (1, "mps-partitioned", (sms,))
     assert len({(c.cadence_s, c.frames, c.placement, c.load) for c in sweep}) == 1
-    assert all(
-        c.sms_per_tenant is None for c in config.cells if c.id not in S4_SWEEP
-    )  # the other cells keep the equal split
+    # Every other partitioned cell pins the 20-SM equal split, so a smaller boot skips
+    # it instead of quietly giving each tenant fewer SMs.
+    for c in config.cells:
+        if c.sharing == "mps-partitioned" and c.id not in S4_SWEEP:
+            assert c.sms_per_tenant == (2 * (10 // c.tenants),) * c.tenants, c.id
 
 
 def test_device_limits_are_not_checked_at_config_load(tmp_path):
@@ -279,13 +282,14 @@ def test_device_limits_are_not_checked_at_config_load(tmp_path):
 
 def test_a_size_that_does_not_fit_stops_the_daemon_it_started(monkeypatch):
     monkeypatch.setattr("harness.mps.subprocess.run", lambda *a, **k: None)  # daemon start
+    monkeypatch.setattr("harness.mps.mps_processes", lambda: "")
     monkeypatch.setattr(Path, "mkdir", lambda *a, **k: None)
     monkeypatch.setattr("harness.mps.time.sleep", lambda s: None)
     monkeypatch.setattr("harness.mps.gpu_uuid", lambda: "GPU-a7")
     control = FakeMpsControl()
     commands = []
     mps = Mps("mps-partitioned", 1, Path("/x"), (22,))
-    mps._control = lambda command: commands.append(command) or control(command)
+    mps._control = lambda command, check=True: commands.append(command) or control(command)
     with pytest.raises(ValueError, match="needs 22 SMs"):
         with mps:
             pass
@@ -299,3 +303,29 @@ def test_alone_cell_without_tenancy_section_can_be_described(tmp_path):
     assert described["tenants"] == 1
     assert described["background_period_s"] is None and described["burst_size"] is None
     assert described["image"] is None
+
+
+def test_a_failed_mps_control_command_raises_with_its_stderr(monkeypatch):
+    def failed(*args, **kwargs):
+        return subprocess.CompletedProcess(args, 1, stdout="", stderr="cannot connect")
+
+    monkeypatch.setattr("harness.mps.subprocess.run", failed)
+    mps = Mps("mps-partitioned", 1, Path("/x"))
+    with pytest.raises(RuntimeError, match="'lspart' exited 1: .*stderr 'cannot connect'"):
+        mps._control("lspart")
+    assert mps._control("quit", check=False) == ""  # stopping a daemon that never started
+
+
+def test_other_mps_processes_are_recorded_and_warned_about(monkeypatch, capsys):
+    ps = "  PID USER ARGS\n 41 pulak nvidia-cuda-mps-control -d\n 42 rohan python run.py\n"
+
+    def run(command, **kwargs):  # `ps`, then the daemon start
+        return subprocess.CompletedProcess(command, 0, stdout=ps, stderr="")
+
+    monkeypatch.setattr("harness.mps.subprocess.run", run)
+    monkeypatch.setattr(Path, "mkdir", lambda *a, **k: None)
+    monkeypatch.setattr("harness.mps.time.sleep", lambda s: None)
+    mps = Mps("mps-partitioned", 1, Path("/x"))
+    mps._start_daemon()
+    assert mps.describe()["other_mps_at_start"] == " 41 pulak nvidia-cuda-mps-control -d\n"
+    assert "other MPS processes are running" in capsys.readouterr().err

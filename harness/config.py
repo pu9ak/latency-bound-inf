@@ -10,7 +10,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from harness.engines.dummy import SleepDistribution
-from harness.mps import partition_sms
 
 # What the controller can do today. Co-runners and power-mode changes are
 # later extensions; a config that asks for them is refused up front rather
@@ -23,6 +22,20 @@ POWER_MODES = ("current",)
 LOADS = ("none", "idle", "steady", "bursty", "saturating")  # idle: resident, no requests
 SHARING = ("timeslice", "mps", "mps-partitioned")
 PLACEMENTS = ("host", "container")
+
+
+def partition_sms(raw: int | list[int], tenants: int) -> tuple[int, ...]:
+    """A cell's `sms_per_tenant` (one number, or one per tenant) as one size per tenant.
+
+    Only the device-independent checks; chunk size and total are checked by harness.mps.
+    """
+    sizes = tuple(raw) if isinstance(raw, list) else (raw,) * tenants
+    if len(sizes) != tenants:
+        raise ValueError(f"sms_per_tenant has {len(sizes)} sizes for {tenants} tenants")
+    for sms in sizes:
+        if not isinstance(sms, int) or isinstance(sms, bool) or sms <= 0:
+            raise ValueError(f"sms_per_tenant: {sms!r} is not a positive whole number of SMs")
+    return sizes
 
 
 @dataclass(frozen=True)

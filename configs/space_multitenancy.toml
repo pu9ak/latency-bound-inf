@@ -11,14 +11,16 @@
 # sharing:  timeslice (no MPS) | mps (one MPS server, all SMs) |
 #           mps-partitioned (static SM partitions, 2-SM chunks; 2 and 5 tenants split 20 SMs exactly).
 #           Without sms_per_tenant the split is equal over the SMs the GPU has at that boot,
-#           so it changes with the SM count (on a 12-SM boot, 3 tenants get 4 SMs each, not 6);
-#           --check prints the sizes each partitioned cell will get.
+#           so it changes with the SM count (on a 12-SM boot, 3 tenants get 4 SMs each, not 6).
+#           Every partitioned cell here sets sms_per_tenant to the 20-SM equal split
+#           (2 tenants 10, 3 tenants 6, 5 tenants 4), so on a smaller boot a cell that
+#           does not fit is skipped (exit 3, a "does_not_fit" manifest) instead of
+#           silently measuring smaller partitions.
 # sms_per_tenant: mps-partitioned only; partition size in SMs, one number or one per tenant.
 #           Without it the SMs are split equally. Each size must be a multiple of the GPU's
 #           SM chunk, and the total must fit the GPU (Thor: 2-SM chunks, 20 SMs, or 12 on
-#           some boots). Those two
-#           limits come from MPS `lspart` when the cell starts, so a bad size fails then,
-#           not at config load.
+#           some boots). Those two limits come from MPS `lspart`; --check (and the check
+#           before every run) tests them and prints the sizes each partitioned cell gets.
 
 [harness]
 runs_dir = "/data/projects/rohan/runs/space-multitenancy-v1"
@@ -91,6 +93,7 @@ frames = 8
 tenants = 3
 load = "bursty"
 sharing = "mps-partitioned"
+sms_per_tenant = 6
 placement = "container"
 
 
@@ -145,6 +148,7 @@ frames = 100
 tenants = 2
 load = "idle"
 sharing = "mps-partitioned"
+sms_per_tenant = 10
 placement = "container"
 
 [[cells]]
@@ -162,6 +166,7 @@ frames = 100
 tenants = 5
 load = "idle"
 sharing = "mps-partitioned"
+sms_per_tenant = 4
 placement = "container"
 
 # main grid
@@ -181,6 +186,7 @@ frames = 100
 tenants = 2
 load = "steady"
 sharing = "mps-partitioned"
+sms_per_tenant = 10
 placement = "container"
 
 [[cells]]
@@ -198,6 +204,7 @@ frames = 100
 tenants = 2
 load = "bursty"
 sharing = "mps-partitioned"
+sms_per_tenant = 10
 placement = "container"
 
 [[cells]]
@@ -215,6 +222,7 @@ frames = 100
 tenants = 2
 load = "saturating"
 sharing = "mps-partitioned"
+sms_per_tenant = 10
 placement = "container"
 
 [[cells]]
@@ -241,6 +249,7 @@ frames = 100
 tenants = 5
 load = "steady"
 sharing = "mps-partitioned"
+sms_per_tenant = 4
 placement = "container"
 
 [[cells]]
@@ -258,6 +267,7 @@ frames = 100
 tenants = 5
 load = "bursty"
 sharing = "mps-partitioned"
+sms_per_tenant = 4
 placement = "container"
 
 [[cells]]
@@ -275,6 +285,7 @@ frames = 100
 tenants = 5
 load = "saturating"
 sharing = "mps-partitioned"
+sms_per_tenant = 4
 placement = "container"
 
 [[cells]]
@@ -312,6 +323,7 @@ frames = 60
 tenants = 3
 load = "steady"
 sharing = "mps-partitioned"
+sms_per_tenant = 6
 placement = "container"
 
 [[cells]]
@@ -329,6 +341,7 @@ frames = 60
 tenants = 3
 load = "bursty"
 sharing = "mps-partitioned"
+sms_per_tenant = 6
 placement = "container"
 
 [[cells]]
@@ -346,6 +359,7 @@ frames = 60
 tenants = 3
 load = "saturating"
 sharing = "mps-partitioned"
+sms_per_tenant = 6
 placement = "container"
 
 # ---- quick results at a real 3 s camera rate (same cells, T = 3 s) ----
@@ -372,6 +386,7 @@ frames = 60
 tenants = 3
 load = "steady"
 sharing = "mps-partitioned"
+sms_per_tenant = 6
 placement = "container"
 
 [[cells]]
@@ -389,6 +404,7 @@ frames = 60
 tenants = 3
 load = "bursty"
 sharing = "mps-partitioned"
+sms_per_tenant = 6
 placement = "container"
 
 [[cells]]
@@ -406,6 +422,7 @@ frames = 60
 tenants = 3
 load = "saturating"
 sharing = "mps-partitioned"
+sms_per_tenant = 6
 placement = "container"
 
 # ---- S4 (#13, #14): one tenant on MPS partitions of 20, 10, 6 and 4 SMs ----

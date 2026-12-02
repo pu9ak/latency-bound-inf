@@ -7,7 +7,10 @@ Before any cell starts, the controller checks every selected cell's MPS
 partition sizes against the GPU (harness.mps.check_partition_sizes), so a bad
 size cannot fail hours into an overnight run. A size that is not a whole number
 of SM chunks is a config error: nothing runs. A size this GPU cannot hold at
-this boot (e.g. 20 SMs on a 12-SM boot) skips that cell, like a busy GPU does.
+this boot (e.g. 20 SMs on a 12-SM boot) skips that cell, like a busy GPU does:
+the cell still gets a directory, with a manifest that says `"skipped":
+"does_not_fit"` and records the GPU as MPS reported it. A cell whose own daemon
+finds the same at its start is skipped the same way.
 `--check` runs only that check (and the config load) and exits with the status
 a run would: 0 if every cell would start, 3 if some would be skipped, 1 on a
 config error. Run it on the Thor before leaving a matrix overnight:
@@ -164,7 +167,15 @@ def run_cell(
     engine_kind: str,
     stop_at: float | None,
     model_hash: str | None,
+    does_not_fit: dict | None = None,
 ) -> Path:
+    """Run one cell into its own directory.
+
+    `does_not_fit` is the pre-run check's finding for a cell this GPU cannot hold
+    (check_cells): the cell is then skipped at once, and its manifest says why.
+    A cell skipped here (GPU busy, or partitions that do not fit) raises GpuBusy
+    or mps.DoesNotFit after writing its manifest.
+    """
     cell_dir = config.harness.runs_dir / f"{cell.id}-{datetime.now():%Y%m%d-%H%M%S}"
     cell_dir.mkdir(parents=True)
     tiles, tile_source = load_tiles(config.tiles)
@@ -202,6 +213,8 @@ def run_cell(
     container_name = f"lbi-{cell.id}-tenant0" if cell.placement == "container" else None
     run = MailboxRun()
     try:
+        if does_not_fit is not None:  # found before the run: no preflight, no tenant
+            raise mps.DoesNotFit(does_not_fit["why"])
         # Before the samplers, the tenant and any co-runner: is the GPU idle enough?
         preflight = wait_for_quiet_gpu(
             config.harness.gpu_load_limit_pct,
@@ -226,6 +239,16 @@ def run_cell(
                     asyncio.run(measure(engine, config, cell, tiles, run, stop_at))
     except GpuBusy:
         manifest["skipped"] = "gpu_busy"  # no tenant started, no frame sent
+        raise
+    except mps.DoesNotFit as exc:  # this boot's GPU has too few SMs for the cell's partitions
+        manifest["skipped"] = "does_not_fit"  # no tenant started, no frame sent
+        # The GPU as MPS saw it: from the pre-run check, or from this cell's own daemon.
+        manifest["does_not_fit"] = does_not_fit or {
+            "why": str(exc),
+            "gpu_sms": tenants.mps.gpu_sms,
+            "sms_per_chunk": tenants.mps.sms_per_chunk,
+            "lspart": tenants.mps.lspart,
+        }
         raise
     except BaseException as exc:
         manifest["aborted"] = repr(exc)
@@ -265,8 +288,11 @@ def cell_estimate_s(config: Config, cell: CellConfig) -> float:
 
 def check_cells(
     config: Config, cells: list[CellConfig], engine: str, check_only: bool
-) -> dict[str, str]:
-    """The cells this GPU cannot hold, and why. Exits before anything runs on a config error."""
+) -> dict[str, dict]:
+    """The cells this GPU cannot hold: why, and the GPU as MPS reported it (for the manifest).
+
+    Exits before anything runs on a config error.
+    """
     mps_dir = config.tenancy.mps_dir if config.tenancy else None
     result = mps.check_partition_sizes(cells, mps_dir, use_device=engine != "dummy")
     if result.skipped:
@@ -284,8 +310,10 @@ def check_cells(
         unchecked = " (device checks skipped)" if result.skipped else ""
         print(f"check: {will_run} of {len(cells)} cell(s) would run{unchecked}")
         raise SystemExit(EXIT_SKIPPED if result.does_not_fit else 0)
+    gpu = {"gpu_sms": result.gpu_sms, "sms_per_chunk": result.sms_per_chunk}
     return {
-        cell_id: f"does not fit this GPU: {why}" for cell_id, why in result.does_not_fit.items()
+        cell_id: {"why": why, **gpu, "lspart": result.lspart}
+        for cell_id, why in result.does_not_fit.items()
     }
 
 
@@ -313,19 +341,22 @@ def main() -> None:
     if args.engine == "llama" and config.llama_server is not None:
         model_hash = file_sha256(config.llama_server.model)
 
-    skipped = list(does_not_fit.items())  # (cell id, why): a skipped cell does not stop the run
+    skipped = []  # (cell id, why): a skipped cell does not stop the run
     for cell in cells:
-        if cell.id in does_not_fit:
-            continue
-        if stop_at is not None and time.monotonic() + cell_estimate_s(config, cell) > stop_at:
+        if cell.id not in does_not_fit and (
+            stop_at is not None and time.monotonic() + cell_estimate_s(config, cell) > stop_at
+        ):
             print(f"skipping {cell.id}: would exceed --max-minutes")
             skipped.append((cell.id, "would exceed --max-minutes"))
             continue
         try:
-            run_cell(config, cell, args.engine, stop_at, model_hash)
+            run_cell(config, cell, args.engine, stop_at, model_hash, does_not_fit.get(cell.id))
         except GpuBusy as exc:  # anything else stops the run
             print(f"skipping {cell.id} before its first frame: {exc}")
             skipped.append((cell.id, f"GPU busy: {exc}"))
+        except mps.DoesNotFit as exc:  # the SM count of this boot; another boot may fit
+            print(f"skipping {cell.id} before its first frame: does not fit this GPU: {exc}")
+            skipped.append((cell.id, f"does not fit this GPU: {exc}"))
         except PreflightFailed as exc:  # a setup problem, not a crash: no traceback
             raise SystemExit(f"stopped before the first frame of {cell.id}: {exc}") from None
     if skipped:

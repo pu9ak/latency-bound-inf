@@ -21,6 +21,9 @@ Changes after the test, not run on the Thor:
 - `f8a2b91`: cell `s4-n1-12sm`.
 - `--check` prints the partition sizes of each cell. The manifest records `sms_planned`, and `sms_requested` is empty for an equal split. The viewer shows "?" for the total SMs of an older partitioned capture.
 - A cell with partitions that need more SMs than the GPU has is skipped, and the other cells run. The run then ends with exit status 3. A size that is not a whole number of chunks still stops the run before the first cell, with exit status 1. `--check` gives the same exit status as a run.
+- A skipped cell that does not fit writes a manifest with `"skipped": "does_not_fit"` and the `lspart` text. Every partitioned cell in `configs/space_multitenancy.toml` now sets `sms_per_tenant` to the 20-SM equal split, so on a 12-SM boot these cells are skipped, not run on smaller partitions.
+- The visualizer compares the MPS count (`sms_verified`, MPS's own accounting) with the SM count that nsys saw inside the partition, and warns if they differ. For the 2026-11-30 capture both are 6.
+- Each manifest records the MPS processes that were running before the cell's daemon started (`tenancy.other_mps_at_start`). It is not known whether partitions of two MPS daemons can share SMs.
 
 The unit tests cover these changes.
 

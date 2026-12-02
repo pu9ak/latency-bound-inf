@@ -2,12 +2,21 @@
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from harness import config as config_module
 from harness import controller
 from harness.config import CellConfig
-from harness.mps import Mps, check_partition_sizes
+from harness.mps import DoesNotFit, Mps, check_partition_sizes
+from harness.tests.test_preflight import (  # noqa: F401 - fixtures
+    events,
+    manifest_of,
+    no_nvidia_smi,
+    run_main,
+    write_config,
+)
 from harness.tests.test_tenancy import BASE, FakeMpsControl
 
 
@@ -31,7 +40,7 @@ def fake_mps(monkeypatch):
     def start(self):
         log["started"] += 1
 
-    def command(self, text):
+    def command(self, text, check=True):
         log["commands"].append(text)
         return control(text)
 
@@ -53,7 +62,13 @@ def run_controller(monkeypatch, tmp_path):
         path = tmp_path / "c.toml"
         path.write_text(config_text(tmp_path, cells))
         ran = run.ran = []
-        monkeypatch.setattr(controller, "run_cell", lambda c, cell, *a: ran.append(cell.id))
+
+        def run_cell(config, cell, engine, stop_at, model_hash, does_not_fit=None):
+            if does_not_fit is not None:  # as the real run_cell does, after its manifest
+                raise DoesNotFit(does_not_fit["why"])
+            ran.append(cell.id)
+
+        monkeypatch.setattr(controller, "run_cell", run_cell)
         monkeypatch.setattr(sys, "argv", ["controller", str(path), *flags])
         controller.main()
         return ran
@@ -75,10 +90,12 @@ def test_when_every_size_fits_the_cells_run(fake_mps, run_controller, capsys):
 
 
 def test_a_config_error_stops_everything_and_is_named(fake_mps, run_controller, capsys):
-    cells = {"good": PARTITIONED.format(6), "bad": PARTITIONED.format(7), "big": ""}
+    cells = {"good": PARTITIONED.format(6), "bad": PARTITIONED.format(7)}
     cells["big"] = PARTITIONED.format(22)
-    with pytest.raises(SystemExit, match="1 problem"):
+    with pytest.raises(SystemExit) as stopped:
         run_controller(cells)
+    assert stopped.value.code == "check: 1 problem(s); no cell was run"  # a message: status 1
+    assert run_controller.ran == []
     captured = capsys.readouterr()
     assert "cell bad: sms_per_tenant [7] is not a whole number of chunks" in captured.err
     assert "cell good" not in captured.err
@@ -103,7 +120,7 @@ def test_a_cell_too_big_for_this_gpu_is_skipped_and_the_rest_run(fake_mps, run_c
 
 def test_an_equal_split_with_too_many_tenants_is_skipped(fake_mps, monkeypatch, tmp_path):
     # 3 tenants on a GPU of 2 chunks: no chunk each, on this boot.
-    monkeypatch.setattr(Mps, "_control", lambda self, text: FakeMpsControl(chunks=2)(text))
+    monkeypatch.setattr(Mps, "_control", lambda self, text, check=True: FakeMpsControl(2)(text))
     cells = [CellConfig("q-n3", 3.0, 5, tenants=3, load="idle", sharing="mps-partitioned")]
     result = check_partition_sizes(cells, tmp_path)
     assert result.problems == [] and result.plans == {}
@@ -121,7 +138,7 @@ def test_check_flag_exits_with_the_status_a_run_would(fake_mps, run_controller, 
     a_good_and_a_bad_cell = {"a": PARTITIONED.format(6), "b": PARTITIONED.format(7)}
     with pytest.raises(SystemExit) as bad:
         run_controller(a_good_and_a_bad_cell, "--check")
-    assert bad.value.code not in (0, None, controller.EXIT_SKIPPED)  # a message: status 1
+    assert bad.value.code == "check: 1 problem(s); no cell was run"  # a message: status 1
     # --cells applies: leaving out the bad cell passes.
     with pytest.raises(SystemExit) as selected:
         run_controller(a_good_and_a_bad_cell, "--cells", "a", "--check")
@@ -129,7 +146,7 @@ def test_check_flag_exits_with_the_status_a_run_would(fake_mps, run_controller, 
 
 
 def test_the_daemon_is_stopped_when_lspart_cannot_be_read(fake_mps, monkeypatch, tmp_path):
-    def unreadable(self, text):
+    def unreadable(self, text, check=True):
         fake_mps["commands"].append(text)
         return "MPS says something unexpected\n"
 
@@ -163,7 +180,7 @@ def test_without_mps_control_a_real_engine_refuses_partitioned_cells(
     monkeypatch.setattr("harness.mps.shutil.which", lambda name: None)
     with pytest.raises(SystemExit) as mac:
         run_controller({"a": PARTITIONED.format(6), "b": PARTITIONED.format(4)}, "--check")
-    assert mac.value.code not in (0, None)
+    assert mac.value.code == "check: 1 problem(s); no cell was run"  # a message: status 1
     assert "cells a, b: mps-partitioned, but no nvidia-cuda-mps-control" in capsys.readouterr().err
     assert fake_mps["started"] == 0
     # Cells that need no MPS partitions still run without it.
@@ -177,8 +194,64 @@ def test_device_independent_checks_run_at_config_load(fake_mps, run_controller):
 
 def test_the_check_shows_an_equal_split_shrinking_with_the_gpu(fake_mps, monkeypatch, tmp_path):
     # A 12-SM boot (6 chunks): 3 tenants get 4 SMs each, not the 6 of a 20-SM boot.
-    monkeypatch.setattr(Mps, "_control", lambda self, text: FakeMpsControl(chunks=6)(text))
+    monkeypatch.setattr(Mps, "_control", lambda self, text, check=True: FakeMpsControl(6)(text))
     cells = [CellConfig("q-n3", 3.0, 5, tenants=3, load="idle", sharing="mps-partitioned")]
     result = check_partition_sizes(cells, tmp_path)
     assert result.problems == [] and result.gpu_sms == 12
     assert result.plans == {"q-n3": (4, 4, 4)}
+
+
+def test_the_check_keeps_the_gpu_it_read_for_a_skipped_cell(fake_mps, tmp_path):
+    cells = [CellConfig("big", 3.0, 5, sharing="mps-partitioned", sms_per_tenant=(22,))]
+    result = check_partition_sizes(cells, tmp_path)
+    assert (result.gpu_sms, result.sms_per_chunk) == (20, 2)
+    assert "GPU-a7" in result.lspart  # the raw text, for the skipped cell's manifest
+
+
+NOT_FIT = {"why": "needs 20 SMs, 12 are free", "gpu_sms": 12, "sms_per_chunk": 2, "lspart": "raw"}
+
+
+def test_a_cell_that_does_not_fit_writes_a_skipped_manifest(tmp_path, events):  # noqa: F811
+    config = config_module.load(write_config(tmp_path))
+    with pytest.raises(DoesNotFit):
+        controller.run_cell(config, config.cell("c"), "dummy", None, None, NOT_FIT)
+    manifest = manifest_of(tmp_path, "c")
+    assert manifest["skipped"] == "does_not_fit" and "aborted" not in manifest
+    assert manifest["does_not_fit"] == NOT_FIT  # the GPU as the check saw it
+    assert manifest["frames_emitted"] == 0 and manifest["device"] is not None
+    assert events == []  # no preflight, no tenant
+
+
+@pytest.mark.usefixtures("no_nvidia_smi")  # the dummy engine then runs unmeasured
+def test_a_cell_that_turns_out_not_to_fit_at_its_start_is_skipped_too(
+    tmp_path, monkeypatch, capsys
+):
+    # The check and the cell's own daemon disagree (or the check was skipped): skip, exit 3.
+    class TooFewSms:  # stands in for harness.tenancy.Tenants on a 12-SM boot
+        def __init__(self, config, cell, cell_dir):
+            self.cell = cell
+            self.mps = SimpleNamespace(gpu_sms=12, sms_per_chunk=2, lspart="raw lspart")
+
+        def __enter__(self):
+            if self.cell.id == "first":
+                raise DoesNotFit("needs 20 SMs, 12 are free")
+            return self
+
+        def __exit__(self, *exc):
+            pass
+
+        def describe(self):
+            return {}
+
+        def tenant0_env(self):
+            return {}
+
+    monkeypatch.setattr(controller, "Tenants", TooFewSms)
+    with pytest.raises(SystemExit) as exit_info:
+        run_main(tmp_path, monkeypatch, "--engine", "dummy", cells=("first", "second"))
+    assert exit_info.value.code == controller.EXIT_SKIPPED
+    assert "first: does not fit this GPU: needs 20 SMs" in capsys.readouterr().err
+    first = manifest_of(tmp_path, "first")
+    assert first["skipped"] == "does_not_fit" and "aborted" not in first
+    assert first["does_not_fit"]["gpu_sms"] == 12 and first["does_not_fit"]["lspart"]
+    assert manifest_of(tmp_path, "second")["frames_served"] == 3
