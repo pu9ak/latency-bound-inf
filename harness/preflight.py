@@ -25,22 +25,28 @@ not numbers, raises PreflightFailed, which stops the whole run: every later
 cell would fail the same way, and a broken PATH on the Thor must not silently
 turn the check off.
 
-The manifest keeps every attempt's raw samples and verdict, and the limit. The peak is not
-stored; it is recomputed from the samples when needed. Load during the run is
-checked afterwards, from gpu_util.csv, by harness/report.py.
+Every attempt's raw samples go to the cell's preflight.csv (attempt, t,
+gpu_util_pct), stamped on the same monotonic clock as gpu_util.csv; the
+manifest keeps the limit, the window, the wait and each attempt's verdict. The
+peak is not stored; it is recomputed from the samples when needed. Load during
+the run is checked afterwards, from gpu_util.csv, by harness/report.py.
 """
 
+import csv
 import shutil
 import subprocess
 import threading
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from harness.device import gpu_util_command
 
 # Pause between attempts while waiting for a quiet GPU. It only spaces the
 # attempts out; it does not change what a cell measures.
 RETRY_PAUSE_S = 10.0
+
+CSV_COLUMNS = ["attempt", "t", "gpu_util_pct"]  # attempt counts from 1, as in the messages
 
 # An attempt's verdict.
 PASS = "pass"
@@ -120,14 +126,20 @@ class Preflight:
             "window_s": self.window_s,
             "wait_s": self.wait_s,
             "stopped_waiting": self.stopped_waiting,
-            "attempts": [
-                {
-                    "verdict": a.verdict,
-                    "samples": [{"t": round(t, 6), "gpu_util_pct": text} for t, text in a.samples],
-                }
-                for a in self.attempts
-            ],
+            "attempts": [{"attempt": i, "verdict": a.verdict} for i, a in self.numbered()],
         }
+
+    def numbered(self) -> list[tuple[int, Attempt]]:
+        return list(enumerate(self.attempts, start=1))
+
+    def write_csv(self, path: Path) -> None:
+        """Every attempt's samples, as nvidia-smi printed them (header only if unmeasured)."""
+        with path.open("w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(CSV_COLUMNS)
+            for i, attempt in self.numbered():
+                for t, text in attempt.samples:
+                    writer.writerow([i, f"{t:.6f}", text])
 
 
 def sample_gpu_load(window_s: float, interval_ms: int = 100) -> list[tuple[float, str]] | None:

@@ -152,7 +152,7 @@ def write_cell(cell_dir, burst_at=None, tenants=1):
         "cell_id": "c",
         "cadence_s": 2.0,
         "co_runner": "none",
-        "preflight": {"gpu_load_limit_pct": 10.0, "verdict": "pass", "samples": []},
+        "preflight": {"gpu_load_limit_pct": 10.0, "attempts": [{"attempt": 1, "verdict": "pass"}]},
         "tenancy": {"tenants": tenants},
     }
     (cell_dir / "manifest.json").write_text(json.dumps(manifest))

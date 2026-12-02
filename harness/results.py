@@ -13,10 +13,14 @@ directories; `load` reads one back.
       co_tenants.csv   one row per other GPU process seen at a measured request's send
       power.csv        one row per power sample (GPU and board watts, GPU clock)
       gpu_util.csv     one row per GPU load sample
-      manifests/       each cell's manifest.json, verbatim
+      preflight.csv    one row per GPU load sample taken before a cell started
+      manifests/       each cell's manifest.json, verbatim, skipped cells included
       figures/         made from the tables above, never edited by hand
 
 Every table has a `cell` column (the raw directory's name) to join on.
+A cell the controller skipped before its first frame (GPU busy) measured
+nothing: it has no row in cells.csv or requests.csv, but its manifest and its
+preflight samples are kept, as the record of why it did not run.
 Times are the raw `time.monotonic()` seconds the harness recorded: comparable
 within a cell, not across cells. Subtract a cell's first `t_arrival` to plot.
 A value the harness did not record is an empty field.
@@ -35,6 +39,7 @@ REQUESTS = "requests.csv"
 CO_TENANTS = "co_tenants.csv"
 POWER = "power.csv"
 GPU_UTIL = "gpu_util.csv"
+PREFLIGHT = "preflight.csv"
 MANIFESTS = "manifests"
 FIGURES = "figures"
 
@@ -97,6 +102,7 @@ PER_CELL_RECORD_FIELDS = ("engine", "model", "quant", "power_mode")
 CO_TENANT_COLUMNS = ["cell", "req_id", "pid", "name", "used_mib"]
 POWER_COLUMNS = ["cell", "t", "gpu_w", "board_w", "gpu_mhz"]
 GPU_UTIL_COLUMNS = ["cell", "t", "gpu_util_pct"]
+PREFLIGHT_COLUMNS = ["cell", "attempt", "t", "gpu_util_pct"]
 
 INT_FIELDS = {"tenant", "req_id", "n_prompt_tokens", "n_output_tokens", "n_actions"}
 STR_FIELDS = {"cell", "tile_id", "outcome", "error", "output_text"}
@@ -178,9 +184,20 @@ class Results:
     co_tenants: dict[tuple[str, int], list[dict]] = field(default_factory=dict)
     power_rows: dict[str, list[dict[str, str]]] = field(default_factory=dict)
     gpu_util_rows: dict[str, list[dict[str, str]]] = field(default_factory=dict)
+    preflight_rows: dict[str, list[dict[str, str]]] = field(default_factory=dict)
 
     def cell(self, name: str) -> dict:
         return next(c for c in self.cells if c["cell"] == name)
+
+    def skipped(self) -> dict[str, str]:
+        """Cells skipped before their first frame (not in cells.csv), and why."""
+        measured = {c["cell"] for c in self.cells}
+        found = {}
+        for path in sorted((self.folder / MANIFESTS).glob("*.json")):
+            reason = json.loads(path.read_text()).get("skipped")
+            if path.stem not in measured and reason:
+                found[path.stem] = reason
+        return found
 
     def manifest(self, cell: str) -> dict:
         return json.loads((self.folder / MANIFESTS / f"{cell}.json").read_text())
@@ -251,4 +268,5 @@ def load(folder: Path) -> Results:
         co_tenants=co_tenants,
         power_rows=group_by_cell(read_csv(folder / POWER)),
         gpu_util_rows=group_by_cell(read_csv(folder / GPU_UTIL)),
+        preflight_rows=group_by_cell(read_csv(folder / PREFLIGHT)),
     )

@@ -4,6 +4,7 @@ A fake `nvidia-smi` on PATH streams whatever load the test writes to a file,
 so these run without a GPU.
 """
 
+import csv
 import json
 import os
 import sys
@@ -148,6 +149,16 @@ def verdicts(manifest: dict) -> list[str]:
     return [a["verdict"] for a in manifest["preflight"]["attempts"]]
 
 
+def preflight_samples(tmp_path: Path, cell_id: str) -> dict[int, list[dict]]:
+    """The cell's preflight.csv, grouped by attempt (1, 2, ...)."""
+    (cell_dir,) = (tmp_path / "runs").glob(f"{cell_id}-*")
+    by_attempt: dict[int, list[dict]] = {}
+    with open(cell_dir / "preflight.csv", newline="") as f:
+        for row in csv.DictReader(f):
+            by_attempt.setdefault(int(row["attempt"]), []).append(row)
+    return by_attempt
+
+
 def test_load_at_the_limit_starts_the_run_after_the_check(tmp_path, gpu_load, events):
     gpu_load(10)  # at the limit is allowed
     assert run(tmp_path) is None
@@ -156,14 +167,14 @@ def test_load_at_the_limit_starts_the_run_after_the_check(tmp_path, gpu_load, ev
     manifest = manifest_of(tmp_path, "c")
     assert manifest["preflight"]["gpu_load_limit_pct"] == 10.0
     assert "skipped" not in manifest
-    (attempt,) = manifest["preflight"]["attempts"]
-    assert attempt["verdict"] == "pass" and len(attempt["samples"]) >= 3
-    assert {s["gpu_util_pct"] for s in attempt["samples"]} == {"10"}
+    assert manifest["preflight"]["attempts"] == [{"attempt": 1, "verdict": "pass"}]
+    (samples,) = preflight_samples(tmp_path, "c").values()  # the raw samples: CSV, not manifest
+    assert len(samples) >= 3 and {s["gpu_util_pct"] for s in samples} == {"10"}
     assert manifest["frames_served"] == 3
     # Every preflight sample was taken before the first frame was sent.
     (cell_dir,) = (tmp_path / "runs").iterdir()
     first_send = min(json.loads(line)["t_send"] for line in open(cell_dir / "records.jsonl"))
-    assert max(s["t"] for s in attempt["samples"]) < first_send
+    assert max(float(s["t"]) for s in samples) < first_send
 
 
 def test_load_over_the_limit_skips_the_cell_before_the_first_frame(tmp_path, gpu_load, events):
@@ -194,14 +205,14 @@ def test_busy_then_quiet_within_the_wait_runs_the_cell(tmp_path, gpu_load, event
     assert events == ["preflight busy", "preflight pass", "c co-runner start", "c co-runner stop"]
     manifest = manifest_of(tmp_path, "c")
     assert verdicts(manifest) == ["busy", "pass"]
-    first, second = manifest["preflight"]["attempts"]
-    assert {s["gpu_util_pct"] for s in first["samples"]} == {"60"}
-    assert {s["gpu_util_pct"] for s in second["samples"]} == {"5"}
+    samples = preflight_samples(tmp_path, "c")
+    assert {s["gpu_util_pct"] for s in samples[1]} == {"60"}
+    assert {s["gpu_util_pct"] for s in samples[2]} == {"5"}
     assert manifest["frames_served"] == 3
 
 
 def test_busy_for_the_whole_wait_skips_the_cell_and_runs_the_next(
-    tmp_path, gpu_load, events, monkeypatch
+    tmp_path, gpu_load, events, monkeypatch, capsys
 ):
     gpu_load(60)
     real_run_cell = controller.run_cell
@@ -215,8 +226,9 @@ def test_busy_for_the_whole_wait_skips_the_cell_and_runs_the_next(
     with pytest.raises(SystemExit) as exit_info:
         run_main(tmp_path, monkeypatch, "--engine", "dummy", wait_s=1, cells=("first", "second"))
 
-    message = str(exit_info.value.code)  # a message as the code: exit status 1
-    assert "1 cell(s) skipped" in message and "first: GPU load peak 60%" in message
+    assert exit_info.value.code == controller.EXIT_SKIPPED == 3  # finished, with a skip
+    message = capsys.readouterr().err
+    assert "1 cell(s) skipped" in message and "first: GPU busy: GPU load peak 60%" in message
     assert "limit 10%" in message and "gave up after preflight_wait_s = 1 s" in message
     first = manifest_of(tmp_path, "first")
     assert first["skipped"] == "gpu_busy" and first["frames_emitted"] == 0
@@ -250,7 +262,8 @@ def test_no_nvidia_smi_with_the_dummy_engine_runs_unmeasured(tmp_path, no_nvidia
 
     assert events == ["preflight unmeasured", "c co-runner start", "c co-runner stop"]
     manifest = manifest_of(tmp_path, "c")
-    assert manifest["preflight"]["attempts"] == [{"verdict": "unmeasured", "samples": []}]
+    assert manifest["preflight"]["attempts"] == [{"attempt": 1, "verdict": "unmeasured"}]
+    assert preflight_samples(tmp_path, "c") == {}  # header only
     assert manifest["frames_served"] == 3
 
 
@@ -288,3 +301,19 @@ def test_limit_out_of_range_is_refused(tmp_path):
     path.write_text(path.read_text().replace("= 10.0", "= 150.0"))
     with pytest.raises(ValueError, match="gpu_load_limit_pct"):
         config_module.load(path)
+
+
+def test_a_cell_with_no_time_left_is_a_skip_too(tmp_path, gpu_load, monkeypatch, capsys):
+    gpu_load(0)
+    monkeypatch.setattr(controller, "ENGINE_START_ALLOWANCE_S", 3600)  # never fits in a minute
+    with pytest.raises(SystemExit) as exit_info:
+        run_main(tmp_path, monkeypatch, "--engine", "dummy", "--max-minutes", "1")
+    assert exit_info.value.code == controller.EXIT_SKIPPED
+    assert "c: would exceed --max-minutes" in capsys.readouterr().err
+    assert not (tmp_path / "runs").exists()  # nothing started, no cell directory
+
+
+def test_every_cell_run_exits_0(tmp_path, gpu_load, events, monkeypatch):
+    gpu_load(0)
+    run_main(tmp_path, monkeypatch, "--engine", "dummy", cells=("a", "b"))  # no SystemExit
+    assert [verdicts(manifest_of(tmp_path, c)) for c in ("a", "b")] == [["pass"], ["pass"]]
