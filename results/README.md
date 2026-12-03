@@ -12,6 +12,7 @@ can be computed later from the same data.
 | [2026-11-19-space-multitenancy-initial](2026-11-19-space-multitenancy-initial/) | Do other VLM tenants on the GPU make tenant 0 miss its deadline? | Yes: two busy neighbours make every frame ~2.9x slower; equal MPS partitions isolate but are always slow | first look, 12 frames per cell |
 | [2026-11-30-preflight-and-partition-checks](2026-11-30-preflight-and-partition-checks/) | Do the GPU-load preflight (#11) and MPS partition sizes (#13) work on the Thor? | Yes: busy GPU waited or skipped; MPS reported 10, 6 and 4 SMs as asked | checks, not results; 5 frames per cell |
 | [2026-12-02-pr22-partition-checks](2026-12-02-pr22-partition-checks/) | At the PR #22 head, do the partition check's exit statuses, partition sizes and skipped manifests work on the Thor? | Yes on the 12-SM boot: exit 0, 3 and 1 as documented; MPS reported 6 SMs as asked; a too-big cell wrote a `does_not_fit` manifest | checks, not results; no frames |
+| [2026-12-03-miss-causes](2026-12-03-miss-causes/) | Why did each missed frame in three saved cells miss (#5)? | In both partitioned cells every served miss is `slow_service`: the median frame is already over D = T. Neighbour bursts add about 1.5%; GPU load cannot separate tenants | first look, 5 to 27 frames per cell; `power.csv` kept on the Thor (checksums in the folder) |
 
 ## What a folder holds
 

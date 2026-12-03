@@ -1,0 +1,141 @@
+$ uv run python -m harness.report /data/projects/rohan/runs/space-multitenancy-v1/q-n1-alone-20261119-151449 --figures /data/projects/rohan/runs/miss-causes-9675270/figures/q-n1-alone-20261119-151449 --misses /data/projects/rohan/runs/miss-causes-9675270/report-output/q-n1-alone-20261119-151449-misses.csv
+Using CPython 3.12.3 interpreter at: /usr/bin/python3
+Creating virtual environment at: .venv
+   Building latency-harness @ file:///home/rohan/lbi-9675270
+      Built latency-harness @ file:///home/rohan/lbi-9675270
+Installed 24 packages in 26ms
+{
+  "run": "q-n1-alone-20261119-151449",
+  "cell_id": "q-n1-alone",
+  "n_requests": 27,
+  "n_errors": 1,
+  "outcomes": {
+    "ok": 26,
+    "overwritten": 0,
+    "error": 1
+  },
+  "feeder_late_ms": {
+    "p50": 0.8,
+    "p99": 1.3,
+    "p99_over_p50": 1.639,
+    "max": 1.3
+  },
+  "deadline_misses": {
+    "missed": 1,
+    "of": 27,
+    "rate": 0.037,
+    "ci95": [
+      0.0066,
+      0.1828
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 1
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 1
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 1554.3,
+    "p99": 1568.9,
+    "p99_over_p50": 1.009,
+    "max": 1569.2
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 0.1716,
+  "energy_per_request_j": {
+    "gpu": 32.5,
+    "board": 80.61
+  },
+  "gpu_mhz": {
+    "mean": 816.0,
+    "min": 0.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 1554.3,
+    "p99": 1568.9,
+    "p99_over_p50": 1.009,
+    "max": 1569.2
+  },
+  "prefill_ms": {
+    "mean": 1401.3,
+    "max": 1406.7
+  },
+  "engine_ms": {
+    "p50": 1401.7,
+    "p99": 1406.6,
+    "p99_over_p50": 1.003,
+    "max": 1406.7
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.132,
+      "max": 0.1
+    },
+    "prompt": {
+      "p50": 1401.7,
+      "p99": 1406.6,
+      "p99_over_p50": 1.003,
+      "max": 1406.7
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "outside_engine": {
+      "p50": 153.7,
+      "p99": 166.7,
+      "p99_over_p50": 1.085,
+      "max": 167.2
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 14.9,
+    "by_stage": {
+      "wait": 0.0,
+      "prompt": 0.2,
+      "decode": 0.0,
+      "outside_engine": 13.5
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 315.0,
+      "p99": 841.5,
+      "p99_over_p50": 2.671,
+      "max": 1017.0,
+      "slowest_1pct_mean": 315.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    }
+  },
+  "miss_rate_at_cadence": 0.037,
+  "gpu_load_between_requests": {
+    "limit_pct": null,
+    "n_gap_samples": 888,
+    "n_over_limit": null,
+    "peak_pct": 3.0,
+    "verdict": "not applicable",
+    "reason": "no preflight limit in the manifest"
+  }
+}
+exit=0

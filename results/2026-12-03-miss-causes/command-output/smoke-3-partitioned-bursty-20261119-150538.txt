@@ -1,0 +1,136 @@
+$ uv run python -m harness.report /data/projects/rohan/runs/space-multitenancy-v1/smoke-3-partitioned-bursty-20261119-150538 --figures /data/projects/rohan/runs/miss-causes-9675270/figures/smoke-3-partitioned-bursty-20261119-150538 --misses /data/projects/rohan/runs/miss-causes-9675270/report-output/smoke-3-partitioned-bursty-20261119-150538-misses.csv
+{
+  "run": "smoke-3-partitioned-bursty-20261119-150538",
+  "cell_id": "smoke-3-partitioned-bursty",
+  "n_requests": 8,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 6,
+    "overwritten": 2,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.7,
+    "p99": 1.2,
+    "p99_over_p50": 1.671,
+    "max": 1.2
+  },
+  "deadline_misses": {
+    "missed": 8,
+    "of": 8,
+    "rate": 1.0,
+    "ci95": [
+      0.6756,
+      1.0
+    ],
+    "by_reason": {
+      "late": 6,
+      "overwritten": 2,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 2,
+      "queued": 0,
+      "slow_service": 6,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": true
+  },
+  "latency_ms": {
+    "p50": 5771.2,
+    "p99": 7271.9,
+    "p99_over_p50": 1.26,
+    "max": 7280.2
+  },
+  "waiting_ms": {
+    "mean": 1558.8,
+    "max": 2858.7
+  },
+  "throughput_rps": 0.2255,
+  "energy_per_request_j": {
+    "gpu": 95.98,
+    "board": 198.13
+  },
+  "gpu_mhz": {
+    "mean": 1278.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 5771.2,
+    "p99": 7271.9,
+    "p99_over_p50": 1.26,
+    "max": 7280.2
+  },
+  "prefill_ms": {
+    "mean": 4278.1,
+    "max": 4332.9
+  },
+  "engine_ms": {
+    "p50": 4269.0,
+    "p99": 4330.6,
+    "p99_over_p50": 1.014,
+    "max": 4332.9
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 1345.7,
+      "p99": 2850.1,
+      "p99_over_p50": 2.118,
+      "max": 2858.7
+    },
+    "prompt": {
+      "p50": 4269.0,
+      "p99": 4330.6,
+      "p99_over_p50": 1.014,
+      "max": 4332.9
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "outside_engine": {
+      "p50": 157.5,
+      "p99": 161.3,
+      "p99_over_p50": 1.025,
+      "max": 161.4
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 1509.0,
+    "by_stage": {
+      "wait": 1513.1,
+      "prompt": -5.4,
+      "decode": 0.0,
+      "outside_engine": 0.3
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    }
+  },
+  "miss_rate_at_cadence": 1.0,
+  "gpu_load_between_requests": {
+    "limit_pct": null,
+    "n_gap_samples": 0,
+    "n_over_limit": null,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "other tenants share the GPU; total load cannot separate them"
+  }
+}
+exit=0
