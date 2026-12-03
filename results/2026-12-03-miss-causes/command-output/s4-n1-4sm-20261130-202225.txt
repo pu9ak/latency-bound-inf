@@ -1,0 +1,136 @@
+$ uv run python -m harness.report /data/projects/rohan/runs/pr-checks-20261130/s4-n1-4sm-20261130-202225 --figures /data/projects/rohan/runs/miss-causes-9675270/figures/s4-n1-4sm-20261130-202225 --misses /data/projects/rohan/runs/miss-causes-9675270/report-output/s4-n1-4sm-20261130-202225-misses.csv
+{
+  "run": "s4-n1-4sm-20261130-202225",
+  "cell_id": "s4-n1-4sm",
+  "n_requests": 5,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 5,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.4,
+    "p99": 1.0,
+    "p99_over_p50": 2.42,
+    "max": 1.0
+  },
+  "deadline_misses": {
+    "missed": 5,
+    "of": 5,
+    "rate": 1.0,
+    "ci95": [
+      0.5655,
+      1.0
+    ],
+    "by_reason": {
+      "late": 5,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 5,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": true
+  },
+  "latency_ms": {
+    "p50": 7513.7,
+    "p99": 8479.8,
+    "p99_over_p50": 1.129,
+    "max": 8499.7
+  },
+  "waiting_ms": {
+    "mean": 1010.4,
+    "max": 2003.6
+  },
+  "throughput_rps": 0.1538,
+  "energy_per_request_j": {
+    "gpu": 68.25,
+    "board": 197.04
+  },
+  "gpu_mhz": {
+    "mean": 1317.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 7513.7,
+    "p99": 8479.8,
+    "p99_over_p50": 1.129,
+    "max": 8499.7
+  },
+  "prefill_ms": {
+    "mean": 6341.1,
+    "max": 6352.0
+  },
+  "engine_ms": {
+    "p50": 6338.3,
+    "p99": 6351.5,
+    "p99_over_p50": 1.002,
+    "max": 6352.0
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 1017.8,
+      "p99": 1984.0,
+      "p99_over_p50": 1.949,
+      "max": 2003.6
+    },
+    "prompt": {
+      "p50": 6338.3,
+      "p99": 6351.5,
+      "p99_over_p50": 1.002,
+      "max": 6352.0
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "outside_engine": {
+      "p50": 157.9,
+      "p99": 162.7,
+      "p99_over_p50": 1.031,
+      "max": 162.8
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 986.0,
+    "by_stage": {
+      "wait": 985.8,
+      "prompt": 0.0,
+      "decode": 0.0,
+      "outside_engine": -0.1
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    }
+  },
+  "miss_rate_at_cadence": 1.0,
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 0,
+    "n_over_limit": 0,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no GPU load samples fell between requests"
+  }
+}
+exit=0
