@@ -75,7 +75,7 @@ def simulate_mailbox(sleeps: list[float], period_s: float, n_frames: int) -> lis
 
 
 def check(cell_dir: Path, max_spacing_std_ms: float = 1.0) -> dict:
-    manifest, records, power = load_cell(cell_dir)
+    manifest, records, device = load_cell(cell_dir)
     period_s = manifest["cadence_s"]
     n_frames = manifest["frames_emitted"]
     distribution = SleepDistribution(**manifest["dummy"])
@@ -119,10 +119,10 @@ def check(cell_dir: Path, max_spacing_std_ms: float = 1.0) -> dict:
     miss["pass"] = abs(actual_miss - predicted_miss) <= 0.02
 
     # (d) sampler rows cover the frames at the configured interval
-    sample_t = np.array([s.t for s in power])
+    sample_t = device.t
     sample_gap_ms = np.diff(sample_t) * 1000 if len(sample_t) > 1 else np.array([np.nan])
     interleave = {
-        "sampler_rows": len(power),
+        "sampler_rows": len(sample_t),
         "first_frame_covered": bool(len(sample_t) and sample_t[0] <= t_obs[0]),
         "last_frame_covered": bool(len(sample_t) and sample_t[-1] >= t_obs[-1]),
         "sample_gap_median_ms": float(np.median(sample_gap_ms)),

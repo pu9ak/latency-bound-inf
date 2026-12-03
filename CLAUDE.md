@@ -51,6 +51,7 @@ uv run python -m harness.controller configs/space_multitenancy.toml --cells <ids
 uv run python -m harness.report <cell dir> [--figures DIR]            # quick look at one raw cell, printed
 uv run python -m harness.collect <cell dirs...> -o results/<date>-<question>  # raw cells -> results folder
 uv run python -m harness.compare results/<date>-<question>           # table + miss-rate curves from results
+uv run python -m harness.sweep run configs/period_sweep.toml --figures DIR  # one cell per frame period T
 uv run python -m visualizer.capture configs/space_multitenancy.toml --name alone  # profile 5 frames
 uv run python -m visualizer.serve                                    # browse saved profiles
 ```
@@ -62,6 +63,7 @@ Readability matters for `harness/` (reviewed and reused). `setup/` scripts only 
 ## Conventions
 
 - Every cell writes `manifest.json`, `records.jsonl`, `power.csv`, `gpu_util.csv`, `tegrastats.log` and `preflight.csv` into its own directory; a rerun gets a new directory, nothing is overwritten.
+  `power.csv` holds power and GPU clock every 10 ms, and the memory clock when `memory_clock_interval_s` is set; readers accept older files without the clock columns.
   A cell skipped before its first frame has a `manifest.json` that says `"skipped"` (`gpu_busy` or `does_not_fit`). A busy-GPU skip, or a `does_not_fit` skip found by the check before the run, has no `gpu_util.csv` or `tegrastats.log`. A `does_not_fit` skip found when the cell's own MPS daemon starts comes after the preflight and the samplers, so it has `preflight.csv`, `gpu_util.csv` and `tegrastats.log`.
 - File format follows the data: time series as CSV, one record per request as JSON lines, per-cell settings and facts in `manifest.json`.
 - The controller exits 0 if every selected cell ran, 3 if it finished but skipped cells (GPU busy, out of time, or an MPS partition too big for this boot), 1 on an error. `--check` exits with the status a run would.

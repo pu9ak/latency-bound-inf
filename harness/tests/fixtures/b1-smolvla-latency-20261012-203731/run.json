@@ -1,0 +1,35 @@
+{
+  "mode": "latency",
+  "policy": "smolvla",
+  "period_s": 1.0,
+  "n_requests": 20,
+  "stack": "B1",
+  "lerobot_version": "0.6.1",
+  "policy_type": "smolvla",
+  "checkpoint": "lerobot/smolvla_base",
+  "weight_dtype": "bfloat16",
+  "task": "put the bowl on the plate",
+  "camera_shapes": {
+    "observation.images.camera1": [
+      3,
+      256,
+      256
+    ],
+    "observation.images.camera2": [
+      3,
+      256,
+      256
+    ],
+    "observation.images.camera3": [
+      3,
+      256,
+      256
+    ]
+  },
+  "state_dim": 6,
+  "observation_pool_size": 64,
+  "n_warmup": 3,
+  "power_mode": "120W",
+  "harness_commit": "c64fa32-dirty",
+  "started": "2026-10-12T20:37:31"
+}

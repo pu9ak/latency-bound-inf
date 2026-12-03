@@ -20,7 +20,7 @@ README.md        question, answer up front, figures, caveats, how to rebuild
 cells.csv        one row per cell: settings and provenance (raw_dir points at the logs)
 requests.csv     one row per request; `tenant` 0 is the measured one, 1, 2, ... its neighbours
 co_tenants.csv   other GPU processes seen when each measured request was sent
-power.csv        GPU and board watts and GPU clock, one row per sample (100 Hz)
+power.csv        GPU and board watts, GPU clock and (if sampled) memory clock, one row per sample (100 Hz)
 gpu_util.csv     GPU load, one row per sample (10 Hz)
 preflight.csv    GPU load sampled before each cell started, one row per sample
 manifests/       each cell's manifest.json, verbatim (skipped cells too)
