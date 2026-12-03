@@ -7,6 +7,9 @@ Prints a table with one row per cell and draws figures/miss_vs_deadline.png and
 number is computed here from the folder's raw tables (harness.report does the
 arithmetic); the table is printed, not saved.
 
+The "misses by cause" column counts missed frames by harness.report's
+miss_cause, in the order overwritten/queued/slow_service/unknown.
+
 The table's "GPU load" column is harness.report's check of the GPU load
 between our requests: `clean`, `contaminated` (another job ran during the
 cell) or `n/a`. A contaminated cell stays in the table but is left out of the
@@ -25,6 +28,7 @@ import matplotlib.pyplot as plt
 from harness import paper_style as ps
 from harness import results
 from harness.report import (
+    CAUSES,
     DeviceTrace,
     load_between_requests,
     miss_rate_at,
@@ -42,6 +46,7 @@ COLUMNS = [
     ("p99/p50", lambda s: s.get("latency_ms", {}).get("p99_over_p50")),
     ("miss @ D=T", lambda s: s.get("miss_rate_at_cadence")),
     ("overwritten", lambda s: s["outcomes"]["overwritten"]),
+    ("misses by cause", lambda s: causes_cell(s)),
     ("wait max ms", lambda s: s.get("waiting_ms", {}).get("max")),
     ("prefill mean ms", lambda s: s.get("prefill_ms", {}).get("mean")),
     ("J/frame GPU", lambda s: s.get("energy_per_request_j", {}).get("gpu")),
@@ -51,6 +56,14 @@ COLUMNS = [
     ("tail stage", lambda s: largest_tail_stage(s)),
     ("GPU load", lambda s: LOAD_SHORT[s["gpu_load_between_requests"]["verdict"]]),
 ]
+
+
+def causes_cell(summary: dict) -> str | None:
+    """Missed frames by cause as `overwritten/queued/slow_service/unknown` counts, e.g. 2/0/6/0."""
+    by_cause = summary.get("deadline_misses", {}).get("by_cause")
+    if by_cause is None:
+        return None
+    return "/".join(str(by_cause[cause]) for cause in CAUSES)
 
 
 def largest_tail_stage(summary: dict) -> str | None:

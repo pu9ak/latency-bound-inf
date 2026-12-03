@@ -39,3 +39,13 @@ def test_a_contaminated_cell_is_marked_and_left_out_of_the_figure(tmp_path, monk
     assert run_compare(monkeypatch, out, "--keep-contaminated") == ["clean", "burst"]
     assert "drawn anyway" in capsys.readouterr().out
     assert results.load(out).skipped() == {}
+
+
+def test_causes_column_lists_counts_in_cause_order():
+    summary = {
+        "deadline_misses": {
+            "by_cause": {"overwritten": 2, "queued": 0, "slow_service": 6, "unknown": 1}
+        }
+    }
+    assert compare.causes_cell(summary) == "2/0/6/1"
+    assert compare.causes_cell({}) is None  # no deadlines, e.g. throughput mode
