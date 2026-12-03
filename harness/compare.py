@@ -1,11 +1,16 @@
 """Put the cells of a results folder on one axis.
 
-    uv run python -m harness.compare results/<YYYY-MM-DD>-<question>
+    uv run python -m harness.compare results/<YYYY-MM-DD>-<question> [--misses DIR]
 
 Prints a table with one row per cell and draws figures/miss_vs_deadline.png and
 .pdf (one curve per cell, in the paper style of harness/paper_style.py). Every
 number is computed here from the folder's raw tables (harness.report does the
 arithmetic); the table is printed, not saved.
+
+The "misses by cause" column counts missed frames by harness.report's
+miss_cause, in the order overwritten/queued/slow_service/unknown. With
+--misses DIR, each cell's per-miss table is written to DIR/<cell>.csv (never
+into the results folder's raw tables).
 
 The table's "GPU load" column is harness.report's check of the GPU load
 between our requests: `clean`, `contaminated` (another job ran during the
@@ -25,11 +30,15 @@ import matplotlib.pyplot as plt
 from harness import paper_style as ps
 from harness import results
 from harness.report import (
+    CAUSES,
     DeviceTrace,
+    busy_intervals,
     load_between_requests,
     miss_rate_at,
     miss_rate_curve,
+    miss_rows,
     summarize,
+    write_misses_csv,
 )
 
 LOAD_SHORT = {"clean": "clean", "contaminated": "contaminated", "not applicable": "n/a"}
@@ -42,6 +51,11 @@ COLUMNS = [
     ("p99/p50", lambda s: s.get("latency_ms", {}).get("p99_over_p50")),
     ("miss @ D=T", lambda s: s.get("miss_rate_at_cadence")),
     ("overwritten", lambda s: s["outcomes"]["overwritten"]),
+    ("misses by cause", lambda s: causes_cell(s)),
+    (
+        "median service > D",
+        lambda s: s.get("deadline_misses", {}).get("median_service_exceeds_budget"),
+    ),
     ("wait max ms", lambda s: s.get("waiting_ms", {}).get("max")),
     ("prefill mean ms", lambda s: s.get("prefill_ms", {}).get("mean")),
     ("J/frame GPU", lambda s: s.get("energy_per_request_j", {}).get("gpu")),
@@ -51,6 +65,14 @@ COLUMNS = [
     ("tail stage", lambda s: largest_tail_stage(s)),
     ("GPU load", lambda s: LOAD_SHORT[s["gpu_load_between_requests"]["verdict"]]),
 ]
+
+
+def causes_cell(summary: dict) -> str | None:
+    """Missed frames by cause as `overwritten/queued/slow_service/unknown` counts, e.g. 2/0/6/0."""
+    by_cause = summary.get("deadline_misses", {}).get("by_cause")
+    if by_cause is None:
+        return None
+    return "/".join(str(by_cause[cause]) for cause in CAUSES)
 
 
 def largest_tail_stage(summary: dict) -> str | None:
@@ -84,6 +106,17 @@ def cell_summary(loaded: results.Results, cell: dict) -> dict:
         loaded.manifest(cell["cell"]), records, loaded.gpu_util(cell["cell"])
     )
     return summary
+
+
+def write_cell_misses(loaded: results.Results, cell: str, path: Path) -> None:
+    """One cell's per-miss table, with neighbour overlap from requests.csv's neighbour rows."""
+    rows = miss_rows(
+        loaded.records(cell),
+        DeviceTrace(loaded.power(cell)),
+        loaded.gpu_util(cell),
+        busy_intervals(loaded.neighbour_requests(cell)),
+    )
+    write_misses_csv(rows, path)
 
 
 def is_alone(cell: dict) -> bool:
@@ -165,6 +198,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folder", type=Path, help="a results folder written by harness.collect")
     parser.add_argument(
+        "--misses",
+        type=Path,
+        metavar="DIR",
+        help="also write each cell's per-miss table (harness.report.miss_rows) to DIR/<cell>.csv",
+    )
+    parser.add_argument(
         "--keep-contaminated",
         action="store_true",
         help="draw cells whose GPU load between requests was over the limit",
@@ -186,6 +225,9 @@ def main() -> None:
             f"contaminated: {cell}: {load['n_over_limit']} of {load['n_gap_samples']} samples "
             f"between requests over {load['limit_pct']:g}% (peak {load['peak_pct']:g}%), {drawn}"
         )
+    if args.misses is not None:
+        for cell in loaded.cells:
+            write_cell_misses(loaded, cell["cell"], args.misses / f"{cell['cell']}.csv")
     figures = args.folder / results.FIGURES
     figures.mkdir(exist_ok=True)
     leave_out = frozenset() if args.keep_contaminated else contaminated

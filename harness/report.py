@@ -1,12 +1,13 @@
 """Statistics and plots of one cell, computed from its raw logs and never stored with them.
 
-    uv run python -m harness.report /data/projects/rohan/runs/<cell> [--figures DIR]
+    uv run python -m harness.report /data/projects/rohan/runs/<cell> [--figures DIR] [--misses CSV]
 
 Reads records.jsonl, power.csv and manifest.json (or run.json from the older
 runner) and prints the summary. With --figures, also draws latency_cdf.png,
 miss_vs_deadline.png and timeline.png (each also as .pdf, in the paper style of
-harness/paper_style.py) into DIR. Nothing is written into the cell directory:
-it holds only what was measured.
+harness/paper_style.py) into DIR. With --misses, also writes the per-miss table
+(`miss_rows`: one row per missed frame, its cause and the evidence) to CSV.
+Nothing is written into the cell directory: it holds only what was measured.
 
 The deadline is applied here, not during the run: one log gives the miss rate
 at every deadline D, and the default reported D is the cadence T. A frame the
@@ -20,8 +21,14 @@ served frames only, since an overwritten frame was never sent:
   stage, so the largest delta names the stage the tail comes from.
 - `clock_mhz`: the GPU and memory clocks when frames were sent and while they
   ran, matched to each frame by the sampler's timestamps (`request_clocks_mhz`).
-`breakdown` gives one frame's stages and clocks as one flat row, for a
-per-frame table (e.g. of why each missed frame missed).
+`breakdown` gives one frame's stages and clocks as one flat row.
+
+Each missed frame gets one cause (`miss_cause`: overwritten, queued,
+slow_service or unknown); `deadline_misses.by_cause` counts them, and the
+counts add up to `deadline_misses.missed`. `deadline_misses.
+median_service_exceeds_budget` says whether a typical frame could meet D = T at
+all. The per-miss table reads the neighbours' own request logs
+(background-N.jsonl) for the time each missed frame overlapped them.
 
 GPU load during the run is checked here too, against the preflight limit in the
 manifest (harness/preflight.py). gpu_util.csv holds total load, so only the gaps
@@ -36,6 +43,7 @@ neighbours are ours, and total load cannot tell them from a labmate's job.
 """
 
 import argparse
+import csv
 import json
 import math
 from itertools import pairwise
@@ -48,6 +56,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from harness import paper_style as ps
+from harness.collect import background_rows
 from harness.device import DeviceSample, read_device_samples, read_gpu_utilization_csv
 from harness.records import RequestRecord, read_records
 
@@ -320,7 +329,280 @@ def deadline_misses(records: list[RequestRecord]) -> dict | None:
             "overwritten": sum(r.outcome == "overwritten" for r in missed),
             "error": sum(r.outcome == "error" for r in missed),
         },
+        "by_cause": count_causes(records),
+        "median_service_exceeds_budget": median_service_exceeds_budget(records),
     }
+
+
+# Why each missed frame missed: one cause per frame, then the evidence for it.
+#
+# A served frame's latency is its wait in the mailbox (arrival to send) plus its
+# service (send to answer), and its budget is its deadline minus its arrival
+# (D = T). The cause rule asks, for each of the two parts, whether that part
+# alone would have sunk the frame. "Normal" service is the cell's median, so the
+# rule has no tuned threshold. Feeder lateness is evidence only: the deadline is
+# set from the actual arrival, so a late tick does not shorten the budget.
+#
+# The cause says which part sank a frame, not whether that part was unusual: a
+# cell whose median service is over the budget misses on every frame with no
+# frame slower than usual. `deadline_misses.median_service_exceeds_budget` and
+# the `service_minus_median_ms` column tell "D cannot be met" from "slower than
+# usual".
+CAUSES = ("overwritten", "queued", "slow_service", "unknown")
+
+
+def service_time_s(record: RequestRecord) -> float | None:
+    """Send to answer, in seconds; None for a frame with no answer."""
+    if record.t_send is None or record.t_last_token is None:
+        return None
+    return record.t_last_token - record.t_send
+
+
+def cell_median_service_s(records: list[RequestRecord]) -> float | None:
+    """The cell's normal service time: the median over served frames."""
+    served = [service_time_s(r) for r in answered_records(records)]
+    return float(np.median(served)) if served else None
+
+
+def miss_cause(
+    outcome: str,
+    wait_s: float | None,
+    service_s: float | None,
+    budget_s: float,
+    median_service_s: float | None,
+) -> str:
+    """The one cause of a missed frame. Small enough to check each row by hand.
+
+    Two tests, one per part of the latency:
+    - the service sank it: service > budget, so it misses even with no wait;
+    - the wait sank it: a frame of median service would have made the budget
+      without this wait and missed with it (median <= budget < wait + median).
+      If the median itself is over the budget, no frame of median service makes
+      it, so the frame's own service stands in: own service <= budget < wait +
+      own service.
+
+    overwritten   the mailbox replaced the frame while the model was busy with
+                  an earlier one, so it was never sent.
+    slow_service  only the service test holds.
+    queued        only the wait test holds. In a cell whose median service is
+                  over the budget, this is a frame whose own service fit but
+                  that waited behind frames that overran.
+    unknown       the log cannot pick one cause:
+                  - no answer (an error), so there is no service time;
+                  - both tests hold, so the wait and the service would each
+                    have sunk the frame alone;
+                  - neither test holds, so the frame missed only because it
+                    both waited and was slower than the median.
+    """
+    if outcome == "overwritten":
+        return "overwritten"
+    if service_s is None or wait_s is None or median_service_s is None:
+        return "unknown"
+    service_sank_it = service_s > budget_s
+    if median_service_s <= budget_s:
+        wait_sank_it = budget_s < wait_s + median_service_s
+    else:
+        wait_sank_it = service_s <= budget_s < wait_s + service_s
+    if service_sank_it == wait_sank_it:
+        return "unknown"
+    return "slow_service" if service_sank_it else "queued"
+
+
+def cause_of(record: RequestRecord, median_s: float | None) -> str:
+    """`miss_cause` of one missed record."""
+    return miss_cause(
+        record.outcome,
+        record.waiting_s,
+        service_time_s(record),
+        record.deadline - record.t_arrival,
+        median_s,
+    )
+
+
+def missed_records(records: list[RequestRecord]) -> list[RequestRecord]:
+    """Frames with a deadline that they missed, the same set `deadline_misses` counts."""
+    return [r for r in records if r.deadline is not None and r.missed]
+
+
+def count_causes(records: list[RequestRecord]) -> dict[str, int]:
+    """Missed frames by cause; the counts add up to the number of misses."""
+    median_s = cell_median_service_s(records)
+    causes = [cause_of(r, median_s) for r in missed_records(records)]
+    return {cause: causes.count(cause) for cause in CAUSES}
+
+
+def median_service_exceeds_budget(records: list[RequestRecord]) -> bool | None:
+    """True if the cell's median service is over its budget D = T: the deadline
+    cannot be met even by a typical frame with no wait. None with no served frame."""
+    median_s = cell_median_service_s(records)
+    budgets = [r.deadline - r.t_arrival for r in records if r.deadline is not None]
+    if median_s is None or not budgets:
+        return None
+    return median_s > float(np.median(budgets))
+
+
+MISS_COLUMNS = [
+    "req_id",
+    "tile_id",
+    "outcome",
+    "cause",
+    "budget_ms",
+    "late_by_ms",  # answer minus deadline; empty for a frame with no answer
+    "wait_ms",
+    "service_ms",
+    "median_service_ms",  # the cell's, repeated so each row can be checked alone
+    "service_minus_median_ms",  # > 0: slower than usual; the cause alone does not say
+    "feeder_late_ms",
+    "most_extra_stage",  # the stage furthest above its cell median (stages_ms)
+    "most_extra_ms",
+    "gpu_at_send_mhz",
+    "gpu_during_mhz",
+    "memory_at_send_mhz",
+    "memory_during_mhz",
+    # Total load of all processes from send to answer, our own frame included:
+    # it cannot separate tenants. neighbour_overlap_s does that.
+    "gpu_load_max_pct",
+    "gpu_load_mean_pct",
+    # Seconds from send to answer during which a neighbour had a request
+    # running, summed over neighbours, then per neighbour as `tenant:seconds`.
+    # Empty in a cell with no neighbours.
+    "neighbour_overlap_s",
+    "neighbour_overlap_by_tenant",
+    "n_co_tenants",
+    "co_tenants",  # pid:name of every other GPU process at send, from the record
+    "in_service_req_id",  # the served frame the model was busy with when this one arrived
+    "error",
+]
+
+
+def ms(seconds: float | None) -> float | None:
+    return None if seconds is None else round(seconds * 1000, 1)
+
+
+def rounded(value: float | None) -> float | None:
+    """One decimal; None for a missing or NaN value."""
+    return None if value is None or math.isnan(value) else round(value, 1)
+
+
+def busy_intervals(neighbour_requests: dict[int, list[dict]]) -> dict[int, list[tuple]]:
+    """Each neighbour's requests as (send, done) times, by tenant number.
+
+    Takes requests.csv rows (`Results.neighbour_requests`, or `background_rows`
+    of a cell directory grouped by tenant); a row without both times is skipped.
+    """
+    return {
+        tenant: [
+            (row["t_send"], row["t_last_token"])
+            for row in rows
+            if row.get("t_send") is not None and row.get("t_last_token") is not None
+        ]
+        for tenant, rows in neighbour_requests.items()
+    }
+
+
+def overlap_s(start: float, end: float, intervals: list[tuple[float, float]]) -> float:
+    """Seconds of [start, end] covered by the intervals, which must not overlap each other.
+
+    One neighbour's requests never overlap: its server has one slot.
+    """
+    return sum(max(0.0, min(end, done) - max(start, send)) for send, done in intervals)
+
+
+class InService:
+    """Which served frame the model was busy with at a given time.
+
+    The measured tenant has one request in flight at a time, so the frame busy
+    at t is the last one sent at or before t, if it had not yet answered.
+    Found by binary search over the sorted send times, as DeviceTrace does.
+    """
+
+    def __init__(self, served: list[RequestRecord]):
+        self.served = sorted(served, key=lambda r: r.t_send)
+        self.t_send = np.array([r.t_send for r in self.served], dtype=float)
+
+    def at(self, t: float) -> int | None:
+        index = np.searchsorted(self.t_send, t, side="right") - 1
+        if index < 0 or t >= self.served[index].t_last_token:
+            return None
+        return self.served[index].req_id
+
+
+def miss_rows(
+    records: list[RequestRecord],
+    device: DeviceTrace,
+    gpu_util: list[tuple[float, float]],
+    neighbours: dict[int, list[tuple[float, float]]] | None = None,
+) -> list[dict]:
+    """One row per missed frame (MISS_COLUMNS): its cause and the evidence for it.
+
+    `neighbours` is `busy_intervals` of the cell's background tenants; empty or
+    None for a cell with none. Stages, clocks, load and neighbour overlap need a
+    send and an answer, so a frame that was overwritten or failed has only the
+    fields it can have. Its in_service_req_id names the frame that kept the
+    model busy.
+    """
+    served = answered_records(records)
+    in_service = InService(served)
+    median_s = cell_median_service_s(records)
+    stage_medians = {}
+    per_frame = [stages_ms(r) for r in served]
+    for name in keys_in_order(per_frame):
+        stage_medians[name] = float(np.median([s[name] for s in per_frame if name in s]))
+
+    rows = []
+    for record in missed_records(records):
+        answered = record.t_last_token is not None
+        service_s = service_time_s(record)
+        row = {
+            "req_id": record.req_id,
+            "tile_id": record.tile_id,
+            "outcome": record.outcome,
+            "cause": cause_of(record, median_s),
+            "budget_ms": ms(record.deadline - record.t_arrival),
+            "late_by_ms": ms(record.t_last_token - record.deadline) if answered else None,
+            "wait_ms": ms(record.waiting_s),
+            "service_ms": ms(service_s),
+            "median_service_ms": ms(median_s),
+            "service_minus_median_ms": ms(service_s - median_s) if answered else None,
+            "feeder_late_ms": ms(record.feeder_late_s),
+            "n_co_tenants": len(record.co_tenants) if record.t_send is not None else None,
+            "co_tenants": ";".join(f"{t['pid']}:{t['name']}" for t in record.co_tenants),
+            "in_service_req_id": in_service.at(record.t_arrival),
+            "error": record.error,
+        }
+        if record.t_send is not None and "gpu" in device.clocks_mhz:
+            row["gpu_at_send_mhz"] = rounded(device.clock_at("gpu", record.t_send))
+        if record.outcome == "ok":
+            extra = {name: value - stage_medians[name] for name, value in stages_ms(record).items()}
+            row["most_extra_stage"] = max(extra, key=extra.get)
+            row["most_extra_ms"] = round(extra[row["most_extra_stage"]], 1)
+            for name, value in request_clocks_mhz(record, device).items():
+                row[f"{name}_mhz"] = rounded(value)
+            load = [u for t, u in gpu_util if record.t_send <= t <= record.t_last_token]
+            if load:
+                row["gpu_load_max_pct"] = max(load)
+                row["gpu_load_mean_pct"] = round(float(np.mean(load)), 1)
+            if neighbours:
+                by_tenant = {
+                    tenant: round(overlap_s(record.t_send, record.t_last_token, intervals), 2)
+                    for tenant, intervals in sorted(neighbours.items())
+                }
+                row["neighbour_overlap_s"] = round(sum(by_tenant.values()), 2)
+                row["neighbour_overlap_by_tenant"] = ";".join(
+                    f"{tenant}:{seconds:g}" for tenant, seconds in by_tenant.items()
+                )
+        rows.append(row)
+    return rows
+
+
+def write_misses_csv(rows: list[dict], path: Path) -> None:
+    """The per-miss table. Derived, so it goes where the user asks, never into a cell."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=MISS_COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: "" if v is None else v for k, v in row.items()})
 
 
 def summarize(records: list[RequestRecord], device: DeviceTrace) -> dict:
@@ -584,8 +866,20 @@ def load_cell(run_dir: Path) -> tuple[dict, list[RequestRecord], DeviceTrace]:
     return manifest, records, device
 
 
-def report(run_dir: Path, figures_dir: Path | None = None) -> dict:
-    """Summarize a directory and return the summary; draw the plots into figures_dir if given."""
+def neighbour_requests_of(run_dir: Path) -> dict[int, list[dict]]:
+    """A cell directory's background-N.jsonl as requests.csv rows, by tenant number N."""
+    by_tenant: dict[int, list[dict]] = {}
+    for row in background_rows(run_dir.name, run_dir):
+        by_tenant.setdefault(row["tenant"], []).append(row)
+    return by_tenant
+
+
+def report(run_dir: Path, figures_dir: Path | None = None, misses_csv: Path | None = None) -> dict:
+    """Summarize a directory and return the summary.
+
+    Draws the plots into figures_dir and writes the per-miss table to misses_csv
+    when given.
+    """
     manifest, records, device = load_cell(run_dir)
     period_s = manifest.get("period_s")
 
@@ -597,6 +891,9 @@ def report(run_dir: Path, figures_dir: Path | None = None) -> dict:
         summary["miss_rate_at_cadence"] = round(miss_rate_at(records, period_s), 4)
     gpu_util = read_gpu_utilization_csv(run_dir / "gpu_util.csv")
     summary["gpu_load_between_requests"] = load_between_requests(manifest, records, gpu_util)
+    if misses_csv is not None:
+        neighbours = busy_intervals(neighbour_requests_of(run_dir))
+        write_misses_csv(miss_rows(records, device, gpu_util, neighbours), misses_csv)
 
     if figures_dir is not None and answered_records(records):
         figures_dir.mkdir(parents=True, exist_ok=True)
@@ -611,8 +908,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("run_dir", type=Path)
     parser.add_argument("--figures", type=Path, metavar="DIR", help="also draw the plots here")
+    parser.add_argument(
+        "--misses", type=Path, metavar="CSV", help="also write one row per missed frame here"
+    )
     args = parser.parse_args()
-    print(json.dumps(report(args.run_dir, args.figures), indent=2))
+    print(json.dumps(report(args.run_dir, args.figures, args.misses), indent=2))
 
 
 if __name__ == "__main__":
