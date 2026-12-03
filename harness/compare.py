@@ -24,7 +24,13 @@ import matplotlib.pyplot as plt
 
 from harness import paper_style as ps
 from harness import results
-from harness.report import load_between_requests, miss_rate_at, miss_rate_curve, summarize
+from harness.report import (
+    DeviceTrace,
+    load_between_requests,
+    miss_rate_at,
+    miss_rate_curve,
+    summarize,
+)
 
 LOAD_SHORT = {"clean": "clean", "contaminated": "contaminated", "not applicable": "n/a"}
 
@@ -40,21 +46,38 @@ COLUMNS = [
     ("prefill mean ms", lambda s: s.get("prefill_ms", {}).get("mean")),
     ("J/frame GPU", lambda s: s.get("energy_per_request_j", {}).get("gpu")),
     ("GPU MHz mean", lambda s: s.get("gpu_mhz", {}).get("mean")),
+    ("GPU MHz at send p50", lambda s: s.get("clock_mhz", {}).get("gpu_at_send", {}).get("p50")),
+    ("slowest 1% vs p50 ms", lambda s: s.get("tail_ms", {}).get("slowest_1pct_mean_minus_median")),
+    ("tail stage", lambda s: largest_tail_stage(s)),
     ("GPU load", lambda s: LOAD_SHORT[s["gpu_load_between_requests"]["verdict"]]),
 ]
 
 
-def summary_table(summaries: list[dict]) -> str:
-    header = "| " + " | ".join(name for name, _ in COLUMNS) + " |"
-    rule = "|" + "|".join("---" for _ in COLUMNS) + "|"
-    rows = ["| " + " | ".join(str(get(s)) for _, get in COLUMNS) + " |" for s in summaries]
+def largest_tail_stage(summary: dict) -> str | None:
+    """The stage that grows most in the slowest 1% of served frames, with its delta in ms."""
+    by_stage = {
+        name: delta
+        for name, delta in summary.get("tail_ms", {}).get("by_stage", {}).items()
+        if delta is not None
+    }
+    if not by_stage:
+        return None
+    name = max(by_stage, key=by_stage.get)
+    return f"{name} +{by_stage[name]:g}"
+
+
+def summary_table(summaries: list[dict], columns: list = COLUMNS) -> str:
+    """A Markdown table, one row per summary; `columns` are (header, getter) pairs."""
+    header = "| " + " | ".join(name for name, _ in columns) + " |"
+    rule = "|" + "|".join("---" for _ in columns) + "|"
+    rows = ["| " + " | ".join(str(get(s)) for _, get in columns) + " |" for s in summaries]
     return "\n".join([header, rule, *rows]) + "\n"
 
 
 def cell_summary(loaded: results.Results, cell: dict) -> dict:
     records = loaded.records(cell["cell"])
     summary = {"run": cell["cell"], "cell_id": cell["cell_id"]}
-    summary |= summarize(records, loaded.power(cell["cell"]))
+    summary |= summarize(records, DeviceTrace(loaded.power(cell["cell"])))
     if cell["cadence_s"] is not None and records:
         summary["miss_rate_at_cadence"] = round(miss_rate_at(records, cell["cadence_s"]), 4)
     summary["gpu_load_between_requests"] = load_between_requests(

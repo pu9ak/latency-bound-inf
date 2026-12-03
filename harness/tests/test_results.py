@@ -4,7 +4,7 @@ import pytest
 
 from harness import results
 from harness.collect import collect
-from harness.device import PowerSample, read_power_csv
+from harness.device import DeviceSample, read_device_samples
 from harness.records import RequestRecord, read_records, write_records
 
 STATIC = {"engine": "llama.cpp@abc1234", "model": "m", "quant": "q", "power_mode": "120W"}
@@ -84,9 +84,9 @@ def test_collect_then_load_gives_back_exactly_what_was_recorded(tmp_path):
     loaded = results.load(out)
     name = cell_dir.name
     assert loaded.records(name) == read_records(cell_dir / "records.jsonl") == original
-    power = loaded.power(name)
-    assert power[0] == PowerSample(t=100.0, gpu_w=2.5, board_w=22.0, gpu_mhz=315.0)
-    assert len(power) == len(read_power_csv(cell_dir / "power.csv")) == 2
+    samples = loaded.power(name)
+    assert samples[0] == DeviceSample(t=100.0, gpu_w=2.5, board_w=22.0, gpu_mhz=315.0)
+    assert len(samples) == len(read_device_samples(cell_dir)) == 2
     assert loaded.gpu_util(name) == [(100.0, 0.0)]  # unreadable samples are skipped on load
     (neighbour,) = loaded.neighbour_requests(name).values()
     assert [r["t_send"] for r in neighbour] == [99.0, 100.0]
@@ -149,3 +149,17 @@ def test_a_skipped_cell_is_kept_as_evidence_not_counted_as_empty(tmp_path):
         {"cell": skipped.name, "attempt": "2", "t": "25.0", "gpu_util_pct": "[N/A]"},
     ]
     assert len(loaded.preflight_rows[measured.name]) == 1
+
+
+def test_the_memory_clock_column_is_collected(tmp_path):
+    cell_dir = tmp_path / "alone-20261203-120000"
+    make_cell(cell_dir)
+    (cell_dir / "power.csv").write_text(
+        "t,gpu_w,board_w,gpu_mhz,memory_mhz\n100.0,2.5,22.0,1575.0,3200.0\n100.01,2.5,22.0,1575.0,\n"
+    )
+    out = tmp_path / "out"
+    collect([cell_dir], out)
+
+    first, second = results.load(out).power(cell_dir.name)
+    assert (first.gpu_mhz, first.memory_mhz) == (1575.0, 3200.0)
+    assert second.memory_mhz is None

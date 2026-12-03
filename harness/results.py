@@ -11,7 +11,7 @@ directories; `load` reads one back.
       cells.csv        one row per cell: what was run (settings and provenance)
       requests.csv     one row per request, the measured tenant and its neighbours
       co_tenants.csv   one row per other GPU process seen at a measured request's send
-      power.csv        one row per power sample (GPU and board watts, GPU clock)
+      power.csv        one row per device sample (GPU and board watts, GPU and memory clock)
       gpu_util.csv     one row per GPU load sample
       preflight.csv    one row per GPU load sample taken before a cell started
       manifests/       each cell's manifest.json, verbatim, skipped cells included
@@ -24,6 +24,8 @@ preflight samples are kept, as the record of why it did not run.
 Times are the raw `time.monotonic()` seconds the harness recorded: comparable
 within a cell, not across cells. Subtract a cell's first `t_arrival` to plot.
 A value the harness did not record is an empty field.
+Folders collected before 2026-12-03 have no memory_mhz column in power.csv;
+`load` reads them all the same.
 """
 
 import csv
@@ -31,7 +33,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from harness.device import PowerSample
+from harness import device
+from harness.device import DeviceSample
 from harness.records import RequestRecord
 
 CELLS = "cells.csv"
@@ -100,7 +103,7 @@ REQUEST_COLUMNS = [
 ]
 PER_CELL_RECORD_FIELDS = ("engine", "model", "quant", "power_mode")
 CO_TENANT_COLUMNS = ["cell", "req_id", "pid", "name", "used_mib"]
-POWER_COLUMNS = ["cell", "t", "gpu_w", "board_w", "gpu_mhz"]
+POWER_COLUMNS = ["cell", *device.POWER_COLUMNS]
 GPU_UTIL_COLUMNS = ["cell", "t", "gpu_util_pct"]
 PREFLIGHT_COLUMNS = ["cell", "attempt", "t", "gpu_util_pct"]
 
@@ -222,16 +225,9 @@ class Results:
                 by_tenant.setdefault(row["tenant"], []).append(row)
         return dict(sorted(by_tenant.items()))
 
-    def power(self, cell: str) -> list[PowerSample]:
-        return [
-            PowerSample(
-                t=float(r["t"]),
-                gpu_w=float(r["gpu_w"]),
-                board_w=float(r["board_w"]),
-                gpu_mhz=float(r["gpu_mhz"]) if r["gpu_mhz"] else None,
-            )
-            for r in self.power_rows.get(cell, [])
-        ]
+    def power(self, cell: str) -> list[DeviceSample]:
+        """Power and clock samples; clocks the harness did not record are None."""
+        return [device.device_sample(r) for r in self.power_rows.get(cell, [])]
 
     def gpu_util(self, cell: str) -> list[tuple[float, float]]:
         """(t, percent) rows; samples nvidia-smi could not read are skipped."""

@@ -33,6 +33,11 @@ Real data (Sentinel-2, LIBERO sim), co-located load and power-mode sweeps come l
 - [x] Run 100 synthetic requests at T = 30 s, GPU idle; reproduce report from log alone (2026-10-12; latency inflated ~27 ms by sleep overshoot, since fixed)
 - [x] Re-run the 100-request A1 run with the sleep fix (a1-latency-20261012-210527: p50 1659 ms, p99 1670 ms, 0/100 missed)
 - [ ] Investigate idle-gap slowdown: SmolVLA 289 ms at 1 Hz vs 188 ms back to back (GPU clocks?)
+  - [x] Sample the GPU clock every 10 ms and, optionally, the memory clock (`power.csv`)
+  - [x] Report: stages per frame, slowest-1% delta by stage, GPU clock at send and during each frame
+  - [x] `harness/sweep.py`: controller cells at several frame periods (`configs/period_sweep.toml`)
+  - [ ] Stack A period sweep on the Thor, on a quiet GPU
+  - [ ] SmolVLA period sweep: the controller runs Stack A only (#6); `run_b1.py` records clocks too
 - [ ] Throughput run at saturation; report requests/s
 
 ## Step 4: B1 LeRobot on synthetic observations

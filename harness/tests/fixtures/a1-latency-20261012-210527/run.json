@@ -1,0 +1,17 @@
+{
+  "mode": "latency",
+  "period_s": 30.0,
+  "n_requests": 100,
+  "stack": "A1",
+  "engine_commit": "358a420ec4ed59b6b0be08b1d1f71dd478b99a99",
+  "model": "/data/projects/pulak/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+  "mmproj": "/data/projects/pulak/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf",
+  "prompt": "Classify this satellite scene with one word from: forest, water, urban, cloud, field.",
+  "n_output_tokens": 4,
+  "image_size": 896,
+  "image_pool_size": 64,
+  "n_warmup": 3,
+  "power_mode": "120W",
+  "harness_commit": "d06ebf4",
+  "started": "2026-10-12T21:05:30"
+}

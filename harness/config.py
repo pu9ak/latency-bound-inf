@@ -42,9 +42,13 @@ def partition_sms(raw: int | list[int], tenants: int) -> tuple[int, ...]:
 class HarnessConfig:
     runs_dir: Path
     warmup_frames: int = 20
+    # The first frame comes max(start_delay_s, the cell's period) after warm-up, so
+    # it follows the same idle gap as every later frame (harness.controller.start_wait_s).
     start_delay_s: float = 1.0
     emitter_max_late_fraction: float = 0.1
     sampler_interval_s: float = 0.01
+    # How often to read the memory clock; 0 never. One read costs ~145 us on the Thor.
+    memory_clock_interval_s: float = 0.0
     # Preflight (harness/preflight.py): total GPU load is sampled for this long
     # before anything starts; a sample above the limit means the GPU is busy.
     # While busy, the check repeats for up to preflight_wait_s, then the cell is skipped.
@@ -213,6 +217,7 @@ def load(path: Path) -> Config:
             start_delay_s=float(harness.get("start_delay_s", 1.0)),
             emitter_max_late_fraction=float(harness.get("emitter_max_late_fraction", 0.1)),
             sampler_interval_s=float(harness.get("sampler_interval_s", 0.01)),
+            memory_clock_interval_s=float(harness.get("memory_clock_interval_s", 0.0)),
             gpu_load_limit_pct=limit,
             preflight_window_s=window,
             preflight_wait_s=wait,

@@ -5,11 +5,23 @@
 Reads records.jsonl, power.csv and manifest.json (or run.json from the older
 runner) and prints the summary. With --figures, also draws latency_cdf.png,
 miss_vs_deadline.png and timeline.png (each also as .pdf, in the paper style of
-harness/paper_style.py) into DIR. Nothing is written into the
-cell directory: it holds only what was measured.
+harness/paper_style.py) into DIR. Nothing is written into the cell directory:
+it holds only what was measured.
 
 The deadline is applied here, not during the run: one log gives the miss rate
-at every deadline D, and the default reported D is the cadence T.
+at every deadline D, and the default reported D is the cadence T. A frame the
+mailbox overwrote, or one that got no answer, misses every deadline.
+
+Besides latency percentiles, the summary says where the time goes. These use
+served frames only, since an overwritten frame was never sent:
+- `stages_ms`: each served frame split into consecutive stages that add up to
+  its latency (the function `stages_ms` does one frame).
+- `tail_ms`: the slowest 1% of served frames against the median, stage by
+  stage, so the largest delta names the stage the tail comes from.
+- `clock_mhz`: the GPU and memory clocks when frames were sent and while they
+  ran, matched to each frame by the sampler's timestamps (`request_clocks_mhz`).
+`breakdown` gives one frame's stages and clocks as one flat row, for a
+per-frame table (e.g. of why each missed frame missed).
 
 GPU load during the run is checked here too, against the preflight limit in the
 manifest (harness/preflight.py). gpu_util.csv holds total load, so only the gaps
@@ -36,10 +48,67 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from harness import paper_style as ps
-from harness.device import PowerSample, read_gpu_utilization_csv, read_power_csv
+from harness.device import DeviceSample, read_device_samples, read_gpu_utilization_csv
 from harness.records import RequestRecord, read_records
 
 GAP_GUARD_S = 1.0  # skip load samples this soon after our request ends: 2x the longest tail seen
+TAIL_FRACTION = 0.01  # the slowest 1% of served frames, at least one, is "the tail"
+
+
+class DeviceTrace:
+    """A cell's power and clock samples as sorted arrays, for fast lookups by time.
+
+    A long cell has ~300k samples (one every 10 ms for most of an hour), and each
+    request looks up its own window, so windows are found by binary search
+    rather than by scanning every sample.
+    """
+
+    def __init__(self, samples: list[DeviceSample]):
+        samples = sorted(samples, key=lambda s: s.t)
+        self.t = np.array([s.t for s in samples], dtype=float)
+        self.power_w = {
+            "gpu": np.array([s.gpu_w for s in samples], dtype=float),
+            "board": np.array([s.board_w for s in samples], dtype=float),
+        }
+        # Clocks in MHz, NaN where a sample has none; a clock with no value at all
+        # (no sensor, or a cell recorded before it was sampled) is left out.
+        self.clocks_mhz = {}
+        for name, values in [
+            ("gpu", [s.gpu_mhz for s in samples]),
+            ("memory", [s.memory_mhz for s in samples]),
+        ]:
+            if any(v is not None for v in values):
+                self.clocks_mhz[name] = np.array(
+                    [np.nan if v is None else v for v in values], dtype=float
+                )
+
+    def _window(self, t_start: float, t_end: float) -> slice:
+        """Samples taken from t_start to t_end, both included."""
+        first = np.searchsorted(self.t, t_start, side="left")
+        last = np.searchsorted(self.t, t_end, side="right")
+        return slice(first, last)
+
+    def energy_j(self, rail: str, t_start: float, t_end: float) -> float:
+        """Energy on one rail ('gpu' or 'board') between two monotonic times.
+
+        Mean power of the samples in the window times its length. Samples are 10 ms
+        apart, so a request lasting over a second has around a hundred of them.
+        """
+        in_window = self.power_w[rail][self._window(t_start, t_end)]
+        if len(in_window) == 0:
+            return float("nan")
+        return float(in_window.mean()) * (t_end - t_start)
+
+    def clock_at(self, clock: str, t: float) -> float:
+        """A clock ('gpu' or 'memory') in MHz at the last sample at or before t; NaN if none."""
+        index = np.searchsorted(self.t, t, side="right") - 1
+        return float(self.clocks_mhz[clock][index]) if index >= 0 else float("nan")
+
+    def median_clock(self, clock: str, t_start: float, t_end: float) -> float:
+        """Median of a clock's samples from t_start to t_end; NaN if there are none."""
+        in_window = self.clocks_mhz[clock][self._window(t_start, t_end)]
+        in_window = in_window[~np.isnan(in_window)]
+        return float(np.median(in_window)) if len(in_window) else float("nan")
 
 
 def load_between_requests(
@@ -89,40 +158,127 @@ def wilson_interval(successes: int, trials: int, z: float = 1.96) -> tuple[float
     return (max(0.0, centre - half_width), min(1.0, centre + half_width))
 
 
-def percentiles_ms(values_s: list[float]) -> dict:
-    """p50, p99, their ratio, and the max, in milliseconds."""
-    values_ms = np.array(values_s) * 1000
-    p50, p99 = np.percentile(values_ms, [50, 99])
+def percentiles(values: list[float]) -> dict:
+    """p50, p99, their ratio, and the max, in the units given. NaN values are left out."""
+    values = np.array(values, dtype=float)
+    values = values[~np.isnan(values)]
+    if len(values) == 0:
+        return {"p50": None, "p99": None, "p99_over_p50": None, "max": None}
+    p50, p99 = np.percentile(values, [50, 99])
     return {
         "p50": round(float(p50), 1),
         "p99": round(float(p99), 1),
-        "p99_over_p50": round(float(p99 / p50), 3),
-        "max": round(float(values_ms.max()), 1),
+        "p99_over_p50": round(float(p99 / p50), 3) if p50 else None,
+        "max": round(float(values.max()), 1),
     }
+
+
+def percentiles_ms(values_s: list[float]) -> dict:
+    """`percentiles` of values given in seconds, reported in milliseconds."""
+    return percentiles([v * 1000 for v in values_s])
 
 
 def mean_max_ms(values_ms: list[float]) -> dict:
     return {"mean": round(float(np.mean(values_ms)), 1), "max": round(float(np.max(values_ms)), 1)}
 
 
-def energy_joules(samples: list[PowerSample], t_start: float, t_end: float, rail: str) -> float:
-    """Energy on one rail ('gpu_w' or 'board_w') between two monotonic times.
+def stages_ms(record: RequestRecord) -> dict[str, float]:
+    """Split one served frame's latency, arrival to answer, into consecutive stages.
 
-    Mean power of the samples in the window times its length. Samples are 10 ms
-    apart, so a request lasting over a second has around a hundred of them.
+    wait            arrival to send: waiting in the mailbox behind an earlier frame,
+                    plus the feeder handing the frame over
+    engine stages   as the engine reports them: prompt and decode for llama-server
+                    (prompt includes encoding the image), preprocess / inference /
+                    postprocess for a robot policy; none if the engine gave no timing
+    outside_engine  the rest: transport, server-side queueing, client overhead
+
+    The stages add up to `record.latency_s` (in ms).
     """
-    in_window = [getattr(s, rail) for s in samples if t_start <= s.t <= t_end]
-    if not in_window:
-        return float("nan")
-    return float(np.mean(in_window)) * (t_end - t_start)
+    stages = {"wait": (record.t_send - record.t_arrival) * 1000}
+    if record.engine_stages_ms:
+        stages |= record.engine_stages_ms
+    elif record.engine_total_ms is not None:
+        stages |= {"prompt": record.engine_prompt_ms, "decode": record.engine_decode_ms}
+    engine_ms = record.engine_total_ms or 0.0
+    stages["outside_engine"] = (record.t_last_token - record.t_send) * 1000 - engine_ms
+    return stages
 
 
-def mean_energy_per_request(
-    answered: list[RequestRecord], power: list[PowerSample], rail: str
-) -> float:
-    """Average energy per request on one rail, from send to last token."""
-    per_request = [energy_joules(power, r.t_send, r.t_last_token, rail) for r in answered]
-    return round(float(np.mean(per_request)), 2)
+def request_clocks_mhz(record: RequestRecord, device: DeviceTrace) -> dict[str, float]:
+    """The clocks one served frame ran at, matched by the sampler's timestamps.
+
+    `<clock>_at_send` is the last sample at or before the send: the state the
+    governor left the GPU in. `<clock>_during` is the median from send to answer.
+    Empty if the cell has no clock samples.
+    """
+    clocks = {}
+    for clock in device.clocks_mhz:
+        clocks[f"{clock}_at_send"] = device.clock_at(clock, record.t_send)
+        clocks[f"{clock}_during"] = device.median_clock(clock, record.t_send, record.t_last_token)
+    return clocks
+
+
+def breakdown(record: RequestRecord, device: DeviceTrace) -> dict[str, float]:
+    """One served frame's stages (ms) and clocks (MHz), as one flat row."""
+    return stages_ms(record) | request_clocks_mhz(record, device)
+
+
+def slowest(served: list[RequestRecord]) -> list[RequestRecord]:
+    """The slowest TAIL_FRACTION of served frames by latency, and at least one."""
+    n_slowest = max(1, math.ceil(len(served) * TAIL_FRACTION))
+    return sorted(served, key=lambda r: r.latency_s)[-n_slowest:]
+
+
+def keys_in_order(rows: list[dict[str, float]]) -> list[str]:
+    """Every key that appears in any row (stage or clock names), in the order the rows give them."""
+    return list(dict.fromkeys(name for row in rows for name in row))
+
+
+def tail_by_stage(served: list[RequestRecord]) -> dict:
+    """How much longer each stage takes in the slowest 1% of served frames than in the median.
+
+    Mean of the slowest frames minus the median of all frames, per stage. The
+    deltas add up (nearly; a median of sums is not a sum of medians) to the gap
+    between the slowest frames' mean latency and the median latency, so the
+    largest delta says where the tail comes from.
+    """
+    tail = slowest(served)
+    all_stages = [stages_ms(r) for r in served]
+    tail_stages = [stages_ms(r) for r in tail]
+
+    def tail_minus_median(all_values: list[float], tail_values: list[float]) -> float | None:
+        if not all_values or not tail_values:
+            return None
+        return round(float(np.mean(tail_values)) - float(np.median(all_values)), 1)
+
+    return {
+        "n_slowest": len(tail),
+        "slowest_1pct_mean_minus_median": tail_minus_median(
+            [r.latency_s * 1000 for r in served], [r.latency_s * 1000 for r in tail]
+        ),
+        "by_stage": {
+            name: tail_minus_median(
+                [s[name] for s in all_stages if name in s],
+                [s[name] for s in tail_stages if name in s],
+            )
+            for name in keys_in_order(all_stages)
+        },
+    }
+
+
+def clock_summary(served: list[RequestRecord], device: DeviceTrace) -> dict:
+    """Clocks at send and during served frames (MHz), and during the slowest 1%."""
+    rows = [request_clocks_mhz(r, device) for r in served]
+    tail_rows = [request_clocks_mhz(r, device) for r in slowest(served)]
+    summary = {}
+    for name in keys_in_order(rows):
+        summary[name] = percentiles([row[name] for row in rows])
+        tail_values = np.array([row[name] for row in tail_rows])
+        tail_values = tail_values[~np.isnan(tail_values)]
+        summary[name]["slowest_1pct_mean"] = (
+            round(float(tail_values.mean()), 1) if len(tail_values) else None
+        )
+    return summary
 
 
 def answered_records(records: list[RequestRecord]) -> list[RequestRecord]:
@@ -143,16 +299,44 @@ def miss_rate_curve(
     return deadlines, np.array([miss_rate_at(records, d) for d in deadlines])
 
 
-def summarize(records: list[RequestRecord], power: list[PowerSample]) -> dict:
+def deadline_misses(records: list[RequestRecord]) -> dict | None:
+    """Frames that missed their deadline, and why: answered late, overwritten, or failed.
+
+    Every frame with a deadline counts, so a frame that got no answer is a miss.
+    None if no frame has a deadline (throughput mode of the older runner).
+    """
+    with_deadline = [r for r in records if r.deadline is not None]
+    if not with_deadline:
+        return None
+    missed = [r for r in with_deadline if r.missed]
+    low, high = wilson_interval(len(missed), len(with_deadline))
+    return {
+        "missed": len(missed),
+        "of": len(with_deadline),
+        "rate": round(len(missed) / len(with_deadline), 4),
+        "ci95": [round(low, 4), round(high, 4)],
+        "by_reason": {
+            "late": sum(r.outcome == "ok" for r in missed),
+            "overwritten": sum(r.outcome == "overwritten" for r in missed),
+            "error": sum(r.outcome == "error" for r in missed),
+        },
+    }
+
+
+def summarize(records: list[RequestRecord], device: DeviceTrace) -> dict:
     answered = answered_records(records)
-    by_outcome = {outcome: sum(r.outcome == outcome for r in records) for outcome in ("ok",)}
-    by_outcome["overwritten"] = sum(r.outcome == "overwritten" for r in records)
-    by_outcome["error"] = sum(r.outcome == "error" for r in records)
+    by_outcome = {
+        outcome: sum(r.outcome == outcome for r in records)
+        for outcome in ("ok", "overwritten", "error")
+    }
     summary = {"n_requests": len(records), "n_errors": by_outcome["error"], "outcomes": by_outcome}
     # Every emitted frame, served or not: the feeder's lateness does not depend on the model.
     feeder_late = [r.feeder_late_s for r in records if r.feeder_late_s is not None]
     if feeder_late:
         summary["feeder_late_ms"] = percentiles_ms(feeder_late)
+    misses = deadline_misses(records)
+    if misses is not None:
+        summary["deadline_misses"] = misses
     if not answered:
         return summary
 
@@ -165,14 +349,17 @@ def summarize(records: list[RequestRecord], power: list[PowerSample]) -> dict:
         # Meaningful in throughput mode; in latency mode it is set by the input period.
         "throughput_rps": round(len(answered) / (last_answer - first_send), 4),
         "energy_per_request_j": {
-            "gpu": mean_energy_per_request(answered, power, "gpu_w"),
-            "board": mean_energy_per_request(answered, power, "board_w"),
+            rail: round(
+                float(np.mean([device.energy_j(rail, r.t_send, r.t_last_token) for r in answered])),
+                2,
+            )
+            for rail in ("gpu", "board")
         },
     }
 
-    clocks = [s.gpu_mhz for s in power if s.gpu_mhz is not None]
-    if clocks:
-        summary["gpu_mhz"] = {"mean": round(float(np.mean(clocks)), 0), "min": min(clocks)}
+    if "gpu" in device.clocks_mhz:  # over the whole cell, idle time included
+        clocks = device.clocks_mhz["gpu"][~np.isnan(device.clocks_mhz["gpu"])]
+        summary["gpu_mhz"] = {"mean": round(float(clocks.mean()), 0), "min": float(clocks.min())}
 
     # Only streaming engines have a first token separate from the last.
     first_token_s = [r.t_first_token - r.t_arrival for r in answered if r.t_first_token is not None]
@@ -183,32 +370,18 @@ def summarize(records: list[RequestRecord], power: list[PowerSample]) -> dict:
     if prefill:
         summary["prefill_ms"] = mean_max_ms(prefill)
 
-    # How much of the latency the engine itself accounts for.
-    # The rest is image upload, queueing in the server, and client overhead.
+    # How much of the latency the engine itself accounts for, and where the rest goes.
     with_engine_timing = [r for r in answered if r.engine_total_ms is not None]
     if with_engine_timing:
-
-        def engine_s(r: RequestRecord) -> float:
-            return r.engine_total_ms / 1000
-
-        def outside_engine_s(r: RequestRecord) -> float:
-            return (r.t_last_token - r.t_send) - engine_s(r)
-
-        summary["engine_ms"] = percentiles_ms([engine_s(r) for r in with_engine_timing])
-        summary["outside_engine_ms"] = percentiles_ms(
-            [outside_engine_s(r) for r in with_engine_timing]
-        )
-
-    with_deadline = [r for r in records if r.deadline is not None]
-    if with_deadline:
-        n_missed = sum(r.missed for r in with_deadline)
-        low, high = wilson_interval(n_missed, len(with_deadline))
-        summary["deadline_misses"] = {
-            "missed": n_missed,
-            "of": len(with_deadline),
-            "rate": round(n_missed / len(with_deadline), 4),
-            "ci95": [round(low, 4), round(high, 4)],
-        }
+        summary["engine_ms"] = percentiles([r.engine_total_ms for r in with_engine_timing])
+    per_frame = [stages_ms(r) for r in answered]
+    summary["stages_ms"] = {
+        name: percentiles([row[name] for row in per_frame if name in row])
+        for name in keys_in_order(per_frame)
+    }
+    summary["tail_ms"] = tail_by_stage(answered)
+    if device.clocks_mhz:
+        summary["clock_mhz"] = clock_summary(answered, device)
     return summary
 
 
@@ -294,7 +467,7 @@ def plot_miss_rate_vs_deadline(
 
 def plot_timeline(
     records: list[RequestRecord],
-    power: list[PowerSample],
+    device: DeviceTrace,
     gpu_util: list[tuple[float, float]],
     period_s: float | None,
     path: Path,
@@ -357,9 +530,8 @@ def plot_timeline(
     ax_lat.legend(loc="upper right", ncol=3, handletextpad=0.3)
     ps.panel_title(ax_lat, "a", f"every frame, {ps.TE} − {ps.TO}")
 
-    clocks = [(s.t - t0, s.gpu_mhz) for s in power if s.gpu_mhz is not None]
-    if clocks:
-        ax_clock.plot(*zip(*clocks, strict=True), color=ps.INK, lw=0.6)
+    if "gpu" in device.clocks_mhz:
+        ax_clock.plot(device.t - t0, device.clocks_mhz["gpu"], color=ps.INK, lw=0.6)
     else:
         ax_clock.text(
             0.5,
@@ -399,8 +571,8 @@ def plot_timeline(
     ps.save(fig, path)
 
 
-def load_cell(run_dir: Path) -> tuple[dict, list[RequestRecord], list[PowerSample]]:
-    """The manifest (or older run.json), records and power samples of a directory."""
+def load_cell(run_dir: Path) -> tuple[dict, list[RequestRecord], DeviceTrace]:
+    """The manifest (or older run.json), records and device samples of a directory."""
     if (run_dir / "manifest.json").exists():
         manifest = json.loads((run_dir / "manifest.json").read_text())
         manifest.setdefault("period_s", manifest.get("cadence_s"))
@@ -408,19 +580,19 @@ def load_cell(run_dir: Path) -> tuple[dict, list[RequestRecord], list[PowerSampl
         manifest = json.loads((run_dir / "run.json").read_text())
         manifest.setdefault("cell_id", run_dir.name)
     records = read_records(run_dir / "records.jsonl")
-    power = read_power_csv(run_dir / "power.csv")
-    return manifest, records, power
+    device = DeviceTrace(read_device_samples(run_dir))
+    return manifest, records, device
 
 
 def report(run_dir: Path, figures_dir: Path | None = None) -> dict:
     """Summarize a directory and return the summary; draw the plots into figures_dir if given."""
-    manifest, records, power = load_cell(run_dir)
+    manifest, records, device = load_cell(run_dir)
     period_s = manifest.get("period_s")
 
     summary = {"run": run_dir.name, "cell_id": manifest.get("cell_id")}
     if manifest.get("skipped"):
         summary["skipped"] = manifest["skipped"]  # nothing was measured
-    summary |= summarize(records, power)
+    summary |= summarize(records, device)
     if period_s is not None and records:
         summary["miss_rate_at_cadence"] = round(miss_rate_at(records, period_s), 4)
     gpu_util = read_gpu_utilization_csv(run_dir / "gpu_util.csv")
@@ -431,7 +603,7 @@ def report(run_dir: Path, figures_dir: Path | None = None) -> dict:
         ps.apply()
         plot_latency_cdf(records, period_s, figures_dir / "latency_cdf.png")
         plot_miss_rate_vs_deadline(records, period_s, figures_dir / "miss_vs_deadline.png")
-        plot_timeline(records, power, gpu_util, period_s, figures_dir / "timeline.png")
+        plot_timeline(records, device, gpu_util, period_s, figures_dir / "timeline.png")
     return summary
 
 

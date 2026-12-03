@@ -1,11 +1,31 @@
 import json
 import math
+from pathlib import Path
 
 import pytest
 
-from harness.device import PowerSample
+from harness.device import DeviceSample
 from harness.records import RequestRecord, write_records
-from harness.report import energy_joules, percentiles_ms, report, summarize, wilson_interval
+from harness.report import (
+    DeviceTrace,
+    breakdown,
+    load_cell,
+    percentiles_ms,
+    report,
+    stages_ms,
+    summarize,
+    tail_by_stage,
+    wilson_interval,
+)
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def flat_trace(n_samples: int, gpu_w: float = 10.0, board_w: float = 30.0, **clocks):
+    """Constant power (and clocks, if given) every 10 ms from t = 0."""
+    return DeviceTrace(
+        [DeviceSample(t=i * 0.01, gpu_w=gpu_w, board_w=board_w, **clocks) for i in range(n_samples)]
+    )
 
 
 def make_record(req_id, t_arrival, latency_s, deadline=None, error=None):
@@ -50,14 +70,14 @@ def test_percentiles_ms_on_a_known_tail():
 
 
 def test_energy_of_constant_power_is_power_times_time():
-    samples = [PowerSample(t=i * 0.01, gpu_w=20.0, board_w=40.0) for i in range(201)]
-    assert energy_joules(samples, 0.5, 1.5, "gpu_w") == pytest.approx(20.0)
-    assert energy_joules(samples, 0.5, 1.5, "board_w") == pytest.approx(40.0)
+    trace = flat_trace(201, gpu_w=20.0, board_w=40.0)
+    assert trace.energy_j("gpu", 0.5, 1.5) == pytest.approx(20.0)
+    assert trace.energy_j("board", 0.5, 1.5) == pytest.approx(40.0)
 
 
 def test_energy_with_no_samples_in_window_is_nan():
-    samples = [PowerSample(t=0.0, gpu_w=20.0, board_w=40.0)]
-    assert math.isnan(energy_joules(samples, 5.0, 6.0, "gpu_w"))
+    trace = flat_trace(1, gpu_w=20.0, board_w=40.0)
+    assert math.isnan(trace.energy_j("gpu", 5.0, 6.0))
 
 
 def test_summarize_counts_late_and_failed_requests_as_misses():
@@ -66,8 +86,7 @@ def test_summarize_counts_late_and_failed_requests_as_misses():
         make_record(1, t_arrival=1.0, latency_s=1.5, deadline=2.0),  # late
         make_record(2, t_arrival=2.0, latency_s=0.0, deadline=3.0, error="timeout"),  # failed
     ]
-    power = [PowerSample(t=i * 0.01, gpu_w=10.0, board_w=30.0) for i in range(400)]
-    summary = summarize(records, power)
+    summary = summarize(records, flat_trace(400))
 
     assert summary["n_errors"] == 1
     assert summary["deadline_misses"]["missed"] == 2
@@ -80,8 +99,7 @@ def test_summarize_counts_late_and_failed_requests_as_misses():
 
 def test_summarize_throughput_mode_has_no_deadline_section():
     records = [make_record(i, t_arrival=float(i), latency_s=1.0) for i in range(5)]
-    power = [PowerSample(t=i * 0.01, gpu_w=10.0, board_w=30.0) for i in range(700)]
-    summary = summarize(records, power)
+    summary = summarize(records, flat_trace(700))
     assert "deadline_misses" not in summary
     assert summary["throughput_rps"] == pytest.approx(1.0)
 
@@ -94,12 +112,12 @@ def test_summarize_robot_records_without_tokens():
         record.t_first_token = None
         record.engine_stages_ms = {"preprocess": 10.0, "inference": 150.0, "postprocess": 5.0}
         records.append(record)
-    power = [PowerSample(t=i * 0.01, gpu_w=10.0, board_w=30.0) for i in range(500)]
-    summary = summarize(records, power)
+    summary = summarize(records, flat_trace(500))
 
     assert "time_to_first_token_ms" not in summary
     assert summary["engine_ms"]["p50"] == 165.0
-    assert summary["outside_engine_ms"]["p50"] == pytest.approx(35.0)
+    assert summary["stages_ms"]["outside_engine"]["p50"] == pytest.approx(35.0)
+    assert summary["stages_ms"]["inference"]["p50"] == 150.0
     assert summary["deadline_misses"]["missed"] == 0
 
 
@@ -120,12 +138,10 @@ def test_overwritten_frames_count_as_misses_at_every_deadline():
     assert list(deadlines) == [0.0, 1.0, 2.0, 3.0]
     assert rates[-1] == pytest.approx(1 / 3)
 
-    summary = summarize(
-        records,
-        [PowerSample(t=i * 0.01, gpu_w=1.0, board_w=2.0, gpu_mhz=900.0) for i in range(300)],
-    )
+    summary = summarize(records, flat_trace(300, gpu_w=1.0, board_w=2.0, gpu_mhz=900.0))
     assert summary["outcomes"] == {"ok": 2, "overwritten": 1, "error": 0}
     assert summary["deadline_misses"]["missed"] == 2
+    assert summary["deadline_misses"]["by_reason"] == {"late": 1, "overwritten": 1, "error": 0}
     assert summary["gpu_mhz"]["mean"] == 900.0
     assert summary["waiting_ms"]["max"] == 0.0
 
@@ -136,9 +152,10 @@ def test_summary_of_a_cell_with_nothing_answered_has_only_counts():
             0, 0.0, 1.0, "t", engine="e", model="m", quant="q", power_mode="p"
         )
     ]
-    summary = summarize(records, [])
+    summary = summarize(records, DeviceTrace([]))
     assert summary["outcomes"]["overwritten"] == 1
     assert "latency_ms" not in summary
+    assert summary["deadline_misses"]["missed"] == 1  # no answer is a miss
 
 
 def write_cell(cell_dir, burst_at=None, tenants=1):
@@ -158,7 +175,7 @@ def write_cell(cell_dir, burst_at=None, tenants=1):
     }
     (cell_dir / "manifest.json").write_text(json.dumps(manifest))
     write_records(cell_dir / "records.jsonl", [make_record(i, 3.0 * i, 1.0) for i in range(4)])
-    (cell_dir / "power.csv").write_text("t,gpu_w,board_w,gpu_mhz\n")
+    (cell_dir / "power.csv").write_text("t,gpu_w,board_w,gpu_mhz,memory_mhz\n")
     rows = ["t,gpu_util_pct"]
     for i in range(120):
         t = round(i * 0.1, 1)
@@ -190,3 +207,168 @@ def test_a_multi_tenant_cell_is_not_applicable(tmp_path):
     cell = write_cell(tmp_path / "cell", burst_at=5.5, tenants=3)
     load = report(cell)["gpu_load_between_requests"]
     assert load["verdict"] == "not applicable" and "other tenants" in load["reason"]
+
+
+def test_stages_add_up_to_the_latency():
+    record = make_record(0, t_arrival=10.0, latency_s=0.25)
+    record.t_send = 10.01  # waited 10 ms in the mailbox
+    record.engine_stages_ms = {"preprocess": 20.0, "inference": 200.0, "postprocess": 5.0}
+    stages = stages_ms(record)
+    assert stages["wait"] == pytest.approx(10.0)
+    assert stages["outside_engine"] == pytest.approx(15.0)
+    assert sum(stages.values()) == pytest.approx(record.latency_s * 1000)
+
+
+def test_llama_stages_add_up_and_a_frame_without_engine_timing_still_does():
+    record = make_record(0, t_arrival=10.0, latency_s=1.6)
+    record.t_send = 10.002
+    record.engine_prompt_ms, record.engine_decode_ms = 1400.0, 0.001
+    assert list(stages_ms(record)) == ["wait", "prompt", "decode", "outside_engine"]
+    assert sum(stages_ms(record).values()) == pytest.approx(1600.0)
+
+    record.engine_prompt_ms = record.engine_decode_ms = None  # the server sent no timings
+    assert list(stages_ms(record)) == ["wait", "outside_engine"]
+    assert sum(stages_ms(record).values()) == pytest.approx(1600.0)
+
+
+def test_tail_is_attributed_to_the_stage_that_grew():
+    # 99 requests at 200 ms of inference; one where inference took 300 ms.
+    records = []
+    for i in range(100):
+        inference_ms = 300.0 if i == 42 else 200.0
+        record = make_record(i, t_arrival=float(i), latency_s=(inference_ms + 10.0) / 1000)
+        record.engine_stages_ms = {"preprocess": 10.0, "inference": inference_ms}
+        records.append(record)
+    tail = tail_by_stage(records)
+    assert tail["n_slowest"] == 1
+    assert tail["slowest_1pct_mean_minus_median"] == pytest.approx(100.0)
+    assert tail["by_stage"]["inference"] == pytest.approx(100.0)
+    assert tail["by_stage"]["preprocess"] == pytest.approx(0.0)
+
+
+def test_overwritten_frames_are_misses_but_not_part_of_the_tail():
+    # 99 frames served in 1 s and one in 1.5 s, all on time; 20 overwritten, with no stages.
+    records = [
+        make_record(i, float(i), 1.5 if i == 7 else 1.0, deadline=i + 2.0) for i in range(100)
+    ]
+    static = {"engine": "e", "model": "m", "quant": "q", "power_mode": "p"}
+    records += [
+        RequestRecord.overwritten(100 + i, 100.0 + i, 102.0 + i, "t", **static) for i in range(20)
+    ]
+    summary = summarize(records, flat_trace(13000))
+
+    assert summary["deadline_misses"]["missed"] == 20
+    assert summary["deadline_misses"]["by_reason"]["overwritten"] == 20
+    assert summary["tail_ms"]["n_slowest"] == 1  # 1% of the 100 served frames, not of 120
+    assert summary["tail_ms"]["slowest_1pct_mean_minus_median"] == pytest.approx(500.0)
+    assert summary["tail_ms"]["by_stage"]["outside_engine"] == pytest.approx(500.0)
+
+
+def test_gpu_clock_lookups():
+    # Clock low until t = 1 s, then high.
+    trace = DeviceTrace(
+        [
+            DeviceSample(t=i * 0.01, gpu_w=10.0, board_w=30.0, gpu_mhz=315.0 if i < 100 else 1386.0)
+            for i in range(300)
+        ]
+    )
+    assert trace.clock_at("gpu", 0.995) == 315.0
+    assert trace.clock_at("gpu", 1.0) == 1386.0
+    assert trace.median_clock("gpu", 0.5, 2.5) == 1386.0
+    assert math.isnan(trace.clock_at("gpu", -1.0))  # before the first sample
+
+
+def test_each_frame_gets_the_clock_at_its_send_and_during_it():
+    # The governor has the GPU at 315 MHz while idle and 1575 MHz from t = 2.05 s on.
+    trace = DeviceTrace(
+        [
+            DeviceSample(
+                t=i * 0.01,
+                gpu_w=10.0,
+                board_w=30.0,
+                gpu_mhz=315.0 if i < 205 else 1575.0,
+                memory_mhz=665.6,
+            )
+            for i in range(400)
+        ]
+    )
+    record = make_record(0, t_arrival=2.0, latency_s=1.0, deadline=3.0)  # sent at 2.0 s
+    row = breakdown(record, trace)
+    assert row["gpu_at_send"] == 315.0
+    assert row["gpu_during"] == 1575.0
+    assert row["memory_during"] == 665.6
+    assert row["wait"] == 0.0 and row["outside_engine"] == pytest.approx(1000.0)
+
+    summary = summarize([record], trace)
+    assert summary["clock_mhz"]["gpu_at_send"]["p50"] == 315.0
+    assert summary["clock_mhz"]["gpu_during"]["slowest_1pct_mean"] == 1575.0
+
+
+def test_cells_without_clock_samples_have_no_clock_section():
+    records = [make_record(i, t_arrival=float(i), latency_s=1.0) for i in range(5)]
+    assert "clock_mhz" not in summarize(records, flat_trace(700))
+
+
+# What harness.report on main (commit c2faa2d) wrote for the two saved runs on
+# 2026-11-04. The fixtures keep every record and run.json; their power.csv is
+# only the header, to keep large logs out of git, so energy is not checked here
+# (the synthetic tests above cover it; it matched c2faa2d on the full runs).
+SAVED_RUNS = {
+    "a1-latency-20261012-210527": {
+        "latency_ms": {"p50": 1659.1, "p99": 1669.6, "p99_over_p50": 1.006, "max": 1671.4},
+        "stages_ms": {
+            "wait": {"p50": 0.9, "p99": 2.0, "p99_over_p50": 2.399, "max": 2.1},
+            "prompt": {"p50": 1403.2, "p99": 1409.6, "p99_over_p50": 1.005, "max": 1409.8},
+            "decode": {"p50": 74.9, "p99": 78.4, "p99_over_p50": 1.047, "max": 79.7},
+            "outside_engine": {"p50": 180.6, "p99": 188.3, "p99_over_p50": 1.042, "max": 189.2},
+        },
+        "tail_ms": {
+            "n_slowest": 1,
+            "slowest_1pct_mean_minus_median": 12.4,
+            "by_stage": {"wait": -0.0, "prompt": 1.8, "decode": 4.9, "outside_engine": 5.3},
+        },
+        "missed": 0,
+        "of": 100,
+    },
+    "b1-smolvla-latency-20261012-203731": {
+        "latency_ms": {"p50": 289.2, "p99": 305.6, "p99_over_p50": 1.057, "max": 305.8},
+        "stages_ms": {
+            "wait": {"p50": 0.7, "p99": 1.4, "p99_over_p50": 2.094, "max": 1.4},
+            "preprocess": {"p50": 5.2, "p99": 7.3, "p99_over_p50": 1.401, "max": 7.4},
+            "inference": {"p50": 283.8, "p99": 299.2, "p99_over_p50": 1.054, "max": 299.5},
+            "postprocess": {"p50": 0.1, "p99": 0.1, "p99_over_p50": 1.372, "max": 0.2},
+            "outside_engine": {"p50": 0.3, "p99": 0.9, "p99_over_p50": 2.625, "max": 0.9},
+        },
+        "tail_ms": {
+            "n_slowest": 1,
+            "slowest_1pct_mean_minus_median": 16.6,
+            "by_stage": {
+                "wait": 0.7,
+                "preprocess": -0.7,
+                "inference": 15.8,
+                "postprocess": 0.0,
+                "outside_engine": -0.0,
+            },
+        },
+        "missed": 0,
+        "of": 20,
+    },
+}
+
+
+@pytest.mark.parametrize("run", sorted(SAVED_RUNS))
+def test_saved_runs_from_the_older_runner_give_the_same_report(run):
+    expected = SAVED_RUNS[run]
+    summary = report(FIXTURES / run)  # run.json, no manifest, no clocks
+    for key in ("latency_ms", "stages_ms", "tail_ms"):
+        assert summary[key] == expected[key], key
+    assert summary["deadline_misses"]["missed"] == expected["missed"]
+    assert summary["deadline_misses"]["of"] == expected["of"]
+    assert "clock_mhz" not in summary
+
+
+@pytest.mark.parametrize("run", sorted(SAVED_RUNS))
+def test_saved_runs_stages_add_up_to_each_latency(run):
+    _, records, _ = load_cell(FIXTURES / run)
+    for record in records:
+        assert sum(stages_ms(record).values()) == pytest.approx(record.latency_s * 1000)

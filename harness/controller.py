@@ -2,6 +2,7 @@
 
     uv run python -m harness.controller configs/stack_a.toml [--cells alone-T20 ...]
                                         [--engine llama|dummy] [--max-minutes N] [--check]
+                                        [--runs-dir DIR]
 
 Before any cell starts, the controller checks every selected cell's MPS
 partition sizes against the GPU (harness.mps.check_partition_sizes), so a bad
@@ -21,9 +22,12 @@ For each cell the controller first samples total GPU load (harness/preflight.py)
 While it is over the cell's limit the controller waits, up to preflight_wait_s;
 if the GPU stays busy the cell is skipped before its first frame and the next
 cell runs. Otherwise it starts the samplers, the other tenants and the engine,
-sends the warm-up frames, runs the emitter through the mailbox for the cell's
-frames, stops everything, and writes manifest.json, records.jsonl, power.csv,
-gpu_util.csv, tegrastats.log and preflight.csv into runs/<cell id>-<timestamp>/.
+sends the warm-up frames back to back, waits one frame period (at least
+start_delay_s) so the first frame follows the same idle gap as the rest, runs
+the emitter through the mailbox for the cell's frames, stops everything, and
+writes manifest.json, records.jsonl, power.csv, gpu_util.csv, tegrastats.log
+and preflight.csv into runs/<cell id>-<timestamp>/ (under the config's runs_dir,
+or --runs-dir to group cells, as harness.sweep does).
 The cell directory holds only what was measured; the summary printed at the end
 is computed and not saved.
 
@@ -46,7 +50,7 @@ import hashlib
 import json
 import sys
 import time
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -54,8 +58,9 @@ from harness import config as config_module
 from harness import mps
 from harness.config import CellConfig, Config
 from harness.device import (
+    POWER_CSV,
+    DeviceSampler,
     GpuUtilization,
-    PowerSampler,
     Tegrastats,
     device_snapshot,
     gpu_co_tenants,
@@ -154,7 +159,7 @@ async def measure(
             n_frames=cell.frames,
             tile_ids=[t.tile_id for t in tiles],
             overwritten_fields=static,
-            start_delay_s=config.harness.start_delay_s,
+            start_delay_s=start_wait_s(config, cell),
             max_late_fraction=config.harness.emitter_max_late_fraction,
             stop_at=stop_at,
             run=run,
@@ -207,7 +212,10 @@ def run_cell(
     }
     if engine_kind == "dummy":
         manifest["dummy"] = asdict(config.dummy)  # gate 1 replays these draws
-    sampler = PowerSampler(config.harness.sampler_interval_s)
+    manifest["start_wait_s"] = start_wait_s(config, cell)
+    sampler = DeviceSampler(
+        config.harness.sampler_interval_s, config.harness.memory_clock_interval_s
+    )
     manifest["sensors"] = sampler.sensors
     tenants = Tenants(config, cell, cell_dir)
     container_name = f"lbi-{cell.id}-tenant0" if cell.placement == "container" else None
@@ -262,7 +270,8 @@ def run_cell(
         ]
         manifest["power_mode_after"] = power_mode()
         write_records(cell_dir / "records.jsonl", run.records)
-        sampler.write_csv(cell_dir / "power.csv")
+        manifest["sensor_read_failures"] = sampler.read_failures
+        sampler.write_csv(cell_dir / POWER_CSV)
         (cell_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
     if run.records:
@@ -271,9 +280,20 @@ def run_cell(
     return cell_dir
 
 
+def start_wait_s(config: Config, cell: CellConfig) -> float:
+    """Idle time between the last warm-up frame and the first measured frame.
+
+    Warm-up frames go back to back, which leaves the GPU clock high. Waiting at
+    least one period gives the first frame the same idle gap as every later one,
+    so it does not start on a warmer GPU than the rest.
+    """
+    return max(config.harness.start_delay_s, cell.cadence_s)
+
+
 def cell_run_s(config: Config, cell: CellConfig) -> float:
     """How long a cell takes once its preflight has passed."""
-    return ENGINE_START_ALLOWANCE_S + (config.harness.warmup_frames + cell.frames) * cell.cadence_s
+    frames_s = (config.harness.warmup_frames + cell.frames) * cell.cadence_s
+    return ENGINE_START_ALLOWANCE_S + start_wait_s(config, cell) + frames_s
 
 
 def cell_estimate_s(config: Config, cell: CellConfig) -> float:
@@ -329,9 +349,14 @@ def main() -> None:
         help="stop starting cells, and cut the running one short, after this long",
     )
     parser.add_argument("--check", action="store_true", help="check the cells, run none")
+    parser.add_argument(
+        "--runs-dir", type=Path, metavar="DIR", help="put cell directories here, not in runs_dir"
+    )
     args = parser.parse_args()
 
     config = config_module.load(args.config)
+    if args.runs_dir is not None:
+        config = replace(config, harness=replace(config.harness, runs_dir=args.runs_dir))
     cells = [config.cell(i) for i in args.cells] if args.cells else config.cells
     if not cells:
         parser.error(f"{args.config} defines no cells")

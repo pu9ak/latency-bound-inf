@@ -31,8 +31,12 @@ Current scope uses W (synthetic inputs) and M (both stacks). NM and D are held f
   - *Client adapter* — one per engine; sends a request, returns client timestamps and engine-reported timings.
   - *Recorder* — appends one JSONL record per request (fields below).
   - *Device logger* (`harness/device.py`) — `tegrastats --interval 100`, GPU and board power plus GPU clock
-    from sysfs every 10 ms (`power.csv`), and GPU load from `nvidia-smi` (`gpu_util.csv`, controller only).
-  - *Reporter* — offline: p50, p99, p99/p50, miss rate with Wilson CI, latency CDF, throughput in requests/s, energy per request from rail power.
+    from sysfs every 10 ms and, if configured, the memory clock at a slower rate (`power.csv`), and GPU load
+    from `nvidia-smi` (`gpu_util.csv`, controller only).
+  - *Reporter* — offline: p50, p99, p99/p50, miss rate with Wilson CI (and why each frame missed: late,
+    overwritten, error), latency CDF, throughput in requests/s, energy per request from rail power; the
+    stages that add up to each served frame's latency, which stage grows in the slowest 1%, and the GPU
+    clock at send and during each frame.
   - *Runner* (`harness/runner.py`) — the older path, still used by Stack B (`run_b1.py`) and by
     `run_a1.py` for Stack A throughput runs: command line, run directory, power and tegrastats capture,
     then the report. Its runs write `run.json` instead of `manifest.json`; the reporter reads both.
