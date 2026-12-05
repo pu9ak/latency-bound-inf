@@ -1,0 +1,256 @@
+% COMS 6998, Fall 2026 -- P4: Main Results & Ablations.  *** DRAFT ***
+% Built from the P3 template (IEEEtran, 10pt, two-column). Build:
+%   uv run python make_tables.py   (from this folder or the repo root; writes generated/*.tex)
+%   latexmk -pdf main.tex
+%
+% Rules for this draft:
+%   - No number in the text is typed by hand. Numbers come from generated/macros.tex
+%     (make_tables.py reads results/2026-12-05-s4-partition-size/command-output/partition.txt
+%     and command-output/cp_bounds.txt), from the generated tables, or are copied verbatim
+%     from a named repo file (the source is in a comment next to it).
+%   - \todo{...} (red) marks a placeholder; its comment names the command that fills it.
+%   - \decide{...} (blue) marks a narrative choice a human must make.
+% Remove the DRAFT marks, \todo and \decide before submitting.
+
+\documentclass[conference,10pt,letterpaper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\todo}[1]{\textcolor{red}{\textit{[TODO: #1]}}}
+\newcommand{\decide}[1]{\textcolor{blue}{\textit{[DECIDE: #1]}}}
+\input{generated/macros.tex}
+
+\title{Where Edge Inference Misses Its Deadline:\\Latency Tails on a Shared Jetson Thor\\
+\textcolor{red}{\normalsize DRAFT --- not for submission}}
+% Author line copied from P3. \decide{add co-authors?}
+\author{\IEEEauthorblockN{Pulak Mehrotra (pm3371)}
+\IEEEauthorblockA{COMS 6998: AI-Native Computing $\mid$ Fall 2026\\
+P4: Main Results \& Ablations $\mid$ Due December 7, 2026, 11:59 PM ET}}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\pagestyle{plain}
+
+% =====================================================================
+\section{Problem and Use Case}
+
+An Earth-observation satellite captures a frame every $T$ seconds. An onboard
+vision-language model (Gemma~3 4B~\cite{gemma3}) labels each frame \emph{keep} or
+\emph{drop} in one token, so only useful frames are queued for downlink. Flown and
+proposed systems report mean latency of one model alone on the
+GPU~\cite{naviorbital,earthplus}. We ask how often the label misses a per-frame
+deadline $D$ when the GPU is shared with other models, why, and what isolation
+removes the misses. P3 tested the guess that neither time-slicing nor MPS
+partitions let three tenants meet $D$: time-slicing adds about one frame per busy
+neighbour, and partitions are stable but slow.
+\decide{headline claim; see the note in the hand-over}
+This report replaces that guess with a capacity model: a partition's frame time
+follows $t(n) = a + b/n$ in its SM count $n$, compute-bound neighbours do not
+change it, and so a partition sized by $n \ge b/(D-a)$ meets $D$ where
+time-slicing and equal splits do not.
+
+% =====================================================================
+\section{Setup}
+
+\textbf{Platform.} One NVIDIA Jetson AGX Thor (JetPack 7, CUDA 13.2, 120\,W mode),
+shared with labmates. On the current boot the GPU exposes 12 SMs
+(power-gating mask 17353), not the 20 SMs of the P3 pilot. The GPU clock is not
+pinned (no root): it idles at 315\,MHz and runs frames at 1386\,MHz.
+Each tenant is llama.cpp \texttt{llama-server} (build \texttt{bee2332}) in its own
+container, serving Gemma~3 4B QAT Q4\_0 on an $896{\times}896$ image tile with a
+301-token prompt and a one-token answer, so each request is pure prefill.
+% Source: results/2026-12-05-s4-partition-size/README.md (Settings).
+
+\textbf{Feeder and mailbox.} A feeder sends tenant~0 one frame every $T$ seconds on
+a monotonic clock and never waits for the model. Frames pass through a depth-1
+mailbox: a new frame replaces one not yet taken. A frame \emph{misses} $D$ if it
+is overwritten, unanswered (error or no answer), or answered later than $D$ after
+its arrival. $D$ is applied to the logs afterwards, so one run gives the miss
+rate at every $D$; the denominator is all scheduled frames.
+
+\textbf{Sharing.} Neighbours (tenants 1--2) run the same model and are idle,
+\emph{busy} (a request always in flight) or bursty. The GPU is shared by
+default time-slicing or by static MPS SM partitions~\cite{mps} (2-SM chunks,
+SM count read back per cell). A preflight check refuses to start a cell while
+another GPU job is active.
+
+\textbf{Cells.} 60 frames per cell after warm-up, one repeat. S4 (partition size,
+$T=10$\,s): one tenant on 12/10/6/4 SMs; three tenants on [6,4,2] SMs with idle
+or busy neighbours, on [4,4,4] SMs, and time-sliced. S1 (neighbour load, $T=10$\,s,
+$D=3$\,s): alone, then two busy or bursty neighbours, time-sliced or [4,4,4].
+S2 (input period): one tenant alone at $T = 20, 5, 2, 1.5$\,s with $D=T$.
+
+% =====================================================================
+\section{Main Results}
+
+\begin{table}[t]
+\caption{S4: tenant~0 frame time and misses (60 frames each, $T=10$\,s, one repeat,
+12-SM boot, clock not pinned). No frame went unanswered.}
+\label{tab:s4}
+\centering
+\footnotesize
+\input{generated/tab_s4.tex}
+\end{table}
+% Source: generated from results/2026-12-05-s4-partition-size/command-output/partition.txt
+%   (harness.partition ... --deadline 5 --deadline 7 --deadline 10 --admit 3 --admit 4.5 --admit 6).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/sm_curve.pdf}
+\caption{Frame time (a) and engine time (b) against verified SMs, one tenant.
+Dashed: the 12-SM reference scaled by $12/n$. 20 SMs is not available on this boot.}
+\label{fig:sm}
+\end{figure}
+% Source: results/2026-12-05-s4-partition-size/figures/sm_curve.pdf (harness.partition).
+
+\textbf{Frame time is $a + b/n$ in SMs.} Over the five one-tenant cells
+(Fig.~\ref{fig:sm}), the median frame time fits $t(n) = a + b/n$ with
+$a = \fitA \pm \fitAse$\,ms and $b = \fitB \pm \fitBse$\,SM$\cdot$ms
+($\pm$1 SE); no residual exceeds \fitMaxResidual\,ms. Engine time alone gives
+$a = \fitEngineA$\,ms and $b = \fitEngineB$\,SM$\cdot$ms: almost all of $b$ is GPU
+work that scales with SMs. The rest of $a$ is the host path outside the engine
+(\OutsideNOneAlone\,ms median, alone). A 12-SM MPS partition matches no MPS
+(\PFiveZeroNOneOneTwoSm\ vs \PFiveZeroNOneAlone\,s), so MPS itself costs nothing.
+Within a cell the frame is tight: p99 and p50 differ by tens of ms in every
+partitioned cell (Table~\ref{tab:s4}).
+
+\textbf{Partitions isolate compute-bound neighbours.} On 6 SMs, tenant~0 takes
+\PFiveZeroNOneSixSm\,s alone, \PFiveZeroNThreeSixFourTwoIdle\,s with idle
+neighbours and \PFiveZeroNThreeSixFourTwoBusy\,s with busy ones. Time-slicing the
+whole GPU among three busy tenants takes \PFiveZeroNThreeTimesliceBusy\,s (p99
+\PNineNineNThreeTimesliceBusy\,s); the 6-SM partition answers
+$\VsbaseNThreeSixFourTwoBusy$\,ms sooner and the equal [4,4,4] split
+$\VsbaseNThreeFourFourFourBusy$\,ms sooner (Fig.~\ref{fig:share}).
+
+\textbf{An admission rule.} Solving $t(n) \le D$ gives $n \ge b/(D-a)$
+(Table~\ref{tab:admit}). At $D=5$\,s the rule asks for 6 SMs: the [6,4,2] cell
+misses \MissNThreeSixFourTwoBusyDFive\ of 60, while [4,4,4] and time-slicing miss
+\MissNThreeFourFourFourBusyDFive\ and \MissNThreeTimesliceBusyDFive. At $D=7$\,s
+time-slicing still misses \MissNThreeTimesliceBusyDSeven\ of 60 and both
+partitions miss none. P3's ``partitions are slow'' was a sizing error: equal
+splits are too small, but the misses come from capacity, not interference.
+\todo{the rule is not yet tested on a held-out cell: tenant~0 on 10 SMs, busy
+neighbours on 2 SMs, $D=3$\,s (directions/README.md step 2)}
+
+\begin{table}[t]
+\caption{Admission rule $n \ge b/(D-a)$ on frame p50, MPS chunks of 2 SMs.}
+\label{tab:admit}
+\centering
+\footnotesize
+\input{generated/tab_admit.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures/sharing_misses.pdf}
+\caption{Share of tenant-0 frames that miss each $D$, three tenants and the alone
+reference (S4, 60 frames per cell). The [6,4,2] idle and busy curves overlap.}
+\label{fig:share}
+\end{figure}
+% Source: results/2026-12-05-s4-partition-size/figures/sharing_misses.pdf (harness.partition).
+
+\textbf{S1: neighbour load at $D=3$\,s.} \todo{S1 results: miss rate at $D=3$\,s
+with CP interval and p50/p99 for alone, busy and bursty neighbours under
+time-slicing and [4,4,4]. S1 was still running at 02:40 on 2026-12-05; the
+commands are in the comment below.}
+% Fill S1 with (read-only on the Thor):
+%   rsync -a jetson-thor:/data/projects/rohan/runs/s1-12sm/rep1/ <scratch>/s1/
+%   uv run python -m harness.collect <scratch>/s1/s1-* -o results/<date>-s1-neighbour-load
+%   uv run python -m harness.compare results/<date>-s1-neighbour-load   (run on a copy: it rewrites figures/)
+% Then add a generated table like tab_s4 in make_tables.py.
+% Expectation from S4 (not a pre-registered prediction): every [4,4,4] frame misses 3 s
+% (6.54 s at 4 SMs in S4); the alone frame (2.37 s) meets it.
+
+% =====================================================================
+\section{Ablations and a Boundary Case}
+
+\textbf{Neighbour activity (ablation).} Holding the partition at 6 SMs and turning
+the neighbours from idle to busy changes the median by a few ms
+(Table~\ref{tab:s4}), within the frame-to-frame spread. The neighbours are the
+same compute-bound model, so this tests SM contention only; DRAM, L2 and CPU
+contention are not yet tested.
+
+\textbf{Clock state (ablation).} Idle cells send every frame at the 315\,MHz floor
+and reach 1386\,MHz a median \RampNOneSixSm\,ms after the send (6 SMs); with busy
+neighbours the clock is already up (\RampNThreeSixFourTwoBusy\,ms). Yet the idle and
+busy 6-SM medians differ by only a few ms: on 2--7\,s frames the ramp is a small
+share of the frame. This weakens the main unpinned-clock threat for S4, though
+not for shorter frames.
+% Source: results/2026-12-05-s4-partition-size/figures/clocks.pdf and partition.txt
+%   ("clock ramp p50 (max) ms" column).
+
+\textbf{Input period (boundary case, S2).} With one tenant alone, misses at $D=T$
+depend only on the service-time sequence through the depth-1 mailbox. Before S2
+ran, we predicted its outcome from the S4 alone cell's 60 service times
+(pre-registered at 02:19 on 2026-12-05, sha256 \texttt{481e7942\ldots}; file
+\texttt{command-output/s2-prediction.md}). The boundary sits between $T=5$ and
+$T=2$\,s: once $T$ is below the service time, every frame is late or overwritten
+(Table~\ref{tab:s2}). \todo{score S2: state whether each predicted miss rate and
+overwrite count held, and whether the median service at $T=2$ and 1.5\,s favours
+variant (b), 2.345\,s, over (a), 2.373\,s (values from s2-prediction.md)}
+
+\begin{table}[t]
+\caption{S2 (one tenant alone, 60 frames per $T$): pre-registered prediction
+(variant b; 5--95\% range over 2{,}000 simulated cells) against the measurement.}
+\label{tab:s2}
+\centering
+\footnotesize
+\input{generated/tab_s2.tex}
+\end{table}
+% Measured columns: re-run make_tables.py with --s2-compare <S2 compare.txt>.
+
+% =====================================================================
+\section{Threats to Validity}
+
+\textbf{60 frames.} A cell with no miss bounds the miss rate only to
+\CpZeroOfSixZero\ (95\% Clopper-Pearson~\cite{clopper1934}); 60 of 60 bounds it to
+\CpSixZeroOfSixZero, and time-slicing's 47 of 60 at $D=7$\,s to
+\CpFourSevenOfSixZero. A 1\% claim needs about 368 miss-free frames.
+% Source: command-output/cp_bounds.txt; "368" from harness/bounds.py docstring @ ce224a1.
+\textbf{One repeat.} Every cell ran once; the independent repeat of S4 waits for
+the predictions \#14 asks for. \textbf{Clock not pinned.} See the clock ablation; it
+matters more for S2, whose idle gap changes with $T$.
+\textbf{12-SM boot.} The pilot ran on 20 SMs, where a 6-SM partition and
+three-way time-slicing were about equal (4.43 vs 4.54\,s, P3 Table~I); on 12 SMs,
+time-slicing leaves each tenant less, so the comparison does not transfer across
+boots. \textbf{Kernel.} Build \texttt{bee2332} lacks the upstream head-size-72
+flash-attention kernel~\cite{llamacpp30285}; SigLIP's attention, a large share of
+the frame, runs on a slow path. A rebuild would shrink $b$ and every partition size
+the rule asks for. \textbf{Labmates.} The preflight passed before every cell and the
+one-tenant cells were clean between frames, but total GPU load cannot separate a
+labmate job from our neighbours in three-tenant cells.
+
+% =====================================================================
+\section{Related Work}
+
+Real-time GPU work shows that NVIDIA's default sharing is opaque and that SM
+partitioning restores isolation~\cite{amert2017,capodieci2018,bakita2023}; MPS,
+MIG and time-slicing are not interference-aware~\cite{gilman2021}. Clockwork gets
+predictable DNN latency in datacenters by owning the scheduler~\cite{clockwork},
+which Jetson does not expose. Probabilistic timing analysis~\cite{davis2019} and
+age of information~\cite{yates2021} frame deadline misses statistically; we use a
+distribution-free bound and an exact mailbox model instead. Onboard VLM systems
+report means of one model alone~\cite{naviorbital}; we report misses under sharing.
+
+% =====================================================================
+\section{Next Steps}
+
+(1) Score S2 and add S1 (above). (2) Test the admission rule on a right-sized
+held-out cell (10 SMs, $D=3$\,s). (3) Independent S4 repeat after Pulak's
+predictions (\#14). (4) Channel factorial: the 6-SM partition next to DRAM, L2 and
+CPU hogs, to find where partition isolation stops. (5) Rebuild llama.cpp with the
+head-72 kernel, blocked on disk space on the shared Thor, and re-fit $t(n)$.
+\decide{rebuild before the final paper, or report the current build and the
+rebuild as an ablation}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
