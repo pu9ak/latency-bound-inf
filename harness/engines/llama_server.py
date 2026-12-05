@@ -12,6 +12,7 @@ import base64
 import json
 import os
 import subprocess
+import sys
 import time
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -97,6 +98,24 @@ def docker_command(config: LlamaServerConfig, command: list[str]) -> list[str]:
     return [*args, container.image, *command]
 
 
+def container_pid(name: str) -> int | None:
+    """Host PID of the container's main process, or None if docker cannot say.
+
+    The image has no entrypoint, so the main process is llama-server itself.
+    nvidia-smi reports this PID, not the PID of the `docker run` client.
+    """
+    result = subprocess.run(
+        ["docker", "inspect", "--format", "{{.State.Pid}}", name], capture_output=True, text=True
+    )
+    if result.returncode != 0:
+        return None
+    try:
+        pid = int(result.stdout.strip())
+    except ValueError:
+        return None
+    return pid or None  # docker reports 0 for a container that is not running
+
+
 class LlamaServer:
     """Starts llama-server for a `with` block and stops it afterwards."""
 
@@ -106,6 +125,7 @@ class LlamaServer:
         self.config = config
         self.logfile = logfile
         self.process: subprocess.Popen | None = None
+        self.container_pid: int | None = None  # host PID of the server in the container
 
     def __enter__(self) -> "LlamaServer":
         command = server_command(self.config)
@@ -123,6 +143,14 @@ class LlamaServer:
         except BaseException:
             self.__exit__()
             raise
+        if self.config.container is not None:
+            self.container_pid = container_pid(self.config.container.name)
+            if self.container_pid is None:
+                print(
+                    f"warning: no host PID for container {self.config.container.name}; "
+                    "co_tenants will list our own server",
+                    file=sys.stderr,
+                )
         return self
 
     def __exit__(self, *exc) -> None:
@@ -159,7 +187,10 @@ class LlamaServer:
         return self.commit()
 
     def pids(self) -> set[int]:
-        return {self.process.pid} if self.process else set()
+        """The server process; in a container, also its host PID, which nvidia-smi shows."""
+        if self.process is None:
+            return set()
+        return {self.process.pid} | ({self.container_pid} if self.container_pid else set())
 
     def prepare(self, image_png: bytes, prompt: str, max_tokens: int) -> bytes:
         return encode_request(image_png, prompt, max_tokens)
