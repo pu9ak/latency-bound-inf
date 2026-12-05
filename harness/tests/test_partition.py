@@ -279,3 +279,11 @@ def test_setting_names_the_whole_partition_split(folder):
     assert cells["busy-6"]["setting"] == "3 tenants, MPS [6, 4, 2] SMs, saturating"
     assert cells["p6"]["setting"] == "1 tenant, MPS 6 SMs"
     assert cells["busy-ts"]["setting"] == "3 tenants, time-sliced, saturating"
+
+
+def test_each_cell_gets_the_inverse_sm_value_from_the_reference(folder):
+    cells = by_id(partition.cell_rows(results.load(folder))[0])
+    # alone: frame p50 2400 ms, engine p50 2300 ms on 12 SMs.
+    assert cells["p6"]["inverse_sm_frame_p50"] == pytest.approx(4800.0)
+    assert cells["p6"]["inverse_sm_engine_p50"] == pytest.approx(4600.0)
+    assert cells["alone"]["inverse_sm_frame_p50"] == pytest.approx(2400.0)

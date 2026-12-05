@@ -241,7 +241,19 @@ def cell_rows(loaded: results.Results) -> tuple[list[dict], dict[str, list[dict]
                 "memory_during_p50": stat(f, "memory_during_mhz", "p50"),
             }
         )
+    add_inverse_sm(rows)
     return rows, frames
+
+
+def add_inverse_sm(rows: list[dict]) -> None:
+    """Each cell's frame and engine p50 if they scaled as 1 / SMs from the full-device reference."""
+    reference = full_device_reference(rows)
+    for r in rows:
+        for key in ("frame_p50", "engine_p50"):
+            known = reference and reference[key] is not None and r["sms"]
+            r[f"inverse_sm_{key}"] = (
+                r1(inverse_sm_ms(reference[key], reference["sms"], r["sms"])) if known else None
+            )
 
 
 def scheduled_count(cell: dict, frames: list[dict]) -> int:
@@ -260,6 +272,8 @@ CELL_TABLE = [
     ("frame max ms", "frame_max"),
     ("engine p50 ms", "engine_p50"),
     ("engine p99 ms", "engine_p99"),
+    ("1/SM frame p50 ms", "inverse_sm_frame_p50"),
+    ("1/SM engine p50 ms", "inverse_sm_engine_p50"),
     ("outside engine p50 ms", "outside_p50"),
     ("GPU MHz at send p50 (max)", lambda r: f"{r['gpu_send_p50']} ({r['gpu_send_max']})"),
     ("GPU MHz during p50 (min)", lambda r: f"{r['gpu_during_p50']} ({r['gpu_min_during']})"),
