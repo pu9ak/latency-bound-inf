@@ -1,0 +1,151 @@
+# GPU partition size and frame time (S4, #14) on a 12-SM boot of the Thor.
+#
+# The Thor has booted with 12 SMs since 2026-11-30 (power-gating mask 17353), so
+# the 20-SM points of #14 are unavailable. This config runs what fits on 12 SMs:
+#   - one tenant on MPS partitions of 12, 10, 6 and 4 SMs, and alone without MPS
+#     (the full-device reference);
+#   - tenant 0 on 6 SMs with two neighbours on the remaining 4 and 2 SMs, idle and
+#     busy (#14 step 7);
+#   - three busy tenants: tenant 0 on 6 SMs, on the equal 4/4/4 split, and
+#     time-sliced on the whole GPU (#14 step 8). On 20 SMs the 6-SM partition was
+#     the equal split; on 12 SMs the equal split is 4, so both are run.
+#
+# T = 10 s is not a deadline: it only has to exceed the slowest service time
+# (~7 s expected for three time-sliced busy tenants on 12 SMs), so frames do not
+# queue and each frame time is one service. Deadlines are applied afterwards.
+#
+# The clock is NOT pinned (no sudo, 2026-12-05). power.csv records the GPU clock
+# every 10 ms and the memory clock every 0.1 s, so each frame's clock at send and
+# during service is in the report. Cells with busy neighbours keep the GPU busy,
+# so their clock stays high; alone cells idle ~8 s between frames, so their
+# frames start at a lower clock. Read the comparisons with that in mind.
+#
+#   uv run python -m harness.controller configs/s4_12sm.toml --check
+#   uv run python -m harness.controller configs/s4_12sm.toml --runs-dir <dir>/rep1
+
+[harness]
+runs_dir = "/data/projects/rohan/runs/s4-12sm"
+warmup_frames = 5
+start_delay_s = 1.0         # the first frame waits max(start_delay_s, T) after warm-up
+emitter_max_late_fraction = 0.10
+sampler_interval_s = 0.01
+memory_clock_interval_s = 0.1   # ~145 us per read on the Thor; recorded because the clock is not pinned
+gpu_load_limit_pct = 10.0
+preflight_window_s = 20.0
+preflight_wait_s = 600.0
+
+[model]
+name = "gemma-3-4b-it"
+quant = "QAT Q4_0"
+prompt = "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop."
+max_tokens = 1
+labels = ["keep", "drop"]
+
+[llama_server]
+server_bin = "/data/projects/rohan/src/llama.cpp/build/bin/llama-server"
+model = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf"
+mmproj = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf"
+port = 8091                 # tenant i listens on port + i
+request_timeout_s = 300
+
+[container]
+image = "lbi-llama-server:v1"   # setup/containers/llama-server.Dockerfile
+cuda_dir = "/usr/local/cuda-13.2"
+
+[tenancy]
+mps_dir = "~/.lbi-mps"      # short on purpose: MPS socket paths are limited to 108 bytes
+background_period_s = 3.0
+burst_size = 5
+
+[dummy]
+kind = "uniform"
+low_s = 0.2
+high_s = 2.0
+seed = 0
+
+[tiles]
+dir = "/data/projects/rohan/tiles"
+synthetic_count = 64
+image_size = 896
+
+# ---- one tenant: SM count (#14 step 6) ----
+
+[[cells]]
+id = "s4-n1-alone"          # whole GPU, no MPS: the full-device reference
+cadence_s = 10.0
+frames = 60
+placement = "container"
+
+[[cells]]
+id = "s4-n1-12sm"           # whole GPU as one MPS partition
+cadence_s = 10.0
+frames = 60
+sharing = "mps-partitioned"
+sms_per_tenant = 12
+placement = "container"
+
+[[cells]]
+id = "s4-n1-10sm"
+cadence_s = 10.0
+frames = 60
+sharing = "mps-partitioned"
+sms_per_tenant = 10
+placement = "container"
+
+[[cells]]
+id = "s4-n1-6sm"
+cadence_s = 10.0
+frames = 60
+sharing = "mps-partitioned"
+sms_per_tenant = 6
+placement = "container"
+
+[[cells]]
+id = "s4-n1-4sm"
+cadence_s = 10.0
+frames = 60
+sharing = "mps-partitioned"
+sms_per_tenant = 4
+placement = "container"
+
+# ---- tenant 0 on 6 SMs, idle against busy neighbours (#14 step 7) ----
+
+[[cells]]
+id = "s4-n3-6-4-2-idle"
+cadence_s = 10.0
+frames = 60
+tenants = 3
+load = "idle"
+sharing = "mps-partitioned"
+sms_per_tenant = [6, 4, 2]
+placement = "container"
+
+[[cells]]
+id = "s4-n3-6-4-2-busy"
+cadence_s = 10.0
+frames = 60
+tenants = 3
+load = "saturating"
+sharing = "mps-partitioned"
+sms_per_tenant = [6, 4, 2]
+placement = "container"
+
+# ---- three busy tenants: partitions against time-slicing (#14 step 8) ----
+
+[[cells]]
+id = "s4-n3-4-4-4-busy"     # the equal split on 12 SMs
+cadence_s = 10.0
+frames = 60
+tenants = 3
+load = "saturating"
+sharing = "mps-partitioned"
+sms_per_tenant = 4
+placement = "container"
+
+[[cells]]
+id = "s4-n3-timeslice-busy"
+cadence_s = 10.0
+frames = 60
+tenants = 3
+load = "saturating"
+placement = "container"
