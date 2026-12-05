@@ -86,6 +86,7 @@ $T=10$\,s): one tenant on 12/10/6/4 SMs; three tenants on [6,4,2] SMs with idle
 or busy neighbours, on [4,4,4] SMs, and time-sliced. S1 (neighbour load, $T=10$\,s,
 $D=3$\,s): alone, then two busy or bursty neighbours, time-sliced or [4,4,4].
 S2 (input period): one tenant alone at $T = 20, 5, 2, 1.5$\,s with $D=T$.
+Bursty neighbours send bursts of 5 requests, one burst per 15\,s on average.
 
 % =====================================================================
 \section{Main Results}
@@ -156,17 +157,59 @@ reference (S4, 60 frames per cell). The [6,4,2] idle and busy curves overlap.}
 \end{figure}
 % Source: results/2026-12-05-s4-partition-size/figures/sharing_misses.pdf (harness.partition).
 
-\textbf{S1: neighbour load at $D=3$\,s.} \todo{S1 results: miss rate at $D=3$\,s
-with CP interval and p50/p99 for alone, busy and bursty neighbours under
-time-slicing and [4,4,4]. S1 was still running at 02:40 on 2026-12-05; the
-commands are in the comment below.}
-% Fill S1 with (read-only on the Thor):
-%   rsync -a jetson-thor:/data/projects/rohan/runs/s1-12sm/rep1/ <scratch>/s1/
-%   uv run python -m harness.collect <scratch>/s1/s1-* -o results/<date>-s1-neighbour-load
-%   uv run python -m harness.compare results/<date>-s1-neighbour-load   (run on a copy: it rewrites figures/)
-% Then add a generated table like tab_s4 in make_tables.py.
-% Expectation from S4 (not a pre-registered prediction): every [4,4,4] frame misses 3 s
-% (6.54 s at 4 SMs in S4); the alone frame (2.37 s) meets it.
+\begin{table}[t]
+\caption{S1: tenant~0 with two neighbours (60 frames each, $T=10$\,s, one repeat,
+12-SM boot, clock not pinned). No frame went unanswered.}
+\label{tab:s1}
+\centering
+\footnotesize
+\input{generated/tab_s1.tex}
+\end{table}
+% Source: generated from results/2026-12-05-s1-neighbour-load/command-output/partition.txt
+%   (harness.partition results/2026-12-05-s1-neighbour-load --deadline 3 --deadline 10).
+
+\begin{table}[t]
+\caption{S1 against the S4 model, \emph{post hoc} (not pre-registered): $t(n)$ is the
+S4 fit; bursty uses the neighbours' measured busy share during tenant-0 frames.
+The S4 column is the matching S4 cell, an independent repeat.}
+\label{tab:s1model}
+\centering
+\footnotesize
+\input{generated/tab_s1_model.tex}
+\end{table}
+% Source: make_tables.py (s1_outputs); per-cell numbers in command-output/s1_model.txt.
+
+\textbf{S1: neighbour load at $D=3$\,s.} Alone, tenant~0 meets $D=3$\,s on all 60
+frames (\SoneNOneAloneMissDThree\ misses, rate in \CpZeroOfSixZero). With two
+neighbours, every frame misses under every setting (60 of 60, rate in
+\CpSixZeroOfSixZero), and none misses $D=T=10$\,s (Table~\ref{tab:s1}). The
+[4,4,4] split is about 0.6\,s faster than time-slicing but still about twice the
+3\,s deadline: by Table~\ref{tab:admit}, $D=3$\,s needs 10 SMs, which two
+neighbours on the remaining 2 SMs would leave. The ``bursty'' neighbours were not
+bursty on this boot: they were busy \SoneNThreeBurstyTimesliceDuty\ (time-sliced)
+and \SoneNThreeBurstyFourSmDuty\ ([4,4,4]) of the cell, so S1 does not test light
+load. Bursts of 5 requests about every 15\,s probably exceed what a 12-SM GPU
+serves three ways.
+% "about 0.6 s faster": frame p50 − baseline = -592.5 / -591.9 ms, partition.txt deadline table.
+% "about twice": 6.54 s against 3 s, Table I/S1 table. Burst schedule: cells.csv
+%   (background_period_s = 3.0, burst_size = 5); "probably" = not measured.
+
+\textbf{The S4 model predicts S1 (post hoc).} Busy time-sliced S1 frames take
+\SoneNThreeSaturatingTimeslicePFiveZero\,s against $3\,t(12) =
+\SoneNThreeSaturatingTimesliceModel$\,s, and [4,4,4] frames
+\SoneNThreeSaturatingFourSmPFiveZero\,s against $t(4) =
+\SoneNThreeSaturatingFourSmModel$\,s (errors
+\SoneNThreeSaturatingTimesliceError\ and \SoneNThreeSaturatingFourSmError\,ms).
+Both repeat the matching S4 cells to within 10\,ms (Table~\ref{tab:s1model}).
+% "within 10 ms": 7134.4 vs 7125.8 and 6541.9 vs 6538.1 ms (command-output/s1_model.txt).
+This is consistent with time-slicing as fair processor sharing, and a partition as
+a private GPU of $n$ SMs. The one gap is bursty time-slicing: weighting $t(12)$ by the
+neighbours' measured busy share predicts \SoneNThreeBurstyTimesliceModel\,s, but
+the frame takes \SoneNThreeBurstyTimeslicePFiveZero\,s
+(\SoneNThreeBurstyTimesliceError\,ms), as slow as fully busy neighbours.
+\todo{explain the bursty time-sliced gap; candidates: context-switch cost when
+neighbours start and stop, or busy share measured client-side (t\_send to answer)
+under-counting GPU occupancy}
 
 % =====================================================================
 \section{Ablations and a Boundary Case}
@@ -215,7 +258,8 @@ variant (b), 2.345\,s, over (a), 2.373\,s (values from s2-prediction.md)}
 \CpFourSevenOfSixZero. A 1\% claim needs about 368 miss-free frames.
 % Source: command-output/cp_bounds.txt; "368" from harness/bounds.py docstring @ ce224a1.
 \textbf{One repeat.} Every cell ran once; the independent repeat of S4 waits for
-the predictions \#14 asks for. \textbf{Clock not pinned.} See the clock ablation; it
+the predictions \#14 asks for. S1's busy cells repeat two S4 cells by
+configuration (Table~\ref{tab:s1model}), but not as planned repeats. \textbf{Clock not pinned.} See the clock ablation; it
 matters more for S2, whose idle gap changes with $T$.
 \textbf{12-SM boot.} The pilot ran on 20 SMs, where a 6-SM partition and
 three-way time-slicing were about equal (4.43 vs 4.54\,s, P3 Table~I); on 12 SMs,
@@ -242,7 +286,7 @@ report means of one model alone~\cite{naviorbital}; we report misses under shari
 % =====================================================================
 \section{Next Steps}
 
-(1) Score S2 and add S1 (above). (2) Test the admission rule on a right-sized
+(1) Score S2 (above). (2) Test the admission rule on a right-sized
 held-out cell (10 SMs, $D=3$\,s). (3) Independent S4 repeat after Pulak's
 predictions (\#14). (4) Channel factorial: the 6-SM partition next to DRAM, L2 and
 CPU hogs, to find where partition isolation stops. (5) Rebuild llama.cpp with the

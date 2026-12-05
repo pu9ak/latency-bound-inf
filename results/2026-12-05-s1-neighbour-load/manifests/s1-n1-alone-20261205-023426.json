@@ -1,0 +1,93 @@
+{
+  "cell_id": "s1-n1-alone",
+  "config_path": "configs/s1_12sm.toml",
+  "config_sha256": "2ffc8f1a6efac2f20b823048dc003eb4e83ae1801c1ee86fbdb19f25d30ea7b6",
+  "harness_commit": "",
+  "engine_kind": "llama",
+  "model": "gemma-3-4b-it",
+  "quant": "QAT Q4_0",
+  "model_file_sha256": "76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2",
+  "prompt": "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.",
+  "max_tokens": 1,
+  "labels": [
+    "keep",
+    "drop"
+  ],
+  "tiles": "sentinel2:/data/projects/rohan/tiles",
+  "n_tiles": 83,
+  "cadence_s": 10.0,
+  "co_runner": "none",
+  "power_mode_requested": "current",
+  "power_mode_before": "120W",
+  "power_mode_during": "120W",
+  "warmup_frames": 5,
+  "frames_requested": 60,
+  "wall_start": "2026-12-05T02:34:26-05:00",
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Sat Dec  5 02:34:26 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    Off |   00000000:01:00.0 Off |                  N/A |\n| N/A   43C  N/A               2W /  N/A  | Not Supported          |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2615      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2693      G   /usr/bin/gnome-shell                      5MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "17353\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "start_wait_s": 10.0,
+  "sensors": {
+    "gpu_power": true,
+    "board_power": true,
+    "gpu_clock": true,
+    "memory_clock": true,
+    "memory_clock_interval_s": 0.1
+  },
+  "preflight": {
+    "gpu_load_limit_pct": 10.0,
+    "window_s": 20.0,
+    "wait_s": 600.0,
+    "stopped_waiting": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "verdict": "pass"
+      }
+    ]
+  },
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": 3.0,
+    "burst_size": 5,
+    "placement": "container",
+    "image": "lbi-llama-server:v1",
+    "sharing": "timeslice",
+    "sms_per_tenant": null,
+    "sms_requested": null,
+    "sms_planned": null,
+    "sms_verified": null,
+    "gpu_sms": null,
+    "sms_per_chunk": null,
+    "partitions": [],
+    "lspart": null,
+    "other_mps_at_start": null
+  },
+  "engine": {
+    "name": "llama.cpp",
+    "version": "bee23322f1baa3d2dd16b8339bed6aff4a8eb663"
+  },
+  "co_tenants_excluded_pids": [
+    2123956,
+    2124011
+  ],
+  "wall_end": "2026-12-05T02:45:05-05:00",
+  "frames_emitted": 60,
+  "frames_served": 60,
+  "frames_overwritten": 0,
+  "frames_error": 0,
+  "emitter_faults": [],
+  "power_mode_after": "120W",
+  "sensor_read_failures": {
+    "gpu_power": 0,
+    "board_power": 0,
+    "gpu_clock": 0,
+    "memory_clock": 0
+  }
+}

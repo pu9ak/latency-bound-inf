@@ -1,0 +1,7 @@
+# S1 against the S4 model, post hoc (written by make_tables.py, not pre-registered)
+S4 fit, frame time: t(12) = 2367.2 ms, t(4) = 6510.9 ms
+s1-n1-alone: model $t(12)$ = 2367.2 ms, measured p50 2372.8 ms, error +5.6 ms; neighbour duty 0.000 (whole cell), 0.000 (during tenant-0 frames); S4 repeat s4-n1-alone p50 2373.2 ms
+s1-n3-saturating-timeslice: model $3\,t(12)$ = 7101.6 ms, measured p50 7134.4 ms, error +32.8 ms; neighbour duty 1.000 (whole cell), 1.000 (during tenant-0 frames); S4 repeat s4-n3-timeslice-busy p50 7125.8 ms
+s1-n3-saturating-4sm: model $t(4)$ = 6510.9 ms, measured p50 6541.9 ms, error +31.0 ms; neighbour duty 1.000 (whole cell), 1.000 (during tenant-0 frames); S4 repeat s4-n3-4-4-4-busy p50 6538.1 ms
+s1-n3-bursty-timeslice: model $t(12)(1{+}2\times0.96)$ = 6932.4 ms, measured p50 7140.4 ms, error +208.0 ms; neighbour duty 0.969 (whole cell), 0.964 (during tenant-0 frames)
+s1-n3-bursty-4sm: model $t(4)$ = 6510.9 ms, measured p50 6548.5 ms, error +37.6 ms; neighbour duty 0.989 (whole cell), 0.988 (during tenant-0 frames)
