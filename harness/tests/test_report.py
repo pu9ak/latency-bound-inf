@@ -5,10 +5,12 @@ from pathlib import Path
 import pytest
 
 from harness.device import DeviceSample
-from harness.records import RequestRecord, write_records
+from harness.records import RequestRecord, read_records, write_records
 from harness.report import (
     DeviceTrace,
     breakdown,
+    cut_short_by_interrupt,
+    interruption,
     load_cell,
     percentiles_ms,
     report,
@@ -158,12 +160,14 @@ def test_summary_of_a_cell_with_nothing_answered_has_only_counts():
     assert summary["deadline_misses"]["missed"] == 1  # no answer is a miss
 
 
-def write_cell(cell_dir, burst_at=None, tenants=1):
+def write_cell(cell_dir, burst_at=None, tenants=1, aborted=None, last_frame_fails=False):
     """Four 1 s requests every 3 s, load samples every 0.1 s, limit 10 %.
 
     Our requests run at 90 %, and nvidia-smi keeps showing that for 0.5 s after
     each one ends, as on the Thor (guarded). Between requests the GPU idles at
-    2 %, unless a burst of 60 % is at `burst_at`.
+    2 %, unless a burst of 60 % is at `burst_at`. Every frame has D = T = 3 s.
+    `aborted` goes into the manifest as the controller writes it after a stop;
+    with `last_frame_fails`, a fifth frame at 12 s gets no answer.
     """
     cell_dir.mkdir()
     manifest = {
@@ -172,9 +176,16 @@ def write_cell(cell_dir, burst_at=None, tenants=1):
         "co_runner": "none",
         "preflight": {"gpu_load_limit_pct": 10.0, "attempts": [{"attempt": 1, "verdict": "pass"}]},
         "tenancy": {"tenants": tenants},
+        "frames_requested": 10,
     }
+    if aborted is not None:
+        manifest["aborted"] = aborted
     (cell_dir / "manifest.json").write_text(json.dumps(manifest))
-    write_records(cell_dir / "records.jsonl", [make_record(i, 3.0 * i, 1.0) for i in range(4)])
+    records = [make_record(i, 3.0 * i, 1.0, deadline=3.0 * i + 3.0) for i in range(4)]
+    if last_frame_fails:
+        error = "ConnectError('All connection attempts failed')"
+        records.append(make_record(4, 12.0, None, deadline=15.0, error=error))
+    write_records(cell_dir / "records.jsonl", records)
     (cell_dir / "power.csv").write_text("t,gpu_w,board_w,gpu_mhz,memory_mhz\n")
     rows = ["t,gpu_util_pct"]
     for i in range(120):
@@ -372,3 +383,56 @@ def test_saved_runs_stages_add_up_to_each_latency(run):
     _, records, _ = load_cell(FIXTURES / run)
     for record in records:
         assert sum(stages_ms(record).values()) == pytest.approx(record.latency_s * 1000)
+
+
+INTERRUPT = "KeyboardInterrupt()"
+
+
+def test_an_interrupted_cell_says_so_and_its_cut_short_frame_is_not_a_miss(tmp_path):
+    cell = write_cell(tmp_path / "cell", aborted=INTERRUPT, last_frame_fails=True)
+    misses_csv = tmp_path / "misses.csv"
+    summary = report(cell, misses_csv=misses_csv)
+    assert summary["interrupted"] == {
+        "aborted": INTERRUPT,
+        "frames_sent": 5,
+        "frames_requested": 10,
+        "cut_short_by_interrupt": [4],
+    }
+    assert summary["outcomes"] == {"ok": 4, "overwritten": 0, "error": 1}  # the raw counts
+    misses = summary["deadline_misses"]
+    assert (misses["missed"], misses["of"], misses["cut_short_by_interrupt"]) == (0, 4, 1)
+    assert sum(misses["by_cause"].values()) == misses["missed"]
+    assert summary["miss_rate_at_cadence"] == 0.0
+    assert misses_csv.read_text().count("\n") == 1  # header only
+    assert len(read_records(cell / "records.jsonl")) == 5  # nothing removed from the log
+
+
+def test_a_failed_frame_in_a_cell_that_ran_to_the_end_is_still_a_miss(tmp_path):
+    summary = report(write_cell(tmp_path / "cell", last_frame_fails=True))
+    assert "interrupted" not in summary
+    misses = summary["deadline_misses"]
+    assert (misses["missed"], misses["of"]) == (1, 5)
+    assert misses["by_cause"]["unknown"] == 1
+    assert "cut_short_by_interrupt" not in misses
+    assert summary["miss_rate_at_cadence"] == 0.2
+
+
+def test_only_the_errors_after_the_last_answer_are_cut_short():
+    records = [
+        make_record(0, 0.0, None, deadline=3.0, error="boom"),  # the run recovered: a real miss
+        make_record(1, 3.0, 1.0, deadline=6.0),
+        make_record(2, 6.0, None, deadline=9.0, error="ConnectError"),
+        make_record(3, 9.0, None, deadline=12.0, error="ConnectError"),
+    ]
+    assert cut_short_by_interrupt({"aborted": INTERRUPT}, records) == [2, 3]
+    assert cut_short_by_interrupt({}, records) == []
+    assert interruption({}, records) is None
+    misses = summarize(records, DeviceTrace([]), [2, 3])["deadline_misses"]
+    assert (misses["missed"], misses["of"], misses["cut_short_by_interrupt"]) == (1, 2, 2)
+
+
+def test_an_interrupted_cell_with_no_failed_frame_cuts_nothing_short(tmp_path):
+    summary = report(write_cell(tmp_path / "cell", aborted=INTERRUPT))
+    assert summary["interrupted"]["cut_short_by_interrupt"] == []
+    assert summary["interrupted"]["frames_sent"] == 4
+    assert summary["deadline_misses"]["of"] == 4

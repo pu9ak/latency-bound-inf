@@ -49,3 +49,27 @@ def test_causes_column_lists_counts_in_cause_order():
     }
     assert compare.causes_cell(summary) == "2/0/6/1"
     assert compare.causes_cell({}) is None  # no deadlines, e.g. throughput mode
+
+
+def test_an_interrupted_cell_is_marked_and_left_out_of_the_figure(tmp_path, monkeypatch, capsys):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    full = write_cell(raw / "full", last_frame_fails=True)
+    stopped = write_cell(raw / "stopped", aborted="KeyboardInterrupt()", last_frame_fails=True)
+    out = tmp_path / "out"
+    collect([full, stopped], out)
+    misses = tmp_path / "misses"
+
+    drawn = run_compare(monkeypatch, out, "--misses", str(misses))
+    printed = capsys.readouterr().out
+    full_row, stopped_row = (line for line in printed.splitlines() if line.startswith("| c |"))
+    # The cell that ran to the end keeps its failed frame as a miss: 1 of 5 at D = T.
+    assert full_row.endswith("| no |") and "| 0.2 |" in full_row
+    assert stopped_row.endswith("| 5 of 10 sent |") and "| 0.0 |" in stopped_row
+    assert (
+        "interrupted: stopped: KeyboardInterrupt() after 5 of 10 frames; "
+        "frames cut short, not counted as misses: 4; left out of the figure"
+    ) in printed
+    assert drawn == ["full"]
+    assert (misses / "full.csv").read_text().count("\n") == 2  # header and frame 4
+    assert (misses / "stopped.csv").read_text().count("\n") == 1  # header only
