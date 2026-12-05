@@ -235,19 +235,32 @@ ran, we predicted its outcome from the S4 alone cell's 60 service times
 (pre-registered at 02:19 on 2026-12-05, sha256 \texttt{481e7942\ldots}; file
 \texttt{command-output/s2-prediction.md}). The boundary sits between $T=5$ and
 $T=2$\,s: once $T$ is below the service time, every frame is late or overwritten
-(Table~\ref{tab:s2}). \todo{score S2: state whether each predicted miss rate and
-overwrite count held, and whether the median service at $T=2$ and 1.5\,s favours
-variant (b), 2.345\,s, over (a), 2.373\,s (values from s2-prediction.md)}
+(Table~\ref{tab:s2}). The prediction held. All four miss counts are as predicted,
+and the overwritten and late counts fall inside variant (b)'s simulated range at
+every $T$ (\StwoOnePFiveOverwritten\ and \StwoOnePFiveLate\ at $T=1.5$\,s); variant
+(a), which kept the idle-clock service time, is one frame off at $T=1.5$\,s. A busy
+GPU never drops to the clock floor, so service at $T=2$\,s is
+\StwoTwoService\,s, closer to variant (b)'s \StwoTwoPredServiceB\,s than to (a)'s
+\StwoTwoPredServiceA\,s: the clock effect is real, in the predicted direction, and
+too small to move a miss. The weakest part is the median latency of served frames
+at $T=2$\,s, \StwoTwoLatencyPfifty\,s against the predicted \StwoTwoPredLatencyB\,s;
+it depends on the phase at which frames arrive while the GPU is busy, and does not
+change the counts. So, for one tenant on one boot, a service-time distribution and
+the exact mailbox map predict the misses before the run.
+% Measured: results/2026-12-05-s2-period (harness.compare -> command-output/compare.txt;
+%   median service = t_last_token - t_send from requests.csv), via make_tables.py --s2-compare.
+% Cross-checked against the coordinator's independent score
+%   (control-folder/notes/directions/s2-score.md, main checkout): counts agree.
 
 \begin{table}[t]
 \caption{S2 (one tenant alone, 60 frames per $T$): pre-registered prediction
-(variant b; 5--95\% range over 2{,}000 simulated cells) against the measurement.}
+(variant b; a range is the 5--95\% spread over 2{,}000 simulated cells) against the measurement.}
 \label{tab:s2}
 \centering
 \footnotesize
 \input{generated/tab_s2.tex}
 \end{table}
-% Measured columns: re-run make_tables.py with --s2-compare <S2 compare.txt>.
+% Generated with: make_tables.py --s2-compare results/2026-12-05-s2-period/command-output/compare.txt
 
 % =====================================================================
 \section{Threats to Validity}
@@ -260,7 +273,9 @@ variant (b), 2.345\,s, over (a), 2.373\,s (values from s2-prediction.md)}
 \textbf{One repeat.} Every cell ran once; the independent repeat of S4 waits for
 the predictions \#14 asks for. S1's busy cells repeat two S4 cells by
 configuration (Table~\ref{tab:s1model}), but not as planned repeats. \textbf{Clock not pinned.} See the clock ablation; it
-matters more for S2, whose idle gap changes with $T$.
+matters more for S2, whose idle gap changes with $T$. \textbf{S2 retry.} The first S2
+attempt crashed before sending a frame (a config error); the cells reported here
+are the complete retry, and the crashed attempt is not used.
 \textbf{12-SM boot.} The pilot ran on 20 SMs, where a 6-SM partition and
 three-way time-slicing were about equal (4.43 vs 4.54\,s, P3 Table~I); on 12 SMs,
 time-slicing leaves each tenant less, so the comparison does not transfer across
@@ -286,10 +301,10 @@ report means of one model alone~\cite{naviorbital}; we report misses under shari
 % =====================================================================
 \section{Next Steps}
 
-(1) Score S2 (above). (2) Test the admission rule on a right-sized
-held-out cell (10 SMs, $D=3$\,s). (3) Independent S4 repeat after Pulak's
-predictions (\#14). (4) Channel factorial: the 6-SM partition next to DRAM, L2 and
-CPU hogs, to find where partition isolation stops. (5) Rebuild llama.cpp with the
+(1) Test the admission rule on a right-sized
+held-out cell (10 SMs, $D=3$\,s). (2) Independent S4 repeat after Pulak's
+predictions (\#14). (3) Channel factorial: the 6-SM partition next to DRAM, L2 and
+CPU hogs, to find where partition isolation stops. (4) Rebuild llama.cpp with the
 head-72 kernel, blocked on disk space on the shared Thor, and re-fit $t(n)$.
 \decide{rebuild before the final paper, or report the current build and the
 rebuild as an ablation}

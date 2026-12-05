@@ -2,17 +2,17 @@
 
 COMS 6998, due December 7, 2026, 11:59 PM ET. Built from the P3 template (IEEEtran, 10 pt, two columns).
 The course page gives P4 no template or page limit of its own. Its general rule says P1–P4 are
-two-page reports, excluding references. This draft runs to about 2.7 pages before the references.
+two-page reports, excluding references. This draft runs to about 3 pages before the references.
 
 ## Build
 
 ```sh
-uv run python control-folder/milestones/p4/make_tables.py   # writes generated/*.tex
+uv run python control-folder/milestones/p4/make_tables.py \
+    --s2-compare results/2026-12-05-s2-period/command-output/compare.txt   # writes generated/*.tex
 cd control-folder/milestones/p4 && latexmk -pdf main.tex
 ```
 
-Once the S2 cells are collected, add `--s2-compare results/<s2 folder>/command-output/compare.txt`
-to fill the measured S2 columns.
+Without `--s2-compare`, the measured S2 columns become placeholders.
 
 ## Where every number comes from
 

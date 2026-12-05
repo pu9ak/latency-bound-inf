@@ -17,6 +17,7 @@ import argparse
 import csv
 import hashlib
 import re
+import statistics
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -151,34 +152,75 @@ def cp_macros(text: str) -> list[str]:
     return macros
 
 
-def s2_table(prediction: str, compare: str | None) -> str:
-    rows = [r for r in markdown_tables(prediction)[0] if r["Variant"] == "b"]
-    measured = {}
+def spread(cell: str) -> str:
+    """'21 (20–21)' -> '20--21'; '8 (8–8)' -> '8'; '0' -> '0' (the 5-95% range, or one value)."""
+    m = re.match(r"\d+ \((\d+)–(\d+)\)", cell)
+    if not m:
+        return cell
+    return m[1] if m[1] == m[2] else f"{m[1]}--{m[2]}"
+
+
+def s2_outputs(prediction: str, compare: str | None, requests: list[dict[str, str]] | None):
+    """S2 table (prediction, variant b, against measurement) and S2 macros.
+
+    Measured counts come from harness.compare's "misses by cause" column
+    (overwritten/queued/slow_service/unknown): late = the last three. Median service is
+    t_last_token - t_send over tenant 0's answered frames, from the results folder's
+    requests.csv. Cells are matched by their "-T<period>" suffix (s2-alone-T1.5).
+    """
+    predicted = {(r["T (s)"], r["Variant"]): r for r in markdown_tables(prediction)[0]}
+    measured, service = {}, {}
     if compare:
         for r in markdown_tables(compare)[0]:
-            name = r["cell"].replace("-", " ").replace("_", " ").lower()
-            period = re.search(r"t(\d+(?:\.\d+)?)", name)
-            if period:
-                measured[period[1]] = r
+            measured[r["cell"].rsplit("-T", 1)[1]] = r
+    for r in requests or []:
+        if r["tenant"] == "0" and r["outcome"] == "ok":
+            period = r["cell"].split("-T", 1)[1].split("-", 1)[0]
+            service.setdefault(period, []).append(float(r["t_last_token"]) - float(r["t_send"]))
+
+    macros = []
     lines = [
-        r"\begin{tabular}{@{}rcccc@{}}",
+        r"\begin{tabular}{@{}rcccccc@{}}",
         r"\toprule",
-        r"$T$ (s) & \multicolumn{2}{c}{Miss rate at $D{=}T$}"
-        r" & \multicolumn{2}{c}{Overwritten / late} \\",
-        r" & predicted & measured & predicted & measured \\",
+        r"$T$ & \multicolumn{2}{c}{Misses / 60} & \multicolumn{2}{c}{Overwritten / late}"
+        r" & \multicolumn{2}{c}{Median service (s)} \\",
+        r"(s) & pred. & meas. & pred.\ (b) & meas. & pred.\ (b) & meas. \\",
         r"\midrule",
     ]
-    for r in rows:
-        got = measured.get(r["T (s)"])
-        rate = f"{got['miss @ D=T']}" if got else r"\todo{S2}"
-        counts = f"{got['overwritten']} / --" if got else r"\todo{S2}"
-        rate_pred = r["Miss rate at D = T"].replace("%", r"\%")
+    for period in ("20", "5", "2", "1.5"):
+        b = predicted[(period, "b")]
+        rate = b["Miss rate at D = T"].rstrip("%")
+        predicted_misses = f"{int(rate) * 60 // 100}"
+        got = measured.get(period)
+        if got:
+            causes = [int(c) for c in got["misses by cause"].split("/")]
+            misses = f"{sum(causes)}"
+            counts = f"{causes[0]} / {sum(causes[1:])}"
+            name = macro_name("sTwo", period.replace(".", "p"))
+            macros += [
+                f"\\newcommand{{\\{name}Overwritten}}{{{causes[0]}}}",
+                f"\\newcommand{{\\{name}Late}}{{{sum(causes[1:])}}}",
+                f"\\newcommand{{\\{name}LatencyPfifty}}{{{ms_to_s(got['p50 ms'])}}}",
+            ]
+        else:
+            misses = counts = r"\todo{S2}"
+        times = sorted(service.get(period, []))
+        median = f"{statistics.median(times):.3f}" if times else r"\todo{S2}"
+        name = macro_name("sTwo", period.replace(".", "p"))
+        if times:
+            macros.append(f"\\newcommand{{\\{name}Service}}{{{median}}}")
+        for variant in ("a", "b"):
+            value = predicted[(period, variant)]["Median service (s)"]
+            latency = predicted[(period, variant)]["Median latency of served frames (s)"]
+            macros.append(f"\\newcommand{{\\{name}PredLatency{variant.upper()}}}{{{latency}}}")
+            macros.append(f"\\newcommand{{\\{name}PredService{variant.upper()}}}{{{value}}}")
+        ranges = f"{spread(b['Overwritten'])} / {spread(b['Late (served, > D)'])}"
         lines.append(
-            f"{r['T (s)']} & {rate_pred} & {rate}"
-            f" & {r['Overwritten']} / {r['Late (served, > D)']} & {counts} \\\\"
+            f"{period} & {predicted_misses} & {misses} & {ranges} & {counts}"
+            f" & {b['Median service (s)']} & {median} \\\\"
         )
     lines += [r"\bottomrule", r"\end{tabular}"]
-    return "\n".join(lines)
+    return macros, "\n".join(lines)
 
 
 def busy_fraction(intervals: list[tuple[float, float]], start: float, end: float) -> float:
@@ -317,6 +359,11 @@ def main() -> None:
     macros, cells_tex, admit_tex = s4_outputs(S4.read_text())
     macros += cp_macros(CP.read_text())
     compare = args.s2_compare.read_text() if args.s2_compare else None
+    s2_requests = None
+    if args.s2_compare:
+        with open(args.s2_compare.parent.parent / "requests.csv") as f:
+            s2_requests = list(csv.DictReader(f))
+    s2_macros, s2_tex = s2_outputs(S2_PREDICTION.read_text(), compare, s2_requests)
     with open(S1_FOLDER / "requests.csv") as f:
         requests = list(csv.DictReader(f))
     s1_macros, s1_tex, model_tex, model_report = s1_outputs(
@@ -326,7 +373,7 @@ def main() -> None:
 
     OUT.mkdir(exist_ok=True)
     header = f"% Generated by make_tables.py from {S4.relative_to(REPO)}. Do not edit.\n"
-    (OUT / "macros.tex").write_text(header + "\n".join(macros) + "\n")
+    (OUT / "macros.tex").write_text(header + "\n".join(macros + s2_macros) + "\n")
     (OUT / "tab_s4.tex").write_text(header + cells_tex + "\n")
     (OUT / "tab_admit.tex").write_text(header + admit_tex + "\n")
     s1_header = f"% Generated by make_tables.py from {S1.relative_to(REPO)}. Do not edit.\n"
@@ -345,7 +392,7 @@ def main() -> None:
     s2_header = f"% Generated by make_tables.py. Predicted: {prediction_path} (variant b).\n"
     if not compare:
         s2_header += f"% Measured columns are placeholders. Produce them with: {S2_COMMANDS}\n"
-    (OUT / "tab_s2.tex").write_text(s2_header + s2_table(S2_PREDICTION.read_text(), compare) + "\n")
+    (OUT / "tab_s2.tex").write_text(s2_header + s2_tex + "\n")
     written = ", ".join(p.name for p in sorted(OUT.glob("*.tex")))
     print(f"wrote {written} in {OUT.relative_to(REPO)}")
 
