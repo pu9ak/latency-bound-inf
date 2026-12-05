@@ -372,3 +372,33 @@ def test_saved_runs_stages_add_up_to_each_latency(run):
     _, records, _ = load_cell(FIXTURES / run)
     for record in records:
         assert sum(stages_ms(record).values()) == pytest.approx(record.latency_s * 1000)
+
+
+def test_clock_at_send_skips_samples_without_that_clock():
+    # The memory clock is read every 10th sample, as with memory_clock_interval_s = 0.1.
+    trace = DeviceTrace(
+        [
+            DeviceSample(
+                t=i * 0.01,
+                gpu_w=10.0,
+                board_w=30.0,
+                gpu_mhz=315.0,
+                memory_mhz=(2750.0 if i < 100 else 3200.0) if i % 10 == 0 else None,
+            )
+            for i in range(300)
+        ]
+    )
+    assert trace.clock_at("memory", 0.555) == 2750.0
+    assert trace.clock_at("memory", 1.055) == 3200.0
+    assert math.isnan(trace.clock_at("memory", -0.5))
+
+
+def test_time_for_the_clock_to_reach_a_value():
+    trace = DeviceTrace(
+        [
+            DeviceSample(t=i * 0.01, gpu_w=10.0, board_w=30.0, gpu_mhz=315.0 if i < 120 else 1386.0)
+            for i in range(300)
+        ]
+    )
+    assert trace.time_to_reach("gpu", 1.0, 2.0, 1386.0) == pytest.approx(0.2)
+    assert math.isnan(trace.time_to_reach("gpu", 0.0, 1.0, 1386.0))
