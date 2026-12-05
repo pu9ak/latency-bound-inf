@@ -66,6 +66,11 @@ request_timeout_s = 300
 image = "lbi-llama-server:v1"   # setup/containers/llama-server.Dockerfile
 cuda_dir = "/usr/local/cuda-13.2"
 
+[tenancy]                   # needed by container placement (server_config reads mps_dir), even for alone cells
+mps_dir = "~/.lbi-mps"
+background_period_s = 3.0
+burst_size = 5
+
 [dummy]                     # only used with --engine dummy
 kind = "uniform"
 low_s = 0.2
