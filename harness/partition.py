@@ -9,6 +9,9 @@ printed, not saved. Figures go to the folder's figures/.
 Tables, in this order:
 1. Cells: verified SM count of tenant 0, frame time and engine time
    (p50, p99, max), and the GPU clock at send and during service.
+   Then the fit t(n) = a + b / n of frame and engine p50 against SMs over the
+   one-tenant cells, its residuals, and with --admit D the fewest SMs that
+   meet D: n >= b / (D - a).
 2. Prediction error: measured minus predicted, in ms, for frame time and
    engine time, per one-tenant cell, read from the predictions file
    (default <folder>/predictions.csv). Positive means slower than predicted.
@@ -391,6 +394,131 @@ def plot_sm_curve(rows: list[dict], frames: dict[str, list[dict]], asked: tuple,
     ps.save(fig, path)
 
 
+# ---- SM-count fit ----
+
+
+def fit_inverse_sm(points: list[tuple[int, float]]) -> dict | None:
+    """Least-squares fit of t(n) = a + b / n to (SMs, ms) points, with standard errors.
+
+    One point per cell (its median), so the errors reflect how far the cells sit
+    from the curve, not the small frame-to-frame spread inside a cell. Needs two
+    distinct SM counts; the standard errors need more points than parameters.
+    """
+    if len({n for n, _ in points}) < 2:
+        return None
+    x = np.array([1 / n for n, _ in points])
+    y = np.array([t for _, t in points])
+    design = np.column_stack([np.ones_like(x), x])
+    (a, b), *_ = np.linalg.lstsq(design, y, rcond=None)
+    residuals = y - (a + b * x)
+    dof = len(points) - 2
+    se_a = se_b = None
+    if dof > 0:
+        covariance = (residuals @ residuals / dof) * np.linalg.inv(design.T @ design)
+        se_a, se_b = (float(np.sqrt(v)) for v in np.diag(covariance))
+    return {
+        "a_ms": float(a),
+        "b_sm_ms": float(b),
+        "se_a_ms": se_a,
+        "se_b_sm_ms": se_b,
+        "dof": dof,
+        "residuals_ms": [float(r) for r in residuals],
+    }
+
+
+def admission_sms(a_ms: float, b_sm_ms: float, deadline_ms: float) -> float | None:
+    """Fewest SMs that meet the deadline under t(n) = a + b / n: n >= b / (D - a).
+
+    None if D <= a: no number of SMs meets it.
+    """
+    return b_sm_ms / (deadline_ms - a_ms) if deadline_ms > a_ms else None
+
+
+def round_up(n: float | None, step: int) -> int | None:
+    """n rounded up to a whole multiple of `step` (MPS gives SMs in chunks)."""
+    return None if n is None else int(step * np.ceil(n / step - 1e-9))
+
+
+def fit_rows(rows: list[dict]) -> tuple[dict, list[dict]]:
+    """Fits of frame and engine p50 to a + b / n over one-tenant cells, and the residuals."""
+    one_tenant = [r for r in rows if r["tenants"] == 1 and r["sms"] is not None]
+    fits = {}
+    for key in ("frame_p50", "engine_p50"):
+        points = [(r["sms"], r[key]) for r in one_tenant if r[key] is not None]
+        fits[key] = fit_inverse_sm(points)
+    residuals = []
+    for i, r in enumerate(one_tenant):
+        row = {"cell": r["cell_id"], "sms": r["sms"]}
+        for key, fit in fits.items():
+            if fit is not None:
+                row[key] = r[key]
+                row[f"{key}_fitted"] = r1(fit["a_ms"] + fit["b_sm_ms"] / r["sms"])
+                row[f"{key}_residual"] = r1(fit["residuals_ms"][i])
+        residuals.append(row)
+    return fits, residuals
+
+
+FIT_RESIDUAL_TABLE = [
+    ("cell", "cell"),
+    ("SMs", "sms"),
+    ("frame p50 ms", "frame_p50"),
+    ("fitted", "frame_p50_fitted"),
+    ("residual ms", "frame_p50_residual"),
+    ("engine p50 ms", "engine_p50"),
+    ("fitted", "engine_p50_fitted"),
+    ("residual ms", "engine_p50_residual"),
+]
+
+
+def describe_fit(name: str, fit: dict | None) -> str:
+    if fit is None:
+        return f"{name}: no fit (fewer than two SM counts)"
+    se = (
+        f" ± {fit['se_a_ms']:.1f}" if fit["se_a_ms"] is not None else "",
+        f" ± {fit['se_b_sm_ms']:.0f}" if fit["se_b_sm_ms"] is not None else "",
+    )
+    return (
+        f"{name}: a = {fit['a_ms']:.1f}{se[0]} ms, b = {fit['b_sm_ms']:.0f}{se[1]} SM·ms "
+        f"(± one standard error, {fit['dof']} degrees of freedom)"
+    )
+
+
+def admission_rows(fit: dict, deadlines_s: list[float], chunk: int) -> list[dict]:
+    """Fewest SMs per deadline, at the fitted a and b and at both raised by two standard errors."""
+    out = []
+    for deadline_s in deadlines_s:
+        n = admission_sms(fit["a_ms"], fit["b_sm_ms"], deadline_s * 1000)
+        row = {"deadline_s": deadline_s, "n": r1(n) if n else None, "chunks": round_up(n, chunk)}
+        if fit["se_a_ms"] is not None:
+            slow = admission_sms(
+                fit["a_ms"] + 2 * fit["se_a_ms"],
+                fit["b_sm_ms"] + 2 * fit["se_b_sm_ms"],
+                deadline_s * 1000,
+            )
+            row |= {"n_slow": r1(slow) if slow else None, "chunks_slow": round_up(slow, chunk)}
+        out.append(row)
+    return out
+
+
+ADMISSION_TABLE = [
+    ("D s", "deadline_s"),
+    ("n ≥ b/(D − a)", "n"),
+    ("SMs in whole MPS chunks", "chunks"),
+    ("n with a, b + 2 SE", "n_slow"),
+    ("SMs in whole chunks", "chunks_slow"),
+]
+
+
+def sms_per_chunk(loaded: results.Results) -> int:
+    """The MPS partition granularity the cells recorded; 1 if none did."""
+    chunks = {
+        loaded.manifest(c["cell"]).get("tenancy", {}).get("sms_per_chunk") for c in loaded.cells
+    } - {None}
+    if len(chunks) > 1:
+        raise ValueError(f"cells recorded different SMs per MPS chunk: {chunks}")
+    return chunks.pop() if chunks else 1
+
+
 # ---- table 2: predictions ----
 
 
@@ -683,6 +811,13 @@ def main() -> None:
         help="deadline in seconds for the deadline table; repeat for several (default: each T)",
     )
     parser.add_argument(
+        "--admit",
+        type=float,
+        action="append",
+        metavar="S",
+        help="deadline in seconds for the admission rule n >= b / (D - a); repeat for several",
+    )
+    parser.add_argument(
         "--predictions", type=Path, help="predictions CSV (default: <folder>/predictions.csv)"
     )
     parser.add_argument(
@@ -716,6 +851,17 @@ def main() -> None:
     )
     unavailable = [s for s in asked if s not in {r["sms"] for r in rows if r["tenants"] == 1}]
     print(f"asked-for SM counts with no one-tenant cell: {unavailable or 'none'}\n")
+
+    print("## SM-count fit: t(n) = a + b / n over one-tenant cells, one point per cell (p50)\n")
+    fits, residuals = fit_rows(rows)
+    print(describe_fit("frame time", fits["frame_p50"]))
+    print(describe_fit("engine time", fits["engine_p50"]) + "\n")
+    print(markdown(residuals, FIT_RESIDUAL_TABLE))
+    if fits["frame_p50"] is not None and args.admit:
+        chunk = sms_per_chunk(loaded)
+        print(f"Admission rule on frame time; MPS gives SMs in chunks of {chunk}.")
+        print("Blank n: D <= a, no SM count meets D.\n")
+        print(markdown(admission_rows(fits["frame_p50"], args.admit, chunk), ADMISSION_TABLE))
 
     print("## Prediction error (measured − predicted; positive = slower than predicted)\n")
     if args.init_predictions:

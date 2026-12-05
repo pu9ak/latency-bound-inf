@@ -10,6 +10,14 @@ partition compare with time-slicing the whole GPU?
   From the full-device reference (2233.7 ms engine p50 on 12 SMs),
   1 / SMs gives 2680.4, 4467.4 and 6701.1 ms at 10, 6 and 4 SMs. Measured: 2635.1, 4296.0 and
   6371.9 ms. A 12-SM MPS partition is the same as no MPS (engine p50 2234.4 against 2233.7 ms).
+- **Fit:** t(n) = a + b / n fits frame time (p50 per cell, five one-tenant cells, 4 to 12 SMs) with
+  a = 295.3 ± 7.6 ms and b = 24862 ± 50 SM·ms (± one standard error). No residual is larger
+  than 10.1 ms. Engine time: a = 159.5 ± 6.9 ms, b = 24840 ± 46 SM·ms. A research memo
+  predicted a ≈ 320 ms and b ≈ 24600 SM·ms from 20- and 6-SM points on other boots.
+- **Admission rule** n ≥ b / (D − a), on frame p50, MPS chunks of 2 SMs: D = 3 s needs 9.2 SMs
+  (10), D = 4.5 s needs 5.9 (6), D = 6 s needs 4.4 (6). With a and b each raised by two standard
+  errors the whole-chunk counts are the same. The rule uses the median: at D = 4.5 s, the 6-SM p99
+  (4465.6 ms) is still inside 4.5 s, with little room.
 - **Neighbours at 6 SMs:** no effect within the frame-to-frame spread. Frame p50 is 4437.7 ms alone on 6 SMs,
   4447.4 ms with idle neighbours on 4 and 2 SMs, and 4444.5 ms with busy neighbours.
 - **Partition against time-slicing, three busy tenants:** the 6-SM partition answers in 4444.5 ms
@@ -84,7 +92,8 @@ independent check. `harness.partition` marks every cell that ran before `written
 # copy the finished cells from the Thor (read only)
 rsync -a jetson-thor:/data/projects/rohan/runs/s4-12sm/rep1/s4-* <scratch>/rep1/
 uv run python -m harness.collect <scratch>/rep1/s4-* -o results/2026-12-05-s4-partition-size
-uv run python -m harness.partition results/2026-12-05-s4-partition-size --deadline 5 --deadline 7 --deadline 10
+uv run python -m harness.partition results/2026-12-05-s4-partition-size --deadline 5 --deadline 7 --deadline 10 \
+    --admit 3 --admit 4.5 --admit 6
 uv run python -m harness.compare results/2026-12-05-s4-partition-size
 ```
 

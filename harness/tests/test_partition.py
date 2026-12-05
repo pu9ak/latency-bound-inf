@@ -287,3 +287,44 @@ def test_each_cell_gets_the_inverse_sm_value_from_the_reference(folder):
     assert cells["p6"]["inverse_sm_frame_p50"] == pytest.approx(4800.0)
     assert cells["p6"]["inverse_sm_engine_p50"] == pytest.approx(4600.0)
     assert cells["alone"]["inverse_sm_frame_p50"] == pytest.approx(2400.0)
+
+
+def test_inverse_sm_fit_recovers_a_and_b():
+    points = [(n, 300.0 + 24000.0 / n) for n in (12, 10, 6, 4)]
+    fit = partition.fit_inverse_sm(points)
+    assert fit["a_ms"] == pytest.approx(300.0)
+    assert fit["b_sm_ms"] == pytest.approx(24000.0)
+    assert fit["se_a_ms"] == pytest.approx(0.0, abs=1e-6)
+    assert fit["residuals_ms"] == pytest.approx([0, 0, 0, 0], abs=1e-6)
+
+
+def test_inverse_sm_fit_errors_come_from_the_residuals():
+    points = [(12, 2310.0), (10, 2700.0), (6, 4310.0), (4, 6300.0)]
+    fit = partition.fit_inverse_sm(points)
+    assert fit["dof"] == 2 and fit["se_a_ms"] > 0 and fit["se_b_sm_ms"] > 0
+    assert sum(fit["residuals_ms"]) == pytest.approx(0.0, abs=1e-6)  # least squares with a constant
+    # Two points: an exact fit with no standard errors; one SM count: no fit.
+    assert partition.fit_inverse_sm([(12, 2300.0), (6, 4300.0)])["se_a_ms"] is None
+    assert partition.fit_inverse_sm([(6, 4300.0), (6, 4310.0)]) is None
+
+
+def test_admission_rule():
+    assert partition.admission_sms(300.0, 24000.0, 4500.0) == pytest.approx(24000 / 4200)
+    assert partition.admission_sms(300.0, 24000.0, 300.0) is None  # D <= a: no n is enough
+    assert partition.round_up(5.71, 2) == 6
+    assert partition.round_up(4.4, 2) == 6
+    assert partition.round_up(6.0, 2) == 6
+    assert partition.round_up(None, 2) is None
+
+
+def test_fit_uses_one_tenant_cells_and_admission_rounds_to_chunks(folder):
+    rows, _ = partition.cell_rows(results.load(folder))
+    fits, residuals = partition.fit_rows(rows)
+    assert [r["cell"] for r in residuals] == ["alone", "p12", "p6"]  # not the 3-tenant cells
+    # alone and p12: 2400 ms on 12 SMs; p6: 4400 ms on 6 SMs -> a = 400, b = 24000.
+    assert fits["frame_p50"]["a_ms"] == pytest.approx(400.0)
+    assert fits["frame_p50"]["b_sm_ms"] == pytest.approx(24000.0)
+    table = partition.admission_rows(fits["frame_p50"], [3.0, 0.3], chunk=2)
+    assert table[0]["n"] == pytest.approx(round(24000 / 2600, 1))
+    assert table[0]["chunks"] == 10
+    assert table[1]["n"] is None and table[1]["chunks"] is None
