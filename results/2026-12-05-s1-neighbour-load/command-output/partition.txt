@@ -1,0 +1,47 @@
+## Cells (tenant 0)
+
+| cell | setting | SMs | SMs from | answered / scheduled | frame p50 ms | frame p99 ms | frame max ms | engine p50 ms | engine p99 ms | 1/SM frame p50 ms | 1/SM engine p50 ms | outside engine p50 ms | GPU MHz at send p50 (max) | GPU MHz during p50 (min) | clock ramp p50 (max) ms | memory MHz during p50 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| s1-n1-alone | 1 tenant, no MPS | 12 | whole GPU (SM count from same-mask cells) | 60 / 60 | 2372.8 | 2407.2 | 2409.4 | 2234.5 | 2242.1 | 2372.8 | 2234.5 | 139.6 | 315.0 (315.0) | 1386.0 (315.0) | 174.9 (215.1) | 3200.0 |
+| s1-n3-saturating-timeslice | 3 tenants, time-sliced, saturating | 12 | whole GPU (SM count from same-mask cells) | 60 / 60 | 7134.4 | 7478.8 | 7508.1 | 6997.5 | 7108.1 | 2372.8 | 2234.5 | 139.7 | 1386.0 (1386.0) | 1386.0 (1386.0) | 9.0 (9.7) | 3200.0 |
+| s1-n3-saturating-4sm | 3 tenants, MPS [4, 4, 4] SMs, saturating | 4 | MPS partition | 60 / 60 | 6541.9 | 6617.1 | 6624.9 | 6409.4 | 6463.5 | 7118.4 | 6703.5 | 139.8 | 1386.0 (1386.0) | 1386.0 (1386.0) | 5.0 (42.9) | 3200.0 |
+| s1-n3-bursty-timeslice | 3 tenants, time-sliced, bursty | 12 | whole GPU (SM count from same-mask cells) | 60 / 60 | 7140.4 | 7407.6 | 7417.1 | 6999.9 | 7116.1 | 2372.8 | 2234.5 | 139.9 | 1386.0 (1386.0) | 1386.0 (927.0) | 3.1 (222.9) | 3200.0 |
+| s1-n3-bursty-4sm | 3 tenants, MPS [4, 4, 4] SMs, bursty | 4 | MPS partition | 60 / 60 | 6548.5 | 6613.9 | 6614.4 | 6407.5 | 6467.3 | 7118.4 | 6703.5 | 137.9 | 1386.0 (1386.0) | 1386.0 (1386.0) | 1.8 (3.0) | 3200.0 |
+
+power-gating masks: ['17353']
+full-device reference: s1-n1-alone-20261205-023426 (12 SMs)
+asked-for SM counts with no one-tenant cell: [20, 10, 6, 4]
+
+## SM-count fit: t(n) = a + b / n over one-tenant cells, one point per cell (p50)
+
+frame time: no fit (fewer than two SM counts)
+engine time: no fit (fewer than two SM counts)
+
+| cell | SMs | frame p50 ms | fitted | residual ms | engine p50 ms | fitted | residual ms |
+|---|---|---|---|---|---|---|---|
+| s1-n1-alone | 12 |  |  |  |  |  |  |
+
+## Prediction error (measured − predicted; positive = slower than predicted)
+
+no predictions filled in yet (results/2026-12-05-s1-neighbour-load/predictions.csv)
+
+### Across repeats
+
+one repeat of each cell so far
+
+## Deadline check
+
+| cell | setting | tenant | T s | D s | time origin | scheduled | unanswered | misses | time-sliced baseline | frame p50 − baseline ms | frame p99 − baseline ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| s1-n1-alone | 1 tenant, no MPS | 0 | 10.0 | 3.0 | arrival | 60 | 0 | 0 |  |  |  |
+| s1-n1-alone | 1 tenant, no MPS | 0 | 10.0 | 10.0 | arrival | 60 | 0 | 0 |  |  |  |
+| s1-n3-saturating-timeslice | 3 tenants, time-sliced, saturating | 0 | 10.0 | 3.0 | arrival | 60 | 0 | 60 |  |  |  |
+| s1-n3-saturating-timeslice | 3 tenants, time-sliced, saturating | 0 | 10.0 | 10.0 | arrival | 60 | 0 | 0 |  |  |  |
+| s1-n3-saturating-4sm | 3 tenants, MPS [4, 4, 4] SMs, saturating | 0 | 10.0 | 3.0 | arrival | 60 | 0 | 60 | s1-n3-saturating-timeslice | -592.5 | -861.7 |
+| s1-n3-saturating-4sm | 3 tenants, MPS [4, 4, 4] SMs, saturating | 0 | 10.0 | 10.0 | arrival | 60 | 0 | 0 | s1-n3-saturating-timeslice | -592.5 | -861.7 |
+| s1-n3-bursty-timeslice | 3 tenants, time-sliced, bursty | 0 | 10.0 | 3.0 | arrival | 60 | 0 | 60 |  |  |  |
+| s1-n3-bursty-timeslice | 3 tenants, time-sliced, bursty | 0 | 10.0 | 10.0 | arrival | 60 | 0 | 0 |  |  |  |
+| s1-n3-bursty-4sm | 3 tenants, MPS [4, 4, 4] SMs, bursty | 0 | 10.0 | 3.0 | arrival | 60 | 0 | 60 | s1-n3-bursty-timeslice | -591.9 | -793.7 |
+| s1-n3-bursty-4sm | 3 tenants, MPS [4, 4, 4] SMs, bursty | 0 | 10.0 | 10.0 | arrival | 60 | 0 | 0 | s1-n3-bursty-timeslice | -591.9 | -793.7 |
+
+figures: results/2026-12-05-s1-neighbour-load/figures/sm_curve, sharing_misses, clocks (.png, .pdf)
