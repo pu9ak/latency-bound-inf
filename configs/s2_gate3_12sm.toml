@@ -1,0 +1,105 @@
+# Input period and deadline misses on one tenant (S2, #20) = Gate 3, alone cells
+# (DESIGN.md section 4, build step 3), on a 12-SM boot of the Thor.
+#
+# Tenant 0 alone at T = 20, 5, 2 and 1.5 s, with no neighbour and no co-runner.
+# Here T IS the deadline series: apply D = T to the logs afterwards (#20: "if answers
+# are due before the next input, use D = T"; time origin t_obs, the frame's tick),
+# and any fixed D as well. Count overwritten and unanswered frames as misses.
+# Alone on 20 SMs one frame took ~1.55 s; on 12 SMs it is slower, so T = 2 s and
+# T = 1.5 s may both overwrite frames. That is the region Gate 3 asks about:
+# the gate is that a human reads the four CDFs and confirms the periods bracket
+# the change from 0% to 100% misses at D = T (else propose two new periods).
+#
+# Frames per cell: 60, the #20 rule, not DESIGN.md's 500 (1.5 s, 5 s) and 200 (20 s).
+# Why: #20 is the newer rule and every S1-S9 cell uses it, so this baseline has the
+# same miss-rate precision (about +-12 points) as the cells it is compared with;
+# 60 frames is enough to see whether a period misses none, some or all frames,
+# which is what the gate checks; and DESIGN.md's counts take ~2 h 20 min of frames
+# against ~29 min here, on a shared GPU before the Dec 7 report. With 60 frames
+# the p99 is close to the slowest frame. A tail claim ("no misses when D > 1.6 s")
+# needs more frames: configs/stack_a.toml keeps the DESIGN.md counts for that run.
+#
+# Placement: container, like every S1/S3/S4 cell, so this is their alone baseline.
+# configs/stack_a.toml runs the same periods on the host (DESIGN.md before containers).
+# Warm-up: 20 frames, as DESIGN.md says (the multi-tenant configs use 5).
+#
+# The clock is NOT pinned (no sudo, 2026-12-05); #20 rule 1 cannot be met.
+# power.csv records the GPU clock every 10 ms and the memory clock every 0.1 s.
+# The idle gap between frames changes with T, so the clock a frame starts at also
+# changes with T (#4, configs/period_sweep.toml). Read the periods with that in mind.
+#
+# Wall time (harness.controller.cell_estimate_s: 20 s preflight + 120 s engine
+# start + one period + (20 warm-up + 60) frames x T; an upper bound, the warm-up
+# frames go back to back): T20 29.3 min, T5 9.1 min, T2 5.0 min, T1.5 4.4 min,
+# about 48 min in all with a quiet GPU (the 60 frames alone: 28.5 min), plus up
+# to 10 min of preflight wait per cell if a labmate job is running.
+#
+#   uv run python -m harness.controller configs/s2_gate3_12sm.toml --check
+#   uv run python -m harness.controller configs/s2_gate3_12sm.toml --runs-dir /data/projects/rohan/runs/s2-gate3-12sm/rep1
+
+[harness]
+runs_dir = "/data/projects/rohan/runs/s2-gate3-12sm"
+warmup_frames = 20          # DESIGN.md section 4; sent back to back, not recorded
+start_delay_s = 1.0         # the first frame waits max(start_delay_s, T) after warm-up
+emitter_max_late_fraction = 0.10
+sampler_interval_s = 0.01
+memory_clock_interval_s = 0.1   # ~145 us per read on the Thor; recorded because the clock is not pinned
+gpu_load_limit_pct = 10.0
+preflight_window_s = 20.0
+preflight_wait_s = 600.0
+
+[model]
+name = "gemma-3-4b-it"
+quant = "QAT Q4_0"
+prompt = "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop."
+max_tokens = 1
+labels = ["keep", "drop"]
+
+[llama_server]
+server_bin = "/data/projects/rohan/src/llama.cpp/build/bin/llama-server"
+model = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf"
+mmproj = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf"
+port = 8091
+request_timeout_s = 300
+
+[container]
+image = "lbi-llama-server:v1"   # setup/containers/llama-server.Dockerfile
+cuda_dir = "/usr/local/cuda-13.2"
+
+[dummy]                     # only used with --engine dummy
+kind = "uniform"
+low_s = 0.2
+high_s = 2.0
+seed = 0
+
+[tiles]
+dir = "/data/projects/rohan/tiles"
+synthetic_count = 64
+image_size = 896
+
+# Longest period first: the 20 s cell is the slowest, so a --max-minutes cut or a
+# busy GPU late in the run costs the short cells, which are cheap to rerun.
+
+[[cells]]
+id = "s2-alone-T20"
+cadence_s = 20.0
+frames = 60
+placement = "container"
+
+[[cells]]
+id = "s2-alone-T5"
+cadence_s = 5.0
+frames = 60
+placement = "container"
+
+[[cells]]
+id = "s2-alone-T2"
+cadence_s = 2.0
+frames = 60
+placement = "container"
+
+[[cells]]
+id = "s2-alone-T1.5"
+cadence_s = 1.5
+frames = 60
+placement = "container"
