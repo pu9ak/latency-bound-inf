@@ -244,6 +244,8 @@ def run_cell(
                 )
                 with engine:
                     manifest["engine"] = {"name": engine.name, "version": engine.version}
+                    # Left out of every record's co_tenants: the measured tenant's own processes.
+                    manifest["co_tenants_excluded_pids"] = sorted(engine.pids())
                     asyncio.run(measure(engine, config, cell, tiles, run, stop_at))
     except GpuBusy:
         manifest["skipped"] = "gpu_busy"  # no tenant started, no frame sent
