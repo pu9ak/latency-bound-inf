@@ -17,6 +17,12 @@ between our requests: `clean`, `contaminated` (another job ran during the
 cell) or `n/a`. A contaminated cell stays in the table but is left out of the
 figure, and the leftover cells are printed; --keep-contaminated draws them too.
 Cells skipped before their first frame are listed after the table.
+
+The "interrupted" column says whether the operator stopped the cell (`aborted`
+in its manifest): `no`, or how many of the requested frames were sent. An
+interrupted cell stays in the table, with the frames the interrupt cut short
+left out of its misses (harness.report's cut_short_by_interrupt), and is
+always left out of the figure: its curve would stop partway through the run.
 """
 
 import argparse
@@ -33,10 +39,12 @@ from harness.report import (
     CAUSES,
     DeviceTrace,
     busy_intervals,
+    interruption,
     load_between_requests,
     miss_rate_at,
     miss_rate_curve,
     miss_rows,
+    scored_records,
     summarize,
     write_misses_csv,
 )
@@ -64,6 +72,7 @@ COLUMNS = [
     ("slowest 1% vs p50 ms", lambda s: s.get("tail_ms", {}).get("slowest_1pct_mean_minus_median")),
     ("tail stage", lambda s: largest_tail_stage(s)),
     ("GPU load", lambda s: LOAD_SHORT[s["gpu_load_between_requests"]["verdict"]]),
+    ("interrupted", lambda s: interrupted_cell(s)),
 ]
 
 
@@ -73,6 +82,14 @@ def causes_cell(summary: dict) -> str | None:
     if by_cause is None:
         return None
     return "/".join(str(by_cause[cause]) for cause in CAUSES)
+
+
+def interrupted_cell(summary: dict) -> str:
+    """`no`, or `27 of 60 sent` for a cell the operator stopped."""
+    interrupted = summary.get("interrupted")
+    if interrupted is None:
+        return "no"
+    return f"{interrupted['frames_sent']} of {interrupted['frames_requested']} sent"
 
 
 def largest_tail_stage(summary: dict) -> str | None:
@@ -96,14 +113,27 @@ def summary_table(summaries: list[dict], columns: list = COLUMNS) -> str:
     return "\n".join([header, rule, *rows]) + "\n"
 
 
+def cut_short(loaded: results.Results, cell: str) -> list[int]:
+    """The frames an interrupt cut short in this cell; empty if it ran to the end."""
+    interrupted = interruption(loaded.manifest(cell), loaded.records(cell))
+    return interrupted["cut_short_by_interrupt"] if interrupted else []
+
+
 def cell_summary(loaded: results.Results, cell: dict) -> dict:
     records = loaded.records(cell["cell"])
+    manifest = loaded.manifest(cell["cell"])
     summary = {"run": cell["cell"], "cell_id": cell["cell_id"]}
-    summary |= summarize(records, DeviceTrace(loaded.power(cell["cell"])))
-    if cell["cadence_s"] is not None and records:
-        summary["miss_rate_at_cadence"] = round(miss_rate_at(records, cell["cadence_s"]), 4)
+    interrupted = interruption(manifest, records)
+    cut = []
+    if interrupted is not None:
+        summary["interrupted"] = interrupted
+        cut = interrupted["cut_short_by_interrupt"]
+    scored = scored_records(records, cut)
+    summary |= summarize(records, DeviceTrace(loaded.power(cell["cell"])), cut)
+    if cell["cadence_s"] is not None and scored:
+        summary["miss_rate_at_cadence"] = round(miss_rate_at(scored, cell["cadence_s"]), 4)
     summary["gpu_load_between_requests"] = load_between_requests(
-        loaded.manifest(cell["cell"]), records, loaded.gpu_util(cell["cell"])
+        manifest, records, loaded.gpu_util(cell["cell"])
     )
     return summary
 
@@ -111,7 +141,7 @@ def cell_summary(loaded: results.Results, cell: dict) -> dict:
 def write_cell_misses(loaded: results.Results, cell: str, path: Path) -> None:
     """One cell's per-miss table, with neighbour overlap from requests.csv's neighbour rows."""
     rows = miss_rows(
-        loaded.records(cell),
+        scored_records(loaded.records(cell), cut_short(loaded, cell)),
         DeviceTrace(loaded.power(cell)),
         loaded.gpu_util(cell),
         busy_intervals(loaded.neighbour_requests(cell)),
@@ -225,12 +255,21 @@ def main() -> None:
             f"contaminated: {cell}: {load['n_over_limit']} of {load['n_gap_samples']} samples "
             f"between requests over {load['limit_pct']:g}% (peak {load['peak_pct']:g}%), {drawn}"
         )
+    interrupted = frozenset(s["run"] for s in summaries if "interrupted" in s)
+    for cell in sorted(interrupted):
+        stop = next(s for s in summaries if s["run"] == cell)["interrupted"]
+        cut = ", ".join(str(i) for i in stop["cut_short_by_interrupt"]) or "none"
+        print(
+            f"interrupted: {cell}: {stop['aborted']} after {stop['frames_sent']} of "
+            f"{stop['frames_requested']} frames; frames cut short, not counted as misses: "
+            f"{cut}; left out of the figure"
+        )
     if args.misses is not None:
         for cell in loaded.cells:
             write_cell_misses(loaded, cell["cell"], args.misses / f"{cell['cell']}.csv")
     figures = args.folder / results.FIGURES
     figures.mkdir(exist_ok=True)
-    leave_out = frozenset() if args.keep_contaminated else contaminated
+    leave_out = interrupted | (frozenset() if args.keep_contaminated else contaminated)
     plot_miss_rate_curves(loaded, figures / "miss_vs_deadline.png", leave_out)
     print(f"figure: {figures / 'miss_vs_deadline.png'}")
 
