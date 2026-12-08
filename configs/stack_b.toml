@@ -1,0 +1,80 @@
+# Stack B: a robot policy turns observations into action chunks, on the Thor.
+# Every setting of a run lives here; the cell manifest records this file's path,
+# its sha256 and its full text, so the run can be repeated.
+#
+# Run one cell (LeRobot environment's Python: the policy runs in-process):
+#   /data/projects/pulak/envs/lerobot/bin/python -m harness.controller configs/stack_b.toml --cells smolvla-T1-repeat
+# Check the cells without running any:      ... --check
+# Dry run, no GPU (sleeps instead of a policy):  uv run python -m harness.controller configs/stack_b.toml --engine dummy
+#
+# How one cell runs (harness/controller.py):
+#   1. Load the cell's policy and build the observation pool (below), before timing.
+#   2. Send harness.warmup_frames observations back to back; they are not recorded.
+#   3. Wait start_wait = max(harness.start_delay_s, cadence_s).
+#   4. Release frame i at t0 + i * cadence_s, i = 0 .. frames-1, into a depth-1
+#      mailbox. The policy takes the newest frame when it is free; a frame replaced
+#      before the policy takes it is recorded as `overwritten` (a miss).
+#   5. Frame i's deadline is its release time + deadline_s (default: cadence_s).
+#      A frame misses if its action chunk is not on the CPU by then.
+
+stack = "B"
+
+[harness]
+runs_dir = "/data/projects/rohan/runs"
+warmup_frames = 3           # the old run_b1.py warm-up, so cell smolvla-T1-repeat matches it
+start_delay_s = 1.0
+emitter_max_late_fraction = 0.10   # a tick later than this fraction of T is an emitter fault
+sampler_interval_s = 0.01
+# Preflight (harness/preflight.py), as in configs/stack_a.toml.
+gpu_load_limit_pct = 10.0
+preflight_window_s = 20.0
+preflight_wait_s = 600.0
+
+# The policies a cell can run. `cameras` (key = [channels, height, width]) and
+# `state_dim` are the inputs the policy takes; the controller checks them against
+# the loaded policy and refuses a mismatch. Left out, they are only recorded.
+[policies.smolvla]
+type = "smolvla"
+checkpoint = "lerobot/smolvla_base"
+state_dim = 6               # from the saved run b1-smolvla-latency-20261012-203731
+[policies.smolvla.cameras]
+"observation.images.camera1" = [3, 256, 256]
+"observation.images.camera2" = [3, 256, 256]
+"observation.images.camera3" = [3, 256, 256]
+
+[policies.pi05]
+type = "pi05"
+checkpoint = "lerobot/pi05_libero_finetuned_v044"
+# Cameras and state_dim not yet confirmed on the Thor: add them from the first
+# cell's manifest ("inputs").
+
+# What each frame carries. Frame i sends observation i % pool_size: one image of
+# uniform noise per camera (uint8, height x width x channels) and a unit-normal
+# float32 state vector, from seed first_seed + (i % pool_size). Same seed, same
+# observation (harness/synthetic.py). The task text is the same on every frame.
+[observations]
+source = "synthetic"
+pool_size = 64
+first_seed = 0
+task = "put the bowl on the plate"
+
+[dummy]                     # only used with --engine dummy
+kind = "constant"
+low_s = 0.29                # about SmolVLA's median latency
+high_s = 0.29
+seed = 0
+
+# Issue #6, step 4: repeat the saved SmolVLA run b1-smolvla-latency-20261012-203731
+# (1 Hz, 20 requests, median 289 ms). That run queued requests; at 289 ms per
+# request and 1 s between frames, a mailbox and a queue send the same requests.
+[[cells]]
+id = "smolvla-T1-repeat"
+policy = "smolvla"
+cadence_s = 1.0
+frames = 20
+
+[[cells]]
+id = "pi05-T1"
+policy = "pi05"
+cadence_s = 1.0
+frames = 20

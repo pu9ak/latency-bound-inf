@@ -21,12 +21,12 @@ Current scope uses W (synthetic inputs) and M (both stacks). NM and D are held f
   openpi `serve_policy.py` (websocket, port 8000), EagleVLA-Edge (llama.cpp fork).
 - **Harness** (`harness/`, in git):
   - *Synthetic source* — seeded generator of fixed-shape inputs: images for Stack A; camera images plus robot state for Stack B.
-  - *Controller* (`harness/controller.py`, Stack A) — reads a TOML config from `configs/`, and for each
+  - *Controller* (`harness/controller.py`, both stacks) — reads a TOML config from `configs/`, and for each
     cell starts the samplers and the engine, sends the warm-up frames, runs the mailbox feeder, and writes
     `manifest.json`, `records.jsonl` and the telemetry files into the cell's own directory.
-  - *Feeder* (`harness/feeder.py`) — three schedules. Mailbox (Stack A cells): frame i fires at `t0 + i*T`
+  - *Feeder* (`harness/feeder.py`) — three schedules. Mailbox (controller cells, both stacks): frame i fires at `t0 + i*T`
     into a depth-1 mailbox (`harness/mailbox.py`); the model takes the newest frame when free, and a frame
-    replaced before it is taken is recorded as `overwritten`. Fixed rate (Stack B, older Stack A runs): every
+    replaced before it is taken is recorded as `overwritten`. Fixed rate (`run_b1.py`, older Stack A runs): every
     request is sent at its tick and queues in the engine. Closed loop: back to back, for throughput.
   - *Client adapter* — one per engine; sends a request, returns client timestamps and engine-reported timings.
   - *Recorder* — appends one JSONL record per request (fields below).
@@ -37,11 +37,12 @@ Current scope uses W (synthetic inputs) and M (both stacks). NM and D are held f
     overwritten, error), latency CDF, throughput in requests/s, energy per request from rail power; the
     stages that add up to each served frame's latency, which stage grows in the slowest 1%, and the GPU
     clock at send and during each frame.
-  - *Runner* (`harness/runner.py`) — the older path, still used by Stack B (`run_b1.py`) and by
+  - *Runner* (`harness/runner.py`) — the older path, used by `run_b1.py` (Stack B, kept until the
+    controller repeats its saved SmolVLA run, #6) and by
     `run_a1.py` for Stack A throughput runs: command line, run directory, power and tegrastats capture,
     then the report. Its runs write `run.json` instead of `manifest.json`; the reporter reads both.
   - *Engine adapters* (`harness/engines/`): `llama_server` (HTTP, streaming) and
-    `lerobot_policy` (in-process; one worker thread so one request is on the GPU at a time).
+    `lerobot` (wraps `lerobot_policy`, in-process; one worker thread so one request is on the GPU at a time).
 - **Setup scripts** (`setup/`, in git): reproducible build and download steps per plan section.
 - **Environments:** Stack A's client runs in the repo's uv env. Stack B runs in
   `/data/projects/pulak/envs/lerobot`, with the harness installed into it in editable mode.

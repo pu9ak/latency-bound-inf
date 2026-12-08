@@ -2,6 +2,12 @@
 
 A config is a TOML file (see configs/). `load` parses and validates it and keeps
 the file's hash so a cell's manifest can say exactly which settings produced it.
+
+A config is for one stack, named by the top-level `stack` key:
+
+- "A" (the default): a VLM labels images. Needs [model]; cells send tiles.
+- "B": a robot policy turns observations into action chunks. Needs
+  [policies.<name>] and [observations]; each cell names its policy.
 """
 
 import hashlib
@@ -22,6 +28,9 @@ POWER_MODES = ("current",)
 LOADS = ("none", "idle", "steady", "bursty", "saturating")  # idle: resident, no requests
 SHARING = ("timeslice", "mps", "mps-partitioned")
 PLACEMENTS = ("host", "container")
+
+STACKS = ("A", "B")
+OBSERVATION_SOURCES = ("synthetic",)  # recorded LIBERO observations are a later extension
 
 
 def partition_sms(raw: int | list[int], tenants: int) -> tuple[int, ...]:
@@ -67,6 +76,33 @@ class ModelConfig:
 
 
 @dataclass(frozen=True)
+class PolicyConfig:
+    """One Stack B policy: what LeRobot loads, and the inputs it expects.
+
+    `cameras` and `state_dim` are what the config says the policy takes. When
+    given, the controller checks them against the loaded policy and refuses a
+    mismatch; when left out, the manifest still records what the policy took.
+    """
+
+    name: str  # the key in [policies.<name>], which cells refer to
+    type: str  # LeRobot policy type, e.g. "smolvla", "pi05"
+    checkpoint: str  # Hugging Face repo id or local path
+    device: str = "cuda"
+    cameras: dict[str, tuple[int, int, int]] | None = None  # key -> (channels, height, width)
+    state_dim: int | None = None
+
+
+@dataclass(frozen=True)
+class ObservationConfig:
+    """Stack B inputs: what each frame carries. Frame i uses observation i % pool_size."""
+
+    task: str  # the language instruction; the same on every frame
+    source: str = "synthetic"  # seeded noise images plus a unit-normal state vector
+    pool_size: int = 64
+    first_seed: int = 0
+
+
+@dataclass(frozen=True)
 class LlamaServerSettings:
     server_bin: Path
     model: Path
@@ -79,7 +115,7 @@ class LlamaServerSettings:
 class ServingConfig:
     """The `[serving]` table: names, checked and resolved by harness.serving.select."""
 
-    engine: str | None = None  # None: llama-server
+    engine: str | None = None  # None: the stack's default, llama (A) or lerobot (B)
     client: str | None = None  # None: the engine's own client
 
 
@@ -117,6 +153,14 @@ class CellConfig:
         "host"  # where the measured tenant runs; background tenants are always containers
     )
     sms_per_tenant: tuple[int, ...] | None = None  # mps-partitioned; None: equal split
+    # Seconds after its release by which a frame's answer must arrive.
+    # None: the frame period (cadence_s), i.e. before the next frame is released.
+    deadline_s: float | None = None
+    policy: str | None = None  # Stack B: the [policies.<name>] this cell runs
+
+    @property
+    def deadline_after_s(self) -> float:
+        return self.cadence_s if self.deadline_s is None else self.deadline_s
 
 
 @dataclass(frozen=True)
@@ -124,7 +168,7 @@ class Config:
     path: Path
     sha256: str
     harness: HarnessConfig
-    model: ModelConfig
+    model: ModelConfig | None  # Stack A only
     llama_server: LlamaServerSettings | None
     dummy: SleepDistribution
     tiles: TilesConfig
@@ -132,6 +176,9 @@ class Config:
     container: ContainerConfig | None = None
     tenancy: TenancyConfig | None = None
     serving: ServingConfig = ServingConfig()
+    stack: str = "A"
+    policies: dict[str, PolicyConfig] = field(default_factory=dict)  # Stack B only
+    observations: ObservationConfig | None = None  # Stack B only
 
     def cell(self, cell_id: str) -> CellConfig:
         for cell in self.cells:
@@ -156,9 +203,13 @@ def _cell(raw: dict) -> CellConfig:
             if "sms_per_tenant" in raw
             else None
         ),
+        deadline_s=float(raw["deadline_s"]) if "deadline_s" in raw else None,
+        policy=raw.get("policy"),
     )
     if cell.cadence_s <= 0 or cell.frames <= 0:
         raise ValueError(f"cell {cell.id}: cadence_s and frames must be positive")
+    if cell.deadline_s is not None and cell.deadline_s <= 0:
+        raise ValueError(f"cell {cell.id}: deadline_s must be positive")
     for name, value, allowed in [
         ("load", cell.load, LOADS),
         ("sharing", cell.sharing, SHARING),
@@ -185,12 +236,74 @@ def _cell(raw: dict) -> CellConfig:
     return cell
 
 
+def _policy(name: str, raw: dict) -> PolicyConfig:
+    cameras = raw.get("cameras")
+    if cameras is not None:
+        cameras = {key: tuple(int(n) for n in shape) for key, shape in cameras.items()}
+        if any(len(shape) != 3 for shape in cameras.values()):
+            raise ValueError(f"policy {name}: each camera is [channels, height, width]")
+    return PolicyConfig(
+        name=name,
+        type=raw["type"],
+        checkpoint=raw["checkpoint"],
+        device=raw.get("device", "cuda"),
+        cameras=cameras,
+        state_dim=int(raw["state_dim"]) if "state_dim" in raw else None,
+    )
+
+
+def _observations(raw: dict) -> ObservationConfig:
+    observations = ObservationConfig(
+        task=raw["task"],
+        source=raw.get("source", "synthetic"),
+        pool_size=int(raw.get("pool_size", 64)),
+        first_seed=int(raw.get("first_seed", 0)),
+    )
+    if observations.source not in OBSERVATION_SOURCES:
+        raise NotImplementedError(
+            f"observations: source {observations.source!r} is not implemented yet "
+            f"(have {OBSERVATION_SOURCES})"
+        )
+    if observations.pool_size <= 0:
+        raise ValueError("observations: pool_size must be positive")
+    return observations
+
+
+def _check_stack(path: Path, stack: str, raw: dict, cells: list[CellConfig]) -> None:
+    """Each stack's required sections, and cells that only make sense for the other stack."""
+    if stack not in STACKS:
+        raise ValueError(f"{path}: stack must be one of {STACKS}, not {stack!r}")
+    if stack == "A":
+        if "model" not in raw:
+            raise ValueError(f"{path}: a Stack A config needs a [model] section")
+        for cell in cells:
+            if cell.policy is not None:
+                raise ValueError(f"cell {cell.id}: `policy` is for Stack B configs")
+        return
+    for section in ("policies", "observations"):
+        if section not in raw:
+            raise ValueError(f"{path}: a Stack B config needs a [{section}] section")
+    for cell in cells:
+        if cell.policy not in raw["policies"]:
+            raise ValueError(
+                f"cell {cell.id}: policy must be one of {sorted(raw['policies'])}, "
+                f"not {cell.policy!r}"
+            )
+        # Background tenants are VLM servers (harness/tenancy.py); a Stack B cell runs alone.
+        if cell.tenants != 1 or cell.sharing != "timeslice" or cell.placement != "host":
+            raise NotImplementedError(
+                f"cell {cell.id}: a Stack B cell runs alone on the host "
+                "(tenants = 1, sharing = 'timeslice', placement = 'host')"
+            )
+
+
 def load(path: Path) -> Config:
     data = path.read_bytes()
     raw = tomllib.loads(data.decode())
 
+    stack = raw.get("stack", "A")
     harness = raw.get("harness", {})
-    model = raw["model"]
+    model = raw.get("model")
     llama = raw.get("llama_server")
     dummy = raw.get("dummy", {})
     tiles = raw.get("tiles", {})
@@ -205,6 +318,7 @@ def load(path: Path) -> Config:
     ids = [c.id for c in cells]
     if len(set(ids)) != len(ids):
         raise ValueError(f"duplicate cell ids in {path}: {ids}")
+    _check_stack(path, stack, raw, cells)
     for cell in cells:
         needs_container = cell.tenants > 1 or cell.placement == "container"
         if needs_container and container is None:
@@ -235,12 +349,16 @@ def load(path: Path) -> Config:
             preflight_window_s=window,
             preflight_wait_s=wait,
         ),
-        model=ModelConfig(
-            name=model["name"],
-            quant=model["quant"],
-            prompt=model["prompt"],
-            max_tokens=int(model["max_tokens"]),
-            labels=tuple(model.get("labels", [])),
+        model=(
+            ModelConfig(
+                name=model["name"],
+                quant=model["quant"],
+                prompt=model["prompt"],
+                max_tokens=int(model["max_tokens"]),
+                labels=tuple(model.get("labels", [])),
+            )
+            if model
+            else None
         ),
         llama_server=(
             LlamaServerSettings(
@@ -280,4 +398,7 @@ def load(path: Path) -> Config:
             else None
         ),
         serving=ServingConfig(engine=serving.get("engine"), client=serving.get("client")),
+        stack=stack,
+        policies={name: _policy(name, p) for name, p in raw.get("policies", {}).items()},
+        observations=_observations(raw["observations"]) if "observations" in raw else None,
     )
