@@ -13,6 +13,7 @@ can be computed later from the same data.
 | [2026-11-30-preflight-and-partition-checks](2026-11-30-preflight-and-partition-checks/) | Do the GPU-load preflight (#11) and MPS partition sizes (#13) work on the Thor? | Yes: busy GPU waited or skipped; MPS reported 10, 6 and 4 SMs as asked | checks, not results; 5 frames per cell |
 | [2026-12-02-pr22-partition-checks](2026-12-02-pr22-partition-checks/) | At the PR #22 head, do the partition check's exit statuses, partition sizes and skipped manifests work on the Thor? | Yes on the 12-SM boot: exit 0, 3 and 1 as documented; MPS reported 6 SMs as asked; a too-big cell wrote a `does_not_fit` manifest | checks, not results; no frames |
 | [2026-12-03-miss-causes](2026-12-03-miss-causes/) | Why did each missed frame in three saved cells miss (#5)? | In both partitioned cells every served miss is `slow_service`: the median frame is already over D = T. Neighbour bursts add about 1.5%; GPU load cannot separate tenants | first look, 5 to 27 frames per cell; `power.csv` kept on the Thor (checksums in the folder) |
+| [2026-12-05-s4-partition-size](2026-12-05-s4-partition-size/) | How does frame time change with MPS partition size, and does a 6-SM partition beat time-slicing with three busy tenants (#14)? | Engine time scales about as 1/SMs on the 12-SM boot; busy neighbours do not slow a 6-SM partition; time-slicing is 2.7 s slower than the 6-SM partition (p50) | rep1 of S4, 60 frames per cell; predictions and repeats to come |
 
 ## What a folder holds
 

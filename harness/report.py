@@ -116,14 +116,35 @@ class DeviceTrace:
         return float(in_window.mean()) * (t_end - t_start)
 
     def clock_at(self, clock: str, t: float) -> float:
-        """A clock ('gpu' or 'memory') in MHz at the last sample at or before t; NaN if none."""
-        index = np.searchsorted(self.t, t, side="right") - 1
-        return float(self.clocks_mhz[clock][index]) if index >= 0 else float("nan")
+        """A clock ('gpu' or 'memory') in MHz at the last reading at or before t; NaN if none.
+
+        Samples without a reading of this clock are passed over: the memory clock is
+        read only every memory_clock_interval_s, so most rows have none.
+        """
+        read = ~np.isnan(self.clocks_mhz[clock])
+        times, values = self.t[read], self.clocks_mhz[clock][read]
+        index = np.searchsorted(times, t, side="right") - 1
+        return float(values[index]) if index >= 0 else float("nan")
+
+    def time_to_reach(self, clock: str, t_start: float, t_end: float, mhz: float) -> float:
+        """Seconds from t_start to the first reading from t_start to t_end at or above mhz.
+
+        NaN if no reading in the window reaches it. Used for how long the unpinned
+        GPU clock takes to climb from idle once a frame is sent.
+        """
+        window = self._window(t_start, t_end)
+        values = self.clocks_mhz[clock][window]
+        reached = np.flatnonzero(values >= mhz)  # NaN compares False
+        return float(self.t[window][reached[0]] - t_start) if len(reached) else float("nan")
+
+    def clock_readings(self, clock: str, t_start: float, t_end: float) -> np.ndarray:
+        """A clock's readings from t_start to t_end, samples without one left out."""
+        in_window = self.clocks_mhz[clock][self._window(t_start, t_end)]
+        return in_window[~np.isnan(in_window)]
 
     def median_clock(self, clock: str, t_start: float, t_end: float) -> float:
         """Median of a clock's samples from t_start to t_end; NaN if there are none."""
-        in_window = self.clocks_mhz[clock][self._window(t_start, t_end)]
-        in_window = in_window[~np.isnan(in_window)]
+        in_window = self.clock_readings(clock, t_start, t_end)
         return float(np.median(in_window)) if len(in_window) else float("nan")
 
 
