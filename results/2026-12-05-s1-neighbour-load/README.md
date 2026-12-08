@@ -10,22 +10,26 @@ time-slicing or by [4, 4, 4] MPS partitions. D = 3 s; T = 10 s, so frames do not
 
 - Alone: 0 of 60 frames miss D = 3 s. With two neighbours, all 60 frames miss D = 3 s in all four
   cells. No frame misses D = T = 10 s, and no frame went unanswered.
-- The "bursty" neighbours were busy for most of each cell: 0.97 (time-sliced) and 0.99 ([4, 4, 4]) of
-  tenant 0's window, from their request logs. So these cells do not test light load.
-- Post-hoc comparison with the S4 model (`control-folder/milestones/p4/command-output/s1_model.txt`,
-  not pre-registered): saturating time-sliced 7134.4 ms against 3·t(12) = 7101.6 ms; saturating
-  [4, 4, 4] 6541.9 ms against t(4) = 6510.9 ms. The matching S4 cells measured 7125.8 and 6538.1 ms.
+- The two saturating cells match the same S4 cells
+  ([`../2026-12-05-s4-partition-size`](../2026-12-05-s4-partition-size/)) to within about 10 ms (p50):
+  saturating time-sliced 7134.4 against 7125.8 ms, saturating [4, 4, 4] 6541.9 against 6538.1 ms.
 
-All numbers above are copied from those files.
+All numbers above are copied from those files and from the S4 `partition.txt`.
+
+The "bursty" neighbours were busy for most of each cell (0.97 time-sliced, 0.99 [4, 4, 4], from their
+request logs), so these cells do not test light load. That figure, and a post-hoc comparison with the S4
+model t(n) = a + b/n, are in the P4 draft (PR #38, `control-folder/milestones/p4/command-output/s1_model.txt`),
+which is not merged.
 
 ## Settings
 
 - **Code:** tree `3c957b5` (local branch `run/s1-12sm`: `deadline-harness` + `configs/s1_12sm.toml` from
   `702d270` + the #26 fix), copied to `~/lbi-s1-3c957b5` on the Thor without `.git`, so
   `harness_commit` is empty in the manifests.
-- **Config:** `configs/s1_12sm.toml` (sha256 in `cells.csv`). Bursty neighbours send bursts of 5, one
+- **Config:** [`s1_12sm.toml`](s1_12sm.toml), copied from `configs/s1_12sm.toml` at `3c957b5` (sha256 as in `cells.csv`). Bursty neighbours send bursts of 5, one
   request per 3 s on average (`background_period_s`, `burst_size` in `cells.csv`).
 - **Device:** the same 12-SM boot as S4 (power-gating mask 17353), 120 W, clock not pinned.
+  The Thor has since rebooted to 20 SMs: do not compare these numbers with 20-SM runs.
 - **Neighbours:** tenant 1 in `s1-n3-saturating-4sm` had one request error (`ReadError('')`, req 9,
   `requests.csv`). Tenant 0 had none.
 - **Raw cells:** `/data/projects/rohan/runs/s1-12sm/rep1/` on the Thor. `raw_dir` in `cells.csv` is the
