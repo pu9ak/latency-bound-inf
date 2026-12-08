@@ -8,7 +8,7 @@ from harness import config as config_module
 from harness.background import send_times
 from harness.engines.llama_server import Container, LlamaServerConfig, docker_command
 from harness.mps import LspartGpu, Mps, read_lspart
-from harness.tenancy import Tenants
+from harness.tenancy import Tenants, server_config
 
 LSPART = """\
 GPU                  Partition                            free     used     free   used   clients
@@ -337,3 +337,31 @@ def test_other_mps_processes_are_recorded_and_warned_about(monkeypatch, capsys):
         " 43 root /usr/bin/nvidia-cuda-mps-server -force-tegra\n"
     )
     assert "other MPS processes are running" in capsys.readouterr().err
+
+
+LLAMA_SERVER = """
+[llama_server]
+server_bin = "/src/llama.cpp/build/bin/llama-server"
+model = "/models/g/model.gguf"
+mmproj = "/models/g/mmproj.gguf"
+"""
+
+
+def test_an_alone_container_cell_needs_no_tenancy_section(tmp_path):
+    # Issue #35: server_config() read config.tenancy.mps_dir, and a plain alone cell has no
+    # [tenancy] section, so the cell stopped at server start.
+    no_tenancy = BASE.replace('[tenancy]\nmps_dir = "~/.lbi-mps"\n', "")
+    config = load(
+        tmp_path,
+        no_tenancy
+        + LLAMA_SERVER
+        + '[[cells]]\nid = "alone"\ncadence_s = 3\nframes = 5\nplacement = "container"\n',
+    )
+    assert config.tenancy is None
+    server = server_config(config, 8081, "lbi-alone-tenant0", {})
+    assert server.container.name == "lbi-alone-tenant0"
+    assert server.container.writable == ()  # no MPS directory to share
+    # With a [tenancy] section the container still gets the MPS directory, writable.
+    with_tenancy = load(tmp_path, BASE + LLAMA_SERVER)
+    writable = server_config(with_tenancy, 8081, "t0", {}).container.writable
+    assert writable == (with_tenancy.tenancy.mps_dir,)

@@ -12,7 +12,10 @@ this boot (e.g. 20 SMs on a 12-SM boot) skips that cell, like a busy GPU does:
 the cell still gets a directory, with a manifest that says `"skipped":
 "does_not_fit"` and records the GPU as MPS reported it. A cell whose own daemon
 finds the same at its start is skipped the same way.
-`--check` runs only that check (and the config load) and exits with the status
+It also builds every tenant's llama-server settings for each selected cell
+(harness.tenancy.server_config_problems), starting no server; a cell whose
+settings cannot be built is a config error.
+`--check` runs only these checks (and the config load) and exits with the status
 a run would: 0 if every cell would start, 3 if some would be skipped, 1 on a
 config error. Run it on the Thor before leaving a matrix overnight:
 
@@ -75,7 +78,7 @@ from harness.preflight import GpuBusy, PreflightFailed, require, wait_for_quiet_
 from harness.records import RequestRecord, write_records
 from harness.report import report
 from harness.runner import harness_commit
-from harness.tenancy import Tenants, server_config
+from harness.tenancy import Tenants, server_config, server_config_problems
 from harness.tiles import Tile, load_tiles
 
 ENGINE_START_ALLOWANCE_S = 120  # model load, counted against --max-minutes
@@ -318,6 +321,8 @@ def check_cells(
     """
     mps_dir = config.tenancy.mps_dir if config.tenancy else None
     result = mps.check_partition_sizes(cells, mps_dir, use_device=engine != "dummy")
+    if engine == "llama" and config.llama_server is not None:  # make_engine checks a missing one
+        result.problems.extend(server_config_problems(config, cells))
     if result.skipped:
         print(f"check: skipped: {result.skipped}")
     for cell_id, sizes in result.plans.items():

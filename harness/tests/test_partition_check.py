@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from harness import config as config_module
-from harness import controller
+from harness import controller, tenancy
 from harness.config import CellConfig
 from harness.mps import DoesNotFit, Mps, check_partition_sizes
 from harness.tests.test_preflight import (  # noqa: F401 - fixtures
@@ -17,7 +17,7 @@ from harness.tests.test_preflight import (  # noqa: F401 - fixtures
     run_main,
     write_config,
 )
-from harness.tests.test_tenancy import BASE, FakeMpsControl
+from harness.tests.test_tenancy import BASE, LLAMA_SERVER, FakeMpsControl
 
 
 def config_text(tmp_path: Path, cells: dict[str, str]) -> str:
@@ -274,3 +274,31 @@ def test_a_skipped_manifest_says_what_the_cell_asked_for(tmp_path):
     tenancy = manifest_of(tmp_path, "big")["tenancy"]
     assert tenancy["sharing"] == "mps-partitioned" and tenancy["sms_requested"] == [20]
     assert tenancy["tenants"] == 1 and tenancy["sms_verified"] is None  # nothing was made
+
+
+def test_check_builds_each_cells_server_settings_and_stops_on_a_failure(
+    fake_mps, monkeypatch, tmp_path, capsys
+):
+    # Issue #35: --check passed a config whose server settings could not be built,
+    # and the run stopped at its first server start. Now --check builds them, starts nothing.
+    text = BASE.replace('[tenancy]\nmps_dir = "~/.lbi-mps"\n', "") + LLAMA_SERVER
+    text += '[[cells]]\nid = "alone"\ncadence_s = 3\nframes = 5\nplacement = "container"\n'
+    path = tmp_path / "c.toml"
+    path.write_text(text)
+    monkeypatch.setattr(sys, "argv", ["controller", str(path), "--check"])
+    started = []
+    monkeypatch.setattr(controller.llama_server.LlamaServer, "__enter__", started.append)
+    with pytest.raises(SystemExit) as ok:
+        controller.main()
+    assert ok.value.code == 0 and "1 of 1 cell(s) would run" in capsys.readouterr().out
+
+    def as_before_the_fix(config, port, container_name, env):  # read a missing [tenancy]
+        return config.tenancy.mps_dir
+
+    monkeypatch.setattr(tenancy, "server_config", as_before_the_fix)
+    with pytest.raises(SystemExit) as bad:
+        controller.main()
+    assert bad.value.code == "check: 1 problem(s); no cell was run"  # a message: status 1
+    err = capsys.readouterr().err
+    assert "cell alone: tenant 0: no server settings: AttributeError(" in err
+    assert started == []  # no server was started
