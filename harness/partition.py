@@ -55,7 +55,7 @@ import numpy as np
 from harness import paper_style as ps
 from harness import results
 from harness.records import RequestRecord
-from harness.report import DeviceTrace, miss_rate_curve
+from harness.report import DeviceTrace, cut_short_by_interrupt, miss_rate_curve
 
 ASKED_SMS = (20, 10, 6, 4)  # #14 step 6
 
@@ -198,9 +198,10 @@ def describe(cell: dict, manifest: dict) -> str:
         sharing = f"MPS {split[0] if split and len(split) == 1 else split} SMs"
     else:
         sharing = "time-sliced" if tenants > 1 else "no MPS"
+    interrupted = ", interrupted" if cell.get("aborted") else ""
     if tenants == 1:
-        return f"1 tenant, {sharing}"
-    return f"{tenants} tenants, {sharing}, {cell.get('load')}"
+        return f"1 tenant, {sharing}{interrupted}"
+    return f"{tenants} tenants, {sharing}, {cell.get('load')}{interrupted}"
 
 
 def cell_rows(loaded: results.Results) -> tuple[list[dict], dict[str, list[dict]]]:
@@ -212,6 +213,7 @@ def cell_rows(loaded: results.Results) -> tuple[list[dict], dict[str, list[dict]
         name = cell["cell"]
         manifest = manifests[name]
         frames[name] = frame_rows(loaded, name)
+        cut_short = cut_short_by_interrupt(manifest, loaded.records(name))
         sms, source = verified_sms(manifest, by_mask)
         f = frames[name]
         rows.append(
@@ -227,7 +229,9 @@ def cell_rows(loaded: results.Results) -> tuple[list[dict], dict[str, list[dict]
                 "sms_source": source,
                 "pg_mask": pg_mask(manifest),
                 "wall_start": cell["wall_start"],
-                "scheduled": scheduled_count(cell, f),
+                "interrupted": bool(manifest.get("aborted")),
+                "cut_short": len(cut_short),
+                "scheduled": scheduled_count(cell, f, cut_short),
                 "answered": len(values(f, "frame_ms")),
                 "frame_p50": stat(f, "frame_ms", "p50"),
                 "frame_p99": stat(f, "frame_ms", "p99"),
@@ -259,8 +263,15 @@ def add_inverse_sm(rows: list[dict]) -> None:
             )
 
 
-def scheduled_count(cell: dict, frames: list[dict]) -> int:
-    """Frames the cell was set to send. A frame never emitted (the run stopped early) counts too."""
+def scheduled_count(cell: dict, frames: list[dict], cut_short: list[int]) -> int:
+    """Frames that count for deadlines.
+
+    In a cell that ran to the end: every frame it was set to send, so a frame
+    never emitted counts too. In an interrupted cell (as in harness.report): the
+    frames it sent, less those the interrupt cut short.
+    """
+    if cell.get("aborted"):
+        return len(frames) - len(cut_short)
     return max(cell.get("frames_requested") or 0, len(frames))
 
 
@@ -447,13 +458,14 @@ def fit_rows(rows: list[dict]) -> tuple[dict, list[dict]]:
         points = [(r["sms"], r[key]) for r in one_tenant if r[key] is not None]
         fits[key] = fit_inverse_sm(points)
     residuals = []
-    for i, r in enumerate(one_tenant):
+    for r in one_tenant:
         row = {"cell": r["cell_id"], "sms": r["sms"]}
         for key, fit in fits.items():
-            if fit is not None:
+            if fit is not None and r[key] is not None:
+                fitted = fit["a_ms"] + fit["b_sm_ms"] / r["sms"]
                 row[key] = r[key]
-                row[f"{key}_fitted"] = r1(fit["a_ms"] + fit["b_sm_ms"] / r["sms"])
-                row[f"{key}_residual"] = r1(fit["residuals_ms"][i])
+                row[f"{key}_fitted"] = r1(fitted)
+                row[f"{key}_residual"] = r1(r[key] - fitted)
         residuals.append(row)
     return fits, residuals
 
@@ -676,7 +688,11 @@ def time_sliced_baseline(row: dict, rows: list[dict]) -> dict | None:
 
 
 def deadline_rows(rows: list[dict], frames: dict[str, list[dict]], deadlines_s: list[float]):
-    """Tenant 0's misses at each deadline. A frame with no answer, or never sent, is a miss."""
+    """Tenant 0's misses at each deadline. A frame with no answer, or never sent, is a miss.
+
+    In an interrupted cell, the frames the interrupt cut short do not count (see
+    scheduled_count); they are listed as cut short.
+    """
     out = []
     for r in rows:
         baseline = time_sliced_baseline(r, rows)
@@ -693,6 +709,7 @@ def deadline_rows(rows: list[dict], frames: dict[str, list[dict]], deadlines_s: 
                     "time_origin": "arrival",
                     "scheduled": r["scheduled"],
                     "unanswered": r["scheduled"] - len(answered),
+                    "cut_short": r["cut_short"] if r["interrupted"] else None,
                     "misses": late + r["scheduled"] - len(answered),
                     "baseline": baseline["cell_id"] if baseline else None,
                     "p50_minus_baseline_ms": error(
@@ -715,6 +732,7 @@ DEADLINE_TABLE = [
     ("time origin", "time_origin"),
     ("scheduled", "scheduled"),
     ("unanswered", "unanswered"),
+    ("cut short by interrupt", "cut_short"),
     ("misses", "misses"),
     ("time-sliced baseline", "baseline"),
     ("frame p50 − baseline ms", "p50_minus_baseline_ms"),
@@ -880,7 +898,10 @@ def main() -> None:
     print(markdown(spread, SPREAD_TABLE) if spread else "one repeat of each cell so far\n")
 
     print("## Deadline check\n")
-    print(markdown(deadline_rows(rows, frames, args.deadline), DEADLINE_TABLE))
+    columns = DEADLINE_TABLE
+    if not any(r["interrupted"] for r in rows):  # the column only for interrupted cells
+        columns = [c for c in DEADLINE_TABLE if c[1] != "cut_short"]
+    print(markdown(deadline_rows(rows, frames, args.deadline), columns))
 
     figures = args.folder / results.FIGURES
     figures.mkdir(exist_ok=True)

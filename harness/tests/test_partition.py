@@ -328,3 +328,28 @@ def test_fit_uses_one_tenant_cells_and_admission_rounds_to_chunks(folder):
     assert table[0]["n"] == pytest.approx(round(24000 / 2600, 1))
     assert table[0]["chunks"] == 10
     assert table[1]["n"] is None and table[1]["chunks"] is None
+
+
+def test_fit_residuals_line_up_when_a_cell_has_no_answers(folder):
+    rows, _ = partition.cell_rows(results.load(folder))
+    rows[0]["frame_p50"] = None  # the reference: no answered frame
+    fits, residuals = partition.fit_rows(rows)
+    by_cell = {r["cell"]: r for r in residuals}
+    assert "frame_p50_residual" not in by_cell["alone"]
+    for cell in ("p12", "p6"):  # two points: the fit goes through both
+        assert by_cell[cell]["frame_p50_residual"] == pytest.approx(0.0)
+
+
+def test_an_interrupted_cell_does_not_count_its_cut_short_frames(tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    # Frames 2 and 3 fail after the last answer: the interrupt cut them short.
+    cell = write_cell(raw, "cut", 2.4, n_frames=4, frames_requested=10, unanswered=(2, 3))
+    manifest = json.loads((cell / "manifest.json").read_text())
+    (cell / "manifest.json").write_text(json.dumps(manifest | {"aborted": "KeyboardInterrupt()"}))
+    out = tmp_path / "results"
+    collect([cell], out)
+    rows, frames = partition.cell_rows(results.load(out))
+    assert rows[0]["setting"] == "1 tenant, no MPS, interrupted"
+    (row,) = partition.deadline_rows(rows, frames, [5.0])
+    assert (row["scheduled"], row["unanswered"], row["cut_short"], row["misses"]) == (2, 0, 2, 0)
