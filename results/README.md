@@ -61,3 +61,39 @@ for cell in r.cells:
 
 The tables are plain CSV, so `csv`, numpy or pandas read them directly too.
 Keep a folder under about 50 MB; past that, switch `power.csv` to Parquet.
+
+## Known errors in saved cells
+
+**Our own server in `co_tenants` (#26).** Before the fix for #26, a cell with
+`placement = "container"` left out only the PID of the `docker run` client. nvidia-smi
+reports the host PID of the server inside the container, so each record of such a cell
+also lists our own llama-server. Every saved cell with records in this folder has the
+error: all of them ran in a container. Cells run before the fix on the Thor have it too,
+including the S4 cells (#14) started before the fix was merged.
+
+A cell has the error if its placement is `container` and its manifest has no
+`co_tenants_excluded_pids`. To list the affected cells here:
+
+```bash
+python3 - <<'PY'
+import csv, json, pathlib
+for cells in sorted(pathlib.Path("results").glob("*/cells.csv")):
+    for row in csv.DictReader(cells.open()):
+        manifest = cells.parent / "manifests" / f"{row['cell']}.json"
+        fixed = manifest.exists() and "co_tenants_excluded_pids" in json.loads(manifest.read_text())
+        if row["placement"] == "container" and not fixed:
+            print(cells.parent.name, row["cell"])
+for manifest in sorted(pathlib.Path("results").glob("*/raw/*/manifest.json")):
+    m = json.loads(manifest.read_text())
+    if m.get("tenancy", {}).get("placement") == "container" and "co_tenants_excluded_pids" not in m:
+        print(manifest.parts[1], manifest.parent.name)
+PY
+```
+
+No correction is made in `results/`, and the raw records stay as they are. No answer in a
+folder README uses `co_tenants`: the miss causes and `neighbour_overlap_s` come from the
+neighbours' request logs, and `compare` and `plot_tenancy` do not read it. Only the
+printed `n_co_tenants` and `co_tenants` columns (`harness.report`) count one process too
+many. When you read them for an affected cell, our own server is the only `llama-server`
+in an alone cell. In the saved three-tenant cells it is the `llama-server` with the
+highest PID, because tenant 0 starts last; that is an inference, not a recorded fact.
