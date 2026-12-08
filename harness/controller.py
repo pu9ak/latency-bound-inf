@@ -42,6 +42,12 @@ just those; 1 if the run stopped on an error; 2 for a usage error (argparse).
 Power modes and co-runners are later extensions. The config loader refuses a
 cell that asks for either, so a run never silently lacks what it was meant to have.
 
+The engine (the server: start, readiness, endpoint, shutdown) and the client
+(request bodies, the transport session, reply timing) are chosen separately, in
+the config's [serving] table or with --engine (harness/serving.py). A pair that
+cannot talk is refused before the check, so no server starts for it. The
+feeder, mailbox and records are the same for every pair.
+
 A cell can also put other VLM tenants on the GPU (harness/tenancy.py), each in
 its own container, sharing the GPU by time-slicing or MPS. The measured tenant
 runs on the host or in a container of its own (the cell's `placement`).
@@ -69,36 +75,26 @@ from harness.device import (
     gpu_co_tenants,
     power_mode,
 )
-from harness.engines import llama_server
-from harness.engines.base import NO_REPLY, Engine
-from harness.engines.dummy import DummyEngine
+from harness.engines.base import NO_REPLY, RequestClient, ServingEngine
 from harness.feeder import MailboxRun, run_mailbox
 from harness.mailbox import Frame
 from harness.preflight import GpuBusy, PreflightFailed, require, wait_for_quiet_gpu
 from harness.records import RequestRecord, write_records
 from harness.report import report
 from harness.runner import harness_commit
-from harness.tenancy import Tenants, container_name, server_config, server_config_problems
+from harness.serving import (
+    ENGINES,
+    IncompatibleSelection,
+    Selection,
+    make_client,
+    make_engine,
+    select,
+)
+from harness.tenancy import Tenants, container_name, server_config_problems
 from harness.tiles import Tile, load_tiles
 
 ENGINE_START_ALLOWANCE_S = 120  # model load, counted against --max-minutes
 EXIT_SKIPPED = 3  # the run finished, but some selected cells did not run
-
-
-def make_engine(
-    kind: str,
-    config: Config,
-    cell_dir: Path,
-    container_name: str | None = None,
-    env: dict[str, str] | None = None,
-) -> Engine:
-    """The measured tenant's engine; in a container if `container_name` is given."""
-    if kind == "dummy":
-        return DummyEngine(config.dummy, label=config.model.labels[0])
-    if config.llama_server is None:
-        raise ValueError(f"{config.path} has no [llama_server] section")
-    server = server_config(config, config.llama_server.port, container_name, env or {})
-    return llama_server.LlamaServer(server, logfile=cell_dir / "llama-server.log")
 
 
 def file_sha256(path: Path) -> str:
@@ -110,15 +106,20 @@ def file_sha256(path: Path) -> str:
 
 
 async def measure(
-    engine: Engine,
+    engine: ServingEngine,
+    client: RequestClient,
     config: Config,
     cell: CellConfig,
     tiles: list[Tile],
     run: MailboxRun,
     stop_at: float | None,
 ) -> None:
-    """Warm up, then feed the cell's frames through the mailbox. Fills `run` in place."""
-    bodies = [engine.prepare(t.png, config.model.prompt, config.model.max_tokens) for t in tiles]
+    """Warm up, then feed the cell's frames through the mailbox. Fills `run` in place.
+
+    Every body is prepared before the first send, and one client session carries
+    the warm-up and the measured frames.
+    """
+    bodies = [client.prepare(t.png, config.model.prompt, config.model.max_tokens) for t in tiles]
     static = {
         "engine": f"{engine.name}@{engine.version[:7]}",
         "model": config.model.name,
@@ -126,7 +127,7 @@ async def measure(
         "power_mode": power_mode(),
     }
 
-    async with engine.session() as send:
+    async with client.session(engine.endpoint) as send:
         for i in range(config.harness.warmup_frames):
             await send(bodies[i % len(bodies)])
 
@@ -172,7 +173,7 @@ async def measure(
 def run_cell(
     config: Config,
     cell: CellConfig,
-    engine_kind: str,
+    serving: Selection,
     stop_at: float | None,
     model_hash: str | None,
     does_not_fit: dict | None = None,
@@ -188,6 +189,8 @@ def run_cell(
     cell_dir.mkdir(parents=True)
     tiles, tile_source = load_tiles(config.tiles)
     mode_before = power_mode()
+    engine_kind = serving.engine
+    client = make_client(serving, config)
 
     manifest = {
         "cell_id": cell.id,
@@ -195,6 +198,8 @@ def run_cell(
         "config_sha256": config.sha256,
         "harness_commit": harness_commit(),
         "engine_kind": engine_kind,
+        "serving": serving.describe(),
+        "client": client.describe(),
         "model": config.model.name,
         "quant": config.model.quant,
         "model_file_sha256": model_hash,
@@ -243,13 +248,13 @@ def run_cell(
             with sampler, tenants:
                 manifest["tenancy"] = tenants.describe()
                 engine = make_engine(
-                    engine_kind, config, cell_dir, tenant0_container, tenants.tenant0_env()
+                    serving, config, cell_dir, tenant0_container, tenants.tenant0_env()
                 )
                 with engine:
-                    manifest["engine"] = {"name": engine.name, "version": engine.version}
+                    manifest["engine"] = engine.describe()  # name, version and settings
                     # Left out of every record's co_tenants: the measured tenant's own processes.
                     manifest["co_tenants_excluded_pids"] = sorted(engine.pids())
-                    asyncio.run(measure(engine, config, cell, tiles, run, stop_at))
+                    asyncio.run(measure(engine, client, config, cell, tiles, run, stop_at))
     except GpuBusy:
         manifest["skipped"] = "gpu_busy"  # no tenant started, no frame sent
         raise
@@ -348,7 +353,11 @@ def check_cells(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("config", type=Path)
-    parser.add_argument("--engine", choices=["llama", "dummy"], default="llama")
+    parser.add_argument(
+        "--engine",
+        choices=list(ENGINES),
+        help="replace the config's [serving] selection with this engine and its own client",
+    )
     parser.add_argument("--cells", nargs="+", metavar="ID", help="cell ids to run (default all)")
     parser.add_argument(
         "--max-minutes",
@@ -367,11 +376,16 @@ def main() -> None:
     cells = [config.cell(i) for i in args.cells] if args.cells else config.cells
     if not cells:
         parser.error(f"{args.config} defines no cells")
-    does_not_fit = check_cells(config, cells, args.engine, args.check)
+    try:  # before the check and before any server: a pair that cannot talk never starts
+        serving = select(config, args.engine)
+    except IncompatibleSelection as exc:
+        raise SystemExit(f"serving: {exc}") from None
+    print(f"serving: engine {serving.engine}, client {serving.client} ({serving.protocol})")
+    does_not_fit = check_cells(config, cells, serving.engine, args.check)
 
     stop_at = time.monotonic() + args.max_minutes * 60 if args.max_minutes else None
     model_hash = None
-    if args.engine == "llama" and config.llama_server is not None:
+    if serving.engine == "llama" and config.llama_server is not None:
         model_hash = file_sha256(config.llama_server.model)
 
     skipped = []  # (cell id, why): a skipped cell does not stop the run
@@ -383,7 +397,7 @@ def main() -> None:
             skipped.append((cell.id, "would exceed --max-minutes"))
             continue
         try:
-            run_cell(config, cell, args.engine, stop_at, model_hash, does_not_fit.get(cell.id))
+            run_cell(config, cell, serving, stop_at, model_hash, does_not_fit.get(cell.id))
         except GpuBusy as exc:  # anything else stops the run
             print(f"skipping {cell.id} before its first frame: {exc}")
             skipped.append((cell.id, f"GPU busy: {exc}"))

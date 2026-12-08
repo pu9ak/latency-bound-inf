@@ -76,6 +76,14 @@ class LlamaServerSettings:
 
 
 @dataclass(frozen=True)
+class ServingConfig:
+    """The `[serving]` table: names, checked and resolved by harness.serving.select."""
+
+    engine: str | None = None  # None: llama-server
+    client: str | None = None  # None: the engine's own client
+
+
+@dataclass(frozen=True)
 class TilesConfig:
     dir: Path | None  # directory of PNG tiles with an index.csv; None or missing -> synthetic
     synthetic_count: int = 64
@@ -123,6 +131,7 @@ class Config:
     cells: list[CellConfig] = field(default_factory=list)
     container: ContainerConfig | None = None
     tenancy: TenancyConfig | None = None
+    serving: ServingConfig = ServingConfig()
 
     def cell(self, cell_id: str) -> CellConfig:
         for cell in self.cells:
@@ -187,6 +196,10 @@ def load(path: Path) -> Config:
     tiles = raw.get("tiles", {})
     container = raw.get("container")
     tenancy = raw.get("tenancy")
+    serving = raw.get("serving", {})
+    unknown = set(serving) - {"engine", "client"}
+    if unknown:
+        raise ValueError(f"{path}: [serving] takes engine and client, not {sorted(unknown)}")
 
     cells = [_cell(c) for c in raw.get("cells", [])]
     ids = [c.id for c in cells]
@@ -266,4 +279,5 @@ def load(path: Path) -> Config:
             if tenancy
             else None
         ),
+        serving=ServingConfig(engine=serving.get("engine"), client=serving.get("client")),
     )

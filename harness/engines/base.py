@@ -1,11 +1,23 @@
-"""What every Stack A engine offers the controller.
+"""The two halves of serving a Stack A request: the engine and the client.
 
-An engine turns an image and a prompt into a request body once, up front, and
-then answers that body as many times as asked. The controller holds the engine
-open for a whole cell with `with engine:` and sends through `engine.session()`.
+A `ServingEngine` (ENG in roadmap #16) owns the server side: it starts the
+process, waits until it is ready, says where to reach it (`endpoint`), which
+processes are its own, which build it is, and stops it. It knows nothing about
+request bodies.
+
+A `RequestClient` (CLIENT) owns the request side: it turns an image and a prompt
+into a request body once, up front, opens one transport session to an endpoint,
+and sends prepared bodies through it, decoding each reply and timing it on
+arrival. It knows nothing about processes.
+
+The two meet only at the endpoint and its wire protocol: an engine serves one
+`protocol`, a client speaks one, and harness.serving refuses a pair that differ
+before anything starts. The controller holds the engine open for a whole cell
+with `with engine:` and sends through `client.session(engine.endpoint)`, one
+session for the warm-up and the measured frames.
 """
 
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
 from typing import Protocol
@@ -13,6 +25,9 @@ from typing import Protocol
 
 @dataclass
 class Reply:
+    """One decoded reply. Times are client-observed (time.monotonic() on arrival);
+    the `engine_*` durations are what the engine itself reported, kept apart."""
+
     t_first_token: float | None
     t_last_token: float | None
     text: str
@@ -28,24 +43,49 @@ NO_REPLY = Reply(None, None, "", None, None, None, None)
 Send = Callable[[object], Awaitable[Reply]]
 
 
-class Engine(Protocol):
-    name: str  # "llama.cpp", "dummy", ...
-    version: str  # build commit or package version
+class ServingEngine(Protocol):
+    name: str  # "llama.cpp", "dummy", ...: the `engine` field of every record
+    protocol: str  # the wire protocol its endpoint serves, e.g. "openai-chat-sse"
 
-    def __enter__(self) -> "Engine": ...
-    def __exit__(self, *exc) -> None: ...
+    @property
+    def version(self) -> str:
+        """Build commit or package version."""
+        ...
+
+    @property
+    def endpoint(self) -> object:
+        """Where a client reaches the running engine: a URL, or an in-process object."""
+        ...
+
+    def __enter__(self) -> "ServingEngine":
+        """Start the engine and return once it is ready to answer."""
+        ...
+
+    def __exit__(self, *exc) -> None:
+        """Stop the engine and everything it started."""
+        ...
 
     def pids(self) -> set[int]:
         """Processes this engine owns, so they are not counted as co-tenants."""
         ...
 
+    def describe(self) -> dict:
+        """Effective settings, for the manifest."""
+        ...
+
+
+class RequestClient(Protocol):
+    name: str  # "openai-chat", "dummy", ...
+    protocol: str  # the wire protocol it speaks; must equal the engine's
+
     def prepare(self, image_png: bytes, prompt: str, max_tokens: int) -> object:
         """Build the request body for one image. Called before timing starts."""
         ...
 
-    def session(self) -> AbstractAsyncContextManager[Send]:
+    def session(self, endpoint: object) -> AbstractAsyncContextManager[Send]:
         """An async context whose value sends one prepared body and returns its Reply."""
         ...
 
-
-AsyncSession = AsyncIterator[Send]
+    def describe(self) -> dict:
+        """Effective settings, for the manifest."""
+        ...

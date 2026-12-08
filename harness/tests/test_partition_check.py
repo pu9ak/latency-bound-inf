@@ -10,6 +10,7 @@ from harness import config as config_module
 from harness import controller, tenancy
 from harness.config import CellConfig
 from harness.mps import DoesNotFit, Mps, check_partition_sizes
+from harness.serving import Selection
 from harness.tests.test_preflight import (  # noqa: F401 - fixtures
     events,
     manifest_of,
@@ -76,6 +77,7 @@ def run_controller(monkeypatch, tmp_path):
     return run
 
 
+DUMMY = Selection(engine="dummy", client="dummy", protocol="in-process-sleep")
 PARTITIONED = 'sharing = "mps-partitioned"\nsms_per_tenant = {}\n'
 
 
@@ -214,7 +216,7 @@ NOT_FIT = {"why": "needs 20 SMs, 12 are free", "gpu_sms": 12, "sms_per_chunk": 2
 def test_a_cell_that_does_not_fit_writes_a_skipped_manifest(tmp_path, events):  # noqa: F811
     config = config_module.load(write_config(tmp_path))
     with pytest.raises(DoesNotFit):
-        controller.run_cell(config, config.cell("c"), "dummy", None, None, NOT_FIT)
+        controller.run_cell(config, config.cell("c"), DUMMY, None, None, NOT_FIT)
     manifest = manifest_of(tmp_path, "c")
     assert manifest["skipped"] == "does_not_fit" and "aborted" not in manifest
     assert manifest["does_not_fit"] == NOT_FIT  # the GPU as the check saw it
@@ -270,7 +272,7 @@ def test_a_skipped_manifest_says_what_the_cell_asked_for(tmp_path):
     )
     config = config_module.load(path)
     with pytest.raises(DoesNotFit):
-        controller.run_cell(config, config.cell("big"), "dummy", None, None, NOT_FIT)
+        controller.run_cell(config, config.cell("big"), DUMMY, None, None, NOT_FIT)
     tenancy = manifest_of(tmp_path, "big")["tenancy"]
     assert tenancy["sharing"] == "mps-partitioned" and tenancy["sms_requested"] == [20]
     assert tenancy["tenants"] == 1 and tenancy["sms_verified"] is None  # nothing was made
