@@ -9,6 +9,7 @@ import pytest
 from harness import config as config_module
 from harness import controller, tenancy
 from harness.config import CellConfig
+from harness.engines import llama_server
 from harness.mps import DoesNotFit, Mps, check_partition_sizes
 from harness.serving import Selection
 from harness.tests.test_preflight import (  # noqa: F401 - fixtures
@@ -289,7 +290,7 @@ def test_check_builds_each_cells_server_settings_and_stops_on_a_failure(
     path.write_text(text)
     monkeypatch.setattr(sys, "argv", ["controller", str(path), "--check"])
     started = []
-    monkeypatch.setattr(controller.llama_server.LlamaServer, "__enter__", started.append)
+    monkeypatch.setattr(llama_server.LlamaServer, "__enter__", started.append)
     with pytest.raises(SystemExit) as ok:
         controller.main()
     assert ok.value.code == 0 and "1 of 1 cell(s) would run" in capsys.readouterr().out
