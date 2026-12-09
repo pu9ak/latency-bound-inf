@@ -197,7 +197,8 @@ class LlamaServer:
         return self.config.url
 
     def describe(self) -> dict:
-        """Effective settings: the command line as started, and where it runs."""
+        """Effective settings: the server command line (inside the container, if any),
+        the environment it adds (MPS settings, for example), and where it runs."""
         container = self.config.container
         return {
             "name": self.name,
@@ -205,6 +206,7 @@ class LlamaServer:
             "protocol": self.protocol,
             "endpoint": self.endpoint,
             "command": server_command(self.config),
+            "env": dict(sorted(self.config.env.items())),
             "container": (
                 None if container is None else {"image": container.image, "name": container.name}
             ),

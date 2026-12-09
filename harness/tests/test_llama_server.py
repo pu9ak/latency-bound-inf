@@ -1,3 +1,4 @@
+import dataclasses
 import json
 import os
 import stat
@@ -107,3 +108,6 @@ def test_the_engine_says_where_it_serves_and_how_it_was_started(tmp_path, monkey
     assert settings["protocol"] == "openai-chat-sse"
     assert settings["container"] == {"image": "img", "name": "lbi-a-tenant0"}
     assert settings["command"][-3:] == ["--parallel", "1", "--no-cont-batching"]
+    mps = {"CUDA_MPS_ACTIVE_THREAD_PERCENTAGE": "50"}
+    engine.config = dataclasses.replace(engine.config, env=mps)
+    assert engine.describe()["env"] == mps
