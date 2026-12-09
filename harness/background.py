@@ -33,7 +33,7 @@ from pathlib import Path
 import httpx
 
 from harness import config as config_module
-from harness.engines.llama_server import encode_request, send
+from harness.engines.openai_chat import OpenAIChatClient
 from harness.feeder import sleep_until
 from harness.tiles import load_tiles
 
@@ -65,10 +65,11 @@ async def run(args: argparse.Namespace, stop: asyncio.Event) -> None:
     config = config_module.load(args.config)
     tiles, _ = load_tiles(config.tiles)
     tiles = tiles[args.tile_offset :] + tiles[: args.tile_offset]
-    bodies = [encode_request(t.png, config.model.prompt, config.model.max_tokens) for t in tiles]
+    client = OpenAIChatClient(config.llama_server.request_timeout_s)
+    bodies = [client.prepare(t.png, config.model.prompt, config.model.max_tokens) for t in tiles]
     url = f"http://127.0.0.1:{args.port}"
     times = send_times(args.load, time.monotonic(), args.period_s, args.burst_size, args.seed)
-    async with httpx.AsyncClient(timeout=config.llama_server.request_timeout_s) as client:
+    async with client.session(url) as send:
         with args.out.open("w") as log:
             for i, due in enumerate(times):
                 if due is not None:
@@ -80,7 +81,7 @@ async def run(args: argparse.Namespace, stop: asyncio.Event) -> None:
                     return
                 t_send = time.monotonic()
                 try:
-                    reply, error = await send(client, url, bodies[i % len(bodies)]), None
+                    reply, error = await send(bodies[i % len(bodies)]), None
                     t_done, prompt_ms = reply.t_last_token, reply.engine_prompt_ms
                 except httpx.HTTPError as exc:
                     t_done, prompt_ms, error = time.monotonic(), None, repr(exc)

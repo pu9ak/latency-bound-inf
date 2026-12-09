@@ -1,3 +1,4 @@
+import dataclasses
 import json
 import os
 import stat
@@ -10,9 +11,8 @@ from harness.engines.llama_server import (
     LlamaServer,
     LlamaServerConfig,
     container_pid,
-    encode_request,
-    parse_stream_line,
 )
+from harness.engines.openai_chat import encode_request, parse_stream_line
 from harness.synthetic import synthetic_png
 
 
@@ -98,3 +98,16 @@ def test_container_pid_is_none_when_docker_cannot_say(tmp_path, monkeypatch):
     assert container_pid("gone") is None
     executable(bin_dir / "docker", "echo 0\n")  # a stopped container
     assert container_pid("stopped") is None
+
+
+def test_the_engine_says_where_it_serves_and_how_it_was_started(tmp_path, monkeypatch, fake_docker):
+    container = Container("img", "lbi-a-tenant0", Path("/usr/local/cuda"))
+    engine = server(tmp_path, monkeypatch, container)
+    assert engine.endpoint == "http://127.0.0.1:8081"
+    settings = engine.describe()
+    assert settings["protocol"] == "openai-chat-sse"
+    assert settings["container"] == {"image": "img", "name": "lbi-a-tenant0"}
+    assert settings["command"][-3:] == ["--parallel", "1", "--no-cont-batching"]
+    mps = {"CUDA_MPS_ACTIVE_THREAD_PERCENTAGE": "50"}
+    engine.config = dataclasses.replace(engine.config, env=mps)
+    assert engine.describe()["env"] == mps

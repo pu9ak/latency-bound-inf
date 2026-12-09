@@ -17,7 +17,8 @@ import httpx
 
 from harness import runner
 from harness.device import gpu_co_tenants, power_mode
-from harness.engines import llama_server
+from harness.engines import llama_server, openai_chat
+from harness.engines.base import NO_REPLY
 from harness.records import RequestRecord
 from harness.synthetic import GEMMA3_IMAGE_SIZE, image_pool
 
@@ -40,25 +41,23 @@ async def measure(
     """Warm up, then send requests on the chosen schedule. Returns one record per request."""
     # Encode every request body before timing starts.
     bodies = [
-        llama_server.encode_request(png, PROMPT, N_OUTPUT_TOKENS)
+        openai_chat.encode_request(png, PROMPT, N_OUTPUT_TOKENS)
         for png in image_pool(IMAGE_POOL_SIZE)
     ]
     our_pids = {server.process.pid}
 
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_S) as client:
         for body in bodies[:N_WARMUP]:
-            await llama_server.send(client, SERVER.url, body)
+            await openai_chat.send(client, SERVER.url, body)
 
         async def send_one(req_id: int, t_arrival: float, deadline: float | None):
             co_tenants = asyncio.create_task(gpu_co_tenants(exclude_pids=our_pids))
             t_send = time.monotonic()
             try:
-                reply = await llama_server.send(
-                    client, SERVER.url, bodies[req_id % IMAGE_POOL_SIZE]
-                )
+                reply = await openai_chat.send(client, SERVER.url, bodies[req_id % IMAGE_POOL_SIZE])
                 error = None
             except httpx.HTTPError as exc:
-                reply, error = llama_server.NO_REPLY, repr(exc)
+                reply, error = NO_REPLY, repr(exc)
 
             return RequestRecord(
                 req_id=req_id,

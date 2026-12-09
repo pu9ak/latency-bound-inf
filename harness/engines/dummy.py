@@ -7,6 +7,10 @@ can be predicted and compared with what the harness recorded.
 Sleeps are drawn in the order requests are served, from a seeded generator,
 so `harness.gate1` can regenerate the same draws and replay them through a
 model of the mailbox.
+
+The split mirrors a real engine: `DummyEngine` is the server (it draws and
+sleeps, and reports the sleep as its prompt time), and `DummyClient` is the
+client (it calls the engine in process and timestamps the answer on return).
 """
 
 import asyncio
@@ -37,9 +41,13 @@ class SleepDistribution:
         raise ValueError(f"unknown sleep distribution {self.kind!r}")
 
 
+PROTOCOL = "in-process-sleep"
+
+
 class DummyEngine:
     name = "dummy"
     version = "sleep"
+    protocol = PROTOCOL
 
     def __init__(self, distribution: SleepDistribution, label: str = "keep"):
         self.distribution = distribution
@@ -53,11 +61,20 @@ class DummyEngine:
     def __exit__(self, *exc) -> None:
         pass
 
+    @property
+    def endpoint(self) -> "DummyEngine":
+        return self  # in process: the client calls serve() directly
+
     def pids(self) -> set[int]:
         return {os.getpid()}
 
-    def prepare(self, image_png: bytes, prompt: str, max_tokens: int) -> object:
-        return None  # nothing to encode; the image is never looked at
+    def describe(self) -> dict:
+        return {
+            "name": self.name,
+            "version": self.version,
+            "protocol": self.protocol,
+            "label": self.label,
+        }
 
     def _next_sleep(self) -> float:
         if self.distribution.kind == "constant":
@@ -67,16 +84,29 @@ class DummyEngine:
         self.sleeps.append(sleep)
         return sleep
 
+    async def serve(self) -> tuple[str, float]:
+        """Answer one request: sleep the next draw. Returns the label and the sleep in seconds."""
+        sleep = self._next_sleep()
+        await asyncio.sleep(sleep)
+        return self.label, sleep
+
+
+class DummyClient:
+    name = "dummy"
+    protocol = PROTOCOL
+
+    def prepare(self, image_png: bytes, prompt: str, max_tokens: int) -> object:
+        return None  # nothing to encode; the image is never looked at
+
     @asynccontextmanager
-    async def session(self):
+    async def session(self, endpoint: DummyEngine):
         async def send(body: object) -> Reply:
-            sleep = self._next_sleep()
-            await asyncio.sleep(sleep)
+            label, sleep = await endpoint.serve()
             t = time.monotonic()
             return Reply(
                 t_first_token=t,
                 t_last_token=t,
-                text=self.label,
+                text=label,
                 n_prompt_tokens=0,
                 n_output_tokens=1,
                 engine_prompt_ms=sleep * 1000,
@@ -84,3 +114,6 @@ class DummyEngine:
             )
 
         yield send
+
+    def describe(self) -> dict:
+        return {"name": self.name, "protocol": self.protocol}

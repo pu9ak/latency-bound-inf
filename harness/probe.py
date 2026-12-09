@@ -19,7 +19,7 @@ from pathlib import Path
 
 from harness import config as config_module
 from harness.config import TilesConfig
-from harness.controller import make_engine
+from harness.serving import ENGINES, make_client, make_engine, select
 from harness.tiles import load_tiles
 
 
@@ -53,11 +53,13 @@ async def probe(args: argparse.Namespace) -> None:
 
     log_dir = Path(args.log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
-    with make_engine(args.engine, config, log_dir) as engine:
-        bodies_1 = [engine.prepare(t.png, config.model.prompt, 1) for t in tiles]
-        bodies_4 = [engine.prepare(t.png, config.model.prompt, 4) for t in tiles]
+    serving = select(config, args.engine)  # refuses a pair that cannot talk, before any server
+    client = make_client(serving, config)
+    bodies_1 = [client.prepare(t.png, config.model.prompt, 1) for t in tiles]
+    bodies_4 = [client.prepare(t.png, config.model.prompt, 4) for t in tiles]
+    with make_engine(serving, config, log_dir) as engine:
         rows = []
-        async with engine.session() as send:
+        async with client.session(engine.endpoint) as send:
             # All the timed one-token requests first, back to back, as a cell sends them.
             # The four-token requests only show what the model wanted to say; sending
             # them in between would put a decode before every timed prefill.
@@ -107,7 +109,9 @@ def main() -> None:
     parser.add_argument("--n", type=int, default=10)
     parser.add_argument("--every", type=int, default=1, help="take every k-th tile, to mix scenes")
     parser.add_argument("--tiles", type=Path, help="tile directory (default: the config's)")
-    parser.add_argument("--engine", choices=["llama", "dummy"], default="llama")
+    parser.add_argument(
+        "--engine", choices=list(ENGINES), help="default: the config's [serving] engine"
+    )
     parser.add_argument("--log-dir", default="runs/probe-" + time.strftime("%Y%m%d-%H%M%S"))
     args = parser.parse_args()
     if args.tiles is None:
