@@ -41,6 +41,7 @@ from harness import compare
 from harness import config as config_module
 from harness import paper_style as ps
 from harness.report import report
+from harness.serving import ENGINES
 
 # The only cell settings that may differ between the cells of a sweep.
 VARIED = {"id", "cadence_s", "frames"}
@@ -180,7 +181,7 @@ def main() -> None:
     run = actions.add_parser("run", help="run every cell of a sweep config, then show it")
     run.add_argument("config", type=Path)
     run.add_argument(
-        "--engine", choices=["llama", "dummy"], help="default: the config's [serving] engine"
+        "--engine", choices=list(ENGINES), help="default: the config's [serving] engine"
     )
     run.add_argument("--max-minutes", type=float, help="passed to the controller")
     run.add_argument("--figures", type=Path, metavar="DIR", help="also draw the sweep here")
