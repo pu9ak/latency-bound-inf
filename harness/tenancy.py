@@ -24,6 +24,11 @@ from harness.engines import llama_server
 from harness.mps import Mps
 
 
+def container_name(cell: CellConfig, tenant: int) -> str:
+    """The docker container name of one tenant of a cell."""
+    return f"lbi-{cell.id}-tenant{tenant}"
+
+
 def server_config(
     config: Config, port: int, container_name: str | None, env: dict
 ) -> llama_server.LlamaServerConfig:
@@ -31,11 +36,13 @@ def server_config(
     settings = config.llama_server
     container = None
     if container_name is not None:
+        # A plain alone cell has no [tenancy] section, so no MPS directory to share.
+        writable = (config.tenancy.mps_dir,) if config.tenancy else ()
         container = llama_server.Container(
             image=config.container.image,
             name=container_name,
             cuda_dir=config.container.cuda_dir,
-            writable=(config.tenancy.mps_dir,),
+            writable=writable,
         )
     return llama_server.LlamaServerConfig(
         model=settings.model,
@@ -46,6 +53,26 @@ def server_config(
         container=container,
         env=env,
     )
+
+
+def server_config_problems(config: Config, cells: list[CellConfig]) -> list[str]:
+    """Build every tenant's llama-server settings for each cell, start nothing; say what fails.
+
+    For the controller's --check: a config that server_config() cannot build
+    must stop the run before any cell starts, not when a cell starts its server.
+    """
+    problems = []
+    for cell in cells:
+        for i in range(cell.tenants):
+            # Tenant 0 is in a container only for placement = "container"; the others always.
+            in_container = i > 0 or cell.placement == "container"
+            name = container_name(cell, i) if in_container else None
+            try:
+                server_config(config, config.llama_server.port + i, name, {})
+            except Exception as error:  # any failure here would stop the cell at its start
+                problems.append(f"cell {cell.id}: tenant {i}: no server settings: {error!r}")
+                break
+    return problems
 
 
 class Tenants:
@@ -68,7 +95,7 @@ class Tenants:
             ports = []
             for i in range(1, self.cell.tenants):
                 port = self.config.llama_server.port + i
-                name = f"lbi-{self.cell.id}-tenant{i}"
+                name = container_name(self.cell, i)
                 server = llama_server.LlamaServer(
                     server_config(self.config, port, name, self.mps.env(i)),
                     logfile=self.cell_dir / f"llama-server-{i}.log",
