@@ -24,6 +24,11 @@ from harness.engines import llama_server
 from harness.mps import Mps
 
 
+def container_name(cell: CellConfig, tenant: int) -> str:
+    """The docker container name of one tenant of a cell."""
+    return f"lbi-{cell.id}-tenant{tenant}"
+
+
 def server_config(
     config: Config, port: int, container_name: str | None, env: dict
 ) -> llama_server.LlamaServerConfig:
@@ -61,7 +66,7 @@ def server_config_problems(config: Config, cells: list[CellConfig]) -> list[str]
         for i in range(cell.tenants):
             # Tenant 0 is in a container only for placement = "container"; the others always.
             in_container = i > 0 or cell.placement == "container"
-            name = f"lbi-{cell.id}-tenant{i}" if in_container else None
+            name = container_name(cell, i) if in_container else None
             try:
                 server_config(config, config.llama_server.port + i, name, {})
             except Exception as error:  # any failure here would stop the cell at its start
@@ -90,7 +95,7 @@ class Tenants:
             ports = []
             for i in range(1, self.cell.tenants):
                 port = self.config.llama_server.port + i
-                name = f"lbi-{self.cell.id}-tenant{i}"
+                name = container_name(self.cell, i)
                 server = llama_server.LlamaServer(
                     server_config(self.config, port, name, self.mps.env(i)),
                     logfile=self.cell_dir / f"llama-server-{i}.log",

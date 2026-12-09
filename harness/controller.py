@@ -78,7 +78,7 @@ from harness.preflight import GpuBusy, PreflightFailed, require, wait_for_quiet_
 from harness.records import RequestRecord, write_records
 from harness.report import report
 from harness.runner import harness_commit
-from harness.tenancy import Tenants, server_config, server_config_problems
+from harness.tenancy import Tenants, container_name, server_config, server_config_problems
 from harness.tiles import Tile, load_tiles
 
 ENGINE_START_ALLOWANCE_S = 120  # model load, counted against --max-minutes
@@ -221,7 +221,7 @@ def run_cell(
     )
     manifest["sensors"] = sampler.sensors
     tenants = Tenants(config, cell, cell_dir)
-    container_name = f"lbi-{cell.id}-tenant0" if cell.placement == "container" else None
+    tenant0_container = container_name(cell, 0) if cell.placement == "container" else None
     run = MailboxRun()
     try:
         if does_not_fit is not None:  # found before the run: no preflight, no tenant
@@ -243,7 +243,7 @@ def run_cell(
             with sampler, tenants:
                 manifest["tenancy"] = tenants.describe()
                 engine = make_engine(
-                    engine_kind, config, cell_dir, container_name, tenants.tenant0_env()
+                    engine_kind, config, cell_dir, tenant0_container, tenants.tenant0_env()
                 )
                 with engine:
                     manifest["engine"] = {"name": engine.name, "version": engine.version}

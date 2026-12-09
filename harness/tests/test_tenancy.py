@@ -5,10 +5,11 @@ from pathlib import Path
 import pytest
 
 from harness import config as config_module
+from harness import tenancy
 from harness.background import send_times
 from harness.engines.llama_server import Container, LlamaServerConfig, docker_command
 from harness.mps import LspartGpu, Mps, read_lspart
-from harness.tenancy import Tenants, server_config
+from harness.tenancy import Tenants, container_name, server_config, server_config_problems
 
 LSPART = """\
 GPU                  Partition                            free     used     free   used   clients
@@ -365,3 +366,20 @@ def test_an_alone_container_cell_needs_no_tenancy_section(tmp_path):
     with_tenancy = load(tmp_path, BASE + LLAMA_SERVER)
     writable = server_config(with_tenancy, 8081, "t0", {}).container.writable
     assert writable == (with_tenancy.tenancy.mps_dir,)
+
+
+def test_check_builds_the_container_names_a_run_uses(tmp_path, monkeypatch):
+    # The check and the run (controller.run_cell, Tenants) both name containers with
+    # container_name(), so a check finds the settings that a cell will start with.
+    config = load(
+        tmp_path,
+        BASE + LLAMA_SERVER + '[[cells]]\nid = "host"\ncadence_s = 3\nframes = 5\n'
+        'tenants = 2\nload = "idle"\nsharing = "timeslice"\n'
+        '[[cells]]\nid = "box"\ncadence_s = 3\nframes = 5\nplacement = "container"\n',
+    )
+    built = []
+    monkeypatch.setattr(tenancy, "server_config", lambda c, port, name, env: built.append(name))
+    assert server_config_problems(config, config.cells) == []
+    # Tenant 0 of a host cell has no container; every other tenant has one.
+    assert built == [None, "lbi-host-tenant1", "lbi-box-tenant0"]
+    assert container_name(config.cell("box"), 0) == "lbi-box-tenant0"
