@@ -66,6 +66,7 @@ CELL_COLUMNS = [
     "model_file_sha256",
     "power_mode",
     "cadence_s",
+    "deadline_s",
     "frames_requested",
     "warmup_frames",
     "tenants",
