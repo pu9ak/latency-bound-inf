@@ -6,22 +6,25 @@ A config picks both in its `[serving]` table:
     engine = "llama"          # a key of ENGINES
     client = "openai-chat"    # a key of CLIENTS; default: the engine's own client
 
-Both keys are optional. With no `[serving]` table a config runs llama-server
-with the OpenAI chat client, as every config did before the table existed.
+Both keys are optional. With no `[serving]` table a Stack A config runs
+llama-server with the OpenAI chat client, as every config did before the table
+existed, and a Stack B config runs its LeRobot policy in process with the
+lerobot client. An engine serves the stacks its spec names: `dummy` serves both,
+`llama` only Stack A, `lerobot` only Stack B.
 The controller's `--engine` flag, where given, replaces the table's selection
 with that engine and its default client (gate 1 runs any config with
 `--engine dummy`).
 
-`select` refuses an unknown name, or a client that does not speak the engine's
-protocol, before any cell starts, so no server is launched for a pair that
-cannot talk.
+`select` refuses an unknown name, an engine for the other stack, or a client
+that does not speak the engine's protocol, before any cell starts, so no
+server is launched for a pair that cannot talk.
 """
 
 from dataclasses import dataclass
 from pathlib import Path
 
-from harness.config import Config
-from harness.engines import dummy, llama_server, openai_chat
+from harness.config import CellConfig, Config
+from harness.engines import dummy, lerobot, llama_server, openai_chat
 from harness.engines.base import RequestClient, ServingEngine
 from harness.tenancy import server_config
 
@@ -34,17 +37,20 @@ class IncompatibleSelection(ValueError):
 class EngineSpec:
     protocol: str
     default_client: str
+    stacks: tuple[str, ...]  # the config stacks it serves (harness.config.STACKS)
 
 
 ENGINES = {
-    "llama": EngineSpec(protocol=openai_chat.PROTOCOL, default_client="openai-chat"),
-    "dummy": EngineSpec(protocol=dummy.PROTOCOL, default_client="dummy"),
+    "llama": EngineSpec(protocol=openai_chat.PROTOCOL, default_client="openai-chat", stacks=("A",)),
+    "lerobot": EngineSpec(protocol=lerobot.PROTOCOL, default_client="lerobot", stacks=("B",)),
+    "dummy": EngineSpec(protocol=dummy.PROTOCOL, default_client="dummy", stacks=("A", "B")),
 }
 CLIENTS = {  # client name -> the protocol it speaks
     "openai-chat": openai_chat.PROTOCOL,
+    "lerobot": lerobot.PROTOCOL,
     "dummy": dummy.PROTOCOL,
 }
-DEFAULT_ENGINE = "llama"
+DEFAULT_ENGINE = {"A": "llama", "B": "lerobot"}  # per stack
 
 
 @dataclass(frozen=True)
@@ -62,11 +68,17 @@ def select(config: Config, engine_override: str | None = None) -> Selection:
     if engine_override is not None:
         engine, client = engine_override, None  # the flag replaces the table's selection
     else:
-        engine = config.serving.engine or DEFAULT_ENGINE
+        engine = config.serving.engine or DEFAULT_ENGINE[config.stack]
         client = config.serving.client
     if engine not in ENGINES:
         raise IncompatibleSelection(f"{config.path}: unknown engine {engine!r}; have {[*ENGINES]}")
     spec = ENGINES[engine]
+    if config.stack not in spec.stacks:
+        serves = [name for name, s in ENGINES.items() if config.stack in s.stacks]
+        raise IncompatibleSelection(
+            f"{config.path}: engine {engine!r} does not serve a Stack {config.stack} config; "
+            f"engines for it: {serves}"
+        )
     client = client or spec.default_client
     if client not in CLIENTS:
         raise IncompatibleSelection(f"{config.path}: unknown client {client!r}; have {[*CLIENTS]}")
@@ -85,10 +97,19 @@ def make_engine(
     cell_dir: Path,
     container_name: str | None = None,
     env: dict[str, str] | None = None,
+    cell: CellConfig | None = None,
 ) -> ServingEngine:
-    """The measured tenant's engine, not started; in a container if `container_name` is given."""
+    """The measured tenant's engine, not started; in a container if `container_name` is given.
+
+    A Stack B engine runs the policy `cell` names.
+    """
     if selection.engine == "dummy":
-        return dummy.DummyEngine(config.dummy, label=config.model.labels[0])
+        label = config.model.labels[0] if config.model and config.model.labels else ""
+        return dummy.DummyEngine(config.dummy, label=label)
+    if selection.engine == "lerobot":
+        if cell is None or cell.policy is None:
+            raise ValueError("the lerobot engine runs the policy a cell names; no cell given")
+        return lerobot.LeRobotEngine(config.policies[cell.policy])
     if config.llama_server is None:
         raise ValueError(f"{config.path} has no [llama_server] section")
     server = server_config(config, config.llama_server.port, container_name, env or {})
@@ -98,5 +119,7 @@ def make_engine(
 def make_client(selection: Selection, config: Config) -> RequestClient:
     if selection.client == "dummy":
         return dummy.DummyClient()
+    if selection.client == "lerobot":
+        return lerobot.LeRobotClient()
     timeout = config.llama_server.request_timeout_s if config.llama_server else 300.0
     return openai_chat.OpenAIChatClient(request_timeout_s=timeout)

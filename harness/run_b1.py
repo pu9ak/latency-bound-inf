@@ -1,4 +1,9 @@
-"""Stack B run: a LeRobot policy (SmolVLA or pi0.5), in-process.
+"""Stack B run: a LeRobot policy (SmolVLA or pi0.5), in-process. The older path.
+
+Stack B now runs through the controller from configs/stack_b.toml (issue #6):
+    python -m harness.controller configs/stack_b.toml --cells smolvla-T1-repeat
+This script stays until that path repeats the saved run below on the Thor; its
+throughput mode has no controller equivalent yet.
 
 Synthetic observation in, one action chunk out.
 

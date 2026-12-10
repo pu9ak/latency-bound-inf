@@ -1,14 +1,15 @@
-"""The two halves of serving a Stack A request: the engine and the client.
+"""The two halves of serving a request: the engine and the client.
 
 A `ServingEngine` (ENG in roadmap #16) owns the server side: it starts the
 process, waits until it is ready, says where to reach it (`endpoint`), which
 processes are its own, which build it is, and stops it. It knows nothing about
 request bodies.
 
-A `RequestClient` (CLIENT) owns the request side: it turns an image and a prompt
-into a request body once, up front, opens one transport session to an endpoint,
-and sends prepared bodies through it, decoding each reply and timing it on
-arrival. It knows nothing about processes.
+A `RequestClient` (CLIENT) owns the request side: it turns a stack's input
+into a request body once, up front (Stack A: an image and a prompt, `prepare`;
+Stack B: an observation and the task text, `prepare_observation`), opens one
+transport session to an endpoint, and sends prepared bodies through it,
+decoding each reply and timing it on arrival. It knows nothing about processes.
 
 The two meet only at the endpoint and its wire protocol: an engine serves one
 `protocol`, a client speaks one, and harness.serving refuses a pair that differ
@@ -35,6 +36,9 @@ class Reply:
     n_output_tokens: int | None
     engine_prompt_ms: float | None
     engine_decode_ms: float | None
+    # Robot policies: actions in the chunk, and the engine's own stage timings.
+    n_actions: int | None = None
+    engine_stages_ms: dict[str, float] | None = None
 
 
 # What a failed request records: no tokens, no times.
@@ -79,7 +83,13 @@ class RequestClient(Protocol):
     protocol: str  # the wire protocol it speaks; must equal the engine's
 
     def prepare(self, image_png: bytes, prompt: str, max_tokens: int) -> object:
-        """Build the request body for one image. Called before timing starts."""
+        """Stack A: build the request body for one image. Called before timing starts."""
+        ...
+
+    def prepare_observation(self, observation: dict, task: str) -> object:
+        """Stack B: build the request body for one observation. Called before timing starts.
+
+        Only clients that serve Stack B (lerobot, dummy) have it."""
         ...
 
     def session(self, endpoint: object) -> AbstractAsyncContextManager[Send]:

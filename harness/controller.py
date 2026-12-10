@@ -1,8 +1,17 @@
 """Run the cells of a config: one model, one fixed-rate frame stream, one log per cell.
 
     uv run python -m harness.controller configs/stack_a.toml [--cells alone-T20 ...]
-                                        [--engine llama|dummy] [--max-minutes N] [--check]
-                                        [--runs-dir DIR]
+                                        [--engine llama|lerobot|dummy] [--max-minutes N]
+                                        [--check] [--runs-dir DIR]
+
+The config names its stack (harness.config). Stack A sends image tiles to a
+VLM (engine `llama`, Stack A's default). Stack B sends observations to a
+LeRobot policy in this process (engine `lerobot`, Stack B's default), so it
+runs with the LeRobot environment's Python:
+
+    /data/projects/pulak/envs/lerobot/bin/python -m harness.controller configs/stack_b.toml
+
+`--engine dummy` sleeps instead of inferring, for either stack, without a GPU.
 
 Before any cell starts, the controller checks every selected cell's MPS
 partition sizes against the GPU (harness.mps.check_partition_sizes), so a bad
@@ -59,7 +68,7 @@ import hashlib
 import json
 import sys
 import time
-from dataclasses import asdict, replace
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -76,6 +85,7 @@ from harness.device import (
     power_mode,
 )
 from harness.engines.base import NO_REPLY, RequestClient, ServingEngine
+from harness.engines.lerobot import LeRobotEngine
 from harness.feeder import MailboxRun, run_mailbox
 from harness.mailbox import Frame
 from harness.preflight import GpuBusy, PreflightFailed, require, wait_for_quiet_gpu
@@ -90,6 +100,7 @@ from harness.serving import (
     make_engine,
     select,
 )
+from harness.synthetic import synthetic_observation
 from harness.tenancy import Tenants, container_name, server_config_problems
 from harness.tiles import Tile, load_tiles
 
@@ -105,25 +116,75 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+@dataclass
+class Inputs:
+    """What a cell sends, prepared before timing starts. Frame i sends bodies[i % n]."""
+
+    ids: list[str]  # each record's tile_id: a tile file name, or synthetic-<seed>
+    bodies: list[object]
+    model: str  # every record's `model` and `quant`
+    quant: str
+    manifest: dict  # what the inputs were, for the cell's manifest
+
+
+def stack_a_inputs(client: RequestClient, config: Config, tiles: list[Tile]) -> Inputs:
+    """Tiles encoded as request bodies, with the prompt the config gives."""
+    model = config.model
+    bodies = [client.prepare(t.png, model.prompt, model.max_tokens) for t in tiles]
+    return Inputs([t.tile_id for t in tiles], bodies, model.name, model.quant, {})
+
+
+def stack_b_inputs(
+    engine: ServingEngine, client: RequestClient, config: Config, cell: CellConfig
+) -> Inputs:
+    """Seeded synthetic observations shaped as the cell's policy takes them.
+
+    The loaded policy says the shapes. The dummy engine loads none, so it uses
+    the shapes the config declares (none, if it declares none).
+    """
+    settings = config.policies[cell.policy]
+    observations = config.observations
+    manifest = {}
+    if isinstance(engine, LeRobotEngine):
+        cameras, state_dim, quant = engine.camera_shapes(), engine.state_dim(), engine.quant()
+        manifest["lerobot_version"] = engine.version
+    else:
+        cameras, state_dim, quant = settings.cameras or {}, settings.state_dim or 0, "n/a"
+    seeds = range(observations.first_seed, observations.first_seed + observations.pool_size)
+    bodies = [
+        client.prepare_observation(
+            synthetic_observation(seed, cameras, state_dim), observations.task
+        )
+        for seed in seeds
+    ]
+    manifest |= {
+        "camera_shapes": {key: list(shape) for key, shape in cameras.items()},
+        "state_dim": state_dim,
+    }
+    return Inputs(
+        [f"synthetic-{seed}" for seed in seeds], bodies, settings.checkpoint, quant, manifest
+    )
+
+
 async def measure(
     engine: ServingEngine,
     client: RequestClient,
     config: Config,
     cell: CellConfig,
-    tiles: list[Tile],
+    inputs: Inputs,
     run: MailboxRun,
     stop_at: float | None,
 ) -> None:
     """Warm up, then feed the cell's frames through the mailbox. Fills `run` in place.
 
-    Every body is prepared before the first send, and one client session carries
-    the warm-up and the measured frames.
+    Every body is prepared before the first send (`inputs`), and one client
+    session carries the warm-up and the measured frames.
     """
-    bodies = [client.prepare(t.png, config.model.prompt, config.model.max_tokens) for t in tiles]
+    bodies = inputs.bodies
     static = {
         "engine": f"{engine.name}@{engine.version[:7]}",
-        "model": config.model.name,
-        "quant": config.model.quant,
+        "model": inputs.model,
+        "quant": inputs.quant,
         "power_mode": power_mode(),
     }
 
@@ -152,6 +213,8 @@ async def measure(
                 engine_decode_ms=reply.engine_decode_ms,
                 co_tenants=await co_tenants,
                 error=error,
+                n_actions=reply.n_actions,
+                engine_stages_ms=reply.engine_stages_ms,
                 tile_id=frame.tile_id,
                 t_scheduled=frame.t_scheduled,
                 **static,
@@ -161,12 +224,13 @@ async def measure(
             send_frame,
             period_s=cell.cadence_s,
             n_frames=cell.frames,
-            tile_ids=[t.tile_id for t in tiles],
+            tile_ids=inputs.ids,
             overwritten_fields=static,
             start_delay_s=start_wait_s(config, cell),
             max_late_fraction=config.harness.emitter_max_late_fraction,
             stop_at=stop_at,
             run=run,
+            deadline_s=cell.deadline_after_s,
         )
 
 
@@ -187,28 +251,45 @@ def run_cell(
     """
     cell_dir = config.harness.runs_dir / f"{cell.id}-{datetime.now():%Y%m%d-%H%M%S}"
     cell_dir.mkdir(parents=True)
-    tiles, tile_source = load_tiles(config.tiles)
     mode_before = power_mode()
     engine_kind = serving.engine
     client = make_client(serving, config)
 
     manifest = {
         "cell_id": cell.id,
+        "stack": config.stack,
         "config_path": str(config.path),
         "config_sha256": config.sha256,
+        # The whole file as loaded, so the run can be repeated even if the file changes later.
+        "config_text": config.text,
         "harness_commit": harness_commit(),
         "engine_kind": engine_kind,
         "serving": serving.describe(),
         "client": client.describe(),
-        "model": config.model.name,
-        "quant": config.model.quant,
-        "model_file_sha256": model_hash,
-        "prompt": config.model.prompt,
-        "max_tokens": config.model.max_tokens,
-        "labels": list(config.model.labels),
-        "tiles": tile_source,
-        "n_tiles": len(tiles),
+    }
+    if config.stack == "A":
+        tiles, tile_source = load_tiles(config.tiles)
+        manifest |= {
+            "model": config.model.name,
+            "quant": config.model.quant,
+            "model_file_sha256": model_hash,
+            "prompt": config.model.prompt,
+            "max_tokens": config.model.max_tokens,
+            "labels": list(config.model.labels),
+            "tiles": tile_source,
+            "n_tiles": len(tiles),
+        }
+    else:
+        policy = config.policies[cell.policy]
+        manifest |= {
+            "policy": asdict(policy),
+            "model": policy.checkpoint,
+            "observations": asdict(config.observations),
+            "task": config.observations.task,
+        }
+    manifest |= {
         "cadence_s": cell.cadence_s,
+        "deadline_s": cell.deadline_after_s,
         "co_runner": cell.co_runner,
         "power_mode_requested": cell.power_mode,
         "power_mode_before": mode_before,
@@ -248,13 +329,18 @@ def run_cell(
             with sampler, tenants:
                 manifest["tenancy"] = tenants.describe()
                 engine = make_engine(
-                    serving, config, cell_dir, tenant0_container, tenants.tenant0_env()
+                    serving, config, cell_dir, tenant0_container, tenants.tenant0_env(), cell
                 )
                 with engine:
                     manifest["engine"] = engine.describe()  # name, version and settings
                     # Left out of every record's co_tenants: the measured tenant's own processes.
                     manifest["co_tenants_excluded_pids"] = sorted(engine.pids())
-                    asyncio.run(measure(engine, client, config, cell, tiles, run, stop_at))
+                    if config.stack == "A":
+                        inputs = stack_a_inputs(client, config, tiles)
+                    else:
+                        inputs = stack_b_inputs(engine, client, config, cell)
+                        manifest |= {"quant": inputs.quant, "inputs": inputs.manifest}
+                    asyncio.run(measure(engine, client, config, cell, inputs, run, stop_at))
     except GpuBusy:
         manifest["skipped"] = "gpu_busy"  # no tenant started, no frame sent
         raise

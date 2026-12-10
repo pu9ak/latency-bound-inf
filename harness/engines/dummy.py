@@ -98,6 +98,9 @@ class DummyClient:
     def prepare(self, image_png: bytes, prompt: str, max_tokens: int) -> object:
         return None  # nothing to encode; the image is never looked at
 
+    def prepare_observation(self, observation: dict, task: str) -> object:
+        return None  # Stack B: the observation is never looked at either
+
     @asynccontextmanager
     async def session(self, endpoint: DummyEngine):
         async def send(body: object) -> Reply:
