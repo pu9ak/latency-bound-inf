@@ -41,8 +41,10 @@ Current scope uses W (synthetic inputs) and M (both stacks). NM and D are held f
     controller repeats its saved SmolVLA run, #6) and by
     `run_a1.py` for Stack A throughput runs: command line, run directory, power and tegrastats capture,
     then the report. Its runs write `run.json` instead of `manifest.json`; the reporter reads both.
-  - *Engine adapters* (`harness/engines/`): `llama_server` (HTTP, streaming) and
-    `lerobot` (wraps `lerobot_policy`, in-process; one worker thread so one request is on the GPU at a time).
+  - *Engines and clients* (`harness/engines/`, chosen in `harness/serving.py`): `llama_server` with the
+    `openai_chat` client (HTTP, streaming) for Stack A; `lerobot` for Stack B, an engine that loads the
+    policy (`lerobot_policy`) in-process and a client that calls it on one worker thread, so one request
+    is on the GPU at a time; `dummy` (sleeps) for either stack.
 - **Setup scripts** (`setup/`, in git): reproducible build and download steps per plan section.
 - **Environments:** Stack A's client runs in the repo's uv env. Stack B runs in
   `/data/projects/pulak/envs/lerobot`, with the harness installed into it in editable mode.
