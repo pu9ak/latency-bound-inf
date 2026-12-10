@@ -1,0 +1,50 @@
+# Build A/B on the 20-SM boot (mask 512): llama.cpp bee2332.
+# One alone container cell, same frames and tiles for both builds. The engine (server_bin)
+# is chosen once per config, so each build has its own file: build_ab_old_20sm.toml and
+# build_ab_new_20sm.toml. Run order: old, new, old (the repeat checks drift).
+# Prediction written before the run: control-folder/notes/build-ab-prediction.md.
+[harness]
+runs_dir = "/data/projects/rohan/runs/build-ab-20sm"
+warmup_frames = 20          # sent back to back, not recorded
+start_delay_s = 1.0
+emitter_max_late_fraction = 0.10
+sampler_interval_s = 0.01
+memory_clock_interval_s = 0.1   # recorded because the clock is not pinned
+gpu_load_limit_pct = 10.0
+preflight_window_s = 20.0
+preflight_wait_s = 600.0
+
+[model]
+name = "gemma-3-4b-it"
+quant = "QAT Q4_0"
+prompt = "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop."
+max_tokens = 1
+labels = ["keep", "drop"]
+
+[llama_server]
+server_bin = "/data/projects/rohan/src/llama.cpp/build/bin/llama-server"
+model = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf"
+mmproj = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf"
+port = 8093
+request_timeout_s = 300
+
+[container]
+image = "lbi-llama-server:v1"   # setup/containers/llama-server.Dockerfile
+cuda_dir = "/usr/local/cuda-13.2"
+
+[dummy]                     # only used with --engine dummy
+kind = "uniform"
+low_s = 0.2
+high_s = 2.0
+seed = 0
+
+[tiles]
+dir = "/data/projects/rohan/tiles"
+synthetic_count = 64
+image_size = 896
+
+[[cells]]
+id = "ab-old-T5"
+cadence_s = 5.0
+frames = 60
+placement = "container"
