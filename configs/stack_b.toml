@@ -15,9 +15,14 @@
 #      mailbox. The policy takes the newest frame when it is free; a frame replaced
 #      before the policy takes it is recorded as `overwritten` (a miss).
 #   5. Frame i's deadline is its release time + deadline_s (default: cadence_s).
-#      A frame misses if its action chunk is not on the CPU by then.
+#      A frame misses if its action chunk is not back in the controller by then.
 
 stack = "B"
+
+# The policy runs in this process (harness/engines/lerobot.py): the engine loads it,
+# the client calls it on one worker thread. `--engine dummy` replaces both.
+[serving]
+engine = "lerobot"
 
 [harness]
 runs_dir = "/data/projects/rohan/runs"
