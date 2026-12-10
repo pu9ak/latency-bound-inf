@@ -1,0 +1,154 @@
+{
+  "cell_id": "smolvla-T1-repeat",
+  "stack": "B",
+  "config_path": "configs/stack_b.toml",
+  "config_sha256": "cb71f200fa87ee0ffcfb65e07cac2039ed71893447512e110615aed4b0fa8b8b",
+  "config_text": "# Stack B: a robot policy turns observations into action chunks, on the Thor.\n# Every setting of a run lives here; the cell manifest records this file's path,\n# its sha256 and its full text, so the run can be repeated.\n#\n# Run one cell (LeRobot environment's Python: the policy runs in-process):\n#   /data/projects/pulak/envs/lerobot/bin/python -m harness.controller configs/stack_b.toml --cells smolvla-T1-repeat\n# Check the cells without running any:      ... --check\n# Dry run, no GPU (sleeps instead of a policy):  uv run python -m harness.controller configs/stack_b.toml --engine dummy\n#\n# How one cell runs (harness/controller.py):\n#   1. Load the cell's policy and build the observation pool (below), before timing.\n#   2. Send harness.warmup_frames observations back to back; they are not recorded.\n#   3. Wait start_wait = max(harness.start_delay_s, cadence_s).\n#   4. Release frame i at t0 + i * cadence_s, i = 0 .. frames-1, into a depth-1\n#      mailbox. The policy takes the newest frame when it is free; a frame replaced\n#      before the policy takes it is recorded as `overwritten` (a miss).\n#   5. Frame i's deadline is its release time + deadline_s (default: cadence_s).\n#      A frame misses if its action chunk is not back in the controller by then.\n\nstack = \"B\"\n\n# The policy runs in this process (harness/engines/lerobot.py): the engine loads it,\n# the client calls it on one worker thread. `--engine dummy` replaces both.\n[serving]\nengine = \"lerobot\"\n\n[harness]\nruns_dir = \"/data/projects/rohan/runs\"\nwarmup_frames = 3           # the old run_b1.py warm-up, so cell smolvla-T1-repeat matches it\nstart_delay_s = 1.0\nemitter_max_late_fraction = 0.10   # a tick later than this fraction of T is an emitter fault\nsampler_interval_s = 0.01\n# Preflight (harness/preflight.py), as in configs/stack_a.toml.\ngpu_load_limit_pct = 10.0\npreflight_window_s = 20.0\npreflight_wait_s = 600.0\n\n# The policies a cell can run. `cameras` (key = [channels, height, width]) and\n# `state_dim` are the inputs the policy takes; the controller checks them against\n# the loaded policy and refuses a mismatch. Left out, they are only recorded.\n[policies.smolvla]\ntype = \"smolvla\"\ncheckpoint = \"lerobot/smolvla_base\"\nstate_dim = 6               # from the saved run b1-smolvla-latency-20261012-203731\n[policies.smolvla.cameras]\n\"observation.images.camera1\" = [3, 256, 256]\n\"observation.images.camera2\" = [3, 256, 256]\n\"observation.images.camera3\" = [3, 256, 256]\n\n[policies.pi05]\ntype = \"pi05\"\ncheckpoint = \"lerobot/pi05_libero_finetuned_v044\"\n# Cameras and state_dim not yet confirmed on the Thor: add them from the first\n# cell's manifest (\"inputs\").\n\n# What each frame carries. Frame i sends observation i % pool_size: one image of\n# uniform noise per camera (uint8, height x width x channels) and a unit-normal\n# float32 state vector, from seed first_seed + (i % pool_size). Same seed, same\n# observation (harness/synthetic.py). The task text is the same on every frame.\n[observations]\nsource = \"synthetic\"\npool_size = 64\nfirst_seed = 0\ntask = \"put the bowl on the plate\"\n\n[dummy]                     # only used with --engine dummy\nkind = \"constant\"\nlow_s = 0.29                # about SmolVLA's median latency\nhigh_s = 0.29\nseed = 0\n\n# Issue #6, step 4: repeat the saved SmolVLA run b1-smolvla-latency-20261012-203731\n# (1 Hz, 20 requests, median 289 ms). That run queued requests; at 289 ms per\n# request and 1 s between frames, a mailbox and a queue send the same requests.\n[[cells]]\nid = \"smolvla-T1-repeat\"\npolicy = \"smolvla\"\ncadence_s = 1.0\nframes = 20\n\n[[cells]]\nid = \"pi05-T1\"\npolicy = \"pi05\"\ncadence_s = 1.0\nframes = 20\n",
+  "harness_commit": "",
+  "engine_kind": "lerobot",
+  "serving": {
+    "engine": "lerobot",
+    "client": "lerobot",
+    "protocol": "in-process-policy"
+  },
+  "client": {
+    "name": "lerobot",
+    "protocol": "in-process-policy",
+    "workers": 1
+  },
+  "policy": {
+    "name": "smolvla",
+    "type": "smolvla",
+    "checkpoint": "lerobot/smolvla_base",
+    "device": "cuda",
+    "cameras": {
+      "observation.images.camera1": [
+        3,
+        256,
+        256
+      ],
+      "observation.images.camera2": [
+        3,
+        256,
+        256
+      ],
+      "observation.images.camera3": [
+        3,
+        256,
+        256
+      ]
+    },
+    "state_dim": 6
+  },
+  "model": "lerobot/smolvla_base",
+  "observations": {
+    "task": "put the bowl on the plate",
+    "source": "synthetic",
+    "pool_size": 64,
+    "first_seed": 0
+  },
+  "task": "put the bowl on the plate",
+  "cadence_s": 1.0,
+  "deadline_s": 1.0,
+  "co_runner": "none",
+  "power_mode_requested": "current",
+  "power_mode_before": "120W",
+  "power_mode_during": "120W",
+  "warmup_frames": 3,
+  "frames_requested": 20,
+  "wall_start": "2026-12-10T03:33:54-05:00",
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Thu Dec 10 03:33:54 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    Off |   00000000:01:00.0 Off |                  N/A |\n| N/A   41C  N/A               2W /  N/A  | Not Supported          |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2264      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2497      G   /usr/bin/gnome-shell                      5MiB |\n|    0   N/A  N/A           11661      C   ...wam/5OpenWAM/.venv/bin/python      24429MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "start_wait_s": 1.0,
+  "sensors": {
+    "gpu_power": true,
+    "board_power": true,
+    "gpu_clock": true,
+    "memory_clock": false,
+    "memory_clock_interval_s": 0.0
+  },
+  "preflight": {
+    "gpu_load_limit_pct": 10.0,
+    "window_s": 20.0,
+    "wait_s": 600.0,
+    "stopped_waiting": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "verdict": "pass"
+      }
+    ]
+  },
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": null,
+    "burst_size": null,
+    "placement": "host",
+    "image": null,
+    "sharing": "timeslice",
+    "sms_per_tenant": null,
+    "sms_requested": null,
+    "sms_planned": null,
+    "sms_verified": null,
+    "gpu_sms": null,
+    "sms_per_chunk": null,
+    "partitions": [],
+    "lspart": null,
+    "other_mps_at_start": null
+  },
+  "engine": {
+    "name": "lerobot",
+    "version": "0.6.1",
+    "protocol": "in-process-policy",
+    "policy": "smolvla",
+    "type": "smolvla",
+    "checkpoint": "lerobot/smolvla_base",
+    "device": "cuda",
+    "quant": "bfloat16"
+  },
+  "co_tenants_excluded_pids": [
+    393663
+  ],
+  "quant": "bfloat16",
+  "inputs": {
+    "lerobot_version": "0.6.1",
+    "camera_shapes": {
+      "observation.images.camera1": [
+        3,
+        256,
+        256
+      ],
+      "observation.images.camera2": [
+        3,
+        256,
+        256
+      ],
+      "observation.images.camera3": [
+        3,
+        256,
+        256
+      ]
+    },
+    "state_dim": 6
+  },
+  "wall_end": "2026-12-10T03:35:41-05:00",
+  "frames_emitted": 20,
+  "frames_served": 20,
+  "frames_overwritten": 0,
+  "frames_error": 0,
+  "emitter_faults": [],
+  "power_mode_after": "120W",
+  "sensor_read_failures": {
+    "gpu_power": 0,
+    "board_power": 0,
+    "gpu_clock": 0,
+    "memory_clock": 0
+  }
+}
