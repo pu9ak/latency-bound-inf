@@ -260,8 +260,8 @@ def run_cell(
         "stack": config.stack,
         "config_path": str(config.path),
         "config_sha256": config.sha256,
-        # The whole file, so the run can be repeated even if the file changes later.
-        "config_text": config.path.read_text(),
+        # The whole file as loaded, so the run can be repeated even if the file changes later.
+        "config_text": config.text,
         "harness_commit": harness_commit(),
         "engine_kind": engine_kind,
         "serving": serving.describe(),

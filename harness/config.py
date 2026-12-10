@@ -179,6 +179,7 @@ class Config:
     stack: str = "A"
     policies: dict[str, PolicyConfig] = field(default_factory=dict)  # Stack B only
     observations: ObservationConfig | None = None  # Stack B only
+    text: str = ""  # the file as loaded, the bytes `sha256` was taken of
 
     def cell(self, cell_id: str) -> CellConfig:
         for cell in self.cells:
@@ -338,6 +339,7 @@ def load(path: Path) -> Config:
     return Config(
         path=path,
         sha256=hashlib.sha256(data).hexdigest(),
+        text=data.decode(),
         harness=HarnessConfig(
             runs_dir=Path(harness["runs_dir"]).expanduser(),
             warmup_frames=int(harness.get("warmup_frames", 20)),
