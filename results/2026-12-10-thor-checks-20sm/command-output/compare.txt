@@ -1,0 +1,6 @@
+| cell | frames | p50 ms | p99 ms | p99/p50 | miss @ D=T | overwritten | misses by cause | median service > D | wait max ms | prefill mean ms | J/frame GPU | GPU MHz mean | GPU MHz at send p50 | slowest 1% vs p50 ms | tail stage | GPU load | interrupted |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| chk-container-T5 | 20 | 1555.6 | 1572.9 | 1.011 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 1399.4 | 32.79 | 994.0 | 315.0 | 18.2 | outside_engine +9.8 | clean | no |
+| chk-host-T5 | 20 | 1540.7 | 1587.9 | 1.031 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 1410.1 | 32.88 | 1017.0 | 315.0 | 48.6 | outside_engine +31.1 | clean | no |
+
+figure: results/2026-12-10-thor-checks-20sm/figures/miss_vs_deadline.png

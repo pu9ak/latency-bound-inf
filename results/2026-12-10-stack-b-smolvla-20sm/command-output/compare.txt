@@ -1,0 +1,5 @@
+| cell | frames | p50 ms | p99 ms | p99/p50 | miss @ D=T | overwritten | misses by cause | median service > D | wait max ms | prefill mean ms | J/frame GPU | GPU MHz mean | GPU MHz at send p50 | slowest 1% vs p50 ms | tail stage | GPU load | interrupted |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| smolvla-T1-repeat | 20 | 284.9 | 319.3 | 1.121 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | None | 1.78 | 467.0 | 778.5 | 37.8 | inference +36 | n/a | no |
+
+figure: results/2026-12-10-stack-b-smolvla-20sm/figures/miss_vs_deadline.png
