@@ -11,10 +11,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 rows = list(csv.DictReader(open(HERE / "requests.csv")))
 cells = sorted({r["cell"] for r in rows}, key=lambda c: c[-6:])  # run order: by start time
-answers = {
-    c: {r["req_id"]: (r["tile_id"], r["output_text"].strip().lower()) for r in rows if r["cell"] == c}
-    for c in cells
-}
+answers = {c: {} for c in cells}
+for r in rows:
+    answers[r["cell"]][r["req_id"]] = (r["tile_id"], r["output_text"].strip().lower())
 first = cells[0]
 for c in cells:
     print(c, dict(collections.Counter(a for _, a in answers[c].values())))
@@ -22,5 +21,6 @@ for c in cells[1:]:
     same = sum(answers[c].get(i) == answers[first][i] for i in answers[first])
     print(f"{c} vs {first}: same tile and answer on {same} of {len(answers[first])}")
     for i in answers[first]:
-        if answers[c].get(i) != answers[first][i]:
-            print(f"  req {i}: tile {answers[first][i][0]}: {answers[first][i][1]} -> {answers[c].get(i, ('', ''))[1]}")
+        (tile, old), new = answers[first][i], answers[c].get(i, ("", ""))[1]
+        if new != old:
+            print(f"  req {i}: tile {tile}: {old} -> {new}")
