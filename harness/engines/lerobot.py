@@ -9,7 +9,7 @@ The split follows harness/engines/base.py, with the policy in this process:
 - `LeRobotClient` is the client. A body is one observation and the task text.
   Its session calls `act()` on one worker thread, so one request is on the GPU
   at a time and the event loop keeps emitting frames meanwhile, and it
-  reports when the chunk was ready on the CPU.
+  timestamps the reply when it is back on the event loop.
 
 LeRobot and torch are imported when the engine starts, not at import time, so
 the controller and the tests run without them.
@@ -17,6 +17,7 @@ the controller and the tests run without them.
 
 import asyncio
 import os
+import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
@@ -125,9 +126,10 @@ class LeRobotClient:
         async def send(body: tuple[dict, str]) -> Reply:
             observation, task = body
             chunk = await loop.run_in_executor(worker, endpoint.act, observation, task)
+            t = time.monotonic()  # client-observed: back on the event loop
             return Reply(
                 t_first_token=None,  # the chunk arrives all at once
-                t_last_token=chunk.t_ready,
+                t_last_token=t,
                 text="",
                 n_prompt_tokens=None,
                 n_output_tokens=None,
