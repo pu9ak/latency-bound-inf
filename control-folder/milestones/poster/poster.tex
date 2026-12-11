@@ -1,0 +1,217 @@
+\documentclass{article}
+\usepackage[paperwidth=36in,paperheight=48in,margin=0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,tikz,array,booktabs}
+% Font stack used by acmart with pdfLaTeX.
+\usepackage[tt=false,type1=true]{libertine}
+\usepackage[varqu]{zi4}
+\usepackage[libertine]{newtxmath}
+\pagestyle{empty}
+\usetikzlibrary{arrows.meta}
+% Bright EuroSys Editorial palette: Royal Slate + Cerulean Teal + Vivid Crimson + Warm Amber
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{ink}{HTML}{233B57}
+\definecolor{teal}{HTML}{0D8A99}
+\definecolor{rust}{HTML}{C83E4D}
+\definecolor{amber}{HTML}{D97706}
+\definecolor{wash}{HTML}{F0F6FA}
+\definecolor{cardbg}{HTML}{FCFDFF}
+\definecolor{rulegray}{HTML}{CBD9E6}
+\definecolor{paper}{HTML}{FFFFFF}
+\newcommand{\body}{\fontsize{36}{44}\selectfont\spaceskip=.26em plus .09em minus .05em\relax}
+\newcommand{\smallbody}{\fontsize{30}{38}\selectfont\spaceskip=.25em plus .09em minus .05em\relax}
+\newcommand{\cardbody}{\fontsize{29}{37}\selectfont\spaceskip=.24em plus .08em minus .05em\relax}
+\newcommand{\cardtake}{\fontsize{29}{36}\selectfont\spaceskip=.24em plus .08em minus .05em\relax}
+\newcommand{\tablefont}{\fontsize{27}{34}\selectfont}
+\newcommand{\sectiontitle}[1]{{\color{navy}\bfseries\fontsize{48}{51}\selectfont\spaceskip=.26em plus .09em minus .05em\relax #1\par}\vspace{.18in}}
+\newcommand{\sq}{\textcolor{rust}{\raisebox{.12ex}{\rule{.15in}{.15in}}}\hspace{.16in}}
+\newcommand{\takeaway}[1]{{\color{navy}\bfseries {\color{rust}$\leadsto$}\;#1}}
+% Unified solid dark systems-poster finding card: \findingcard{x}{y}{w}{h}{title}
+\newcommand{\findingcard}[5]{%
+  \fill[cardbg,draw=rulegray,line width=1.8pt] (#1,#2) rectangle ({#1+#3},{#2+#4});
+  \fill[navy] (#1,#2) rectangle ({#1+#3},{#2+0.78});
+  \node[anchor=west,inner sep=0,text=white,font=\fontsize{34}{38}\selectfont\bfseries] at ({#1+0.38},{#2+0.39}) {#5};
+}
+% Numbered question badge in Core Questions
+\newcommand{\qitem}[5]{% x, y, number, title, subtitle
+  \fill[navy] ({#1+0.34},{#2+0.36}) circle (0.34);
+  \node[anchor=center,text=white,font=\fontsize{34}{36}\selectfont\bfseries] at ({#1+0.34},{#2+0.37}) {#3};
+  \node[panel,text width=14.3in] at ({#1+0.92},{#2+0.02}) {
+    {\bfseries\body #4\par}
+    {\smallbody #5\par}};
+}
+% Small dark step badge matching system-diagram-acm.pdf
+\newcommand{\stepbadge}[3]{% x, y, label
+  \fill[navy] (#1,#2) circle (0.22);
+  \node[anchor=center,text=white,font=\sffamily\bfseries\fontsize{22}{24}\selectfont] at (#1,#2) {#3};
+}
+\begin{document}
+\begin{tikzpicture}[remember picture,overlay,x=1in,y=-1in,shift={(current page.north west)},
+  panel/.style={anchor=north west,inner sep=0,align=left,text=ink}]
+\fill[paper] (0,0) rectangle (36,48);
+
+% Header: official black signature from Columbia's blue290 identity guide, p. 4.
+\node[panel,text width=26in] at (1.25,.38) {
+{\bfseries\fontsize{94}{100}\selectfont\spaceskip=.25em Latency-Bound Inference on GPUs\par}
+\vspace{.08in}
+{\body Pulak Mehrotra \quad $\cdot$ \quad COMS 6998, Columbia University\par}
+\vspace{.08in}
+{\smallbody Do inference frameworks meet per-frame deadlines in closed loops, and why do they miss?\par}};
+\node[anchor=north east,inner sep=0] at (34.75,.76) {\includegraphics[width=7.45in]{columbia-wordmark.pdf}};
+\draw[navy,line width=3pt] (1.25,3.18)--(34.75,3.18);
+
+% Top row: Latency loop styled to match system-diagram-acm.pdf + stylized Core Questions
+\node[panel,text width=17.3in] at (1.25,3.46) {\sectiontitle{Latency matters in looped settings}};
+% Outer container matching system-diagram-acm.pdf (clean rounded frame, uppercase sffamily label)
+\fill[cardbg,draw=rulegray,line width=1.6pt,rounded corners=8pt] (1.25,4.38) rectangle (18.15,10.68);
+\node[anchor=north west,text=navy,font=\sffamily\bfseries\fontsize{24}{26}\selectfont] at (1.62,4.66) {CLOSED-LOOP CONTROL};
+
+% Three tinted rounded architectural boxes (Biolinum \sffamily matching system-diagram-acm.pdf)
+\fill[teal!10,draw=teal,line width=2.2pt,rounded corners=9pt] (1.68,7.04) rectangle (5.68,8.80);
+\node[anchor=center,text=teal!90!black,font=\sffamily\bfseries\fontsize{30}{33}\selectfont] at (3.68,7.60) {Observe};
+\node[anchor=center,text=ink,font=\sffamily\fontsize{25}{28}\selectfont] at (3.68,8.28) {camera frame};
+
+\fill[navy!8,draw=navy,line width=2.4pt,rounded corners=9pt] (6.88,7.04) rectangle (12.18,8.80);
+\node[anchor=center,text=navy,font=\sffamily\bfseries\fontsize{30}{33}\selectfont] at (9.53,7.60) {Model decides};
+\node[anchor=center,text=ink,font=\sffamily\fontsize{25}{28}\selectfont] at (9.53,8.28) {keep, point, move};
+
+\fill[amber!11,draw=amber,line width=2.2pt,rounded corners=9pt] (13.38,7.04) rectangle (17.72,8.80);
+\node[anchor=center,text=amber!80!black,font=\sffamily\bfseries\fontsize{30}{33}\selectfont] at (15.55,7.60) {Act};
+\node[anchor=center,text=ink,font=\sffamily\fontsize{25}{28}\selectfont] at (15.55,8.28) {command sent};
+
+% Dashed crimson exception box mirroring "Other GPU jobs" in system-diagram-acm.pdf
+\fill[rust!10,draw=rust,dashed,line width=2.2pt,rounded corners=9pt] (13.38,4.78) rectangle (17.72,6.36);
+\node[anchor=center,text=rust,font=\sffamily\bfseries\fontsize{29}{32}\selectfont] at (15.55,5.28) {Too late};
+\node[anchor=center,text=rust!85!black,font=\sffamily\fontsize{24}{27}\selectfont] at (15.55,5.88) {stall or stale action};
+
+% Forward arrows + crisp numbered step badges
+\draw[-{Stealth[length=6.5mm,width=4.8mm]},navy,line width=2.2pt] (5.70,7.92) -- (6.84,7.92);
+\stepbadge{6.24}{7.92}{1}
+\draw[-{Stealth[length=6.5mm,width=4.8mm]},navy,line width=2.2pt] (12.20,7.92) -- (13.34,7.92);
+\stepbadge{12.74}{7.92}{2}
+\node[anchor=south,text=teal,font=\sffamily\bfseries\fontsize{23}{25}\selectfont] at (12.74,7.58) {$\le D$};
+
+% Dashed missed-deadline branch
+\draw[-{Stealth[length=6.5mm,width=4.8mm]},rust,line width=2.4pt,dashed,rounded corners=6pt] (9.53,7.02) -- (9.53,5.57) -- (13.34,5.57);
+\node[anchor=south,text=rust,font=\sffamily\bfseries\fontsize{25}{28}\selectfont] at (11.42,5.42) {missed deadline ($> D$)};
+
+% Feedback loop along bottom with step badge 3
+\draw[-{Stealth[length=6.5mm,width=4.8mm]},navy,line width=2.2pt,rounded corners=7pt] (15.55,8.82) -- (15.55,9.56) -- (3.68,9.56) -- (3.68,8.84);
+\stepbadge{9.53}{9.56}{3}
+\node[anchor=center,text=ink,font=\sffamily\fontsize{24}{27}\selectfont] at (9.62,10.14) {the world changes; the next observation depends on this action};
+
+% Core questions (top-right)
+\node[panel,text width=15.25in] at (19.4,3.46) {\sectiontitle{Core questions}};
+\draw[rust!45,line width=2.4pt] (19.74,4.82)--(19.74,7.72);
+\qitem{19.40}{4.46}{1}{Is this a problem?}{Do today's frameworks miss per-frame deadlines, and where?}
+\qitem{19.40}{5.90}{2}{Why is it hard to predict?}{What drives latency variance when the accelerator is shared?}
+\qitem{19.40}{7.34}{3}{Can software fix it?}{What can software change on the GPU path?}
+
+\fill[wash,draw=rust!35,line width=1.6pt] (19.40,8.98) rectangle (34.75,10.68);
+\fill[rust] (19.40,8.98) rectangle (19.54,10.68);
+\node[panel,text width=14.65in] at (19.82,9.16) {
+{\bfseries\body Six SMs returned all 60 labels within 5 s\par}
+{\smallbody Deadline-sized partitions: with two busy neighbours, time-slicing and equal 4/4/4 splits missed all 60 (Jetson AGX Thor, 12 active SMs).\par}};
+
+% Measurement system
+\node[panel,text width=33.5in] at (1.25,11.02) {\sectiontitle{Measurement system}
+\makebox[33.5in][c]{\includegraphics[width=32.4in]{system-diagram-acm.pdf}}\par\vspace{.06in}
+{\smallbody We stream Sentinel-2 tiles to Gemma 3 4B on a fixed period and time each keep/drop decision from image arrival. Both a late answer and a mailbox overwrite count as deadline misses.\par}};
+
+% Profiling one Gemma decision
+\node[panel,text width=33.5in] at (1.25,20.18) {\sectiontitle{Profiling one Gemma decision}
+{\smallbody Single-frame Nsight Systems kernel breakdown; read upward from frame to stream to kernel (width = summed kernel time).\par}};
+
+\node[panel,text width=16in] at (1.25,21.78) {{\bfseries\body Whole frame \hfill 8.71 s\par}\vspace{.10in}
+\input{frame-flame.tex}\par\vspace{.12in}
+{\smallbody The vision encoder takes 7.71 s. One attention kernel (\texttt{flash\_attn\_tile}, 72-wide heads) accounts for \textbf{6.47 s} (74\% of GPU time) on CUDA cores with \textbf{0\% Tensor Core use}.\par}};
+
+\node[panel,text width=16in] at (18.75,21.78) {{\bfseries\body Language stream detail \hfill 1.00 s\par}\vspace{.10in}
+\input{language-flame.tex}\par\vspace{.12in}
+{\smallbody Expansion of the narrow language stream at right. Quantized matrix multiplication (\texttt{mul\_mat\_q}) accounts for \textbf{74\% of this stream's kernel time}.\par}};
+
+\node[panel,text width=33.5in] at (1.25,27.46) {{\fontsize{26}{32}\selectfont Contended capture on 6 of 12 SMs (5,542 launches, co-resident load, unpinned clocks) --- not the solo floor. Solo medians are $\approx$1.53\,s (old build) and $\approx$0.79\,s (head-72 MMA) on 20 SMs. Pipe stats from Nsight Compute (97\% L2 hit, 4\% memory stalls).}};
+
+% Findings divider + title
+\draw[rust,line width=2.5pt] (1.25,28.26) -- (34.75,28.26);
+\node[panel,text width=33.5in] at (1.25,28.48) {{\color{navy}\bfseries\fontsize{48}{50}\selectfont Findings\par}};
+
+% =====================================================================
+% 2x2 FINDINGS GRID  (misses under share → snowball → SM sizing → kernels)
+% =====================================================================
+
+% --- Top-Left: Misses under share / efficiency tax ---
+\findingcard{1.25}{29.36}{16.10}{6.60}{Isolation has an efficiency tax}
+\node[panel,text width=15.34in] at (1.63,30.36) {
+  {\cardbody Pilot, 12 frames/cell, 20 active SMs, $T=6$\,s, $D=3$\,s; two neighbours (bursty: 38\% busy; equal MPS: 6 SMs).\par}
+  \vspace{.22in}
+  {\tablefont
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabular*}{15.34in}{@{\extracolsep{\fill}}llrrr@{}}
+  \toprule
+  \textbf{Neighbour load} & \textbf{Sharing mode} & \textbf{p50 (s)} & \textbf{p99 (s)} & \textbf{Miss @ 3\,s} \\
+  \midrule
+  None (solo) & --- & 1.55 & 1.56 & 0 / 12 \\
+  Bursty (38\%) & Time-slicing & 2.98 & 4.01 & 6 / 12 \\
+  Bursty (38\%) & Equal MPS (6 SMs) & 4.43 & 4.47 & \textbf{\color{rust}12 / 12} \\
+  Saturating & Time-slicing / MPS & 4.54 / 4.45 & 4.73 / 4.52 & 12 / 12 \\
+  \bottomrule
+  \end{tabular*}\par}
+};
+\fill[wash] (1.28,35.11) rectangle (17.32,35.93);
+\node[anchor=west,inner sep=0,text=ink] at (1.63,35.52) {{\cardtake \takeaway{Equal static splits stabilize p99 (4.47\,s) but starve idle bursts --- doubling misses.}}};
+
+% --- Top-Right: Snowball under tight periods ---
+\findingcard{18.65}{29.36}{16.10}{6.60}{The snowball effect under tight periods}
+\node[panel,text width=15.34in] at (19.03,30.36) {
+  {\cardbody Solo Gemma on 12 SMs (60 tiles/row; deadline = next arrival). Overwrites never run.\par}
+  \vspace{.22in}
+  \makebox[15.34in][c]{\includegraphics[width=14.60in]{arrival-outcomes.pdf}}\par
+};
+\fill[wash] (18.68,35.11) rectangle (34.72,35.93);
+\node[anchor=west,inner sep=0,text=ink] at (19.03,35.52) {{\cardtake \takeaway{Once service ($\approx$2.4\,s) exceeds $T$, wait snowballs: \textbf{1 in 3 tiles dropped} at $T=1.5$\,s.}}};
+
+% --- Bottom-Left: Size the SM partition to the deadline ---
+\findingcard{1.25}{36.41}{16.10}{8.15}{Size the SM partition to the deadline}
+\node[panel,text width=15.34in] at (1.63,37.41) {
+  {\cardbody 12 active SMs, $T=10$\,s, two busy Gemma neighbours (classifier share listed first). Same 6-SM result as the hook above.\par}
+  \vspace{.18in}
+  \makebox[15.34in][c]{\includegraphics[width=14.40in]{sharing-cdf.pdf}}\par
+  \vspace{.20in}
+  {\cardbody \sq \textbf{6/4/2 SMs} met \textbf{60/60} at 5\,s (4.44\,s median); \textbf{4/4/4} and time-slicing missed \textbf{60/60}.\par}
+};
+\fill[wash] (1.28,43.71) rectangle (17.32,44.53);
+\node[anchor=west,inner sep=0,text=ink] at (1.63,44.12) {{\cardtake \takeaway{Solo latency follows $t(n)=0.30+24.86/n$\,s --- size partitions from $t(n)$ to fit $D$.}}};
+
+% --- Bottom-Right: Hardware-matched kernels ---
+\findingcard{18.65}{36.41}{16.10}{8.15}{Hardware-matched kernels halve latency}
+\node[panel,text width=15.34in] at (19.03,37.41) {
+  {\cardbody Vision heads ($d=72$) fell back to CUDA cores in \texttt{bee2332}; updating to \texttt{9d7b2d7} adds \textbf{fused head-72 Tensor Core MMA kernels} (disabling fusion alone: 1.55$\rightarrow$1.17\,s).\par}
+  \vspace{.20in}
+  \makebox[15.34in][c]{\includegraphics[width=14.10in]{kernel-ab.pdf}}\par
+  \vspace{.20in}
+  {\cardbody \sq \textbf{2.15$\times$} faster GPU engine \;$\cdot$\; \textbf{3.1$\times$} less GPU energy (32.5$\rightarrow$10.5\,J) \;$\cdot$\; \textbf{57/60} matching labels.\par}
+};
+\fill[wash] (18.68,43.71) rectangle (34.72,44.53);
+\node[anchor=west,inner sep=0,text=ink] at (19.03,44.12) {{\cardtake \takeaway{Fix the kernel first; fixed host time ($\approx$136\,ms) is now 17\% of each frame.}}};
+
+% =====================================================================
+% FOOTER
+% =====================================================================
+\draw[navy,line width=2.5pt] (1.25,44.94)--(34.75,44.94);
+
+\node[panel,text width=16.10in] at (1.25,45.18) {
+{\bfseries\body Towards bounded GPU inference latency\par}
+\vspace{.05in}
+{\fontsize{27}{34}\selectfont Pair \textbf{hardware--software co-design} (hardware-matched kernels and lean host paths) with \textbf{strict deadline-aware scheduling} (SM reservations from $t(n)$, priority preemption for bursts, and pacing $t < D \le T$).\par}};
+
+\node[panel,text width=16.10in] at (18.65,45.18) {
+{\bfseries\body Generality \& next steps\par}
+\vspace{.05in}
+{\fontsize{27}{34}\selectfont SmolVLA met 1\,s on \textbf{20/20} inputs (285\,ms median). Next: extend benchmarking to \textbf{VLAs and world models}, measure \textbf{CPU/host interference}, and borrow deterministic timing bounds from \textbf{FPGA yardsticks}.\par}};
+
+\node[panel,text width=33.5in] at (1.25,47.36) {
+{\fontsize{24}{28}\selectfont\sffamily Code and data: github.com/pulak999/latency-bound-inf \qquad Workloads: NAVI-Orbital (Victoria et al., 2026), Gemma 3 (Gemma Team, 2025), and SmolVLA.\par}};
+\end{tikzpicture}
+\null
+\end{document}

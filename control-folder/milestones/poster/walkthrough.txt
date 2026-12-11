@@ -1,0 +1,47 @@
+Poster walkthrough | About 4 minutes with pauses at the figures
+
+0:00–0:45 — From image arrival to answer
+Start at the camera frame. Follow the decision to the action, then the
+feedback arrow to the next observation. A missed deadline can stall the
+loop or leave it acting on stale information. Turn to the three questions. Do today's frameworks miss
+deadlines, and where? What makes latency vary on a shared accelerator?
+Can software make GPU inference more predictable? FPGA timing was the
+original yardstick. These experiments test the GPU side on Jetson Thor.
+Follow one input across the system diagram. The feeder releases it, the
+mailbox keeps the newest waiting frame, and the CPU sends a request to the
+model. Other jobs can be using the GPU. The harness records when the
+answer arrives and also records frames replaced before they run.
+
+0:45–2:00 — What sharing changes
+Start with P3. On the 20-SM boot, the solo model met 3 s on all 12 frames.
+With two bursty neighbours, time-slicing missed 6 of 12 and equal partitions
+missed 12 of 12. Both missed every frame with saturating neighbours.
+Move to the December 12-SM boot and the vertical line at 5 s on the cumulative plot. Giving the measured
+tenant 6 SMs brought its median to 4.44 s with busy neighbours and all 60
+frames met the deadline. An equal 4/4/4 split and time-slicing missed all 60.
+The measured tenant also took about 4.44 s with idle neighbours. It could
+keep its latency stable because its partition was large enough for this
+deadline. The solo SM sweep gives a median-based sizing estimate to test.
+
+2:00–3:00 — When frames arrive too fast
+Point to the four outcome bars. Every 2 s, none of the 60 labels arrived
+on time: 52 arrived late and eight images were replaced before inference.
+Every 1.5 s, 40 labels arrived late and 20 images were replaced.
+Open the two Frameglass flame graphs. Read the first from the bottom up:
+frame, stream, kernel family, kernel name. Width sums time spent in launches.
+The vision encoder accounts for 7.71 of 8.71 seconds. The right-hand graph
+magnifies the language-model stream from that same frame; its full width
+represents about one second. Both views come from the November 30 capture.
+
+3:00–4:00 — What changes with a faster kernel
+The P3 profile pointed to attention. In the later solo A/B/A run on 20 SMs,
+the newer llama.cpp build reduced median frame latency from 1.53 to 0.79 s.
+It matched the old build on 57 of 60 labels. Check the three changed labels
+and test the new build under sharing before making a shared deadline claim.
+End with the design implication: start with a partition size that fits the
+measured workload, then measure tail latency and overwrites under the
+expected arrival pattern and neighbour load.
+
+Build the poster from this directory with pdflatex poster.tex twice.
+The presentation source is the Frameglass slide material in
+control-folder/slides/4-current-results and control-folder/slides/5-sys-arch.
