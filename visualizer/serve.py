@@ -7,6 +7,7 @@ Routes:
     GET  /                          the viewer (visualizer/viewer/)
     GET  /api/bundles               every bundle under --profiles: meta, frame summary, notes
     GET  /api/bundles/<id>          that bundle's bundle.json
+    GET  /api/compare?a=<id>&b=<id>[&deadline_ms=D]   visualizer.compare of two bundles (B - A)
     PUT  /api/bundles/<id>/notes    replace that bundle's notes.md (plain text)
 
 Listens on 127.0.0.1 only. Notes live next to the raw files, so a bundle and
@@ -19,7 +20,9 @@ import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
+from visualizer import compare
 from visualizer.capture import PROFILES_DIR
 
 VIEWER_DIR = Path(__file__).parent / "viewer"
@@ -73,6 +76,17 @@ class Handler(SimpleHTTPRequestHandler):
         return path if (path / "bundle.json").exists() else None
 
     def do_GET(self) -> None:
+        url = urlsplit(self.path)
+        if url.path == "/api/compare":
+            query = {k: v[0] for k, v in parse_qs(url.query).items()}
+            dirs = [self._bundle_dir(query.get(side, "")) for side in ("a", "b")]
+            if None in dirs:
+                return self._json({"error": "no such bundle"}, 404)
+            try:
+                deadline = float(query["deadline_ms"]) if query.get("deadline_ms") else None
+            except ValueError:
+                return self._json({"error": "deadline_ms must be a number"}, 400)
+            return self._json(compare.compare(*map(compare.load, dirs), deadline))
         if self.path == "/api/bundles":
             dirs = sorted(self.profiles.glob("*/bundle.json"), reverse=True)
             return self._json([summarize(p.parent) for p in dirs])

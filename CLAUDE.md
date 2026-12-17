@@ -28,7 +28,7 @@ Stack B runs through the same controller from `configs/stack_b.toml` (policy, in
 - `configs/` — TOML cell matrices; every tunable lives here, not in code.
 - `setup/` — scripts that build engines and envs, and cut Sentinel-2 tiles.
 - `results/` — one folder per question: raw measurements as tidy CSV, figures, README (`results/README.md`).
-- `visualizer/` — kernel-level frame profiles (nsys, later ncu) saved as bundles, and a local viewer. Starter code; see `visualizer/README.md`.
+- `visualizer/` — Frameglass: kernel-level frame profiles (nsys, later ncu) saved as bundles, a local viewer, a two-capture compare view and static reports; see `visualizer/README.md`.
 - Heavy artifacts never go in git. On the Thor they live under `/data/projects/rohan/{models,src,runs,tiles}`
   (`/data/projects/pulak/` is the colleague's tree: usable, not ours to change).
 
@@ -56,6 +56,8 @@ uv run python -m harness.compare results/<date>-<question>           # table + m
 uv run python -m harness.sweep run configs/period_sweep.toml --figures DIR  # one cell per frame period T
 uv run python -m visualizer.capture configs/space_multitenancy.toml --name alone  # profile 5 frames
 uv run python -m visualizer.serve                                    # browse saved profiles
+uv run python -m visualizer.compare <bundle A> <bundle B>           # two captures, B - A
+uv run python -m visualizer.export --out DIR <bundles...>          # static report, opens offline
 ```
 
 `test_sleep_until_wakes_on_time_after_a_long_wait` can fail on macOS (timer jitter); it is a Linux check.

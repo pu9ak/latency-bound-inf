@@ -14,8 +14,11 @@ What goes in:
   this is the count MPS reported (`lspart`) when the capture made it, carried
   from meta.json, checked against the SM count nsys saw inside the partition
   (a mismatch is a warning); otherwise the whole GPU. The wave model uses it.
-- frames: client latency, engine time, GPU span, kernel time, idle gaps,
-  time per kernel family and per stream.
+- frames: client latency, engine time, GPU span, busy time (the union of kernel
+  intervals, so overlapping streams count once), kernel time, idle gaps, time per
+  kernel family and per stream, and the GPU context switches inside the frame.
+- deadline: D and its time origin, if the capture was given one. Hit or miss is
+  worked out by the viewer from client latency, so D can be changed afterwards.
 - kernels: one row per kernel launch, columnar, times in µs from the frame's
   first kernel. Blocks per SM come from a simple occupancy model (registers,
   shared memory, warps, block limit), so waves = blocks / (SMs x blocks per SM)
@@ -23,6 +26,9 @@ What goes in:
 - names: short name, full name and family for each kernel name.
 - streams: what runs on each stream. The stream that runs the patch embedding
   (`im2col`) is the vision encoder; the others are the language model.
+- ctx_switches: intervals when the traced process's GPU context was switched out
+  (nsys --gpuctxsw: from a context save to the next restore), per frame; None when
+  the capture did not record context switches, [] when it did and saw none.
 - memcpy rows, and GPU metrics if the capture had them (needs root).
 - ncu: per kernel name, the raw metrics and stall reasons, if present.
 """
@@ -36,7 +42,9 @@ import sqlite3
 from collections import defaultdict
 from pathlib import Path
 
+FORMAT = 2  # 2 adds busy_ms, ctx_switches, deadline and the kernels' correlation IDs
 FRAME_GAP_NS = 300_000_000  # kernels further apart than this belong to different frames
+CTX_SAVE_END, CTX_RESTORE_START = 7, 8  # ENUM_GPU_CTX_SWITCH
 
 # Kernel families, first match wins. "copy / convert" is pure data movement on the GPU.
 FAMILIES = [
@@ -118,7 +126,8 @@ def read_kernels(db: sqlite3.Connection) -> list[tuple]:
     return db.execute(
         """select k.start, k.end, s.value, d.value, k.streamId, k.graphId,
                   k.gridX * k.gridY * k.gridZ, k.blockX * k.blockY * k.blockZ,
-                  k.registersPerThread, k.staticSharedMemory + k.dynamicSharedMemory
+                  k.registersPerThread, k.staticSharedMemory + k.dynamicSharedMemory,
+                  k.correlationId
            from CUPTI_ACTIVITY_KIND_KERNEL k
            join StringIds s on s.id = k.shortName
            join StringIds d on d.id = k.demangledName
@@ -145,6 +154,26 @@ def read_gpu_metrics(db: sqlite3.Connection) -> dict | None:
     return dict(series)
 
 
+def read_ctx_switches(db: sqlite3.Connection) -> list[tuple[int, int]] | None:
+    """Intervals (start, end) in ns when a traced GPU context was switched out.
+
+    nsys --gpuctxsw records, per context, a save at the end of its time slice and a
+    restore when it gets the GPU back. None if the capture did not record them.
+    """
+    tables = {r[0] for r in db.execute("select name from sqlite_master where type = 'table'")}
+    if "GPU_CONTEXT_SWITCH_EVENTS" not in tables:
+        return None
+    out, saved_at = [], {}
+    for tag, context, ts in db.execute(
+        "select tag, contextId, timestamp from GPU_CONTEXT_SWITCH_EVENTS order by timestamp"
+    ):
+        if tag == CTX_SAVE_END:
+            saved_at[context] = ts
+        elif tag == CTX_RESTORE_START and context in saved_at:
+            out.append((saved_at.pop(context), ts))
+    return out
+
+
 def split_frames(kernels: list[tuple]) -> list[list[tuple]]:
     frames, current = [], [kernels[0]]
     for previous, kernel in zip(kernels, kernels[1:], strict=False):
@@ -160,6 +189,10 @@ def label_streams(kernels: list[tuple]) -> dict[int, str]:
     streams = {k[4] for k in kernels}
     vision = {k[4] for k in kernels if k[2].startswith("im2col")}
     return {s: ("vision encoder" if s in vision else "language model") for s in streams}
+
+
+def overlap_ns(a0: int, a1: int, b0: int, b1: int) -> int:
+    return max(0, min(a1, b1) - max(a0, b0))
 
 
 def idle_ns(frame: list[tuple]) -> int:
@@ -274,16 +307,18 @@ def build(bundle_dir: Path) -> dict:
     client = [json.loads(line) for line in (bundle_dir / "frames.jsonl").read_text().splitlines()]
     meta = json.loads((bundle_dir / "meta.json").read_text())
     streams = label_streams(kernels)
+    switches = read_ctx_switches(db)
 
     names: dict[str, int] = {}
     name_rows = []
     frames_out = []
     columns: dict[str, list] = defaultdict(list)
-    for index, frame in enumerate(split_frames(kernels)):
+    frames = split_frames(kernels)
+    for index, frame in enumerate(frames):
         t0, t_end = frame[0][0], max(k[1] for k in frame)
         by_family: dict[str, float] = defaultdict(float)
         by_stream: dict[str, float] = defaultdict(float)
-        for start, end, short, full, stream, graph, blocks, threads, regs, smem in frame:
+        for start, end, short, full, stream, graph, blocks, threads, regs, smem, corr in frame:
             if short not in names:
                 names[short] = len(name_rows)
                 name_rows.append({"short": short, "full": full[:300], "family": family(short)})
@@ -299,9 +334,12 @@ def build(bundle_dir: Path) -> dict:
             columns["regs"].append(regs)
             columns["smem"].append(smem)
             columns["blocks_per_sm"].append(bps)
+            columns["corr"].append(corr)
             by_family[family(short)] += (end - start) / 1e6
             by_stream[streams[stream]] += (end - start) / 1e6
         side = client[index] if index < len(client) else {}
+        idle = idle_ns(frame)
+        out = [(a, b) for a, b in (switches or []) if overlap_ns(a, b, t0, t_end)]
         frames_out.append(
             {
                 "index": index,
@@ -309,7 +347,12 @@ def build(bundle_dir: Path) -> dict:
                 "engine_prompt_ms": side.get("prompt_ms"),
                 "gpu_span_ms": round((t_end - t0) / 1e6, 2),
                 "kernel_ms": round(sum(k[1] - k[0] for k in frame) / 1e6, 2),
-                "idle_ms": round(idle_ns(frame) / 1e6, 2),
+                "idle_ms": round(idle / 1e6, 2),
+                "busy_ms": round((t_end - t0 - idle) / 1e6, 2),
+                "ctx_switches_out": None if switches is None else len(out),
+                "switched_out_ms": None
+                if switches is None
+                else round(sum(overlap_ns(a, b, t0, t_end) for a, b in out) / 1e6, 2),
                 "kernels": len(frame),
                 "by_family_ms": {k: round(v, 2) for k, v in sorted(by_family.items())},
                 "by_stream_ms": {k: round(v, 2) for k, v in sorted(by_stream.items())},
@@ -318,6 +361,15 @@ def build(bundle_dir: Path) -> dict:
         )
 
     frame_t0 = [f["t0_ns"] for f in frames_out]
+    ctx_rows = None
+    if switches is not None:
+        ctx_rows = []
+        for f, frame in zip(frames_out, frames, strict=True):
+            t_end = max(k[1] for k in frame)
+            for a, b in switches:
+                if overlap_ns(a, b, f["t0_ns"], t_end):
+                    ctx_rows.append([f["index"], round((a - f["t0_ns"]) / 1e3, 2),
+                                     round((b - a) / 1e3, 2)])  # fmt: skip
     memcpy_rows = []
     for start, end, size, kind, stream in memcpy:
         index = max((i for i, t in enumerate(frame_t0) if t <= start), default=None)
@@ -334,8 +386,11 @@ def build(bundle_dir: Path) -> dict:
             f"MPS says the partition has {assigned['sms']} SMs, but the tenant's CUDA context "
             f"saw {gpu['sms']} (nsys): the partition may not hold"
         )
+    deadline = None
+    if meta.get("deadline_s"):
+        deadline = {"ms": meta["deadline_s"] * 1e3, "origin": meta.get("deadline_origin")}
     bundle = {
-        "format": 1,
+        "format": FORMAT,
         "meta": meta,
         "gpu": gpu,
         "sms_assigned": assigned,
@@ -344,6 +399,8 @@ def build(bundle_dir: Path) -> dict:
         "frames": frames_out,
         "kernels": columns,
         "memcpy": memcpy_rows,
+        "ctx_switches": ctx_rows,
+        "deadline": deadline,
         "gpu_metrics": read_gpu_metrics(db),
         "ncu": read_ncu(bundle_dir),
         "warnings": warnings,

@@ -13,8 +13,8 @@ THOR = {
 
 
 def kernel(start, end, name="k", stream=1):
-    # (start, end, short, full, stream, graph, blocks, threads, regs, smem)
-    return (start, end, name, name, stream, None, 1, 32, 32, 0)
+    # (start, end, short, full, stream, graph, blocks, threads, regs, smem, correlation ID)
+    return (start, end, name, name, stream, None, 1, 32, 32, 0, 0)
 
 
 def test_kernel_families_follow_the_name():
