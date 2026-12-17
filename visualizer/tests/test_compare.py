@@ -27,7 +27,7 @@ def make_bundle(launches, latencies, *, sharing="timeslice", sms=20, trace="soft
         frames.append(
             {"index": index, "client_latency_ms": latency, "gpu_span_ms": span, "busy_ms": busy,
              "idle_ms": span - busy, "kernels": len(rows), "t0_ns": index * 10**10,
-             "ctx_switches_out": 0 if ctx else None, "switched_out_ms": 0.0 if ctx else None}
+             "gpu_slices_tenant0": 0 if ctx else None, "others_on_gpu_ms": 0.0 if ctx else None}
         )  # fmt: skip
     return {
         "meta": {"name": sharing, "sharing": sharing, "cuda_trace": trace, "period_s": 10.0},
@@ -40,7 +40,7 @@ def make_bundle(launches, latencies, *, sharing="timeslice", sms=20, trace="soft
         "frames": frames,
         "kernels": kernels,
         "memcpy": [],
-        "ctx_switches": [] if ctx else None,
+        "gpu_slices": {"owners": [], "rows": []} if ctx else None,
         "deadline": {"ms": deadline_ms, "origin": "request send"} if deadline_ms else None,
         "ncu": ncu or {},
         "gpu_metrics": gpu_metrics,
@@ -100,6 +100,8 @@ def test_different_traces_and_missing_context_switches_are_called_out():
     warnings = compare(one, other)["warnings"]
     assert any("different CUDA traces" in w for w in warnings)
     assert any("B: GPU context switches were not recorded" in w for w in warnings)
+    mps = make_bundle([(0, 0, 10, "k", 1, 32)], [1], sharing="mps-partitioned")
+    assert any("A: under MPS" in w for w in compare(mps, one)["warnings"])
 
 
 def test_memory_is_unknown_with_a_reason_never_zero():

@@ -12,7 +12,8 @@ What is compared, and where each number comes from (SOURCES says it in words):
   misses over the frames used. A frame without an answer counts as a miss.
 - GPU: span (first kernel start to last kernel end), busy time (the union of
   kernel intervals, so overlapping streams count once), idle gaps inside the span,
-  and the time the traced process's GPU context was switched out, when recorded.
+  and, when context switches were recorded, the time other processes held the GPU
+  inside the frame and tenant 0's number of time slices.
 - kernel families and kernel groups. A group is one kernel name at one launch
   shape (grid blocks, threads per block), so "the same kernel and input shape".
   Times are interval unions per frame, then the median over frames.
@@ -34,11 +35,14 @@ SOURCES = {
     "busy_ms": ("nsys CUDA trace, union of kernel intervals", "tenant 0 process"),
     "idle_ms": ("nsys CUDA trace, no kernel running inside the span", "tenant 0 process"),
     "outside_gpu_ms": ("client time minus GPU span", "tenant 0 request"),
-    "switched_out_ms": (
-        "nsys --gpuctxsw (GPU_CONTEXT_SWITCH_EVENTS), save to next restore",
-        "tenant 0 GPU context",
+    "others_on_gpu_ms": (
+        "nsys --gpuctxsw (GPU_CONTEXT_SWITCH_EVENTS), union of other processes' time slices",
+        "whole GPU, inside tenant 0's frame",
     ),
-    "ctx_switches_out": ("nsys --gpuctxsw (GPU_CONTEXT_SWITCH_EVENTS)", "tenant 0 GPU context"),
+    "gpu_slices_tenant0": (
+        "nsys --gpuctxsw (GPU_CONTEXT_SWITCH_EVENTS), restore to save",
+        "tenant 0 process's GPU contexts",
+    ),
     "kernels": ("nsys CUDA trace, kernel launches", "tenant 0 process"),
     "memcpy_mb": ("nsys CUDA trace (CUPTI memcpy rows)", "tenant 0 process"),
 }
@@ -202,8 +206,8 @@ def summarize(bundle: dict, deadline_ms: float | None = None) -> dict:
                 if f.get("client_latency_ms") is not None
             ]
         ),
-        "switched_out_ms": median([f.get("switched_out_ms") for f in frames]),
-        "ctx_switches_out": median([f.get("ctx_switches_out") for f in frames]),
+        "others_on_gpu_ms": median([f.get("others_on_gpu_ms") for f in frames]),
+        "gpu_slices_tenant0": median([f.get("gpu_slices_tenant0") for f in frames]),
         "kernels": median([f["kernels"] for f in frames]),
         "memcpy_mb": median([mb.get(f["index"], 0.0) for f in frames]),
     }
@@ -223,7 +227,7 @@ def summarize(bundle: dict, deadline_ms: float | None = None) -> dict:
         "latencies_ms": latencies,
         "deadline": deadline,
         "misses": misses,
-        "ctx_recorded": bundle.get("ctx_switches") is not None,
+        "ctx_recorded": bundle.get("gpu_slices") is not None,
         "values": values,
         "warnings": bundle.get("warnings", []),
     }
@@ -301,6 +305,11 @@ def compare(a: dict, b: dict, deadline_ms: float | None = None) -> dict:
             warnings.append(f"{side}: SM count is from the config, not read back")
         if not s["ctx_recorded"]:
             warnings.append(f"{side}: GPU context switches were not recorded in this capture")
+        elif s["sharing"].startswith("mps"):
+            warnings.append(
+                f"{side}: under MPS, clients share the MPS server's context, so GPU time slices "
+                "do not show exclusive use; read 'other processes on the GPU' as residency"
+            )
         warnings += [f"{side}: {w}" for w in s["warnings"]]
     return {
         "a": sa,

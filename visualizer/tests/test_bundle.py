@@ -175,3 +175,43 @@ def test_a_refused_trace_starts_nothing(tmp_path, monkeypatch):
     with pytest.raises(capture.TraceRefused, match="sharing = 'mps'"):
         capture.capture(args)
     assert not (tmp_path / "out").exists()
+
+
+def test_gpu_slices_run_from_restore_to_save_and_name_their_process():
+    # nsys --gpuctxsw is system-wide: tenant 0 (pid 10, ran the traced kernels) and a
+    # neighbour (pid 20) take turns; each process can have several contexts.
+    import sqlite3
+
+    from visualizer.bundle import read_gpu_slices, slice_owners, union_ns
+
+    def gpid(pid):
+        return (1 << 56) | (pid << 24)
+
+    db = sqlite3.connect(":memory:")
+    db.execute(
+        "create table GPU_CONTEXT_SWITCH_EVENTS (tag, contextId, globalPid, timestamp, seqNo)"
+    )
+    db.execute("create table CUPTI_ACTIVITY_KIND_KERNEL (globalPid)")
+    db.execute("create table PROCESSES (pid, name)")
+    restore, save = 8, 7
+    events = [
+        (restore, 1, gpid(10), 0), (save, 1, gpid(10), 2),    # tenant 0 runs 0-2
+        (restore, 5, gpid(20), 2), (save, 5, gpid(20), 4),    # neighbour runs 2-4
+        (restore, 2, gpid(10), 4), (save, 2, gpid(10), 6),    # tenant 0, another context
+        (save, 9, gpid(20), 7),                               # a save with no restore: ignored
+    ]  # fmt: skip
+    db.executemany("insert into GPU_CONTEXT_SWITCH_EVENTS values (?, ?, ?, ?, ?)",
+                   [(*e, i) for i, e in enumerate(events)])  # fmt: skip
+    db.execute("insert into CUPTI_ACTIVITY_KIND_KERNEL values (?)", (gpid(10),))
+    db.executemany(
+        "insert into PROCESSES values (?, ?)", [(10, "/x/llama-server"), (20, "llama-server")]
+    )
+
+    slices = read_gpu_slices(db)
+    assert slices == [(0, 2, 10), (2, 4, 20), (4, 6, 10)]
+    assert slice_owners(db, slices) == [
+        {"pid": 10, "name": "llama-server", "tenant0": True},
+        {"pid": 20, "name": "llama-server", "tenant0": False},
+    ]
+    assert union_ns([(0, 2), (1, 3), (5, 6)]) == 4
+    assert read_gpu_slices(sqlite3.connect(":memory:")) is None  # not recorded

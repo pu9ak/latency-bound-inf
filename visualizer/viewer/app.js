@@ -96,15 +96,18 @@ function frameKernels(b, frame) {
   }
   return rows;
 }
-function frameSwitches(b, frame) {
-  return (b.ctx_switches || []).filter((r) => r[0] === frame).map((r) => ({ start: r[1], dur: r[2] }));
+// GPU time slices (nsys --gpuctxsw, system-wide): whose context held the GPU, and when
+function frameSlices(b, frame) {
+  const s = b.gpu_slices;
+  if (!s) return [];
+  return s.rows.filter((r) => r[0] === frame).map((r) => ({ start: r[1], dur: r[2], owner: s.owners[r[3]] }));
 }
 
 function makeTimeline(canvas, opts = {}) {
-  const t = { canvas, tip: canvas.parentElement.querySelector(".tooltip"), b: null, rows: [], switches: [], t0: 0, t1: 1, end: 1, highlight: null, onZoom: null, ...opts };
+  const t = { canvas, tip: canvas.parentElement.querySelector(".tooltip"), b: null, rows: [], slices: [], t0: 0, t1: 1, end: 1, highlight: null, onZoom: null, ...opts };
   const modelSms = () => assigned(t.b).sms || t.b.gpu.sms;
   t.set = (b, frame, end) => {
-    t.b = b; t.frame = frame; t.rows = frameKernels(b, frame); t.switches = frameSwitches(b, frame);
+    t.b = b; t.frame = frame; t.rows = frameKernels(b, frame); t.slices = frameSlices(b, frame);
     t.end = end ?? Math.max(...t.rows.map((r) => r.start + r.dur));
     t.t0 = 0; t.t1 = t.end; t.draw();
   };
@@ -113,8 +116,8 @@ function makeTimeline(canvas, opts = {}) {
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth;
     const streams = Object.keys(t.b.streams).map(Number).sort((a, b) => a - b);
-    const recorded = t.b.ctx_switches != null;
-    const left = 150, right = 10, top = 8, laneH = 30, lanes = streams.length + 1;
+    const recorded = t.b.gpu_slices != null;
+    const left = 150, right = 10, top = 8, laneH = 30, lanes = streams.length + (recorded ? 2 : 1);
     const h = top + lanes * laneH + 26;
     canvas.style.height = `${h}px`;
     canvas.width = w * dpr; canvas.height = h * dpr;
@@ -123,54 +126,70 @@ function makeTimeline(canvas, opts = {}) {
     ctx.clearRect(0, 0, w, h);
     const x = (v) => left + ((v - t.t0) / (t.t1 - t.t0)) * (w - left - right);
     ctx.font = "12px system-ui"; ctx.textBaseline = "middle";
+    const plotW = w - left - right;
+    // marks are clipped to the plot, so an interval that starts before the view never covers a label
+    const clipped = (draw) => { ctx.save(); ctx.beginPath(); ctx.rect(left, 0, plotW, h); ctx.clip(); draw(); ctx.restore(); };
 
     // idle "bubbles": times inside the frame when no stream had a kernel running
     const sorted = [...t.rows].sort((a, b) => a.start - b.start);
     let busyUntil = sorted.length ? sorted[0].start : 0;
-    ctx.fillStyle = css("--idle"); ctx.globalAlpha = 0.16;
-    for (const r of sorted) {
-      if (r.start > busyUntil) ctx.fillRect(x(busyUntil), top, Math.max(1, x(r.start) - x(busyUntil)), streams.length * laneH);
-      busyUntil = Math.max(busyUntil, r.start + r.dur);
-    }
-    ctx.globalAlpha = 1;
+    clipped(() => {
+      ctx.fillStyle = css("--idle"); ctx.globalAlpha = 0.16;
+      for (const r of sorted) {
+        if (r.start > busyUntil) ctx.fillRect(x(busyUntil), top, Math.max(1, x(r.start) - x(busyUntil)), streams.length * laneH);
+        busyUntil = Math.max(busyUntil, r.start + r.dur);
+      }
+      ctx.globalAlpha = 1;
+    });
 
     streams.forEach((s, lane) => {
       const y = top + lane * laneH;
       ctx.fillStyle = css("--ink");
       ctx.fillText(t.b.streams[s], 6, y + laneH / 2);
       ctx.strokeStyle = css("--grid"); ctx.beginPath(); ctx.moveTo(left, y + laneH); ctx.lineTo(w - right, y + laneH); ctx.stroke();
-      for (const r of t.rows) {
-        if (r.stream !== s || r.start + r.dur < t.t0 || r.start > t.t1) continue;
-        ctx.fillStyle = familyColor(r.name.family);
-        ctx.fillRect(x(r.start), y + 5, Math.max(1, x(r.start + r.dur) - x(r.start) - 0.5), laneH - 10);
-      }
-      if (t.highlight) {
+      clipped(() => {
+        for (const r of t.rows) {
+          if (r.stream !== s || r.start + r.dur < t.t0 || r.start > t.t1) continue;
+          ctx.fillStyle = familyColor(r.name.family);
+          ctx.fillRect(x(r.start), y + 5, Math.max(1, x(r.start + r.dur) - x(r.start) - 0.5), laneH - 10);
+        }
+      });
+      if (t.highlight) clipped(() => {
         ctx.strokeStyle = css("--ink"); ctx.lineWidth = 2;
         for (const r of t.rows) {
           if (r.stream !== s || `${r.name.short}|${r.blocks}|${r.threads}` !== t.highlight) continue;
           ctx.strokeRect(x(r.start) - 1, y + 3, Math.max(2, x(r.start + r.dur) - x(r.start)) + 2, laneH - 6);
         }
         ctx.lineWidth = 1;
-      }
+      });
     });
 
-    // GPU context switched out (nsys --gpuctxsw): this process's context saved until restored
+    // GPU time slices (nsys --gpuctxsw): tenant 0's contexts, and every other process's
     const y = top + streams.length * laneH;
     ctx.fillStyle = css("--ink");
-    ctx.fillText(recorded ? "context switched out" : "switches not recorded", 6, y + laneH / 2);
-    if (recorded) {
-      ctx.fillStyle = css("--switched");
-      for (const s of t.switches) {
-        if (s.start + s.dur < t.t0 || s.start > t.t1) continue;
-        ctx.fillRect(x(s.start), y + 7, Math.max(1, x(s.start + s.dur) - x(s.start)), laneH - 14);
-      }
+    if (!recorded) ctx.fillText("time slices not recorded", 6, y + laneH / 2);
+    else {
+      [["tenant 0 on the GPU", true], ["other processes on GPU", false]].forEach(([label, own], i) => {
+        const ly = y + i * laneH;
+        ctx.fillStyle = css("--ink");
+        ctx.fillText(label, 6, ly + laneH / 2);
+        clipped(() => {
+          ctx.fillStyle = css(own ? "--slice-own" : "--switched");
+          for (const s of t.slices) {
+            if (s.owner.tenant0 !== own || s.start + s.dur < t.t0 || s.start > t.t1) continue;
+            ctx.fillRect(x(s.start), ly + 7, Math.max(1, x(s.start + s.dur) - x(s.start) - 0.5), laneH - 14);
+          }
+        });
+      });
     }
 
     // time axis in ms
     const axisY = top + lanes * laneH + 12;
     ctx.fillStyle = css("--muted"); ctx.strokeStyle = css("--grid");
-    const span = (t.t1 - t.t0) / 1000, step = Math.pow(10, Math.floor(Math.log10(span / 5)));
-    const nice = span / step > 10 ? step * 2 : step;
+    // a 1, 2 or 5 step that gives at most one tick per ~90 px
+    const span = (t.t1 - t.t0) / 1000, most = Math.max(2, Math.floor(plotW / 90));
+    const power = Math.pow(10, Math.floor(Math.log10(span / most)));
+    const nice = [1, 2, 5, 10].map((m) => m * power).find((v) => span / v <= most);
     for (let v = Math.ceil(t.t0 / 1000 / nice) * nice; v <= t.t1 / 1000; v += nice) {
       const px = x(v * 1000);
       ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px, axisY - 6); ctx.stroke();
@@ -192,9 +211,10 @@ function makeTimeline(canvas, opts = {}) {
         const waves = hit.blocks / (modelSms() * hit.bps);
         html = `<b>${hit.name.short}</b> · ${hit.name.family}<br>${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms<br>grid ${hit.blocks} × block ${hit.threads}, ${fmt(waves, 2)} waves on ${modelSms()} SMs (estimate)${hit.corr != null ? `<br>CUDA correlation ${hit.corr} (profile.sqlite)` : ""}`;
       }
-    } else if (lane === g.streams.length) {
-      const hit = t.switches.find((s) => v >= s.start - slack && v <= s.start + s.dur + slack);
-      if (hit) html = `context switched out for ${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms<br>nsys --gpuctxsw: save to next restore`;
+    } else if (lane === g.streams.length || lane === g.streams.length + 1) {
+      const own = lane === g.streams.length;
+      const hit = t.slices.find((s) => s.owner.tenant0 === own && v >= s.start - slack && v <= s.start + s.dur + slack);
+      if (hit) html = `time slice of ${own ? "tenant 0" : "another process"}: ${hit.owner.name} (pid ${hit.owner.pid})<br>${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms<br>nsys --gpuctxsw: context restore to save`;
     }
     if (!html) { t.tip.hidden = true; return; }
     t.tip.innerHTML = html;
@@ -216,7 +236,7 @@ function makeTimeline(canvas, opts = {}) {
 }
 
 function legendItems(target, extra = []) {
-  target.replaceChildren(...[...FAMILIES.map((f) => [f, familyColor(f)]), ["GPU idle (bubble)", css("--idle")], ["context switched out", css("--switched")], ...extra].map(([label, color]) => {
+  target.replaceChildren(...[...FAMILIES.map((f) => [f, familyColor(f)]), ["GPU idle (bubble)", css("--idle")], ["tenant 0 time slice", css("--slice-own")], ["other process's time slice", css("--switched")], ...extra].map(([label, color]) => {
     const s = el("span", { textContent: label }); s.style.setProperty("--swatch", color); return s;
   }));
 }
@@ -265,7 +285,7 @@ function renderTiles() {
     ["GPU span", median(f.map((x) => x.gpu_span_ms)), "ms"],
     ["GPU idle inside the frame", median(f.map((x) => x.idle_ms)), "ms", 1],
     ["outside the GPU", median(f.map((x) => x.client_latency_ms - x.gpu_span_ms)), "ms"],
-    ["context switched out", median(f.map((x) => x.switched_out_ms)), bundle.ctx_switches == null ? "(not recorded)" : "ms", 1],
+    ["other processes on the GPU", median(f.map((x) => x.others_on_gpu_ms)), bundle.gpu_slices == null ? "(not recorded)" : "ms", 1, "nsys --gpuctxsw, union of other processes' time slices inside the frame"],
     ["kernels per frame", median(f.map((x) => x.kernels)), ""],
     ["SMs assigned", assigned(bundle).sms, `of ${assigned(bundle).of ?? "?"}`, 0, assigned(bundle).source],
   ];
@@ -357,7 +377,7 @@ tlB.onZoom = (a, b) => { tlA.t0 = a; tlA.t1 = b; tlA.draw(); };
 const METRIC_LABEL = {
   frame_ms: ["frame time, client side", "ms", 1], gpu_span_ms: ["GPU span", "ms", 1], busy_ms: ["GPU busy (union of kernels)", "ms", 1],
   idle_ms: ["GPU idle gaps inside the span", "ms", 1], outside_gpu_ms: ["outside the GPU", "ms", 1],
-  switched_out_ms: ["context switched out", "ms", 1], ctx_switches_out: ["context switches out", "", 0],
+  others_on_gpu_ms: ["other processes on the GPU", "ms", 1], gpu_slices_tenant0: ["tenant 0 time slices", "", 0],
   kernels: ["kernel launches", "", 0], memcpy_mb: ["memory copies", "MB", 2],
 };
 

@@ -16,7 +16,7 @@ What goes in:
   (a mismatch is a warning); otherwise the whole GPU. The wave model uses it.
 - frames: client latency, engine time, GPU span, busy time (the union of kernel
   intervals, so overlapping streams count once), kernel time, idle gaps, time per
-  kernel family and per stream, and the GPU context switches inside the frame.
+  kernel family and per stream, and how the GPU's time slices fell in the frame.
 - deadline: D and its time origin, if the capture was given one. Hit or miss is
   worked out by the viewer from client latency, so D can be changed afterwards.
 - kernels: one row per kernel launch, columnar, times in µs from the frame's
@@ -26,9 +26,12 @@ What goes in:
 - names: short name, full name and family for each kernel name.
 - streams: what runs on each stream. The stream that runs the patch embedding
   (`im2col`) is the vision encoder; the others are the language model.
-- ctx_switches: intervals when the traced process's GPU context was switched out
-  (nsys --gpuctxsw: from a context save to the next restore), per frame; None when
-  the capture did not record context switches, [] when it did and saw none.
+- gpu_slices: the GPU's time slices that overlap a frame, from nsys --gpuctxsw.
+  That trace is system-wide: it records every process's GPU contexts. A slice runs
+  from a context's restore to its save. Each slice is tenant 0's (its process ran
+  the traced kernels) or another process's, named. None when the capture did not
+  record context switches. Per frame: tenant 0's slices, and the time other
+  processes held the GPU inside the frame (union of their slices).
 - memcpy rows, and GPU metrics if the capture had them (needs root).
 - ncu: per kernel name, the raw metrics and stall reasons, if present.
 """
@@ -42,7 +45,7 @@ import sqlite3
 from collections import defaultdict
 from pathlib import Path
 
-FORMAT = 2  # 2 adds busy_ms, ctx_switches, deadline and the kernels' correlation IDs
+FORMAT = 2  # 2 adds busy_ms, gpu_slices, deadline and the kernels' correlation IDs
 FRAME_GAP_NS = 300_000_000  # kernels further apart than this belong to different frames
 CTX_SAVE_END, CTX_RESTORE_START = 7, 8  # ENUM_GPU_CTX_SWITCH
 
@@ -154,24 +157,58 @@ def read_gpu_metrics(db: sqlite3.Connection) -> dict | None:
     return dict(series)
 
 
-def read_ctx_switches(db: sqlite3.Connection) -> list[tuple[int, int]] | None:
-    """Intervals (start, end) in ns when a traced GPU context was switched out.
+def global_pid(value: int) -> int:
+    """The OS process ID inside an nsys globalPid."""
+    return (value >> 24) & 0xFFFFFF
 
-    nsys --gpuctxsw records, per context, a save at the end of its time slice and a
-    restore when it gets the GPU back. None if the capture did not record them.
+
+def read_gpu_slices(db: sqlite3.Connection) -> list[tuple[int, int, int]] | None:
+    """The GPU's time slices as (start, end, pid): a context's restore to its next save.
+
+    nsys --gpuctxsw records, for every process's GPU contexts, a restore when a
+    context gets the GPU and a save when it gives it up. None if not recorded.
     """
     tables = {r[0] for r in db.execute("select name from sqlite_master where type = 'table'")}
     if "GPU_CONTEXT_SWITCH_EVENTS" not in tables:
         return None
-    out, saved_at = [], {}
-    for tag, context, ts in db.execute(
-        "select tag, contextId, timestamp from GPU_CONTEXT_SWITCH_EVENTS order by timestamp"
+    slices, restored_at = [], {}
+    for tag, context, pid, ts in db.execute(
+        "select tag, contextId, globalPid, timestamp from GPU_CONTEXT_SWITCH_EVENTS "
+        "order by timestamp, seqNo"
     ):
-        if tag == CTX_SAVE_END:
-            saved_at[context] = ts
-        elif tag == CTX_RESTORE_START and context in saved_at:
-            out.append((saved_at.pop(context), ts))
-    return out
+        key = (pid, context)
+        if tag == CTX_RESTORE_START:
+            restored_at[key] = ts
+        elif tag == CTX_SAVE_END and key in restored_at:
+            slices.append((restored_at.pop(key), ts, global_pid(pid)))
+    return slices
+
+
+def slice_owners(db: sqlite3.Connection, slices: list[tuple]) -> list[dict]:
+    """Each process that held a slice: its PID, name, and whether it ran the traced kernels."""
+    tenant0 = {
+        global_pid(row[0])
+        for row in db.execute("select distinct globalPid from CUPTI_ACTIVITY_KIND_KERNEL")
+    }
+    tables = {r[0] for r in db.execute("select name from sqlite_master where type = 'table'")}
+    names = dict(db.execute("select pid, name from PROCESSES")) if "PROCESSES" in tables else {}
+    pids = sorted({pid for _, _, pid in slices}, key=lambda pid: (pid not in tenant0, pid))
+    return [
+        {"pid": pid, "name": Path(names.get(pid, "unknown")).name, "tenant0": pid in tenant0}
+        for pid in pids
+    ]
+
+
+def union_ns(intervals: list[tuple[int, int]]) -> int:
+    total, until = 0, None
+    for start, end in sorted(intervals):
+        if until is None or start > until:
+            total += end - start
+            until = end
+        elif end > until:
+            total += end - until
+            until = end
+    return total
 
 
 def split_frames(kernels: list[tuple]) -> list[list[tuple]]:
@@ -307,7 +344,10 @@ def build(bundle_dir: Path) -> dict:
     client = [json.loads(line) for line in (bundle_dir / "frames.jsonl").read_text().splitlines()]
     meta = json.loads((bundle_dir / "meta.json").read_text())
     streams = label_streams(kernels)
-    switches = read_ctx_switches(db)
+    slices = read_gpu_slices(db)
+    owners = slice_owners(db, slices) if slices is not None else []
+    owner_index = {o["pid"]: i for i, o in enumerate(owners)}
+    others = {o["pid"] for o in owners if not o["tenant0"]}
 
     names: dict[str, int] = {}
     name_rows = []
@@ -339,7 +379,10 @@ def build(bundle_dir: Path) -> dict:
             by_stream[streams[stream]] += (end - start) / 1e6
         side = client[index] if index < len(client) else {}
         idle = idle_ns(frame)
-        out = [(a, b) for a, b in (switches or []) if overlap_ns(a, b, t0, t_end)]
+        inside = [(a, b, pid) for a, b, pid in (slices or []) if overlap_ns(a, b, t0, t_end)]
+        others_on_gpu = union_ns(
+            [(max(a, t0), min(b, t_end)) for a, b, pid in inside if pid in others]
+        )
         frames_out.append(
             {
                 "index": index,
@@ -349,10 +392,10 @@ def build(bundle_dir: Path) -> dict:
                 "kernel_ms": round(sum(k[1] - k[0] for k in frame) / 1e6, 2),
                 "idle_ms": round(idle / 1e6, 2),
                 "busy_ms": round((t_end - t0 - idle) / 1e6, 2),
-                "ctx_switches_out": None if switches is None else len(out),
-                "switched_out_ms": None
-                if switches is None
-                else round(sum(overlap_ns(a, b, t0, t_end) for a, b in out) / 1e6, 2),
+                "gpu_slices_tenant0": None
+                if slices is None
+                else sum(pid not in others for _, _, pid in inside),
+                "others_on_gpu_ms": None if slices is None else round(others_on_gpu / 1e6, 2),
                 "kernels": len(frame),
                 "by_family_ms": {k: round(v, 2) for k, v in sorted(by_family.items())},
                 "by_stream_ms": {k: round(v, 2) for k, v in sorted(by_stream.items())},
@@ -361,15 +404,13 @@ def build(bundle_dir: Path) -> dict:
         )
 
     frame_t0 = [f["t0_ns"] for f in frames_out]
-    ctx_rows = None
-    if switches is not None:
-        ctx_rows = []
-        for f, frame in zip(frames_out, frames, strict=True):
-            t_end = max(k[1] for k in frame)
-            for a, b in switches:
-                if overlap_ns(a, b, f["t0_ns"], t_end):
-                    ctx_rows.append([f["index"], round((a - f["t0_ns"]) / 1e3, 2),
-                                     round((b - a) / 1e3, 2)])  # fmt: skip
+    slice_rows = []
+    for f, frame in zip(frames_out, frames, strict=True):
+        t_end = max(k[1] for k in frame)
+        for a, b, pid in slices or []:
+            if overlap_ns(a, b, f["t0_ns"], t_end):
+                slice_rows.append([f["index"], round((a - f["t0_ns"]) / 1e3, 2),
+                                   round((b - a) / 1e3, 2), owner_index[pid]])  # fmt: skip
     memcpy_rows = []
     for start, end, size, kind, stream in memcpy:
         index = max((i for i, t in enumerate(frame_t0) if t <= start), default=None)
@@ -399,7 +440,7 @@ def build(bundle_dir: Path) -> dict:
         "frames": frames_out,
         "kernels": columns,
         "memcpy": memcpy_rows,
-        "ctx_switches": ctx_rows,
+        "gpu_slices": None if slices is None else {"owners": owners, "rows": slice_rows},
         "deadline": deadline,
         "gpu_metrics": read_gpu_metrics(db),
         "ncu": read_ncu(bundle_dir),

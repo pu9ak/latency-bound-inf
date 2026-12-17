@@ -1,0 +1,71 @@
+{
+ "url": "file:///home/pulak/Desktop/latency-bound-inf-frameglass/results/2026-12-17-frameglass-gpu-sharing/report/index.html#compare=20261217-010105-fg-6sm-busy,20261217-010301-fg-timeslice-busy&kernel=flash_attn_tile|4096|256",
+ "checks": [
+  {
+   "check": "A frame time shown",
+   "ok": true,
+   "detail": "page 4529.0 ms, data 4528.7 ms"
+  },
+  {
+   "check": "A misses shown",
+   "ok": true,
+   "detail": "3 of 4 frames miss D = 4,500 ms (late or unanswered)"
+  },
+  {
+   "check": "B frame time shown",
+   "ok": true,
+   "detail": "page 4565.0 ms, data 4564.9 ms"
+  },
+  {
+   "check": "B misses shown",
+   "ok": true,
+   "detail": "4 of 4 frames miss D = 4,500 ms (late or unanswered)"
+  },
+  {
+   "check": "selected kernel group is listed",
+   "ok": true,
+   "detail": "flash_attn_tile|4096|256"
+  },
+  {
+   "check": "kernel group A and B ms/frame",
+   "ok": true,
+   "detail": "3,204.58 / 2,873.51"
+  },
+  {
+   "check": "memory rows name their source or why they are unknown",
+   "ok": true,
+   "detail": "L2 (Nsight Compute) L2 hit unknown: not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)  | DRAM (GPU metrics) DRAM unknown: not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under s"
+  },
+  {
+   "check": "A timeline drawn",
+   "ok": true,
+   "detail": "1050 px"
+  },
+  {
+   "check": "B timeline drawn",
+   "ok": true,
+   "detail": "1050 px"
+  },
+  {
+   "check": "misses follow a new D",
+   "ok": true,
+   "detail": "0 of 4 frames miss D = 1,000,000,000 ms (late or unanswered)"
+  },
+  {
+   "check": "selection survives reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "single capture opens from its link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "console_errors": []
+}

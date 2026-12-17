@@ -1,0 +1,5409 @@
+{
+ "a": {
+  "name": "fg-6sm-busy",
+  "created": "2026-12-17T01:01:05-05:00",
+  "sharing": "mps-partitioned",
+  "tenants": 3,
+  "load": "saturating",
+  "cuda_trace": "software",
+  "period_s": 10.0,
+  "sms": {
+   "sms": 6,
+   "of": 20,
+   "source": "MPS partition, MPS lspart; nsys agrees",
+   "agrees": true
+  },
+  "gpu": "NVIDIA Thor",
+  "frames_traced": 5,
+  "frames_used": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "latencies_ms": [
+   4507.2608410264365,
+   4550.079195003491,
+   4489.307680982165,
+   4559.503055992536
+  ],
+  "deadline": {
+   "ms": 4500.0,
+   "origin": "request send"
+  },
+  "misses": 3,
+  "ctx_recorded": true,
+  "values": {
+   "frame_ms": 4528.670018014964,
+   "gpu_span_ms": 4381.035,
+   "busy_ms": 4361.43,
+   "idle_ms": 19.61,
+   "outside_gpu_ms": 148.6619485094866,
+   "others_on_gpu_ms": 0.0,
+   "gpu_slices_tenant0": 0.0,
+   "kernels": 5542.0,
+   "memcpy_mb": 77.44830799999984
+  },
+  "warnings": []
+ },
+ "b": {
+  "name": "fg-timeslice-busy",
+  "created": "2026-12-17T01:03:01-05:00",
+  "sharing": "timeslice",
+  "tenants": 3,
+  "load": "saturating",
+  "cuda_trace": "software",
+  "period_s": 10.0,
+  "sms": {
+   "sms": 20,
+   "of": 20,
+   "source": "whole GPU, no partition",
+   "agrees": null
+  },
+  "gpu": "NVIDIA Thor",
+  "frames_traced": 5,
+  "frames_used": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "latencies_ms": [
+   4577.0186930312775,
+   4515.58990200283,
+   4570.217966043856,
+   4559.567090997007
+  ],
+  "deadline": {
+   "ms": 4500.0,
+   "origin": "request send"
+  },
+  "misses": 4,
+  "ctx_recorded": true,
+  "values": {
+   "frame_ms": 4564.892528520431,
+   "gpu_span_ms": 4357.08,
+   "busy_ms": 4129.8,
+   "idle_ms": 219.185,
+   "outside_gpu_ms": 198.7983295375666,
+   "others_on_gpu_ms": 2751.46,
+   "gpu_slices_tenant0": 713.0,
+   "kernels": 5475.0,
+   "memcpy_mb": 77.44830799999984
+  },
+  "warnings": []
+ },
+ "settings": [
+  {
+   "setting": "sharing",
+   "a": "mps-partitioned",
+   "b": "timeslice",
+   "differs": true
+  },
+  {
+   "setting": "tenants",
+   "a": 3,
+   "b": 3,
+   "differs": false
+  },
+  {
+   "setting": "neighbour load",
+   "a": "saturating",
+   "b": "saturating",
+   "differs": false
+  },
+  {
+   "setting": "assigned SMs",
+   "a": 6,
+   "b": 20,
+   "differs": true
+  },
+  {
+   "setting": "SM source",
+   "a": "MPS partition, MPS lspart; nsys agrees",
+   "b": "whole GPU, no partition",
+   "differs": true
+  },
+  {
+   "setting": "CUDA trace",
+   "a": "software",
+   "b": "software",
+   "differs": false
+  },
+  {
+   "setting": "period (s)",
+   "a": 10.0,
+   "b": 10.0,
+   "differs": false
+  },
+  {
+   "setting": "deadline (ms)",
+   "a": 4500.0,
+   "b": 4500.0,
+   "differs": false
+  },
+  {
+   "setting": "GPU",
+   "a": "NVIDIA Thor",
+   "b": "NVIDIA Thor",
+   "differs": false
+  }
+ ],
+ "frame": [
+  {
+   "metric": "frame_ms",
+   "a": 4528.670018014964,
+   "b": 4564.892528520431,
+   "delta": 36.223,
+   "source": "client, send to last token (frames.jsonl)",
+   "scope": "tenant 0 request"
+  },
+  {
+   "metric": "gpu_span_ms",
+   "a": 4381.035,
+   "b": 4357.08,
+   "delta": -23.955,
+   "source": "nsys CUDA trace (profile.sqlite, CUPTI kernel rows)",
+   "scope": "tenant 0 process"
+  },
+  {
+   "metric": "busy_ms",
+   "a": 4361.43,
+   "b": 4129.8,
+   "delta": -231.63,
+   "source": "nsys CUDA trace, union of kernel intervals",
+   "scope": "tenant 0 process"
+  },
+  {
+   "metric": "idle_ms",
+   "a": 19.61,
+   "b": 219.185,
+   "delta": 199.575,
+   "source": "nsys CUDA trace, no kernel running inside the span",
+   "scope": "tenant 0 process"
+  },
+  {
+   "metric": "outside_gpu_ms",
+   "a": 148.6619485094866,
+   "b": 198.7983295375666,
+   "delta": 50.136,
+   "source": "client time minus GPU span",
+   "scope": "tenant 0 request"
+  },
+  {
+   "metric": "others_on_gpu_ms",
+   "a": 0.0,
+   "b": 2751.46,
+   "delta": 2751.46,
+   "source": "nsys --gpuctxsw (GPU_CONTEXT_SWITCH_EVENTS), union of other processes' time slices",
+   "scope": "whole GPU, inside tenant 0's frame"
+  },
+  {
+   "metric": "gpu_slices_tenant0",
+   "a": 0.0,
+   "b": 713.0,
+   "delta": 713.0,
+   "source": "nsys --gpuctxsw (GPU_CONTEXT_SWITCH_EVENTS), restore to save",
+   "scope": "tenant 0 process's GPU contexts"
+  },
+  {
+   "metric": "kernels",
+   "a": 5542.0,
+   "b": 5475.0,
+   "delta": -67.0,
+   "source": "nsys CUDA trace, kernel launches",
+   "scope": "tenant 0 process"
+  },
+  {
+   "metric": "memcpy_mb",
+   "a": 77.44830799999984,
+   "b": 77.44830799999984,
+   "delta": 0.0,
+   "source": "nsys CUDA trace (CUPTI memcpy rows)",
+   "scope": "tenant 0 process"
+  }
+ ],
+ "families": [
+  {
+   "family": "attention",
+   "a": 3255.39,
+   "b": 2946.364,
+   "delta": -309.026
+  },
+  {
+   "family": "copy / convert",
+   "a": 177.085,
+   "b": 259.858,
+   "delta": 82.773
+  },
+  {
+   "family": "elementwise",
+   "a": 293.688,
+   "b": 287.266,
+   "delta": -6.422
+  },
+  {
+   "family": "matmul",
+   "a": 481.889,
+   "b": 516.173,
+   "delta": 34.284
+  },
+  {
+   "family": "normalization",
+   "a": 137.746,
+   "b": 108.519,
+   "delta": -29.227
+  },
+  {
+   "family": "other",
+   "a": 0.17,
+   "b": 0.053,
+   "delta": -0.117
+  },
+  {
+   "family": "quantize",
+   "a": 17.176,
+   "b": 23.668,
+   "delta": 6.492
+  }
+ ],
+ "kernels": [
+  {
+   "key": "flash_attn_tile|4096|256",
+   "name": "flash_attn_tile",
+   "family": "attention",
+   "blocks": 4096,
+   "threads": 256,
+   "a": {
+    "key": "flash_attn_tile|4096|256",
+    "name": "flash_attn_tile",
+    "family": "attention",
+    "blocks": 4096,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 3204.577,
+    "launches_per_frame": 27.0,
+    "mean_launch_ms": 118.8517
+   },
+   "b": {
+    "key": "flash_attn_tile|4096|256",
+    "name": "flash_attn_tile",
+    "family": "attention",
+    "blocks": 4096,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 2873.507,
+    "launches_per_frame": 27.0,
+    "mean_launch_ms": 108.047
+   },
+   "delta_ms": -331.07,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "convert_unary_cont_vec4|17216|256",
+   "name": "convert_unary_cont_vec4",
+   "family": "copy / convert",
+   "blocks": 17216,
+   "threads": 256,
+   "a": {
+    "key": "convert_unary_cont_vec4|17216|256",
+    "name": "convert_unary_cont_vec4",
+    "family": "copy / convert",
+    "blocks": 17216,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 40.462,
+    "launches_per_frame": 54.0,
+    "mean_launch_ms": 0.7591
+   },
+   "b": {
+    "key": "convert_unary_cont_vec4|17216|256",
+    "name": "convert_unary_cont_vec4",
+    "family": "copy / convert",
+    "blocks": 17216,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 92.705,
+    "launches_per_frame": 54.0,
+    "mean_launch_ms": 1.6463
+   },
+   "delta_ms": 52.243,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "convert_unary_cont_vec4|4608|256",
+   "name": "convert_unary_cont_vec4",
+   "family": "copy / convert",
+   "blocks": 4608,
+   "threads": 256,
+   "a": {
+    "key": "convert_unary_cont_vec4|4608|256",
+    "name": "convert_unary_cont_vec4",
+    "family": "copy / convert",
+    "blocks": 4608,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 40.966,
+    "launches_per_frame": 271.0,
+    "mean_launch_ms": 0.1513
+   },
+   "b": {
+    "key": "convert_unary_cont_vec4|4608|256",
+    "name": "convert_unary_cont_vec4",
+    "family": "copy / convert",
+    "blocks": 4608,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 74.02,
+    "launches_per_frame": 271.0,
+    "mean_launch_ms": 0.2695
+   },
+   "delta_ms": 33.054,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "norm_f32|4096|1024",
+   "name": "norm_f32",
+   "family": "normalization",
+   "blocks": 4096,
+   "threads": 1024,
+   "a": {
+    "key": "norm_f32|4096|1024",
+    "name": "norm_f32",
+    "family": "normalization",
+    "blocks": 4096,
+    "threads": 1024,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 108.405,
+    "launches_per_frame": 55.0,
+    "mean_launch_ms": 1.9687
+   },
+   "b": {
+    "key": "norm_f32|4096|1024",
+    "name": "norm_f32",
+    "family": "normalization",
+    "blocks": 4096,
+    "threads": 1024,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 85.178,
+    "launches_per_frame": 55.0,
+    "mean_launch_ms": 1.6596
+   },
+   "delta_ms": -23.227,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k_bin_bcast|20480|128",
+   "name": "k_bin_bcast",
+   "family": "elementwise",
+   "blocks": 20480,
+   "threads": 128,
+   "a": {
+    "key": "k_bin_bcast|20480|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 20480,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 125.912,
+    "launches_per_frame": 246.0,
+    "mean_launch_ms": 0.5113
+   },
+   "b": {
+    "key": "k_bin_bcast|20480|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 20480,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 111.553,
+    "launches_per_frame": 246.0,
+    "mean_launch_ms": 0.4458
+   },
+   "delta_ms": -14.359,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k_bin_bcast|69632|128",
+   "name": "k_bin_bcast",
+   "family": "elementwise",
+   "blocks": 69632,
+   "threads": 128,
+   "a": {
+    "key": "k_bin_bcast|69632|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 69632,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 55.824,
+    "launches_per_frame": 27.0,
+    "mean_launch_ms": 2.069
+   },
+   "b": {
+    "key": "k_bin_bcast|69632|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 69632,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 68.772,
+    "launches_per_frame": 27.0,
+    "mean_launch_ms": 2.5792
+   },
+   "delta_ms": 12.948,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_q|160|256",
+   "name": "mul_mat_q",
+   "family": "matmul",
+   "blocks": 160,
+   "threads": 256,
+   "a": {
+    "key": "mul_mat_q|160|256",
+    "name": "mul_mat_q",
+    "family": "matmul",
+    "blocks": 160,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 20085
+    },
+    "ms_per_frame": 120.693,
+    "launches_per_frame": 66.0,
+    "mean_launch_ms": 1.8286
+   },
+   "b": {
+    "key": "mul_mat_q|160|256",
+    "name": "mul_mat_q",
+    "family": "matmul",
+    "blocks": 160,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19884
+    },
+    "ms_per_frame": 131.565,
+    "launches_per_frame": 66.0,
+    "mean_launch_ms": 1.7914
+   },
+   "delta_ms": 10.872,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_q|80|256",
+   "name": "mul_mat_q",
+   "family": "matmul",
+   "blocks": 80,
+   "threads": 256,
+   "a": {
+    "key": "mul_mat_q|80|256",
+    "name": "mul_mat_q",
+    "family": "matmul",
+    "blocks": 80,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24484
+    },
+    "ms_per_frame": 33.612,
+    "launches_per_frame": 66.0,
+    "mean_launch_ms": 0.5098
+   },
+   "b": {
+    "key": "mul_mat_q|80|256",
+    "name": "mul_mat_q",
+    "family": "matmul",
+    "blocks": 80,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24280
+    },
+    "ms_per_frame": 23.735,
+    "launches_per_frame": 66.0,
+    "mean_launch_ms": 0.4294
+   },
+   "delta_ms": -9.877,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_f32|256|1024",
+   "name": "rms_norm_f32",
+   "family": "normalization",
+   "blocks": 256,
+   "threads": 1024,
+   "a": {
+    "key": "rms_norm_f32|256|1024",
+    "name": "rms_norm_f32",
+    "family": "normalization",
+    "blocks": 256,
+    "threads": 1024,
+    "example": {
+     "frame": 1,
+     "corr": 19986
+    },
+    "ms_per_frame": 14.718,
+    "launches_per_frame": 133.0,
+    "mean_launch_ms": 0.1124
+   },
+   "b": {
+    "key": "rms_norm_f32|256|1024",
+    "name": "rms_norm_f32",
+    "family": "normalization",
+    "blocks": 256,
+    "threads": 1024,
+    "example": {
+     "frame": 1,
+     "corr": 19785
+    },
+    "ms_per_frame": 5.669,
+    "launches_per_frame": 133.0,
+    "mean_launch_ms": 0.048
+   },
+   "delta_ms": -9.049,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_vec_q|5120|128",
+   "name": "mul_mat_vec_q",
+   "family": "matmul",
+   "blocks": 5120,
+   "threads": 128,
+   "a": {
+    "key": "mul_mat_vec_q|5120|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 5120,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 17125
+    },
+    "ms_per_frame": 48.328,
+    "launches_per_frame": 132.0,
+    "mean_launch_ms": 0.3672
+   },
+   "b": {
+    "key": "mul_mat_vec_q|5120|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 5120,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 16924
+    },
+    "ms_per_frame": 40.306,
+    "launches_per_frame": 132.0,
+    "mean_launch_ms": 0.3035
+   },
+   "delta_ms": -8.022,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k_bin_bcast|18432|128",
+   "name": "k_bin_bcast",
+   "family": "elementwise",
+   "blocks": 18432,
+   "threads": 128,
+   "a": {
+    "key": "k_bin_bcast|18432|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 18432,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 32.577,
+    "launches_per_frame": 55.0,
+    "mean_launch_ms": 0.5922
+   },
+   "b": {
+    "key": "k_bin_bcast|18432|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 18432,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 39.142,
+    "launches_per_frame": 55.0,
+    "mean_launch_ms": 0.7012
+   },
+   "delta_ms": 6.565,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "cutlass3x_sm100_tensorop_h256x_1...|160|256",
+   "name": "cutlass3x_sm100_tensorop_h256x_1...",
+   "family": "matmul",
+   "blocks": 160,
+   "threads": 256,
+   "a": {
+    "key": "cutlass3x_sm100_tensorop_h256x_1...|160|256",
+    "name": "cutlass3x_sm100_tensorop_h256x_1...",
+    "family": "matmul",
+    "blocks": 160,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 44.462,
+    "launches_per_frame": 135.0,
+    "mean_launch_ms": 0.3325
+   },
+   "b": {
+    "key": "cutlass3x_sm100_tensorop_h256x_1...|160|256",
+    "name": "cutlass3x_sm100_tensorop_h256x_1...",
+    "family": "matmul",
+    "blocks": 160,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 38.936,
+    "launches_per_frame": 108.0,
+    "mean_launch_ms": 0.3614
+   },
+   "delta_ms": -5.526,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "flash_attn_combine_results|65536|72",
+   "name": "flash_attn_combine_results",
+   "family": "attention",
+   "blocks": 65536,
+   "threads": 72,
+   "a": {
+    "key": "flash_attn_combine_results|65536|72",
+    "name": "flash_attn_combine_results",
+    "family": "attention",
+    "blocks": 65536,
+    "threads": 72,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 35.804,
+    "launches_per_frame": 27.0,
+    "mean_launch_ms": 1.3144
+   },
+   "b": {
+    "key": "flash_attn_combine_results|65536|72",
+    "name": "flash_attn_combine_results",
+    "family": "attention",
+    "blocks": 65536,
+    "threads": 72,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 41.194,
+    "launches_per_frame": 27.0,
+    "mean_launch_ms": 1.522
+   },
+   "delta_ms": 5.39,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "unary_gated_op_kernel|10240|256",
+   "name": "unary_gated_op_kernel",
+   "family": "elementwise",
+   "blocks": 10240,
+   "threads": 256,
+   "a": {
+    "key": "unary_gated_op_kernel|10240|256",
+    "name": "unary_gated_op_kernel",
+    "family": "elementwise",
+    "blocks": 10240,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 20099
+    },
+    "ms_per_frame": 13.258,
+    "launches_per_frame": 33.0,
+    "mean_launch_ms": 0.405
+   },
+   "b": {
+    "key": "unary_gated_op_kernel|10240|256",
+    "name": "unary_gated_op_kernel",
+    "family": "elementwise",
+    "blocks": 10240,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19898
+    },
+    "ms_per_frame": 8.787,
+    "launches_per_frame": 33.0,
+    "mean_launch_ms": 0.2844
+   },
+   "delta_ms": -4.471,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "quantize_q8_1|40|256",
+   "name": "quantize_q8_1",
+   "family": "quantize",
+   "blocks": 40,
+   "threads": 256,
+   "a": {
+    "key": "quantize_q8_1|40|256",
+    "name": "quantize_q8_1",
+    "family": "quantize",
+    "blocks": 40,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14646
+    },
+    "ms_per_frame": 2.156,
+    "launches_per_frame": 370.0,
+    "mean_launch_ms": 0.0057
+   },
+   "b": {
+    "key": "quantize_q8_1|40|256",
+    "name": "quantize_q8_1",
+    "family": "quantize",
+    "blocks": 40,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14445
+    },
+    "ms_per_frame": 6.542,
+    "launches_per_frame": 370.0,
+    "mean_launch_ms": 0.0176
+   },
+   "delta_ms": 4.386,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_vec_q|10240|128",
+   "name": "mul_mat_vec_q",
+   "family": "matmul",
+   "blocks": 10240,
+   "threads": 128,
+   "a": {
+    "key": "mul_mat_vec_q|10240|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 10240,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 14644
+    },
+    "ms_per_frame": 23.538,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.6967
+   },
+   "b": {
+    "key": "mul_mat_vec_q|10240|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 10240,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 14443
+    },
+    "ms_per_frame": 19.899,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.6044
+   },
+   "delta_ms": -3.639,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_vec_f|262144|256",
+   "name": "mul_mat_vec_f",
+   "family": "matmul",
+   "blocks": 262144,
+   "threads": 256,
+   "a": {
+    "key": "mul_mat_vec_f|262144|256",
+    "name": "mul_mat_vec_f",
+    "family": "matmul",
+    "blocks": 262144,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 29044
+    },
+    "ms_per_frame": 18.36,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 18.8416
+   },
+   "b": {
+    "key": "mul_mat_vec_f|262144|256",
+    "name": "mul_mat_vec_f",
+    "family": "matmul",
+    "blocks": 262144,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 28642
+    },
+    "ms_per_frame": 21.09,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 19.4409
+   },
+   "delta_ms": 2.73,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_q|40|256",
+   "name": "mul_mat_q",
+   "family": "matmul",
+   "blocks": 40,
+   "threads": 256,
+   "a": {
+    "key": "mul_mat_q|40|256",
+    "name": "mul_mat_q",
+    "family": "matmul",
+    "blocks": 40,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 20066
+    },
+    "ms_per_frame": 73.277,
+    "launches_per_frame": 67.0,
+    "mean_launch_ms": 1.0944
+   },
+   "b": {
+    "key": "mul_mat_q|40|256",
+    "name": "mul_mat_q",
+    "family": "matmul",
+    "blocks": 40,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19865
+    },
+    "ms_per_frame": 70.736,
+    "launches_per_frame": 67.0,
+    "mean_launch_ms": 0.9822
+   },
+   "delta_ms": -2.541,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "unary_op_kernel|68864|256",
+   "name": "unary_op_kernel",
+   "family": "elementwise",
+   "blocks": 68864,
+   "threads": 256,
+   "a": {
+    "key": "unary_op_kernel|68864|256",
+    "name": "unary_op_kernel",
+    "family": "elementwise",
+    "blocks": 68864,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 61.542,
+    "launches_per_frame": 27.0,
+    "mean_launch_ms": 2.276
+   },
+   "b": {
+    "key": "unary_op_kernel|68864|256",
+    "name": "unary_op_kernel",
+    "family": "elementwise",
+    "blocks": 68864,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 59.041,
+    "launches_per_frame": 27.0,
+    "mean_launch_ms": 2.2283
+   },
+   "delta_ms": -2.501,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_vec_q|2048|128",
+   "name": "mul_mat_vec_q",
+   "family": "matmul",
+   "blocks": 2048,
+   "threads": 128,
+   "a": {
+    "key": "mul_mat_vec_q|2048|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 2048,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 14589
+    },
+    "ms_per_frame": 1.996,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0584
+   },
+   "b": {
+    "key": "mul_mat_vec_q|2048|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 2048,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 14388
+    },
+    "ms_per_frame": 4.417,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.1119
+   },
+   "delta_ms": 2.421,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "quantize_mmq_q8_1|1280|128",
+   "name": "quantize_mmq_q8_1",
+   "family": "quantize",
+   "blocks": 1280,
+   "threads": 128,
+   "a": {
+    "key": "quantize_mmq_q8_1|1280|128",
+    "name": "quantize_mmq_q8_1",
+    "family": "quantize",
+    "blocks": 1280,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19990
+    },
+    "ms_per_frame": 5.781,
+    "launches_per_frame": 168.0,
+    "mean_launch_ms": 0.0345
+   },
+   "b": {
+    "key": "quantize_mmq_q8_1|1280|128",
+    "name": "quantize_mmq_q8_1",
+    "family": "quantize",
+    "blocks": 1280,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19789
+    },
+    "ms_per_frame": 8.074,
+    "launches_per_frame": 168.0,
+    "mean_launch_ms": 0.0437
+   },
+   "delta_ms": 2.293,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_vec_q|512|128",
+   "name": "mul_mat_vec_q",
+   "family": "matmul",
+   "blocks": 512,
+   "threads": 128,
+   "a": {
+    "key": "mul_mat_vec_q|512|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 512,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 17076
+    },
+    "ms_per_frame": 6.919,
+    "launches_per_frame": 136.0,
+    "mean_launch_ms": 0.049
+   },
+   "b": {
+    "key": "mul_mat_vec_q|512|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 512,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 16875
+    },
+    "ms_per_frame": 5.016,
+    "launches_per_frame": 136.0,
+    "mean_launch_ms": 0.0446
+   },
+   "delta_ms": -1.903,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "cpy_scalar|73728|64",
+   "name": "cpy_scalar",
+   "family": "copy / convert",
+   "blocks": 73728,
+   "threads": 64,
+   "a": {
+    "key": "cpy_scalar|73728|64",
+    "name": "cpy_scalar",
+    "family": "copy / convert",
+    "blocks": 73728,
+    "threads": 64,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 90.4,
+    "launches_per_frame": 54.0,
+    "mean_launch_ms": 1.6758
+   },
+   "b": {
+    "key": "cpy_scalar|73728|64",
+    "name": "cpy_scalar",
+    "family": "copy / convert",
+    "blocks": 73728,
+    "threads": 64,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 88.581,
+    "launches_per_frame": 54.0,
+    "mean_launch_ms": 1.6096
+   },
+   "delta_ms": -1.819,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_mul_rope_f32|1024|256",
+   "name": "rms_norm_mul_rope_f32",
+   "family": "normalization",
+   "blocks": 1024,
+   "threads": 256,
+   "a": {
+    "key": "rms_norm_mul_rope_f32|1024|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 1024,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 20021
+    },
+    "ms_per_frame": 2.785,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.082
+   },
+   "b": {
+    "key": "rms_norm_mul_rope_f32|1024|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 1024,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19820
+    },
+    "ms_per_frame": 1.099,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0638
+   },
+   "delta_ms": -1.686,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "quantize_mmq_q8_1|5120|128",
+   "name": "quantize_mmq_q8_1",
+   "family": "quantize",
+   "blocks": 5120,
+   "threads": 128,
+   "a": {
+    "key": "quantize_mmq_q8_1|5120|128",
+    "name": "quantize_mmq_q8_1",
+    "family": "quantize",
+    "blocks": 5120,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 20104
+    },
+    "ms_per_frame": 4.311,
+    "launches_per_frame": 33.0,
+    "mean_launch_ms": 0.1312
+   },
+   "b": {
+    "key": "quantize_mmq_q8_1|5120|128",
+    "name": "quantize_mmq_q8_1",
+    "family": "quantize",
+    "blocks": 5120,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19903
+    },
+    "ms_per_frame": 5.979,
+    "launches_per_frame": 33.0,
+    "mean_launch_ms": 0.146
+   },
+   "delta_ms": 1.668,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k_set_rows|1024|256",
+   "name": "k_set_rows",
+   "family": "copy / convert",
+   "blocks": 1024,
+   "threads": 256,
+   "a": {
+    "key": "k_set_rows|1024|256",
+    "name": "k_set_rows",
+    "family": "copy / convert",
+    "blocks": 1024,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 20037
+    },
+    "ms_per_frame": 2.459,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.037
+   },
+   "b": {
+    "key": "k_set_rows|1024|256",
+    "name": "k_set_rows",
+    "family": "copy / convert",
+    "blocks": 1024,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19836
+    },
+    "ms_per_frame": 0.82,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0123
+   },
+   "delta_ms": -1.639,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_f32|36|1024",
+   "name": "rms_norm_f32",
+   "family": "normalization",
+   "blocks": 36,
+   "threads": 1024,
+   "a": {
+    "key": "rms_norm_f32|36|1024",
+    "name": "rms_norm_f32",
+    "family": "normalization",
+    "blocks": 36,
+    "threads": 1024,
+    "example": {
+     "frame": 1,
+     "corr": 24382
+    },
+    "ms_per_frame": 2.097,
+    "launches_per_frame": 133.0,
+    "mean_launch_ms": 0.0164
+   },
+   "b": {
+    "key": "rms_norm_f32|36|1024",
+    "name": "rms_norm_f32",
+    "family": "normalization",
+    "blocks": 36,
+    "threads": 1024,
+    "example": {
+     "frame": 1,
+     "corr": 24181
+    },
+    "ms_per_frame": 0.792,
+    "launches_per_frame": 133.0,
+    "mean_launch_ms": 0.0072
+   },
+   "delta_ms": -1.305,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "scale_f32|2048|256",
+   "name": "scale_f32",
+   "family": "elementwise",
+   "blocks": 2048,
+   "threads": 256,
+   "a": {
+    "key": "scale_f32|2048|256",
+    "name": "scale_f32",
+    "family": "elementwise",
+    "blocks": 2048,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 20004
+    },
+    "ms_per_frame": 1.71,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0502
+   },
+   "b": {
+    "key": "scale_f32|2048|256",
+    "name": "scale_f32",
+    "family": "elementwise",
+    "blocks": 2048,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19803
+    },
+    "ms_per_frame": 0.56,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0343
+   },
+   "delta_ms": -1.15,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_vec_q|2560|128",
+   "name": "mul_mat_vec_q",
+   "family": "matmul",
+   "blocks": 2560,
+   "threads": 128,
+   "a": {
+    "key": "mul_mat_vec_q|2560|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 2560,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 14630
+    },
+    "ms_per_frame": 7.96,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.1184
+   },
+   "b": {
+    "key": "mul_mat_vec_q|2560|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 2560,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 14429
+    },
+    "ms_per_frame": 9.097,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.1485
+   },
+   "delta_ms": 1.137,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_mul_rope_f32|2048|256",
+   "name": "rms_norm_mul_rope_f32",
+   "family": "normalization",
+   "blocks": 2048,
+   "threads": 256,
+   "a": {
+    "key": "rms_norm_mul_rope_f32|2048|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 2048,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 20002
+    },
+    "ms_per_frame": 5.527,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.1631
+   },
+   "b": {
+    "key": "rms_norm_mul_rope_f32|2048|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 2048,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19801
+    },
+    "ms_per_frame": 6.551,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.1906
+   },
+   "delta_ms": 1.024,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "unary_gated_op_kernel|1440|256",
+   "name": "unary_gated_op_kernel",
+   "family": "elementwise",
+   "blocks": 1440,
+   "threads": 256,
+   "a": {
+    "key": "unary_gated_op_kernel|1440|256",
+    "name": "unary_gated_op_kernel",
+    "family": "elementwise",
+    "blocks": 1440,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24498
+    },
+    "ms_per_frame": 1.462,
+    "launches_per_frame": 33.0,
+    "mean_launch_ms": 0.0449
+   },
+   "b": {
+    "key": "unary_gated_op_kernel|1440|256",
+    "name": "unary_gated_op_kernel",
+    "family": "elementwise",
+    "blocks": 1440,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24294
+    },
+    "ms_per_frame": 0.474,
+    "launches_per_frame": 33.0,
+    "mean_launch_ms": 0.0494
+   },
+   "delta_ms": -0.988,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_vec_q|1280|128",
+   "name": "mul_mat_vec_q",
+   "family": "matmul",
+   "blocks": 1280,
+   "threads": 128,
+   "a": {
+    "key": "mul_mat_vec_q|1280|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 1280,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 17111
+    },
+    "ms_per_frame": 23.301,
+    "launches_per_frame": 134.0,
+    "mean_launch_ms": 0.1741
+   },
+   "b": {
+    "key": "mul_mat_vec_q|1280|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 1280,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 16910
+    },
+    "ms_per_frame": 24.007,
+    "launches_per_frame": 134.0,
+    "mean_launch_ms": 0.1563
+   },
+   "delta_ms": 0.706,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "quantize_mmq_q8_1|1024|128",
+   "name": "quantize_mmq_q8_1",
+   "family": "quantize",
+   "blocks": 1024,
+   "threads": 128,
+   "a": {
+    "key": "quantize_mmq_q8_1|1024|128",
+    "name": "quantize_mmq_q8_1",
+    "family": "quantize",
+    "blocks": 1024,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 20060
+    },
+    "ms_per_frame": 0.913,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.027
+   },
+   "b": {
+    "key": "quantize_mmq_q8_1|1024|128",
+    "name": "quantize_mmq_q8_1",
+    "family": "quantize",
+    "blocks": 1024,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19859
+    },
+    "ms_per_frame": 0.306,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.009
+   },
+   "delta_ms": -0.607,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "quantize_mmq_q8_1|180|128",
+   "name": "quantize_mmq_q8_1",
+   "family": "quantize",
+   "blocks": 180,
+   "threads": 128,
+   "a": {
+    "key": "quantize_mmq_q8_1|180|128",
+    "name": "quantize_mmq_q8_1",
+    "family": "quantize",
+    "blocks": 180,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 24386
+    },
+    "ms_per_frame": 1.038,
+    "launches_per_frame": 168.0,
+    "mean_launch_ms": 0.0062
+   },
+   "b": {
+    "key": "quantize_mmq_q8_1|180|128",
+    "name": "quantize_mmq_q8_1",
+    "family": "quantize",
+    "blocks": 180,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 24185
+    },
+    "ms_per_frame": 0.481,
+    "launches_per_frame": 168.0,
+    "mean_launch_ms": 0.0066
+   },
+   "delta_ms": -0.557,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_mul_rope_f32|288|256",
+   "name": "rms_norm_mul_rope_f32",
+   "family": "normalization",
+   "blocks": 288,
+   "threads": 256,
+   "a": {
+    "key": "rms_norm_mul_rope_f32|288|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 288,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24398
+    },
+    "ms_per_frame": 0.844,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0248
+   },
+   "b": {
+    "key": "rms_norm_mul_rope_f32|288|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 288,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24197
+    },
+    "ms_per_frame": 0.314,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0093
+   },
+   "delta_ms": -0.53,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_vec_q|1024|128",
+   "name": "mul_mat_vec_q",
+   "family": "matmul",
+   "blocks": 1024,
+   "threads": 128,
+   "a": {
+    "key": "mul_mat_vec_q|1024|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 1024,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 14600
+    },
+    "ms_per_frame": 7.204,
+    "launches_per_frame": 136.0,
+    "mean_launch_ms": 0.0529
+   },
+   "b": {
+    "key": "mul_mat_vec_q|1024|128",
+    "name": "mul_mat_vec_q",
+    "family": "matmul",
+    "blocks": 1024,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 14399
+    },
+    "ms_per_frame": 7.704,
+    "launches_per_frame": 136.0,
+    "mean_launch_ms": 0.0478
+   },
+   "delta_ms": 0.5,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "cpy_scalar_transpose|4608|256",
+   "name": "cpy_scalar_transpose",
+   "family": "copy / convert",
+   "blocks": 4608,
+   "threads": 256,
+   "a": {
+    "key": "cpy_scalar_transpose|4608|256",
+    "name": "cpy_scalar_transpose",
+    "family": "copy / convert",
+    "blocks": 4608,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 0.635,
+    "launches_per_frame": 2.0,
+    "mean_launch_ms": 0.3165
+   },
+   "b": {
+    "key": "cpy_scalar_transpose|4608|256",
+    "name": "cpy_scalar_transpose",
+    "family": "copy / convert",
+    "blocks": 4608,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 0.215,
+    "launches_per_frame": 2.0,
+    "mean_launch_ms": 0.1081
+   },
+   "delta_ms": -0.42,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "quantize_mmq_q8_1|720|128",
+   "name": "quantize_mmq_q8_1",
+   "family": "quantize",
+   "blocks": 720,
+   "threads": 128,
+   "a": {
+    "key": "quantize_mmq_q8_1|720|128",
+    "name": "quantize_mmq_q8_1",
+    "family": "quantize",
+    "blocks": 720,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 24503
+    },
+    "ms_per_frame": 0.633,
+    "launches_per_frame": 33.0,
+    "mean_launch_ms": 0.0193
+   },
+   "b": {
+    "key": "quantize_mmq_q8_1|720|128",
+    "name": "quantize_mmq_q8_1",
+    "family": "quantize",
+    "blocks": 720,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 24299
+    },
+    "ms_per_frame": 0.228,
+    "launches_per_frame": 33.0,
+    "mean_launch_ms": 0.0069
+   },
+   "delta_ms": -0.405,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "im2col_kernel|4096|256",
+   "name": "im2col_kernel",
+   "family": "copy / convert",
+   "blocks": 4096,
+   "threads": 256,
+   "a": {
+    "key": "im2col_kernel|4096|256",
+    "name": "im2col_kernel",
+    "family": "copy / convert",
+    "blocks": 4096,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 0.578,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.5808
+   },
+   "b": {
+    "key": "im2col_kernel|4096|256",
+    "name": "im2col_kernel",
+    "family": "copy / convert",
+    "blocks": 4096,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 0.177,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.1775
+   },
+   "delta_ms": -0.401,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "unary_gated_op_kernel|160|256",
+   "name": "unary_gated_op_kernel",
+   "family": "elementwise",
+   "blocks": 160,
+   "threads": 256,
+   "a": {
+    "key": "unary_gated_op_kernel|160|256",
+    "name": "unary_gated_op_kernel",
+    "family": "elementwise",
+    "blocks": 160,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 17134
+    },
+    "ms_per_frame": 0.654,
+    "launches_per_frame": 66.0,
+    "mean_launch_ms": 0.01
+   },
+   "b": {
+    "key": "unary_gated_op_kernel|160|256",
+    "name": "unary_gated_op_kernel",
+    "family": "elementwise",
+    "blocks": 160,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 16933
+    },
+    "ms_per_frame": 0.314,
+    "launches_per_frame": 66.0,
+    "mean_launch_ms": 0.0046
+   },
+   "delta_ms": -0.34,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "quantize_q8_1|160|256",
+   "name": "quantize_q8_1",
+   "family": "quantize",
+   "blocks": 160,
+   "threads": 256,
+   "a": {
+    "key": "quantize_q8_1|160|256",
+    "name": "quantize_q8_1",
+    "family": "quantize",
+    "blocks": 160,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 17137
+    },
+    "ms_per_frame": 0.631,
+    "launches_per_frame": 66.0,
+    "mean_launch_ms": 0.0095
+   },
+   "b": {
+    "key": "quantize_q8_1|160|256",
+    "name": "quantize_q8_1",
+    "family": "quantize",
+    "blocks": 160,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 16936
+    },
+    "ms_per_frame": 0.346,
+    "launches_per_frame": 66.0,
+    "mean_launch_ms": 0.005
+   },
+   "delta_ms": -0.285,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_mul_rope_f32|144|256",
+   "name": "rms_norm_mul_rope_f32",
+   "family": "normalization",
+   "blocks": 144,
+   "threads": 256,
+   "a": {
+    "key": "rms_norm_mul_rope_f32|144|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 144,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24417
+    },
+    "ms_per_frame": 0.454,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0133
+   },
+   "b": {
+    "key": "rms_norm_mul_rope_f32|144|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 144,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24216
+    },
+    "ms_per_frame": 0.194,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0058
+   },
+   "delta_ms": -0.26,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k_set_rows|144|256",
+   "name": "k_set_rows",
+   "family": "copy / convert",
+   "blocks": 144,
+   "threads": 256,
+   "a": {
+    "key": "k_set_rows|144|256",
+    "name": "k_set_rows",
+    "family": "copy / convert",
+    "blocks": 144,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24433
+    },
+    "ms_per_frame": 0.446,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0069
+   },
+   "b": {
+    "key": "k_set_rows|144|256",
+    "name": "k_set_rows",
+    "family": "copy / convert",
+    "blocks": 144,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24232
+    },
+    "ms_per_frame": 0.204,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0033
+   },
+   "delta_ms": -0.242,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "scale_f32|288|256",
+   "name": "scale_f32",
+   "family": "elementwise",
+   "blocks": 288,
+   "threads": 256,
+   "a": {
+    "key": "scale_f32|288|256",
+    "name": "scale_f32",
+    "family": "elementwise",
+    "blocks": 288,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24400
+    },
+    "ms_per_frame": 0.321,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0095
+   },
+   "b": {
+    "key": "scale_f32|288|256",
+    "name": "scale_f32",
+    "family": "elementwise",
+    "blocks": 288,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24199
+    },
+    "ms_per_frame": 0.159,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0047
+   },
+   "delta_ms": -0.162,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_f32|4|1024",
+   "name": "rms_norm_f32",
+   "family": "normalization",
+   "blocks": 4,
+   "threads": 1024,
+   "a": {
+    "key": "rms_norm_f32|4|1024",
+    "name": "rms_norm_f32",
+    "family": "normalization",
+    "blocks": 4,
+    "threads": 1024,
+    "example": {
+     "frame": 1,
+     "corr": 17060
+    },
+    "ms_per_frame": 1.348,
+    "launches_per_frame": 266.0,
+    "mean_launch_ms": 0.0064
+   },
+   "b": {
+    "key": "rms_norm_f32|4|1024",
+    "name": "rms_norm_f32",
+    "family": "normalization",
+    "blocks": 4,
+    "threads": 1024,
+    "example": {
+     "frame": 1,
+     "corr": 16859
+    },
+    "ms_per_frame": 1.497,
+    "launches_per_frame": 266.0,
+    "mean_launch_ms": 0.0089
+   },
+   "delta_ms": 0.149,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "pool2d_nchw_kernel|1152|256",
+   "name": "pool2d_nchw_kernel",
+   "family": "other",
+   "blocks": 1152,
+   "threads": 256,
+   "a": {
+    "key": "pool2d_nchw_kernel|1152|256",
+    "name": "pool2d_nchw_kernel",
+    "family": "other",
+    "blocks": 1152,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19925
+    },
+    "ms_per_frame": 0.17,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.1727
+   },
+   "b": {
+    "key": "pool2d_nchw_kernel|1152|256",
+    "name": "pool2d_nchw_kernel",
+    "family": "other",
+    "blocks": 1152,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19724
+    },
+    "ms_per_frame": 0.053,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 1.2214
+   },
+   "delta_ms": -0.117,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "cpy_scalar_transpose|2880|256",
+   "name": "cpy_scalar_transpose",
+   "family": "copy / convert",
+   "blocks": 2880,
+   "threads": 256,
+   "a": {
+    "key": "cpy_scalar_transpose|2880|256",
+    "name": "cpy_scalar_transpose",
+    "family": "copy / convert",
+    "blocks": 2880,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19925
+    },
+    "ms_per_frame": 0.186,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.1873
+   },
+   "b": {
+    "key": "cpy_scalar_transpose|2880|256",
+    "name": "cpy_scalar_transpose",
+    "family": "copy / convert",
+    "blocks": 2880,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19724
+    },
+    "ms_per_frame": 0.077,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0771
+   },
+   "delta_ms": -0.109,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "quantize_mmq_q8_1|144|128",
+   "name": "quantize_mmq_q8_1",
+   "family": "quantize",
+   "blocks": 144,
+   "threads": 128,
+   "a": {
+    "key": "quantize_mmq_q8_1|144|128",
+    "name": "quantize_mmq_q8_1",
+    "family": "quantize",
+    "blocks": 144,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 24456
+    },
+    "ms_per_frame": 0.18,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0053
+   },
+   "b": {
+    "key": "quantize_mmq_q8_1|144|128",
+    "name": "quantize_mmq_q8_1",
+    "family": "quantize",
+    "blocks": 144,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 24255
+    },
+    "ms_per_frame": 0.088,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0026
+   },
+   "delta_ms": -0.092,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_mul_rope_f32|16|256",
+   "name": "rms_norm_mul_rope_f32",
+   "family": "normalization",
+   "blocks": 16,
+   "threads": 256,
+   "a": {
+    "key": "rms_norm_mul_rope_f32|16|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 16,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 17079
+    },
+    "ms_per_frame": 0.422,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.006
+   },
+   "b": {
+    "key": "rms_norm_mul_rope_f32|16|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 16,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 16878
+    },
+    "ms_per_frame": 0.353,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0051
+   },
+   "delta_ms": -0.069,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "quantize_q8_1|8|256",
+   "name": "quantize_q8_1",
+   "family": "quantize",
+   "blocks": 8,
+   "threads": 256,
+   "a": {
+    "key": "quantize_q8_1|8|256",
+    "name": "quantize_q8_1",
+    "family": "quantize",
+    "blocks": 8,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14627
+    },
+    "ms_per_frame": 0.451,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0137
+   },
+   "b": {
+    "key": "quantize_q8_1|8|256",
+    "name": "quantize_q8_1",
+    "family": "quantize",
+    "blocks": 8,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14426
+    },
+    "ms_per_frame": 0.508,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0489
+   },
+   "delta_ms": 0.057,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "quantize_q8_1|32|256",
+   "name": "quantize_q8_1",
+   "family": "quantize",
+   "blocks": 32,
+   "threads": 256,
+   "a": {
+    "key": "quantize_q8_1|32|256",
+    "name": "quantize_q8_1",
+    "family": "quantize",
+    "blocks": 32,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 17108
+    },
+    "ms_per_frame": 0.322,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0048
+   },
+   "b": {
+    "key": "quantize_q8_1|32|256",
+    "name": "quantize_q8_1",
+    "family": "quantize",
+    "blocks": 32,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 16907
+    },
+    "ms_per_frame": 0.273,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0123
+   },
+   "delta_ms": -0.049,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k_set_rows|16|256",
+   "name": "k_set_rows",
+   "family": "copy / convert",
+   "blocks": 16,
+   "threads": 256,
+   "a": {
+    "key": "k_set_rows|16|256",
+    "name": "k_set_rows",
+    "family": "copy / convert",
+    "blocks": 16,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 17087
+    },
+    "ms_per_frame": 0.509,
+    "launches_per_frame": 136.0,
+    "mean_launch_ms": 0.004
+   },
+   "b": {
+    "key": "k_set_rows|16|256",
+    "name": "k_set_rows",
+    "family": "copy / convert",
+    "blocks": 16,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 16886
+    },
+    "ms_per_frame": 0.47,
+    "launches_per_frame": 136.0,
+    "mean_launch_ms": 0.013
+   },
+   "delta_ms": -0.039,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k_bin_bcast|2560|128",
+   "name": "k_bin_bcast",
+   "family": "elementwise",
+   "blocks": 2560,
+   "threads": 128,
+   "a": {
+    "key": "k_bin_bcast|2560|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 2560,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19983
+    },
+    "ms_per_frame": 0.062,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0765
+   },
+   "b": {
+    "key": "k_bin_bcast|2560|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 2560,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19782
+    },
+    "ms_per_frame": 0.029,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0288
+   },
+   "delta_ms": -0.033,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "quantize_q8_1|10|256",
+   "name": "quantize_q8_1",
+   "family": "quantize",
+   "blocks": 10,
+   "threads": 256,
+   "a": {
+    "key": "quantize_q8_1|10|256",
+    "name": "quantize_q8_1",
+    "family": "quantize",
+    "blocks": 10,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14586
+    },
+    "ms_per_frame": 0.779,
+    "launches_per_frame": 136.0,
+    "mean_launch_ms": 0.0055
+   },
+   "b": {
+    "key": "quantize_q8_1|10|256",
+    "name": "quantize_q8_1",
+    "family": "quantize",
+    "blocks": 10,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14385
+    },
+    "ms_per_frame": 0.748,
+    "launches_per_frame": 136.0,
+    "mean_launch_ms": 0.01
+   },
+   "delta_ms": -0.031,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "flash_attn_ext_vec|8|128",
+   "name": "flash_attn_ext_vec",
+   "family": "attention",
+   "blocks": 8,
+   "threads": 128,
+   "a": {
+    "key": "flash_attn_ext_vec|8|128",
+    "name": "flash_attn_ext_vec",
+    "family": "attention",
+    "blocks": 8,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 14622
+    },
+    "ms_per_frame": 0.457,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0139
+   },
+   "b": {
+    "key": "flash_attn_ext_vec|8|128",
+    "name": "flash_attn_ext_vec",
+    "family": "attention",
+    "blocks": 8,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 14421
+    },
+    "ms_per_frame": 0.487,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0144
+   },
+   "delta_ms": 0.03,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_mul_rope_f32|32|256",
+   "name": "rms_norm_mul_rope_f32",
+   "family": "normalization",
+   "blocks": 32,
+   "threads": 256,
+   "a": {
+    "key": "rms_norm_mul_rope_f32|32|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 32,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 17068
+    },
+    "ms_per_frame": 0.439,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0064
+   },
+   "b": {
+    "key": "rms_norm_mul_rope_f32|32|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 32,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 16867
+    },
+    "ms_per_frame": 0.418,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0324
+   },
+   "delta_ms": -0.021,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_f32|1|1024",
+   "name": "rms_norm_f32",
+   "family": "normalization",
+   "blocks": 1,
+   "threads": 1024,
+   "a": {
+    "key": "rms_norm_f32|1|1024",
+    "name": "rms_norm_f32",
+    "family": "normalization",
+    "blocks": 1,
+    "threads": 1024,
+    "example": {
+     "frame": 1,
+     "corr": 14584
+    },
+    "ms_per_frame": 0.526,
+    "launches_per_frame": 137.0,
+    "mean_launch_ms": 0.0054
+   },
+   "b": {
+    "key": "rms_norm_f32|1|1024",
+    "name": "rms_norm_f32",
+    "family": "normalization",
+    "blocks": 1,
+    "threads": 1024,
+    "example": {
+     "frame": 1,
+     "corr": 14383
+    },
+    "ms_per_frame": 0.509,
+    "launches_per_frame": 137.0,
+    "mean_launch_ms": 0.0143
+   },
+   "delta_ms": -0.017,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_f32|256|512",
+   "name": "rms_norm_f32",
+   "family": "normalization",
+   "blocks": 256,
+   "threads": 512,
+   "a": {
+    "key": "rms_norm_f32|256|512",
+    "name": "rms_norm_f32",
+    "family": "normalization",
+    "blocks": 256,
+    "threads": 512,
+    "example": {
+     "frame": 1,
+     "corr": 19925
+    },
+    "ms_per_frame": 0.027,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.027
+   },
+   "b": {
+    "key": "rms_norm_f32|256|512",
+    "name": "rms_norm_f32",
+    "family": "normalization",
+    "blocks": 256,
+    "threads": 512,
+    "example": {
+     "frame": 1,
+     "corr": 19724
+    },
+    "ms_per_frame": 0.01,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0103
+   },
+   "delta_ms": -0.017,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_mul_rope_f32|4|256",
+   "name": "rms_norm_mul_rope_f32",
+   "family": "normalization",
+   "blocks": 4,
+   "threads": 256,
+   "a": {
+    "key": "rms_norm_mul_rope_f32|4|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 4,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14603
+    },
+    "ms_per_frame": 0.124,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0037
+   },
+   "b": {
+    "key": "rms_norm_mul_rope_f32|4|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 4,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14402
+    },
+    "ms_per_frame": 0.111,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0033
+   },
+   "delta_ms": -0.013,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "cpy_scalar_transpose|288|256",
+   "name": "cpy_scalar_transpose",
+   "family": "copy / convert",
+   "blocks": 288,
+   "threads": 256,
+   "a": {
+    "key": "cpy_scalar_transpose|288|256",
+    "name": "cpy_scalar_transpose",
+    "family": "copy / convert",
+    "blocks": 288,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19925
+    },
+    "ms_per_frame": 0.019,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0194
+   },
+   "b": {
+    "key": "cpy_scalar_transpose|288|256",
+    "name": "cpy_scalar_transpose",
+    "family": "copy / convert",
+    "blocks": 288,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19724
+    },
+    "ms_per_frame": 0.007,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0076
+   },
+   "delta_ms": -0.012,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "flash_attn_stream_k_fixup_uniform|32|256",
+   "name": "flash_attn_stream_k_fixup_uniform",
+   "family": "attention",
+   "blocks": 32,
+   "threads": 256,
+   "a": {
+    "key": "flash_attn_stream_k_fixup_uniform|32|256",
+    "name": "flash_attn_stream_k_fixup_uniform",
+    "family": "attention",
+    "blocks": 32,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 17104
+    },
+    "ms_per_frame": 0.304,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0045
+   },
+   "b": {
+    "key": "flash_attn_stream_k_fixup_uniform|32|256",
+    "name": "flash_attn_stream_k_fixup_uniform",
+    "family": "attention",
+    "blocks": 32,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 16903
+    },
+    "ms_per_frame": 0.293,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.004
+   },
+   "delta_ms": -0.011,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "scale_f32|32|256",
+   "name": "scale_f32",
+   "family": "elementwise",
+   "blocks": 32,
+   "threads": 256,
+   "a": {
+    "key": "scale_f32|32|256",
+    "name": "scale_f32",
+    "family": "elementwise",
+    "blocks": 32,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 17070
+    },
+    "ms_per_frame": 0.311,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0045
+   },
+   "b": {
+    "key": "scale_f32|32|256",
+    "name": "scale_f32",
+    "family": "elementwise",
+    "blocks": 32,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 16869
+    },
+    "ms_per_frame": 0.321,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0313
+   },
+   "delta_ms": 0.01,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "cutlass3x_sm100_tensorop_h256x_2...|40|256",
+   "name": "cutlass3x_sm100_tensorop_h256x_2...",
+   "family": "matmul",
+   "blocks": 40,
+   "threads": 256,
+   "a": {
+    "key": "cutlass3x_sm100_tensorop_h256x_2...|40|256",
+    "name": "cutlass3x_sm100_tensorop_h256x_2...",
+    "family": "matmul",
+    "blocks": 40,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19925
+    },
+    "ms_per_frame": 0.049,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0499
+   },
+   "b": {
+    "key": "cutlass3x_sm100_tensorop_h256x_2...|40|256",
+    "name": "cutlass3x_sm100_tensorop_h256x_2...",
+    "family": "matmul",
+    "blocks": 40,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19724
+    },
+    "ms_per_frame": 0.04,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0406
+   },
+   "delta_ms": -0.009,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "convert_unary_cont_vec4|662|256",
+   "name": "convert_unary_cont_vec4",
+   "family": "copy / convert",
+   "blocks": 662,
+   "threads": 256,
+   "a": {
+    "key": "convert_unary_cont_vec4|662|256",
+    "name": "convert_unary_cont_vec4",
+    "family": "copy / convert",
+    "blocks": 662,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 0.03,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0316
+   },
+   "b": {
+    "key": "convert_unary_cont_vec4|662|256",
+    "name": "convert_unary_cont_vec4",
+    "family": "copy / convert",
+    "blocks": 662,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 0.024,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.024
+   },
+   "delta_ms": -0.006,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k_set_rows|4|256",
+   "name": "k_set_rows",
+   "family": "copy / convert",
+   "blocks": 4,
+   "threads": 256,
+   "a": {
+    "key": "k_set_rows|4|256",
+    "name": "k_set_rows",
+    "family": "copy / convert",
+    "blocks": 4,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14611
+    },
+    "ms_per_frame": 0.133,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0026
+   },
+   "b": {
+    "key": "k_set_rows|4|256",
+    "name": "k_set_rows",
+    "family": "copy / convert",
+    "blocks": 4,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14410
+    },
+    "ms_per_frame": 0.127,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0023
+   },
+   "delta_ms": -0.006,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "convert_unary_cont_vec4|640|256",
+   "name": "convert_unary_cont_vec4",
+   "family": "copy / convert",
+   "blocks": 640,
+   "threads": 256,
+   "a": {
+    "key": "convert_unary_cont_vec4|640|256",
+    "name": "convert_unary_cont_vec4",
+    "family": "copy / convert",
+    "blocks": 640,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19925
+    },
+    "ms_per_frame": 0.015,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0148
+   },
+   "b": {
+    "key": "convert_unary_cont_vec4|640|256",
+    "name": "convert_unary_cont_vec4",
+    "family": "copy / convert",
+    "blocks": 640,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19724
+    },
+    "ms_per_frame": 0.01,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0108
+   },
+   "delta_ms": -0.005,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "convert_unary_cont_vec4|288|256",
+   "name": "convert_unary_cont_vec4",
+   "family": "copy / convert",
+   "blocks": 288,
+   "threads": 256,
+   "a": {
+    "key": "convert_unary_cont_vec4|288|256",
+    "name": "convert_unary_cont_vec4",
+    "family": "copy / convert",
+    "blocks": 288,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19925
+    },
+    "ms_per_frame": 0.007,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0065
+   },
+   "b": {
+    "key": "convert_unary_cont_vec4|288|256",
+    "name": "convert_unary_cont_vec4",
+    "family": "copy / convert",
+    "blocks": 288,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19724
+    },
+    "ms_per_frame": 0.003,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0028
+   },
+   "delta_ms": -0.004,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k_bin_bcast|360|128",
+   "name": "k_bin_bcast",
+   "family": "elementwise",
+   "blocks": 360,
+   "threads": 128,
+   "a": {
+    "key": "k_bin_bcast|360|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 360,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 24379
+    },
+    "ms_per_frame": 0.01,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0107
+   },
+   "b": {
+    "key": "k_bin_bcast|360|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 360,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 24178
+    },
+    "ms_per_frame": 0.006,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.0064
+   },
+   "delta_ms": -0.004,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "scale_f32|8|256",
+   "name": "scale_f32",
+   "family": "elementwise",
+   "blocks": 8,
+   "threads": 256,
+   "a": {
+    "key": "scale_f32|8|256",
+    "name": "scale_f32",
+    "family": "elementwise",
+    "blocks": 8,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14594
+    },
+    "ms_per_frame": 0.14,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.004
+   },
+   "b": {
+    "key": "scale_f32|8|256",
+    "name": "scale_f32",
+    "family": "elementwise",
+    "blocks": 8,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14393
+    },
+    "ms_per_frame": 0.144,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0043
+   },
+   "delta_ms": 0.004,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k_bin_bcast|10|128",
+   "name": "k_bin_bcast",
+   "family": "elementwise",
+   "blocks": 10,
+   "threads": 128,
+   "a": {
+    "key": "k_bin_bcast|10|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 10,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 14581
+    },
+    "ms_per_frame": 0.013,
+    "launches_per_frame": 2.0,
+    "mean_launch_ms": 0.0065
+   },
+   "b": {
+    "key": "k_bin_bcast|10|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 10,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 14380
+    },
+    "ms_per_frame": 0.01,
+    "launches_per_frame": 2.0,
+    "mean_launch_ms": 0.0051
+   },
+   "delta_ms": -0.003,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "rms_norm_mul_rope_f32|8|256",
+   "name": "rms_norm_mul_rope_f32",
+   "family": "normalization",
+   "blocks": 8,
+   "threads": 256,
+   "a": {
+    "key": "rms_norm_mul_rope_f32|8|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 8,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14592
+    },
+    "ms_per_frame": 0.141,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0041
+   },
+   "b": {
+    "key": "rms_norm_mul_rope_f32|8|256",
+    "name": "rms_norm_mul_rope_f32",
+    "family": "normalization",
+    "blocks": 8,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 14391
+    },
+    "ms_per_frame": 0.144,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0042
+   },
+   "delta_ms": 0.003,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k_bin_bcast|40|128",
+   "name": "k_bin_bcast",
+   "family": "elementwise",
+   "blocks": 40,
+   "threads": 128,
+   "a": {
+    "key": "k_bin_bcast|40|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 40,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 17057
+    },
+    "ms_per_frame": 0.007,
+    "launches_per_frame": 2.0,
+    "mean_launch_ms": 0.0038
+   },
+   "b": {
+    "key": "k_bin_bcast|40|128",
+    "name": "k_bin_bcast",
+    "family": "elementwise",
+    "blocks": 40,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 16856
+    },
+    "ms_per_frame": 0.007,
+    "launches_per_frame": 2.0,
+    "mean_launch_ms": 0.0036
+   },
+   "delta_ms": 0.0,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k_get_rows_float|10|256",
+   "name": "k_get_rows_float",
+   "family": "copy / convert",
+   "blocks": 10,
+   "threads": 256,
+   "a": {
+    "key": "k_get_rows_float|10|256",
+    "name": "k_get_rows_float",
+    "family": "copy / convert",
+    "blocks": 10,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 29044
+    },
+    "ms_per_frame": 0.008,
+    "launches_per_frame": 2.0,
+    "mean_launch_ms": 0.0046
+   },
+   "b": {
+    "key": "k_get_rows_float|10|256",
+    "name": "k_get_rows_float",
+    "family": "copy / convert",
+    "blocks": 10,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 28642
+    },
+    "ms_per_frame": 0.008,
+    "launches_per_frame": 2.0,
+    "mean_launch_ms": 0.0046
+   },
+   "delta_ms": 0.0,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "Kernel2|144|256",
+   "name": "Kernel2",
+   "family": "matmul",
+   "blocks": 144,
+   "threads": 256,
+   "a": {
+    "key": "Kernel2|144|256",
+    "name": "Kernel2",
+    "family": "matmul",
+    "blocks": 144,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 0.856,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.8553
+   },
+   "b": null,
+   "delta_ms": null,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": null
+   }
+  },
+  {
+   "key": "Kernel2|288|128",
+   "name": "Kernel2",
+   "family": "matmul",
+   "blocks": 288,
+   "threads": 128,
+   "a": null,
+   "b": {
+    "key": "Kernel2|288|128",
+    "name": "Kernel2",
+    "family": "matmul",
+    "blocks": 288,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 0.318,
+    "launches_per_frame": 1.0,
+    "mean_launch_ms": 0.3187
+   },
+   "delta_ms": null,
+   "memory": {
+    "a": null,
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "cutlass3x_sm100_tensorop_h256x_1...|192|256",
+   "name": "cutlass3x_sm100_tensorop_h256x_1...",
+   "family": "matmul",
+   "blocks": 192,
+   "threads": 256,
+   "a": null,
+   "b": {
+    "key": "cutlass3x_sm100_tensorop_h256x_1...|192|256",
+    "name": "cutlass3x_sm100_tensorop_h256x_1...",
+    "family": "matmul",
+    "blocks": 192,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 32.618,
+    "launches_per_frame": 27.0,
+    "mean_launch_ms": 1.2196
+   },
+   "delta_ms": null,
+   "memory": {
+    "a": null,
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "cutlass3x_sm100_tensorop_h256x_1...|544|256",
+   "name": "cutlass3x_sm100_tensorop_h256x_1...",
+   "family": "matmul",
+   "blocks": 544,
+   "threads": 256,
+   "a": {
+    "key": "cutlass3x_sm100_tensorop_h256x_1...|544|256",
+    "name": "cutlass3x_sm100_tensorop_h256x_1...",
+    "family": "matmul",
+    "blocks": 544,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19924
+    },
+    "ms_per_frame": 17.934,
+    "launches_per_frame": 27.0,
+    "mean_launch_ms": 0.6736
+   },
+   "b": null,
+   "delta_ms": null,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": null
+   }
+  },
+  {
+   "key": "cutlass3x_sm100_tensorop_h256x_1...|576|256",
+   "name": "cutlass3x_sm100_tensorop_h256x_1...",
+   "family": "matmul",
+   "blocks": 576,
+   "threads": 256,
+   "a": null,
+   "b": {
+    "key": "cutlass3x_sm100_tensorop_h256x_1...|576|256",
+    "name": "cutlass3x_sm100_tensorop_h256x_1...",
+    "family": "matmul",
+    "blocks": 576,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19723
+    },
+    "ms_per_frame": 32.502,
+    "launches_per_frame": 27.0,
+    "mean_launch_ms": 1.2017
+   },
+   "delta_ms": null,
+   "memory": {
+    "a": null,
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "flash_attn_ext_f16|12|128",
+   "name": "flash_attn_ext_f16",
+   "family": "attention",
+   "blocks": 12,
+   "threads": 128,
+   "a": {
+    "key": "flash_attn_ext_f16|12|128",
+    "name": "flash_attn_ext_f16",
+    "family": "attention",
+    "blocks": 12,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 17101
+    },
+    "ms_per_frame": 12.43,
+    "launches_per_frame": 136.0,
+    "mean_launch_ms": 0.091
+   },
+   "b": null,
+   "delta_ms": null,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": null
+   }
+  },
+  {
+   "key": "flash_attn_ext_f16|16|128",
+   "name": "flash_attn_ext_f16",
+   "family": "attention",
+   "blocks": 16,
+   "threads": 128,
+   "a": null,
+   "b": {
+    "key": "flash_attn_ext_f16|16|128",
+    "name": "flash_attn_ext_f16",
+    "family": "attention",
+    "blocks": 16,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 16900
+    },
+    "ms_per_frame": 5.401,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.2027
+   },
+   "delta_ms": null,
+   "memory": {
+    "a": null,
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "flash_attn_ext_f16|32|128",
+   "name": "flash_attn_ext_f16",
+   "family": "attention",
+   "blocks": 32,
+   "threads": 128,
+   "a": null,
+   "b": {
+    "key": "flash_attn_ext_f16|32|128",
+    "name": "flash_attn_ext_f16",
+    "family": "attention",
+    "blocks": 32,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 28640
+    },
+    "ms_per_frame": 0.784,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.092
+   },
+   "delta_ms": null,
+   "memory": {
+    "a": null,
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "flash_attn_ext_f16|40|128",
+   "name": "flash_attn_ext_f16",
+   "family": "attention",
+   "blocks": 40,
+   "threads": 128,
+   "a": null,
+   "b": {
+    "key": "flash_attn_ext_f16|40|128",
+    "name": "flash_attn_ext_f16",
+    "family": "attention",
+    "blocks": 40,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19850
+    },
+    "ms_per_frame": 18.688,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.2592
+   },
+   "delta_ms": null,
+   "memory": {
+    "a": null,
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "flash_attn_stream_k_fixup_general|2560|256",
+   "name": "flash_attn_stream_k_fixup_general",
+   "family": "attention",
+   "blocks": 2560,
+   "threads": 256,
+   "a": null,
+   "b": {
+    "key": "flash_attn_stream_k_fixup_general|2560|256",
+    "name": "flash_attn_stream_k_fixup_general",
+    "family": "attention",
+    "blocks": 2560,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19853
+    },
+    "ms_per_frame": 1.57,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0462
+   },
+   "delta_ms": null,
+   "memory": {
+    "a": null,
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "flash_attn_stream_k_fixup_general|768|256",
+   "name": "flash_attn_stream_k_fixup_general",
+   "family": "attention",
+   "blocks": 768,
+   "threads": 256,
+   "a": {
+    "key": "flash_attn_stream_k_fixup_general|768|256",
+    "name": "flash_attn_stream_k_fixup_general",
+    "family": "attention",
+    "blocks": 768,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 20054
+    },
+    "ms_per_frame": 2.691,
+    "launches_per_frame": 68.0,
+    "mean_launch_ms": 0.0397
+   },
+   "b": null,
+   "delta_ms": null,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": null
+   }
+  },
+  {
+   "key": "flash_attn_stream_k_fixup_uniform|512|256",
+   "name": "flash_attn_stream_k_fixup_uniform",
+   "family": "attention",
+   "blocks": 512,
+   "threads": 256,
+   "a": null,
+   "b": {
+    "key": "flash_attn_stream_k_fixup_uniform|512|256",
+    "name": "flash_attn_stream_k_fixup_uniform",
+    "family": "attention",
+    "blocks": 512,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 24249
+    },
+    "ms_per_frame": 0.266,
+    "launches_per_frame": 34.0,
+    "mean_launch_ms": 0.0079
+   },
+   "delta_ms": null,
+   "memory": {
+    "a": null,
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_q_stream_k_fixup|24|128",
+   "name": "mul_mat_q_stream_k_fixup",
+   "family": "matmul",
+   "blocks": 24,
+   "threads": 128,
+   "a": {
+    "key": "mul_mat_q_stream_k_fixup|24|128",
+    "name": "mul_mat_q_stream_k_fixup",
+    "family": "matmul",
+    "blocks": 24,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19999
+    },
+    "ms_per_frame": 1.957,
+    "launches_per_frame": 271.0,
+    "mean_launch_ms": 0.0073
+   },
+   "b": null,
+   "delta_ms": null,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": null
+   }
+  },
+  {
+   "key": "mul_mat_q_stream_k_fixup|80|128",
+   "name": "mul_mat_q_stream_k_fixup",
+   "family": "matmul",
+   "blocks": 80,
+   "threads": 128,
+   "a": null,
+   "b": {
+    "key": "mul_mat_q_stream_k_fixup|80|128",
+    "name": "mul_mat_q_stream_k_fixup",
+    "family": "matmul",
+    "blocks": 80,
+    "threads": 128,
+    "example": {
+     "frame": 1,
+     "corr": 19798
+    },
+    "ms_per_frame": 6.207,
+    "launches_per_frame": 204.0,
+    "mean_launch_ms": 0.0363
+   },
+   "delta_ms": null,
+   "memory": {
+    "a": null,
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_q|20|256",
+   "name": "mul_mat_q",
+   "family": "matmul",
+   "blocks": 20,
+   "threads": 256,
+   "a": null,
+   "b": {
+    "key": "mul_mat_q|20|256",
+    "name": "mul_mat_q",
+    "family": "matmul",
+    "blocks": 20,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19795
+    },
+    "ms_per_frame": 50.91,
+    "launches_per_frame": 271.0,
+    "mean_launch_ms": 0.1922
+   },
+   "delta_ms": null,
+   "memory": {
+    "a": null,
+    "b": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "mul_mat_q|6|256",
+   "name": "mul_mat_q",
+   "family": "matmul",
+   "blocks": 6,
+   "threads": 256,
+   "a": {
+    "key": "mul_mat_q|6|256",
+    "name": "mul_mat_q",
+    "family": "matmul",
+    "blocks": 6,
+    "threads": 256,
+    "example": {
+     "frame": 1,
+     "corr": 19996
+    },
+    "ms_per_frame": 51.071,
+    "launches_per_frame": 271.0,
+    "mean_launch_ms": 0.1883
+   },
+   "b": null,
+   "delta_ms": null,
+   "memory": {
+    "a": {
+     "l2_hit": {
+      "value": null,
+      "why": "not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)"
+     },
+     "dram": [
+      {
+       "value": null,
+       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+      }
+     ]
+    },
+    "b": null
+   }
+  }
+ ],
+ "warnings": [
+  "A: under MPS, clients share the MPS server's context, so GPU time slices do not show exclusive use; read 'other processes on the GPU' as residency"
+ ]
+}

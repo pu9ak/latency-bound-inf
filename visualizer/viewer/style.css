@@ -17,7 +17,8 @@
   /* capture identity (categorical slots 1 and 2), context switches, diverging B - A */
   --side-a: #2a78d6;
   --side-b: #eb6834;
-  --switched: #6b6a64;
+  --switched: #4d4c47;
+  --slice-own: #c9c8c1;
   --slower: #d03b3b;
   --faster: #2a78d6;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -29,7 +30,7 @@
     --accent: #3987e5; --idle: #e66767;
     --f-attention: #3987e5; --f-matmul: #d95926; --f-normalization: #199e70; --f-copy: #c98500;
     --f-quantize: #d55181; --f-elementwise: #0ca30c; --f-other: #75746d;
-    --side-a: #3987e5; --side-b: #d95926; --switched: #a9a89f; --slower: #e66767; --faster: #3987e5;
+    --side-a: #3987e5; --side-b: #d95926; --switched: #c9c8c1; --slice-own: #4d4c47; --slower: #e66767; --faster: #3987e5;
     color-scheme: dark;
   }
 }
@@ -38,7 +39,7 @@
   --accent: #3987e5; --idle: #e66767;
   --f-attention: #3987e5; --f-matmul: #d95926; --f-normalization: #199e70; --f-copy: #c98500;
   --f-quantize: #d55181; --f-elementwise: #0ca30c; --f-other: #75746d;
-    --side-a: #3987e5; --side-b: #d95926; --switched: #a9a89f; --slower: #e66767; --faster: #3987e5;
+    --side-a: #3987e5; --side-b: #d95926; --switched: #c9c8c1; --slice-own: #4d4c47; --slower: #e66767; --faster: #3987e5;
   color-scheme: dark;
 }
 
