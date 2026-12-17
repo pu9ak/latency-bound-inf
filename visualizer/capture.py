@@ -89,7 +89,15 @@ def cuda_trace_args(sharing: str, kind: str = "auto") -> tuple[list[str], str]:
     if kind == "auto":
         kind = "software" if mps else "hardware"
     cuda = "cuda-sw" if kind == "software" else "cuda"
-    return [f"--trace={cuda},nvtx", "--cuda-graph-trace=node", "--gpuctxsw=true"], kind
+    return [f"--trace={cuda},nvtx", "--cuda-graph-trace=node"], kind
+
+
+def collection_args(gpu_metrics: bool) -> list[str]:
+    """Options for `nsys start`: `nsys launch` refuses these (they are collection options).
+
+    GPU context switches need no root on the Thor; GPU metrics do (ERR_NVGPUCTRPERM).
+    """
+    return ["--gpuctxsw=true"] + (["--gpu-metrics-devices=all"] if gpu_metrics else [])
 
 
 def nsys_environment() -> None:
@@ -166,8 +174,6 @@ def capture(args: argparse.Namespace) -> Path:
     )
     # Before anything starts: a trace that cannot record this cell is a usage error.
     trace, cuda_trace = cuda_trace_args(cell.sharing, args.cuda_trace)
-    if args.gpu_metrics:
-        trace += ["--gpu-metrics-devices=all"]
     preflight = check_gpu_load(
         config.harness.gpu_load_limit_pct, config.harness.preflight_window_s, False
     )
@@ -230,7 +236,10 @@ def capture(args: argparse.Namespace) -> Path:
                 wait_until_healthy(server.url, process)
                 asyncio.run(send_frames(server.url, body, args.warmup, 0))
                 meta["gpu_clock_mhz_before"] = gpu_clock_mhz()
-                nsys("start", f"--session={session}", f"--output={bundle_dir / 'profile'}")
+                nsys(
+                    "start", f"--session={session}", *collection_args(args.gpu_metrics),
+                    f"--output={bundle_dir / 'profile'}",
+                )  # fmt: skip
                 frames = asyncio.run(send_frames(server.url, body, args.frames, args.period))
                 nsys("stop", f"--session={session}")
                 meta["gpu_clock_mhz_after"] = gpu_clock_mhz()

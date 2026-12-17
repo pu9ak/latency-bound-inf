@@ -124,6 +124,15 @@ def test_mps_captures_use_the_software_cuda_trace():
     assert "--trace=cuda-sw,nvtx" in args and kind == "software"
     with pytest.raises(ValueError, match="no kernels under MPS"):
         cuda_trace_args("mps-partitioned", "hardware")
+    # nsys launch refuses collection options; they go to nsys start
+    assert not any(a.startswith(("--gpuctxsw", "--gpu-metrics")) for a in args)
+
+
+def test_collection_options_go_to_nsys_start():
+    from visualizer.capture import collection_args
+
+    assert collection_args(False) == ["--gpuctxsw=true"]
+    assert collection_args(True) == ["--gpuctxsw=true", "--gpu-metrics-devices=all"]
 
 
 def test_a_report_without_kernels_fails_with_a_clear_message():
