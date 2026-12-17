@@ -77,7 +77,9 @@ No predictions are filled in yet (`predictions.csv`, see below).
 - In the time-sliced row, "1/SM" uses the whole GPU (12 SMs). Time-slicing shares time, not SMs,
   so that column does not apply there.
 - The trace check of #14 (kernel time, scheduling, memory traffic) needs separate profiling runs.
-  None are in this folder.
+  None are in this folder. Profiling runs of #14 step 8 on the 20-SM boot (6-SM partition against
+  time-slicing, three busy tenants), with capture links and a DRAM example, are in
+  [`../2026-12-17-frameglass-gpu-sharing/`](../2026-12-17-frameglass-gpu-sharing/) (Frameglass, #17).
 
 ## Predictions
 
