@@ -5,6 +5,11 @@
         [--server-arg=--flash-attn=off ...]
         [--notes "why this capture"]
         [--cuda-trace auto|hardware|software]
+        [--deadline SECONDS]         D for this capture, from request send
+
+Before anything starts, total GPU load is sampled for the config's
+preflight_window_s. If any sample is above gpu_load_limit_pct the capture stops
+with exit status 3 and says so: it never traces a busy GPU and never skips quietly.
 
 The measured server runs on the host under `nsys launch`, so model loading and
 warm-up frames are not traced; tracing starts just before the first measured
@@ -18,7 +23,8 @@ GPU metrics (SM activity, DRAM bandwidth over time) need root: pass
 --gpu-metrics and run under sudo.
 
 Under MPS (cells with sharing = "mps" or "mps-partitioned") the CUDA trace is
-the software one; see cuda_trace_args.
+the software one; see cuda_trace_args. GPU context switches (save and restore of
+the traced process's context) are recorded too; they need no root on the Thor.
 """
 
 import argparse
@@ -37,6 +43,7 @@ from harness.config import CellConfig
 from harness.device import device_snapshot
 from harness.engines.llama_server import server_command
 from harness.engines.openai_chat import OpenAIChatClient
+from harness.preflight import BUSY, PASS, check_gpu_load
 from harness.runner import harness_commit
 from harness.tenancy import Tenants, server_config
 from harness.tiles import load_tiles
@@ -55,6 +62,10 @@ def nsys(*args: str) -> str:
 
 class TraceRefused(ValueError):
     """A CUDA trace that records no kernels for this cell: a usage error."""
+
+
+class GpuBusy(RuntimeError):
+    """Another job is using the GPU: the capture stops before it starts anything."""
 
 
 def cuda_trace_args(sharing: str, kind: str = "auto") -> tuple[list[str], str]:
@@ -79,6 +90,56 @@ def cuda_trace_args(sharing: str, kind: str = "auto") -> tuple[list[str], str]:
         kind = "software" if mps else "hardware"
     cuda = "cuda-sw" if kind == "software" else "cuda"
     return [f"--trace={cuda},nvtx", "--cuda-graph-trace=node"], kind
+
+
+def run_as_args(euid: int | None = None) -> list[str]:
+    """Keep the traced server root when the capture runs under sudo.
+
+    Under sudo, nsys starts the target as the invoking user (it follows SUDO_UID),
+    but the MPS daemon and the neighbours run as root. MPS serves one user at a
+    time, so tenant 0 then waits forever for the root server to go away (seen
+    2026-12-17: "Server ... has 5 active worker threads. Server will not shutdown").
+    """
+    return ["--run-as=root"] if (os.geteuid() if euid is None else euid) == 0 else []
+
+
+def collection_args(gpu_metrics: bool, soc_metrics: bool = False) -> list[str]:
+    """Options for `nsys start`: `nsys launch` refuses these (they are collection options).
+
+    GPU context switches need no root on the Thor; GPU and SoC metrics do
+    (ERR_NVGPUCTRPERM). On the Thor the GPU metric set has no DRAM or L2 counter;
+    the SoC set t264 has DRAM read and write throughput by source (GPU, CPU, total),
+    measured at the memory controller: device scope, every process.
+    """
+    args = ["--gpuctxsw=true"]
+    if gpu_metrics:
+        args.append("--gpu-metrics-devices=all")
+    if soc_metrics:
+        args += ["--soc-metrics=true", "--soc-metrics-set=t264"]
+    return args
+
+
+def nsys_environment() -> None:
+    """Set up this process's environment so every nsys call of the capture works.
+
+    Symbols: Ubuntu sets DEBUGINFOD_URLS=https://debuginfod.ubuntu.com, and nsys
+    asks it for the symbols of every library in the trace when it writes the
+    report. From the Thor that server does not answer, and nsys waits for it with
+    no time limit: the traced run ends but the report is never written (seen
+    2026-12-17; "Press Ctrl-C to stop symbol files downloading"). An empty value
+    turns the download off; symbols come from the local files.
+
+    Temporary files: nsys keeps its session files under $TMPDIR/nvidia/nsight_systems;
+    on the Thor /tmp/nvidia belongs to root, so every user but the first fails there.
+    All nsys calls of one capture inherit the same TMPDIR, so they find the session.
+    """
+    os.environ["DEBUGINFOD_URLS"] = ""
+    base = Path(os.environ.get("TMPDIR", "/tmp")) / "nvidia"
+    existing = next((p for p in (base / "nsight_systems", base) if p.exists()), None)
+    if existing is not None and not os.access(existing, os.W_OK):
+        private = Path.home() / ".cache" / "lbi-nsys-tmp"
+        private.mkdir(parents=True, exist_ok=True)
+        os.environ["TMPDIR"] = str(private)
 
 
 def wait_until_healthy(url: str, process: subprocess.Popen, timeout_s: float = 180) -> None:
@@ -132,8 +193,18 @@ def capture(args: argparse.Namespace) -> Path:
     )
     # Before anything starts: a trace that cannot record this cell is a usage error.
     trace, cuda_trace = cuda_trace_args(cell.sharing, args.cuda_trace)
-    if args.gpu_metrics:
-        trace += ["--gpu-metrics-devices=all"]
+    preflight = check_gpu_load(
+        config.harness.gpu_load_limit_pct, config.harness.preflight_window_s, False
+    )
+    loads = preflight.loads()
+    if preflight.verdict != PASS:
+        peak = f"peak {max(loads):g}%" if loads else "no readable sample"
+        raise GpuBusy(
+            f"GPU {'busy' if preflight.verdict == BUSY else preflight.verdict}: {peak} over "
+            f"{config.harness.preflight_window_s:g} s, limit "
+            f"{config.harness.gpu_load_limit_pct:g}%. Nothing was started."
+        )
+    nsys_environment()
     bundle_dir = args.out / f"{datetime.now():%Y%m%d-%H%M%S}-{args.name}"
     bundle_dir.mkdir(parents=True)
     tiles, tile_source = load_tiles(config.tiles)
@@ -159,6 +230,15 @@ def capture(args: argparse.Namespace) -> Path:
         "measured_tenant": "host process under nsys",
         "nsys_version": nsys("--version").strip(),
         "gpu_metrics": args.gpu_metrics,
+        "soc_metrics": args.soc_metrics,
+        "deadline_s": args.deadline,
+        "deadline_origin": "request send" if args.deadline else None,
+        "preflight": {
+            "limit_pct": config.harness.gpu_load_limit_pct,
+            "window_s": config.harness.preflight_window_s,
+            "peak_pct": max(loads) if loads else None,
+            "samples": len(loads),
+        },
         "device": device_snapshot(),
     }
 
@@ -166,7 +246,7 @@ def capture(args: argparse.Namespace) -> Path:
         meta["tenancy"] = tenants.describe()
         server = server_config(config, config.llama_server.port, None, tenants.tenant0_env())
         meta["cuda_trace"] = cuda_trace
-        command = ["nsys", "launch", f"--session-new={session}", *trace]
+        command = ["nsys", "launch", f"--session-new={session}", *trace, *run_as_args()]
         command += server_command(server) + args.server_arg
         with (bundle_dir / "server.log").open("w") as log:
             process = subprocess.Popen(
@@ -176,7 +256,9 @@ def capture(args: argparse.Namespace) -> Path:
                 wait_until_healthy(server.url, process)
                 asyncio.run(send_frames(server.url, body, args.warmup, 0))
                 meta["gpu_clock_mhz_before"] = gpu_clock_mhz()
-                nsys("start", f"--session={session}", f"--output={bundle_dir / 'profile'}")
+                collect = collection_args(args.gpu_metrics, args.soc_metrics)
+                output = f"--output={bundle_dir / 'profile'}"
+                nsys("start", f"--session={session}", *collect, output)
                 frames = asyncio.run(send_frames(server.url, body, args.frames, args.period))
                 nsys("stop", f"--session={session}")
                 meta["gpu_clock_mhz_after"] = gpu_clock_mhz()
@@ -207,7 +289,13 @@ def main() -> None:
     parser.add_argument("--period", type=float, default=3.0, help="seconds between frames")
     parser.add_argument("--server-arg", action="append", default=[], help="extra llama-server arg")
     parser.add_argument("--notes", default="")
-    parser.add_argument("--gpu-metrics", action="store_true", help="needs root")
+    parser.add_argument(
+        "--deadline", type=float, help="deadline D in seconds from request send (for the viewer)"
+    )
+    parser.add_argument("--gpu-metrics", action="store_true", help="needs root; no DRAM on Thor")
+    parser.add_argument(
+        "--soc-metrics", action="store_true", help="DRAM throughput by source (t264); needs root"
+    )
     parser.add_argument(
         "--cuda-trace",
         choices=["auto", "hardware", "software"],
@@ -220,6 +308,9 @@ def main() -> None:
         bundle_dir = capture(args)
     except TraceRefused as exc:
         parser.error(str(exc))
+    except GpuBusy as exc:
+        print(f"capture stopped: {exc}")
+        raise SystemExit(3) from exc
     print(f"bundle: {bundle_dir}")
 
 

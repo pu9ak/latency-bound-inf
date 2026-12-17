@@ -13,8 +13,8 @@ THOR = {
 
 
 def kernel(start, end, name="k", stream=1):
-    # (start, end, short, full, stream, graph, blocks, threads, regs, smem)
-    return (start, end, name, name, stream, None, 1, 32, 32, 0)
+    # (start, end, short, full, stream, graph, blocks, threads, regs, smem, correlation ID)
+    return (start, end, name, name, stream, None, 1, 32, 32, 0, 0)
 
 
 def test_kernel_families_follow_the_name():
@@ -124,6 +124,18 @@ def test_mps_captures_use_the_software_cuda_trace():
     assert "--trace=cuda-sw,nvtx" in args and kind == "software"
     with pytest.raises(ValueError, match="no kernels under MPS"):
         cuda_trace_args("mps-partitioned", "hardware")
+    # nsys launch refuses collection options; they go to nsys start
+    assert not any(a.startswith(("--gpuctxsw", "--gpu-metrics")) for a in args)
+
+
+def test_collection_options_go_to_nsys_start():
+    from visualizer.capture import collection_args
+
+    assert collection_args(False) == ["--gpuctxsw=true"]
+    assert collection_args(True) == ["--gpuctxsw=true", "--gpu-metrics-devices=all"]
+    assert collection_args(False, soc_metrics=True) == [
+        "--gpuctxsw=true", "--soc-metrics=true", "--soc-metrics-set=t264",
+    ]  # fmt: skip
 
 
 def test_a_report_without_kernels_fails_with_a_clear_message():
@@ -161,8 +173,72 @@ def test_a_refused_trace_starts_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(capture, "nsys", must_not_start)
     args = argparse.Namespace(
         config=config, cell="m", name="x", period=1.0, frames=1, out=tmp_path / "out",
-        cuda_trace="hardware", gpu_metrics=False,
+        cuda_trace="hardware", gpu_metrics=False, soc_metrics=False,
     )  # fmt: skip
     with pytest.raises(capture.TraceRefused, match="sharing = 'mps'"):
         capture.capture(args)
     assert not (tmp_path / "out").exists()
+
+
+def test_gpu_slices_run_from_restore_to_save_and_name_their_process():
+    # nsys --gpuctxsw is system-wide: tenant 0 (pid 10, ran the traced kernels) and a
+    # neighbour (pid 20) take turns; each process can have several contexts.
+    import sqlite3
+
+    from visualizer.bundle import read_gpu_slices, slice_owners, union_ns
+
+    def gpid(pid):
+        return (1 << 56) | (pid << 24)
+
+    db = sqlite3.connect(":memory:")
+    db.execute(
+        "create table GPU_CONTEXT_SWITCH_EVENTS (tag, contextId, globalPid, timestamp, seqNo)"
+    )
+    db.execute("create table CUPTI_ACTIVITY_KIND_KERNEL (globalPid)")
+    db.execute("create table PROCESSES (pid, name)")
+    restore, save = 8, 7
+    events = [
+        (restore, 1, gpid(10), 0), (save, 1, gpid(10), 2),    # tenant 0 runs 0-2
+        (restore, 5, gpid(20), 2), (save, 5, gpid(20), 4),    # neighbour runs 2-4
+        (restore, 2, gpid(10), 4), (save, 2, gpid(10), 6),    # tenant 0, another context
+        (save, 9, gpid(20), 7),                               # a save with no restore: ignored
+    ]  # fmt: skip
+    db.executemany("insert into GPU_CONTEXT_SWITCH_EVENTS values (?, ?, ?, ?, ?)",
+                   [(*e, i) for i, e in enumerate(events)])  # fmt: skip
+    db.execute("insert into CUPTI_ACTIVITY_KIND_KERNEL values (?)", (gpid(10),))
+    db.executemany(
+        "insert into PROCESSES values (?, ?)", [(10, "/x/llama-server"), (20, "llama-server")]
+    )
+
+    slices = read_gpu_slices(db)
+    assert slices == [(0, 2, 10), (2, 4, 20), (4, 6, 10)]
+    assert slice_owners(db, slices) == [
+        {"pid": 10, "name": "llama-server", "tenant0": True},
+        {"pid": 20, "name": "llama-server", "tenant0": False},
+    ]
+    assert union_ns([(0, 2), (1, 3), (5, 6)]) == 4
+    assert read_gpu_slices(sqlite3.connect(":memory:")) is None  # not recorded
+
+
+def test_under_sudo_the_traced_server_stays_root_like_mps_and_the_neighbours():
+    from visualizer.capture import run_as_args
+
+    assert run_as_args(euid=0) == ["--run-as=root"]
+    assert run_as_args(euid=1001) == []
+
+
+def test_dram_means_per_window_count_only_samples_inside_and_never_invent_zero():
+    import numpy as np
+
+    from visualizer.bundle import inside, window_means
+
+    ts = np.array([0, 10, 20, 30, 40, 50])
+    values = np.array([10.0, 20.0, 30.0, 40.0, 50.0, 60.0])
+    # windows [0, 25) -> 10, 20, 30; [35, 45) -> 50; [100, 200) -> nothing
+    means, counts = window_means(ts, values, np.array([0, 35, 100]), np.array([25, 45, 200]))
+    assert means == [20.0, 50.0, None] and counts == [3, 1, 0]
+    # only samples inside tenant 0's slices [5, 15) and [28, 45): 10, 30 and 40 ms
+    own = inside(ts, [(28, 45), (5, 15)])
+    assert own.tolist() == [0, 1, 0, 1, 1, 0]
+    means, counts = window_means(ts, values, np.array([0]), np.array([60]), own)
+    assert means == [round((20 + 40 + 50) / 3, 2)] and counts == [3]

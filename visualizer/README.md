@@ -1,10 +1,11 @@
-# visualizer
+# visualizer (Frameglass)
 
-Kernel-level profiles of a served frame, saved so we can come back to them.
+Kernel-level profiles of a served frame, saved so we can come back to them, and compared two at a time.
 
-Status: **starter code.** It works end to end on the Thor (capture, bundle, serve), but the viewer
-is a first version. What's still to do is in the visualizer roadmap issue, which comes after
-the harness roadmap (#16).
+Status: **GPU sharing comparison demo done** (#17): capture, bundle, a local viewer, a compare view
+for two captures, and a static report that opens without a server. The rest of the Frameglass
+roadmap (attach, NCU/address repeats, memory views from #19, public run library) is in the
+follow-up issue linked from #17.
 
 ## The idea
 
@@ -29,8 +30,21 @@ uv run python -m visualizer.capture configs/space_multitenancy.toml --name part-
 uv run python -m visualizer.capture configs/space_multitenancy.toml --name fa-off \
     --server-arg=--flash-attn --server-arg=off
 
-# browse every saved bundle (then open http://127.0.0.1:8765)
+# capture the two GPU sharing captures of #14 (6-SM MPS partition vs. three-way time-slicing)
+uv run python -m visualizer.capture configs/frameglass_demo_20sm.toml --cell fg-n3-6sm-busy \
+    --name fg-6sm-busy --period 10 --deadline 4.5 --cuda-trace software
+
+# browse every saved bundle (then open http://127.0.0.1:8765); tick two to compare
 uv run python -m visualizer.serve
+
+# compare two bundles in the terminal (every difference is B - A)
+uv run python -m visualizer.compare <bundle dir A> <bundle dir B> [--deadline-ms 4500] [--json]
+
+# a static report of some bundles, to open from the file system or any static host
+uv run python -m visualizer.export --out <dir> <bundle dir> [<bundle dir> ...]
+
+# check a static report in a headless browser against its own data (screenshots + checks.json)
+uv run --with playwright python visualizer/scripts/browser_check.py <dir> <id A> <id B> --out <dir>
 
 # rebuild a bundle after changing bundle.py or adding ncu results
 uv run python -m visualizer.bundle /data/projects/rohan/profiles/<bundle id>
@@ -44,14 +58,31 @@ Bundles live in `/data/projects/rohan/profiles/<YYYYmmdd-HHMMSS>-<name>/` (heavy
 `meta.json`, `server.log`, `bundle.json` (what the viewer reads), `notes.md` (ours), and
 `ncu/` once Nsight Compute has run.
 
+DRAM traffic needs root on the Thor: run the capture as root with `--soc-metrics` (SoC metric set
+`t264`: DRAM read/write throughput by source, % of peak, every ~30 µs, device scope). Under sudo the
+traced server is kept root (`--run-as=root`) so MPS serves it with the neighbours. `--gpu-metrics`
+works too, but the Thor's GPU metric set has no DRAM or L2 metric. SoC sampling can start seconds
+after the trace; the bundle records each frame's coverage and the viewer shows it.
+
+Before it starts anything, `capture` samples total GPU load for the config's `preflight_window_s`.
+If a sample is above `gpu_load_limit_pct` it stops with exit status 3 and says so; it never traces
+a busy GPU and never skips quietly. `--deadline` stores D (from request send) for the viewer.
+
+Links: `#<bundle id>&frame=<i>` opens one capture at a frame;
+`#compare=<id A>,<id B>&kernel=<name>|<grid>|<block>&frame=<i>` opens a comparison with a kernel
+group selected. Both work in the served viewer and in a static report.
+
 ## Files
 
 | file | does |
 |---|---|
 | `capture.py` | runs llama-server under `nsys launch`, warms up, traces N frames, exports, bundles |
-| `bundle.py` | nsys SQLite (+ ncu CSVs) → `bundle.json`: frames, kernels (columnar), families, streams |
-| `serve.py` | local server: lists bundles, serves them, saves notes |
-| `viewer/` | the page: library, frame breakdown, kernel timeline with idle bubbles, top kernels, notes |
+| `bundle.py` | nsys SQLite (+ ncu CSVs) → `bundle.json`: frames, kernels (columnar), families, streams, context switches |
+| `compare.py` | two bundles → frame times, misses at D, busy/idle/switched-out time, family and kernel-group deltas, memory (or why unknown) |
+| `serve.py` | local server: lists bundles, serves them and their comparisons, saves notes |
+| `export.py` | static report: viewer + data.js (bundles and every comparison) + sources.json (SHA-256 of the raw files) |
+| `viewer/` | the page: library, frame breakdown, kernel timeline with idle bubbles and context switches, top kernels, notes, compare view |
+| `scripts/browser_check.py` | opens a static report in headless Chromium and checks the shown numbers against its data |
 | `scripts/ncu_top_kernels.sh` | Nsight Compute on a bundle's top kernels (root) |
 
 ## What to trust
@@ -64,7 +95,17 @@ Bundles live in `/data/projects/rohan/profiles/<YYYYmmdd-HHMMSS>-<name>/` (heavy
   memory, block limit), not a counter. The viewer says so.
 - **Labelled by rule**: the stream that runs the patch embedding (`im2col`) is the vision encoder;
   kernel families come from name patterns in `bundle.py`.
-- Frames are matched to the client's requests by order, not by timestamp.
+- Frames are matched to the client's requests by order, not by timestamp (an inferred match).
+- **GPU context switches** (nsys `--gpuctxsw`, no root needed): an interval from a save of the traced
+  process's context to its next restore. Under time-slicing these are the slices given to neighbours.
+- **Comparisons** group launches by kernel name and launch shape (grid, block) before any threshold,
+  and measure time per frame as the union of the group's kernel intervals, so overlap counts once.
+- **Memory counters need root on the Thor** (`ERR_NVGPUCTRPERM`): nsys GPU metrics, SoC metrics
+  and Nsight Compute all refuse an unprivileged user. Without them the compare view shows L2 and DRAM
+  as unknown, with that reason, never as zero. With `--soc-metrics` the compare view shows each kernel
+  group's DRAM throughput from the samples inside its launches: device-wide, and under time-slicing
+  also inside tenant 0's own slices (tenant 0's traffic alone). nsys symbol downloads hang on the Thor
+  (`debuginfod.ubuntu.com` does not answer); `capture` turns them off.
 - **ncu numbers** are from the first launches of each kernel name in a single `llama-mtmd-cli` frame,
   at ncu's locked clock (about 1,070 MHz), so times are longer than nsys's: `flash_attn_tile` takes
   46 ms under ncu vs 36 ms in the real run, which fits a ~30% higher clock (not measured). For kernels that run at many shapes (`k_bin_bcast`, `mul_mat_q`, `norm_f32`) the first

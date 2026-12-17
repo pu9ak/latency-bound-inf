@@ -19,6 +19,7 @@ can be computed later from the same data.
 | [2026-12-10-thor-checks-20sm](2026-12-10-thor-checks-20sm/) | Do container cells without `[tenancy]` (#35) and the engine/client split (#29) run on the Thor? | Yes: host and container cells each 20 of 20 ok, streamed and engine timings recorded, nothing left running | 20-SM boot, functional checks, 20 frames per cell |
 | [2026-12-10-build-ab-20sm](2026-12-10-build-ab-20sm/) | How much does llama.cpp `9d7b2d7` (head-72 flash attention) speed up a frame, and does the 12-SM fit predict 20 SMs? | Frame p50 1534 → 788 ms (1.95x); the fit predicted 1538 ms for the old build; answers agree on 57 of 60 | 20-SM boot, 60 frames per cell, old build run twice; pre-registered |
 | [2026-12-10-stack-b-smolvla-20sm](2026-12-10-stack-b-smolvla-20sm/) | Does Stack B run through the controller and repeat the old run_b1 SmolVLA latency (#6)? | Yes: p50 284.9 ms vs 289.2 ms (−1.5%) | 20-SM boot, 20 frames, one repeat |
+| [2026-12-17-frameglass-gpu-sharing](2026-12-17-frameglass-gpu-sharing/) | With three busy tenants on 20 SMs, where does tenant 0's frame go on a 6-SM MPS partition vs. time-slicing, and does DRAM traffic differ (#17, #14 trace check)? | Same frame time within run-to-run variation; time-sliced, neighbours hold the GPU 2752 ms of a 4357 ms span and tenant 0's kernel intervals absorb it; `flash_attn_tile` reads ~11% of peak DRAM in both modes | Frameglass demo: 2 pairs of nsys captures (one with SoC DRAM metrics, as root), 4 frames each, static report |
 
 ## What a folder holds
 
