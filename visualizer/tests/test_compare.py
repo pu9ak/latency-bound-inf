@@ -140,3 +140,25 @@ def test_the_saved_capture_compared_with_itself_has_no_differences():
     assert result["a"]["sms"]["sms"] == 6
     assert result["a"]["misses"] is None  # this capture had no deadline
     assert any("context switches were not recorded" in w for w in result["warnings"])
+
+
+def test_soc_dram_for_a_group_is_the_mean_of_every_sample_inside_its_launches():
+    from visualizer.compare import soc_memory
+
+    launches = [(f, 0, 1000, "flash_attn", 4, 256) for f in range(3)]
+    bundle = make_bundle(launches, [1, 2, 3])
+    k = bundle["kernels"]
+    # frame 0 is left out; frame 1 has 10 samples at 10%, frame 2 has 30 at 30%
+    k["soc_gpu_read"], k["soc_n"] = [99.0, 10.0, 30.0], [5, 10, 30]
+    k["soc_gpu_read_own"], k["soc_own_n"] = [None, None, 40.0], [0, 0, 4]
+    bundle["soc_dram"] = {"unit": "% of peak", "source": "t264", "own_slices": True}
+    [group] = groups(bundle)[0].values()
+    rows = {r["metric"]: r for r in soc_memory(bundle, group)}
+    assert rows["GPU DRAM read"]["value"] == 25.0 and rows["GPU DRAM read"]["samples"] == 40
+    assert rows["GPU DRAM read"]["scope"].startswith("device-wide")
+    assert rows["GPU DRAM read"]["frames"] == [1, 2] and rows["GPU DRAM read"]["frames_used"] == [
+        1,
+        2,
+    ]
+    own = rows["GPU DRAM read, tenant 0's own time slices"]
+    assert own["value"] == 40.0 and own["samples"] == 4

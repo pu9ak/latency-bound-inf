@@ -32,7 +32,14 @@ What goes in:
   the traced kernels) or another process's, named. None when the capture did not
   record context switches. Per frame: tenant 0's slices, and the time other
   processes held the GPU inside the frame (union of their slices).
-- memcpy rows, and GPU metrics if the capture had them (needs root).
+- memcpy rows, and the DRAM series of the GPU metrics if the capture had them
+  (needs root; on the Thor the GPU metric set has none).
+- soc_dram: DRAM throughput from nsys --soc-metrics (t264, needs root), as % of
+  peak sustained, sampled every ~30 us at the memory controller: device scope.
+  The raw samples stay in profile.sqlite. The bundle keeps, per kernel launch,
+  the mean of the samples inside it (all samples, and for time-slicing the
+  samples inside tenant 0's own time slices, when only its context held the GPU),
+  and 1 ms means per frame for the timeline.
 - ncu: per kernel name, the raw metrics and stall reasons, if present.
 """
 
@@ -44,6 +51,8 @@ import re
 import sqlite3
 from collections import defaultdict
 from pathlib import Path
+
+import numpy as np
 
 FORMAT = 2  # 2 adds busy_ms, gpu_slices, deadline and the kernels' correlation IDs
 FRAME_GAP_NS = 300_000_000  # kernels further apart than this belong to different frames
@@ -146,15 +155,93 @@ def read_memcpy(db: sqlite3.Connection) -> list[tuple]:
 
 
 def read_gpu_metrics(db: sqlite3.Connection) -> dict | None:
-    """Sampled GPU metrics (SM active, DRAM bandwidth, ...) if the capture recorded them."""
+    """The DRAM series of the sampled GPU metrics, if the capture recorded any.
+
+    Only DRAM-named metrics are kept: all of them would make the bundle hundreds
+    of MB (they stay in profile.sqlite). The Thor's GPU metric set has no DRAM metric.
+    """
     tables = {r[0] for r in db.execute("select name from sqlite_master where type = 'table'")}
     if "GPU_METRICS" not in tables:
         return None
     names = dict(db.execute("select metricId, metricName from TARGET_INFO_GPU_METRICS"))
+    keep = {i: n for i, n in names.items() if re.search("dram", n, re.IGNORECASE)}
     series: dict[str, list] = defaultdict(list)
-    for ts, metric, value in db.execute("select timestamp, metricId, value from GPU_METRICS"):
-        series[names.get(metric, str(metric))].append((ts, value))
+    if keep:
+        marks = ",".join("?" * len(keep))
+        for ts, metric, value in db.execute(
+            f"select timestamp, metricId, value from GPU_METRICS where metricId in ({marks})",
+            list(keep),
+        ):
+            series[keep[metric]].append((ts, value))
     return dict(series)
+
+
+SOC_DRAM = {
+    "GPU Read Throughput [Throughput %]": "gpu_read",
+    "GPU Write Throughput [Throughput %]": "gpu_write",
+    "DRAM Read Throughput [Throughput %]": "dram_read",
+    "DRAM Write Throughput [Throughput %]": "dram_write",
+}
+SOC_SOURCE = (
+    "nsys --soc-metrics, set t264 (profile.sqlite SOC_METRICS): "
+    "mcc__dram_throughput_srcnode_{gpu,all}_op_{read,write}.avg.pct_of_peak_sustained_elapsed"
+)
+
+
+def read_soc_dram(db: sqlite3.Connection) -> dict[str, tuple] | None:
+    """DRAM throughput series from the SoC metrics: key -> (timestamps ns, % of peak)."""
+    tables = {r[0] for r in db.execute("select name from sqlite_master where type = 'table'")}
+    if "SOC_METRICS" not in tables:
+        return None
+    ids = {
+        metric: SOC_DRAM[name]
+        for metric, name in db.execute("select metricId, metricName from TARGET_INFO_SOC_METRICS")
+        if name in SOC_DRAM
+    }
+    out = {}
+    for metric, key in ids.items():
+        rows = np.array(
+            db.execute(
+                "select timestamp, value from SOC_METRICS where metricId = ? order by timestamp",
+                (metric,),
+            ).fetchall(),
+            dtype=np.int64,
+        ).reshape(-1, 2)
+        out[key] = (rows[:, 0], rows[:, 1].astype(float))
+    return out
+
+
+def window_means(ts, values, starts, ends, weight=None) -> tuple[list, list]:
+    """Mean of the samples with start <= t < end for each window, and how many there were.
+
+    `weight` (0 or 1 per sample) keeps only some samples. No sample: None, never 0.
+    """
+    w = np.ones_like(values) if weight is None else weight
+    csum = np.concatenate([[0.0], np.cumsum(values * w)])
+    ccount = np.concatenate([[0.0], np.cumsum(w)])
+    lo = np.searchsorted(ts, starts, "left")
+    hi = np.searchsorted(ts, ends, "left")
+    counts = ccount[hi] - ccount[lo]
+    sums = csum[hi] - csum[lo]
+    means = [round(float(s / c), 2) if c else None for s, c in zip(sums, counts, strict=True)]
+    return means, [int(c) for c in counts]
+
+
+def inside(ts, intervals: list[tuple[int, int]]):
+    """1.0 for each timestamp inside one of the (merged) intervals, else 0.0."""
+    merged: list[list[int]] = []
+    for a, b in sorted(intervals):
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    if not merged:
+        return np.zeros(len(ts))
+    starts = np.array([m[0] for m in merged])
+    ends = np.array([m[1] for m in merged])
+    idx = np.searchsorted(starts, ts, "right") - 1
+    ok = idx >= 0
+    return (ok & (ts < ends[np.clip(idx, 0, None)])).astype(float)
 
 
 def global_pid(value: int) -> int:
@@ -336,6 +423,50 @@ def read_ncu(bundle_dir: Path) -> dict:
     return results
 
 
+def soc_columns(soc, launch_ns, columns, frames, meta, slices, others) -> dict:
+    """Per-launch DRAM means into `columns`, and 1 ms means per frame for the timeline."""
+    starts = np.array([a for a, _ in launch_ns], dtype=np.int64)
+    ends = np.array([b for _, b in launch_ns], dtype=np.int64)
+    for key, (ts, values) in soc.items():
+        columns[f"soc_{key}"], counts = window_means(ts, values, starts, ends)
+    columns["soc_n"] = counts
+    # Time-slicing: inside tenant 0's own slices only its context holds the GPU, so the
+    # GPU's DRAM traffic there is tenant 0's. Under MPS the clients run at the same time.
+    own = None
+    if slices is not None and not (meta.get("sharing") or "").startswith("mps"):
+        own = [(a, b) for a, b, pid in slices if pid not in others]
+        for key in ("gpu_read", "gpu_write"):
+            ts, values = soc[key]
+            columns[f"soc_{key}_own"], counts = window_means(
+                ts, values, starts, ends, inside(ts, own)
+            )
+        columns["soc_own_n"] = counts
+    any_ts = next(iter(soc.values()))[0]
+    bins = {key: {} for key in soc}
+    coverage = {}  # share of each frame's 1 ms bins with at least one sample
+    for index, frame in enumerate(frames):
+        t0, t_end = frame[0][0], max(k[1] for k in frame)
+        edges = np.arange(t0, t_end + 1_000_000, 1_000_000)
+        for key, (ts, values) in soc.items():
+            bins[key][str(index)], counts = window_means(ts, values, edges[:-1], edges[1:])
+        coverage[str(index)] = round(sum(c > 0 for c in counts) / max(1, len(counts)), 3)
+    return {
+        "source": SOC_SOURCE,
+        "unit": "% of peak sustained DRAM throughput",
+        "scope": "device: the SoC memory controller; gpu_* is every process's GPU traffic, "
+        "dram_* all traffic (CPU, GPU and other engines)",
+        "sample_interval_us": round(float(np.median(np.diff(any_ts))) / 1e3, 2)
+        if len(any_ts) > 1
+        else None,
+        "own_slices": own is not None,
+        # nsys can start SoC sampling seconds after the trace: frames before it have none
+        "first_sample_ns": int(any_ts[0]) if len(any_ts) else None,
+        "coverage": coverage,
+        "bin_ms": 1,
+        "bins": bins,
+    }
+
+
 def build(bundle_dir: Path) -> dict:
     db = sqlite3.connect(bundle_dir / "profile.sqlite")
     gpu = read_gpu(db)
@@ -351,6 +482,7 @@ def build(bundle_dir: Path) -> dict:
 
     names: dict[str, int] = {}
     name_rows = []
+    launch_ns: list[tuple[int, int]] = []  # absolute (start, end) of each kernel row
     frames_out = []
     columns: dict[str, list] = defaultdict(list)
     frames = split_frames(kernels)
@@ -375,6 +507,7 @@ def build(bundle_dir: Path) -> dict:
             columns["smem"].append(smem)
             columns["blocks_per_sm"].append(bps)
             columns["corr"].append(corr)
+            launch_ns.append((start, end))
             by_family[family(short)] += (end - start) / 1e6
             by_stream[streams[stream]] += (end - start) / 1e6
         side = client[index] if index < len(client) else {}
@@ -427,6 +560,10 @@ def build(bundle_dir: Path) -> dict:
             f"MPS says the partition has {assigned['sms']} SMs, but the tenant's CUDA context "
             f"saw {gpu['sms']} (nsys): the partition may not hold"
         )
+    soc_dram = None
+    soc = read_soc_dram(db)
+    if soc:
+        soc_dram = soc_columns(soc, launch_ns, columns, frames, meta, slices, others)
     deadline = None
     if meta.get("deadline_s"):
         deadline = {"ms": meta["deadline_s"] * 1e3, "origin": meta.get("deadline_origin")}
@@ -443,6 +580,7 @@ def build(bundle_dir: Path) -> dict:
         "gpu_slices": None if slices is None else {"owners": owners, "rows": slice_rows},
         "deadline": deadline,
         "gpu_metrics": read_gpu_metrics(db),
+        "soc_dram": soc_dram,
         "ncu": read_ncu(bundle_dir),
         "warnings": warnings,
     }

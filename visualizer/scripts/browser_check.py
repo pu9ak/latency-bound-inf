@@ -32,6 +32,7 @@ def main() -> None:
     parser.add_argument("a")
     parser.add_argument("b")
     parser.add_argument("--kernel")
+    parser.add_argument("--frame", type=int, help="frame to open in both timelines")
     parser.add_argument("--out", type=Path, default=Path("browser-check"))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -41,6 +42,8 @@ def main() -> None:
     kernel = args.kernel or oracle["kernels"][0]["key"]
     page_uri = (args.report / "index.html").resolve().as_uri()
     url = f"{page_uri}#compare={args.a},{args.b}&kernel={kernel}"
+    if args.frame is not None:
+        url += f"&frame={args.frame}"
 
     checks, errors = [], []
 

@@ -12,5 +12,19 @@
     "meta.json": "54844c5212aae4088057c68714fad256b1332451e1c3cdde9a72230756c83fbc",
     "profile.sqlite": "a7f483d0eaa18eab5be9432ab14aafa393af743956faa92a002bac00c76c9bfa",
     "profile.nsys-rep": "fb16da0a377f4ea0d9e0efd83d52837a5f4f65eca4e3ae6a66b311e36713ceda"
+  },
+  "20261217-012706-fg-6sm-busy-soc": {
+    "bundle.json": "ec26b3ec0bdf31041af30d65baddee093bb1c0b21f85f5772642f64f7bc44870",
+    "frames.jsonl": "8a614d1a6c9b21a91b8100a36f40d02d6fb87ed20d35ce48b65c10aea1950d08",
+    "meta.json": "cd2e2ad37a84626a601767d3a70e2a14076663f047271e3710e11a9167edfde5",
+    "profile.nsys-rep": "1db080b32b2d4c935b603e0248f186f872c01e4eda440959aed0286c7b1cc4bd",
+    "profile.sqlite": "f3a2cc05c82327626973fe816af0033f8b91760b59fabd66647353c72249e222"
+  },
+  "20261217-012935-fg-timeslice-busy-soc": {
+    "bundle.json": "b62e017b83b68de6e7ebbf3293c347178b79c1f18bc61ceb5da910950149c0bf",
+    "frames.jsonl": "338b0868438c69b29385d63fdafee55525bb2f46fb325cb832f045462dc9a304",
+    "meta.json": "842360af97ca79902724f7439e5d49b3aa1cc360da6ff23e1c384037285681e1",
+    "profile.nsys-rep": "3513bcff9afdde05bc287bef454f7908d84e73ba6a3a2b25b53d3f82ffe0f3d6",
+    "profile.sqlite": "8b1d21433687d5d10d00096c9ec3c2f6d967fd94bd1a70503a31fab08b65c590"
   }
 }

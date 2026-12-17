@@ -312,7 +312,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -324,7 +324,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -374,7 +374,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -386,7 +386,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -436,7 +436,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -448,7 +448,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -498,7 +498,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -510,7 +510,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -560,7 +560,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -572,7 +572,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -622,7 +622,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -634,7 +634,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -684,7 +684,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -696,7 +696,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -746,7 +746,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -758,7 +758,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -808,7 +808,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -820,7 +820,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -870,7 +870,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -882,7 +882,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -932,7 +932,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -944,7 +944,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -994,7 +994,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1006,7 +1006,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1056,7 +1056,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1068,7 +1068,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1118,7 +1118,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1130,7 +1130,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1180,7 +1180,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1192,7 +1192,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1242,7 +1242,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1254,7 +1254,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1304,7 +1304,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1316,7 +1316,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1366,7 +1366,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1378,7 +1378,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1428,7 +1428,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1440,7 +1440,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1490,7 +1490,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1502,7 +1502,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1552,7 +1552,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1564,7 +1564,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1614,7 +1614,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1626,7 +1626,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1676,7 +1676,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1688,7 +1688,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1738,7 +1738,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1750,7 +1750,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1800,7 +1800,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1812,7 +1812,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1862,7 +1862,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1874,7 +1874,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1924,7 +1924,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1936,7 +1936,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -1986,7 +1986,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -1998,7 +1998,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2048,7 +2048,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2060,7 +2060,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2110,7 +2110,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2122,7 +2122,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2172,7 +2172,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2184,7 +2184,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2234,7 +2234,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2246,7 +2246,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2296,7 +2296,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2308,7 +2308,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2358,7 +2358,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2370,7 +2370,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2420,7 +2420,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2432,7 +2432,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2482,7 +2482,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2494,7 +2494,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2544,7 +2544,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2556,7 +2556,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2606,7 +2606,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2618,7 +2618,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2668,7 +2668,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2680,7 +2680,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2730,7 +2730,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2742,7 +2742,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2792,7 +2792,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2804,7 +2804,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2854,7 +2854,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2866,7 +2866,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2916,7 +2916,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2928,7 +2928,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -2978,7 +2978,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -2990,7 +2990,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3040,7 +3040,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3052,7 +3052,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3102,7 +3102,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3114,7 +3114,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3164,7 +3164,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3176,7 +3176,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3226,7 +3226,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3238,7 +3238,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3288,7 +3288,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3300,7 +3300,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3350,7 +3350,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3362,7 +3362,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3412,7 +3412,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3424,7 +3424,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3474,7 +3474,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3486,7 +3486,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3536,7 +3536,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3548,7 +3548,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3598,7 +3598,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3610,7 +3610,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3660,7 +3660,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3672,7 +3672,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3722,7 +3722,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3734,7 +3734,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3784,7 +3784,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3796,7 +3796,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3846,7 +3846,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3858,7 +3858,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3908,7 +3908,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3920,7 +3920,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -3970,7 +3970,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -3982,7 +3982,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4032,7 +4032,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4044,7 +4044,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4094,7 +4094,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4106,7 +4106,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4156,7 +4156,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4168,7 +4168,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4218,7 +4218,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4230,7 +4230,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4280,7 +4280,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4292,7 +4292,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4342,7 +4342,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4354,7 +4354,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4404,7 +4404,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4416,7 +4416,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4466,7 +4466,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4478,7 +4478,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4528,7 +4528,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4540,7 +4540,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4590,7 +4590,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4602,7 +4602,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4652,7 +4652,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4664,7 +4664,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4714,7 +4714,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4726,7 +4726,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4776,7 +4776,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4788,7 +4788,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4825,7 +4825,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4864,7 +4864,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4902,7 +4902,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -4939,7 +4939,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -4978,7 +4978,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -5015,7 +5015,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -5054,7 +5054,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -5092,7 +5092,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -5130,7 +5130,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -5168,7 +5168,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -5205,7 +5205,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -5244,7 +5244,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -5281,7 +5281,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },
@@ -5320,7 +5320,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -5358,7 +5358,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     }
@@ -5395,7 +5395,7 @@
      "dram": [
       {
        "value": null,
-       "why": "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under sudo"
+       "why": "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
       }
      ]
     },

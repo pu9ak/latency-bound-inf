@@ -117,8 +117,11 @@ function makeTimeline(canvas, opts = {}) {
     const w = canvas.clientWidth;
     const streams = Object.keys(t.b.streams).map(Number).sort((a, b) => a - b);
     const recorded = t.b.gpu_slices != null;
-    const left = 150, right = 10, top = 8, laneH = 30, lanes = streams.length + (recorded ? 2 : 1);
-    const h = top + lanes * laneH + 26;
+    const dram = t.b.soc_dram ? (t.b.soc_dram.bins.gpu_read || {})[String(t.frame)] : null;
+    const left = 150, right = 10, top = 8, laneH = 30, dramH = 44;
+    const lanes = streams.length + (recorded ? 2 : 1);
+    const dramTop = top + lanes * laneH;
+    const h = dramTop + (dram ? dramH : 0) + 26;
     canvas.style.height = `${h}px`;
     canvas.width = w * dpr; canvas.height = h * dpr;
     const ctx = canvas.getContext("2d");
@@ -183,8 +186,31 @@ function makeTimeline(canvas, opts = {}) {
       });
     }
 
+    // GPU DRAM read throughput, device-wide, 1 ms means (nsys --soc-metrics)
+    if (dram && !dram.some((v) => v != null)) {
+      ctx.fillStyle = css("--muted");
+      ctx.fillText("GPU DRAM read: no SoC samples in this frame (sampling started later)", left + 6, dramTop + dramH / 2);
+    } else if (dram) {
+      const peak = 100; // one fixed scale, so two captures' lanes compare directly
+      ctx.fillStyle = css("--ink");
+      ctx.fillText("GPU DRAM read,", 6, dramTop + 14);
+      ctx.fillText("device, % of peak", 6, dramTop + 30);
+      ctx.strokeStyle = css("--grid"); ctx.beginPath(); ctx.moveTo(left, dramTop + dramH - 4); ctx.lineTo(w - right, dramTop + dramH - 4); ctx.stroke();
+      clipped(() => {
+        ctx.fillStyle = css("--dram");
+        dram.forEach((v, i) => {
+          if (v == null) return;
+          const a = i * 1000, b = a + 1000;
+          if (b < t.t0 || a > t.t1) return;
+          const hgt = (v / peak) * (dramH - 8);
+          ctx.fillRect(x(a), dramTop + dramH - 4 - hgt, Math.max(1, x(b) - x(a)), hgt);
+        });
+      });
+    }
+    t.dram = dram; t.dramTop = dramTop; t.dramH = dramH;
+
     // time axis in ms
-    const axisY = top + lanes * laneH + 12;
+    const axisY = dramTop + (dram ? dramH : 0) + 12;
     ctx.fillStyle = css("--muted"); ctx.strokeStyle = css("--grid");
     // a 1, 2 or 5 step that gives at most one tick per ~90 px
     const span = (t.t1 - t.t0) / 1000, most = Math.max(2, Math.floor(plotW / 90));
@@ -216,6 +242,10 @@ function makeTimeline(canvas, opts = {}) {
       const hit = t.slices.find((s) => s.owner.tenant0 === own && v >= s.start - slack && v <= s.start + s.dur + slack);
       if (hit) html = `time slice of ${own ? "tenant 0" : "another process"}: ${hit.owner.name} (pid ${hit.owner.pid})<br>${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms<br>nsys --gpuctxsw: context restore to save`;
     }
+    if (!html && t.dram && e.offsetY >= t.dramTop && e.offsetY < t.dramTop + t.dramH) {
+      const v = t.dram[Math.floor(timeAt(e.offsetX) / 1000)];
+      html = `GPU DRAM read ${v == null ? "unknown" : `${fmt(v, 1)}% of peak`} at ${fmt(timeAt(e.offsetX) / 1000, 0)} ms<br>device-wide, every process; 1 ms mean of nsys SoC samples`;
+    }
     if (!html) { t.tip.hidden = true; return; }
     t.tip.innerHTML = html;
     t.tip.hidden = false;
@@ -236,7 +266,7 @@ function makeTimeline(canvas, opts = {}) {
 }
 
 function legendItems(target, extra = []) {
-  target.replaceChildren(...[...FAMILIES.map((f) => [f, familyColor(f)]), ["GPU idle (bubble)", css("--idle")], ["tenant 0 time slice", css("--slice-own")], ["other process's time slice", css("--switched")], ...extra].map(([label, color]) => {
+  target.replaceChildren(...[...FAMILIES.map((f) => [f, familyColor(f)]), ["GPU idle (bubble)", css("--idle")], ["tenant 0 time slice", css("--slice-own")], ["other process's time slice", css("--switched")], ["GPU DRAM read (device)", css("--dram")], ...extra].map(([label, color]) => {
     const s = el("span", { textContent: label }); s.style.setProperty("--swatch", color); return s;
   }));
 }
@@ -504,7 +534,7 @@ function renderKernelGroups() {
 function memoryText(m) {
   if (!m) return "absent from this capture";
   const l2 = m.l2_hit.value != null ? `L2 hit ${fmt(m.l2_hit.value, 1)}% (${m.l2_hit.scope}; ${m.l2_hit.source})` : `L2 hit unknown: ${m.l2_hit.why}`;
-  const dram = m.dram.map((d) => (d.value != null ? `${d.metric}: ${fmt(d.value, 1)} (${d.scope}; ${d.samples} samples)` : `DRAM unknown: ${d.why}`)).join("; ");
+  const dram = m.dram.map((d) => (d.value != null ? `${d.metric}: ${fmt(d.value, 1)}${d.unit && d.unit.startsWith("%") ? "% of peak" : ""} (${d.scope}; ${d.samples} samples${d.frames ? `, frames ${d.frames.join(", ")} of ${d.frames_used.join(", ")}` : ""})` : `${d.metric || "DRAM"} unknown: ${d.why}`)).join("\n");
   return [l2, dram];
 }
 
@@ -522,7 +552,7 @@ function selectKernel(key, updateHash) {
     ["mean launch (ms)", r.a ? fmt(r.a.mean_launch_ms, 4) : "absent", r.b ? fmt(r.b.mean_launch_ms, 4) : "absent"],
     ["launches per frame", r.a ? fmt(r.a.launches_per_frame, 2) : "absent", r.b ? fmt(r.b.launches_per_frame, 2) : "absent"],
     ["L2 (Nsight Compute)", Array.isArray(ma) ? ma[0] : ma, Array.isArray(mb) ? mb[0] : mb],
-    ["DRAM (GPU metrics)", Array.isArray(ma) ? ma[1] : ma, Array.isArray(mb) ? mb[1] : mb],
+    ["DRAM (SoC metrics)", Array.isArray(ma) ? ma[1] : ma, Array.isArray(mb) ? mb[1] : mb],
     ["evidence row", ev(r.a, cmp.a), ev(r.b, cmp.b)],
   ];
   $("#cmp-kernel-table tbody").replaceChildren(...rows.map((cells) => el("tr", {}, cells.map((c, i) => el(i ? "td" : "th", { textContent: c, className: i ? "small" : "" })))));

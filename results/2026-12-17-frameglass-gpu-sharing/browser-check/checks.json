@@ -1,5 +1,5 @@
 {
- "url": "file:///home/pulak/Desktop/latency-bound-inf-frameglass/results/2026-12-17-frameglass-gpu-sharing/report/index.html#compare=20261217-010105-fg-6sm-busy,20261217-010301-fg-timeslice-busy&kernel=flash_attn_tile|4096|256",
+ "url": "file:///home/pulak/Desktop/latency-bound-inf-frameglass/results/2026-12-17-frameglass-gpu-sharing/report/index.html#compare=20261217-010105-fg-6sm-busy,20261217-010301-fg-timeslice-busy&kernel=flash_attn_tile|4096|256&frame=1",
  "checks": [
   {
    "check": "A frame time shown",
@@ -34,7 +34,7 @@
   {
    "check": "memory rows name their source or why they are unknown",
    "ok": true,
-   "detail": "L2 (Nsight Compute) L2 hit unknown: not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)  | DRAM (GPU metrics) DRAM unknown: not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); capture with --gpu-metrics under s"
+   "detail": "L2 (Nsight Compute) L2 hit unknown: not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)  | DRAM (SoC metrics) DRAM unknown: not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor (ERR_NVGPUCTRPERM); capture "
   },
   {
    "check": "A timeline drawn",

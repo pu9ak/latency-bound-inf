@@ -92,12 +92,31 @@ def cuda_trace_args(sharing: str, kind: str = "auto") -> tuple[list[str], str]:
     return [f"--trace={cuda},nvtx", "--cuda-graph-trace=node"], kind
 
 
-def collection_args(gpu_metrics: bool) -> list[str]:
+def run_as_args(euid: int | None = None) -> list[str]:
+    """Keep the traced server root when the capture runs under sudo.
+
+    Under sudo, nsys starts the target as the invoking user (it follows SUDO_UID),
+    but the MPS daemon and the neighbours run as root. MPS serves one user at a
+    time, so tenant 0 then waits forever for the root server to go away (seen
+    2026-12-17: "Server ... has 5 active worker threads. Server will not shutdown").
+    """
+    return ["--run-as=root"] if (os.geteuid() if euid is None else euid) == 0 else []
+
+
+def collection_args(gpu_metrics: bool, soc_metrics: bool = False) -> list[str]:
     """Options for `nsys start`: `nsys launch` refuses these (they are collection options).
 
-    GPU context switches need no root on the Thor; GPU metrics do (ERR_NVGPUCTRPERM).
+    GPU context switches need no root on the Thor; GPU and SoC metrics do
+    (ERR_NVGPUCTRPERM). On the Thor the GPU metric set has no DRAM or L2 counter;
+    the SoC set t264 has DRAM read and write throughput by source (GPU, CPU, total),
+    measured at the memory controller: device scope, every process.
     """
-    return ["--gpuctxsw=true"] + (["--gpu-metrics-devices=all"] if gpu_metrics else [])
+    args = ["--gpuctxsw=true"]
+    if gpu_metrics:
+        args.append("--gpu-metrics-devices=all")
+    if soc_metrics:
+        args += ["--soc-metrics=true", "--soc-metrics-set=t264"]
+    return args
 
 
 def nsys_environment() -> None:
@@ -211,6 +230,7 @@ def capture(args: argparse.Namespace) -> Path:
         "measured_tenant": "host process under nsys",
         "nsys_version": nsys("--version").strip(),
         "gpu_metrics": args.gpu_metrics,
+        "soc_metrics": args.soc_metrics,
         "deadline_s": args.deadline,
         "deadline_origin": "request send" if args.deadline else None,
         "preflight": {
@@ -226,7 +246,7 @@ def capture(args: argparse.Namespace) -> Path:
         meta["tenancy"] = tenants.describe()
         server = server_config(config, config.llama_server.port, None, tenants.tenant0_env())
         meta["cuda_trace"] = cuda_trace
-        command = ["nsys", "launch", f"--session-new={session}", *trace]
+        command = ["nsys", "launch", f"--session-new={session}", *trace, *run_as_args()]
         command += server_command(server) + args.server_arg
         with (bundle_dir / "server.log").open("w") as log:
             process = subprocess.Popen(
@@ -236,10 +256,9 @@ def capture(args: argparse.Namespace) -> Path:
                 wait_until_healthy(server.url, process)
                 asyncio.run(send_frames(server.url, body, args.warmup, 0))
                 meta["gpu_clock_mhz_before"] = gpu_clock_mhz()
-                nsys(
-                    "start", f"--session={session}", *collection_args(args.gpu_metrics),
-                    f"--output={bundle_dir / 'profile'}",
-                )  # fmt: skip
+                collect = collection_args(args.gpu_metrics, args.soc_metrics)
+                output = f"--output={bundle_dir / 'profile'}"
+                nsys("start", f"--session={session}", *collect, output)
                 frames = asyncio.run(send_frames(server.url, body, args.frames, args.period))
                 nsys("stop", f"--session={session}")
                 meta["gpu_clock_mhz_after"] = gpu_clock_mhz()
@@ -273,7 +292,10 @@ def main() -> None:
     parser.add_argument(
         "--deadline", type=float, help="deadline D in seconds from request send (for the viewer)"
     )
-    parser.add_argument("--gpu-metrics", action="store_true", help="needs root")
+    parser.add_argument("--gpu-metrics", action="store_true", help="needs root; no DRAM on Thor")
+    parser.add_argument(
+        "--soc-metrics", action="store_true", help="DRAM throughput by source (t264); needs root"
+    )
     parser.add_argument(
         "--cuda-trace",
         choices=["auto", "hardware", "software"],

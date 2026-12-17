@@ -5,8 +5,9 @@
 DIR/index.html opens straight from the file system, or from any static web host.
 The bundles, their library entries and every ordered comparison (visualizer.compare)
 are in DIR/data.js, so the page needs no server and no network. Notes are read-only
-there. DIR/sources.json gives the SHA-256 of each bundle's files, so a reader can
-check a copy of the raw trace against the one the report was made from.
+there. DIR/sources.json gives the SHA-256 of each bundle's files (and of raw files
+kept elsewhere, from the bundle's raw-files.sha256), so a reader can check a copy
+of the raw trace against the one the report was made from.
 
 Deep links work the same as in the served viewer:
     index.html#<bundle id>&frame=<i>
@@ -47,10 +48,16 @@ def export(bundle_dirs: list[Path], out: Path) -> Path:
             if a != b
         },
     }
-    sources = {
-        d.name: {name: sha256(d / name) for name in HASHED if (d / name).exists()}
-        for d in bundle_dirs
-    }
+    sources = {}
+    for d in bundle_dirs:
+        hashes = {name: sha256(d / name) for name in HASHED if (d / name).exists()}
+        # raw files kept elsewhere (too large for git) list their checksums here
+        listed = d / "raw-files.sha256"
+        if listed.exists():
+            for line in listed.read_text().splitlines():
+                digest, name = line.split(maxsplit=1)
+                hashes.setdefault(name.strip(), digest)
+        sources[d.name] = hashes
     for name in ("app.js", "style.css"):
         shutil.copyfile(VIEWER_DIR / name, out / name)
     page = (VIEWER_DIR / "index.html").read_text()

@@ -58,6 +58,12 @@ Bundles live in `/data/projects/rohan/profiles/<YYYYmmdd-HHMMSS>-<name>/` (heavy
 `meta.json`, `server.log`, `bundle.json` (what the viewer reads), `notes.md` (ours), and
 `ncu/` once Nsight Compute has run.
 
+DRAM traffic needs root on the Thor: run the capture as root with `--soc-metrics` (SoC metric set
+`t264`: DRAM read/write throughput by source, % of peak, every ~30 µs, device scope). Under sudo the
+traced server is kept root (`--run-as=root`) so MPS serves it with the neighbours. `--gpu-metrics`
+works too, but the Thor's GPU metric set has no DRAM or L2 metric. SoC sampling can start seconds
+after the trace; the bundle records each frame's coverage and the viewer shows it.
+
 Before it starts anything, `capture` samples total GPU load for the config's `preflight_window_s`.
 If a sample is above `gpu_load_limit_pct` it stops with exit status 3 and says so; it never traces
 a busy GPU and never skips quietly. `--deadline` stores D (from request send) for the viewer.
@@ -96,7 +102,9 @@ group selected. Both work in the served viewer and in a static report.
   and measure time per frame as the union of the group's kernel intervals, so overlap counts once.
 - **Memory counters need root on the Thor** (`ERR_NVGPUCTRPERM`): nsys GPU metrics, SoC metrics
   and Nsight Compute all refuse an unprivileged user. Without them the compare view shows L2 and DRAM
-  as unknown, with that reason, never as zero. nsys symbol downloads hang on the Thor
+  as unknown, with that reason, never as zero. With `--soc-metrics` the compare view shows each kernel
+  group's DRAM throughput from the samples inside its launches: device-wide, and under time-slicing
+  also inside tenant 0's own slices (tenant 0's traffic alone). nsys symbol downloads hang on the Thor
   (`debuginfod.ubuntu.com` does not answer); `capture` turns them off.
 - **ncu numbers** are from the first launches of each kernel name in a single `llama-mtmd-cli` frame,
   at ncu's locked clock (about 1,070 MHz), so times are longer than nsys's: `flash_attn_tile` takes

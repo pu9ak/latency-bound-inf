@@ -48,9 +48,15 @@ SOURCES = {
 }
 FRAME_METRICS = list(SOURCES)
 NO_GPU_METRICS = (
-    "not recorded: nsys GPU metrics need root on the Thor (ERR_NVGPUCTRPERM); "
-    "capture with --gpu-metrics under sudo"
+    "not recorded: DRAM traffic needs nsys SoC metrics, which need root on the Thor "
+    "(ERR_NVGPUCTRPERM); capture with --soc-metrics under sudo"
 )
+SOC_LABELS = {
+    "gpu_read": "GPU DRAM read",
+    "gpu_write": "GPU DRAM write",
+    "dram_read": "all DRAM read",
+    "dram_write": "all DRAM write",
+}
 NO_NCU = (
     "not recorded: no Nsight Compute run on this capture "
     "(visualizer/scripts/ncu_top_kernels.sh, needs root)"
@@ -149,6 +155,8 @@ def memory(bundle: dict, group: dict) -> dict:
         }  # fmt: skip
     else:
         l2 = {"value": None, "why": NO_NCU}
+    if bundle.get("soc_dram"):
+        return {"l2_hit": l2, "dram": soc_memory(bundle, group)}
     metrics = bundle.get("gpu_metrics") or {}
     dram_series = {name: series for name, series in metrics.items() if DRAM_METRIC.search(name)}
     if not dram_series:
@@ -175,6 +183,53 @@ def memory(bundle: dict, group: dict) -> dict:
             }
         )
     return {"l2_hit": l2, "dram": dram}
+
+
+def soc_memory(bundle: dict, group: dict) -> list[dict]:
+    """DRAM throughput inside one kernel group's launches (used frames), from the SoC metrics.
+
+    Each launch's mean is weighted by its sample count, so this is the mean of every
+    sample that fell inside the group's launches.
+    """
+    k, names, soc = bundle["kernels"], bundle["names"], bundle["soc_dram"]
+    used = {f["index"] for f in used_frames(bundle)}
+    rows = [
+        i
+        for i in range(len(k["frame"]))
+        if k["frame"][i] in used
+        and group_key(names[k["name"][i]]["short"], k["blocks"][i], k["threads"][i]) == group["key"]
+    ]
+    out = []
+    variants = [(key, "soc_n", "") for key in SOC_LABELS]
+    if soc.get("own_slices"):
+        variants += [(key, "soc_own_n", "_own") for key in ("gpu_read", "gpu_write")]
+    for key, count_col, suffix in variants:
+        values, counts = k.get(f"soc_{key}{suffix}"), k.get(count_col)
+        if values is None:
+            continue
+        pairs = [(values[i], counts[i]) for i in rows if values[i] is not None and counts[i]]
+        n = sum(c for _, c in pairs)
+        covered = sorted({k["frame"][i] for i in rows if values[i] is not None and counts[i]})
+        own = suffix == "_own"
+        out.append(
+            {
+                "metric": SOC_LABELS[key] + (", tenant 0's own time slices" if own else ""),
+                "value": round(sum(v * c for v, c in pairs) / n, 2) if n else None,
+                "unit": soc["unit"],
+                "samples": n,
+                "frames": covered,
+                "frames_used": sorted(used),
+                "scope": (
+                    "tenant 0's DRAM traffic: samples inside these launches while only tenant "
+                    "0's context held the GPU (time-slicing)"
+                    if own
+                    else "device-wide (every process), samples inside these launches"
+                ),
+                "source": soc["source"],
+                **({} if n else {"why": "no sample fell inside these launches"}),
+            }
+        )
+    return out
 
 
 def summarize(bundle: dict, deadline_ms: float | None = None) -> dict:
