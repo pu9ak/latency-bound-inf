@@ -1,0 +1,2050 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" width="1200" height="454" onload="init(evt)" viewBox="0 0 1200 454" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- Flame graph stack visualization. See https://github.com/brendangregg/FlameGraph for latest version, and http://www.brendangregg.com/flamegraphs.html for examples. -->
+<!-- NOTES:  -->
+<defs>
+	<linearGradient id="background" y1="0" y2="1" x1="0" x2="0" >
+		<stop stop-color="#eeeeee" offset="5%" />
+		<stop stop-color="#eeeeb0" offset="95%" />
+	</linearGradient>
+</defs>
+<style type="text/css">
+	text { font-family:Verdana; font-size:12px; fill:rgb(0,0,0); }
+	#search, #ignorecase { opacity:0.1; cursor:pointer; }
+	#search:hover, #search.show, #ignorecase:hover, #ignorecase.show { opacity:1; }
+	#subtitle { text-anchor:middle; font-color:rgb(160,160,160); }
+	#title { text-anchor:middle; font-size:17px}
+	#unzoom { cursor:pointer; }
+	#frames > *:hover { stroke:black; stroke-width:0.5; cursor:pointer; }
+	.hide { display:none; }
+	.parent { opacity:0.5; }
+</style>
+<script type="text/ecmascript">
+<![CDATA[
+	"use strict";
+	var details, searchbtn, unzoombtn, matchedtxt, svg, searching, currentSearchTerm, ignorecase, ignorecaseBtn;
+	function init(evt) {
+		details = document.getElementById("details").firstChild;
+		searchbtn = document.getElementById("search");
+		ignorecaseBtn = document.getElementById("ignorecase");
+		unzoombtn = document.getElementById("unzoom");
+		matchedtxt = document.getElementById("matched");
+		svg = document.getElementsByTagName("svg")[0];
+		searching = 0;
+		currentSearchTerm = null;
+
+		// use GET parameters to restore a flamegraphs state.
+		var params = get_params();
+		if (params.x && params.y)
+			zoom(find_group(document.querySelector('[x="' + params.x + '"][y="' + params.y + '"]')));
+                if (params.s) search(params.s);
+	}
+
+	// event listeners
+	window.addEventListener("click", function(e) {
+		var target = find_group(e.target);
+		if (target) {
+			if (target.nodeName == "a") {
+				if (e.ctrlKey === false) return;
+				e.preventDefault();
+			}
+			if (target.classList.contains("parent")) unzoom(true);
+			zoom(target);
+			if (!document.querySelector('.parent')) {
+				// we have basically done a clearzoom so clear the url
+				var params = get_params();
+				if (params.x) delete params.x;
+				if (params.y) delete params.y;
+				history.replaceState(null, null, parse_params(params));
+				unzoombtn.classList.add("hide");
+				return;
+			}
+
+			// set parameters for zoom state
+			var el = target.querySelector("rect");
+			if (el && el.attributes && el.attributes.y && el.attributes._orig_x) {
+				var params = get_params()
+				params.x = el.attributes._orig_x.value;
+				params.y = el.attributes.y.value;
+				history.replaceState(null, null, parse_params(params));
+			}
+		}
+		else if (e.target.id == "unzoom") clearzoom();
+		else if (e.target.id == "search") search_prompt();
+		else if (e.target.id == "ignorecase") toggle_ignorecase();
+	}, false)
+
+	// mouse-over for info
+	// show
+	window.addEventListener("mouseover", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = "Function: " + g_to_text(target);
+	}, false)
+
+	// clear
+	window.addEventListener("mouseout", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = ' ';
+	}, false)
+
+	// ctrl-F for search
+	// ctrl-I to toggle case-sensitive search
+	window.addEventListener("keydown",function (e) {
+		if (e.keyCode === 114 || (e.ctrlKey && e.keyCode === 70)) {
+			e.preventDefault();
+			search_prompt();
+		}
+		else if (e.ctrlKey && e.keyCode === 73) {
+			e.preventDefault();
+			toggle_ignorecase();
+		}
+	}, false)
+
+	// functions
+	function get_params() {
+		var params = {};
+		var paramsarr = window.location.search.substr(1).split('&');
+		for (var i = 0; i < paramsarr.length; ++i) {
+			var tmp = paramsarr[i].split("=");
+			if (!tmp[0] || !tmp[1]) continue;
+			params[tmp[0]]  = decodeURIComponent(tmp[1]);
+		}
+		return params;
+	}
+	function parse_params(params) {
+		var uri = "?";
+		for (var key in params) {
+			uri += key + '=' + encodeURIComponent(params[key]) + '&';
+		}
+		if (uri.slice(-1) == "&")
+			uri = uri.substring(0, uri.length - 1);
+		if (uri == '?')
+			uri = window.location.href.split('?')[0];
+		return uri;
+	}
+	function find_child(node, selector) {
+		var children = node.querySelectorAll(selector);
+		if (children.length) return children[0];
+	}
+	function find_group(node) {
+		var parent = node.parentElement;
+		if (!parent) return;
+		if (parent.id == "frames") return node;
+		return find_group(parent);
+	}
+	function orig_save(e, attr, val) {
+		if (e.attributes["_orig_" + attr] != undefined) return;
+		if (e.attributes[attr] == undefined) return;
+		if (val == undefined) val = e.attributes[attr].value;
+		e.setAttribute("_orig_" + attr, val);
+	}
+	function orig_load(e, attr) {
+		if (e.attributes["_orig_"+attr] == undefined) return;
+		e.attributes[attr].value = e.attributes["_orig_" + attr].value;
+		e.removeAttribute("_orig_"+attr);
+	}
+	function g_to_text(e) {
+		var text = find_child(e, "title").firstChild.nodeValue;
+		return (text)
+	}
+	function g_to_func(e) {
+		var func = g_to_text(e);
+		// if there's any manipulation we want to do to the function
+		// name before it's searched, do it here before returning.
+		return (func);
+	}
+	function update_text(e) {
+		var r = find_child(e, "rect");
+		var t = find_child(e, "text");
+		var w = parseFloat(r.attributes.width.value) -3;
+		var txt = find_child(e, "title").textContent.replace(/\([^(]*\)$/,"");
+		t.attributes.x.value = parseFloat(r.attributes.x.value) + 3;
+
+		// Smaller than this size won't fit anything
+		if (w < 2 * 12 * 0.59) {
+			t.textContent = "";
+			return;
+		}
+
+		t.textContent = txt;
+		var sl = t.getSubStringLength(0, txt.length);
+		// check if only whitespace or if we can fit the entire string into width w
+		if (/^ *$/.test(txt) || sl < w)
+			return;
+
+		// this isn't perfect, but gives a good starting point
+		// and avoids calling getSubStringLength too often
+		var start = Math.floor((w/sl) * txt.length);
+		for (var x = start; x > 0; x = x-2) {
+			if (t.getSubStringLength(0, x + 2) <= w) {
+				t.textContent = txt.substring(0, x) + "..";
+				return;
+			}
+		}
+		t.textContent = "";
+	}
+
+	// zoom
+	function zoom_reset(e) {
+		if (e.attributes != undefined) {
+			orig_load(e, "x");
+			orig_load(e, "width");
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_reset(c[i]);
+		}
+	}
+	function zoom_child(e, x, ratio) {
+		if (e.attributes != undefined) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = (parseFloat(e.attributes.x.value) - x - 10) * ratio + 10;
+				if (e.tagName == "text")
+					e.attributes.x.value = find_child(e.parentNode, "rect[x]").attributes.x.value + 3;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseFloat(e.attributes.width.value) * ratio;
+			}
+		}
+
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_child(c[i], x - 10, ratio);
+		}
+	}
+	function zoom_parent(e) {
+		if (e.attributes) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = 10;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseInt(svg.width.baseVal.value) - (10 * 2);
+			}
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_parent(c[i]);
+		}
+	}
+	function zoom(node) {
+		var attr = find_child(node, "rect").attributes;
+		var width = parseFloat(attr.width.value);
+		var xmin = parseFloat(attr.x.value);
+		var xmax = parseFloat(xmin + width);
+		var ymin = parseFloat(attr.y.value);
+		var ratio = (svg.width.baseVal.value - 2 * 10) / width;
+
+		// XXX: Workaround for JavaScript float issues (fix me)
+		var fudge = 0.0001;
+
+		unzoombtn.classList.remove("hide");
+
+		var el = document.getElementById("frames").children;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var a = find_child(e, "rect").attributes;
+			var ex = parseFloat(a.x.value);
+			var ew = parseFloat(a.width.value);
+			var upstack;
+			// Is it an ancestor
+			if (0 == 0) {
+				upstack = parseFloat(a.y.value) > ymin;
+			} else {
+				upstack = parseFloat(a.y.value) < ymin;
+			}
+			if (upstack) {
+				// Direct ancestor
+				if (ex <= xmin && (ex+ew+fudge) >= xmax) {
+					e.classList.add("parent");
+					zoom_parent(e);
+					update_text(e);
+				}
+				// not in current path
+				else
+					e.classList.add("hide");
+			}
+			// Children maybe
+			else {
+				// no common path
+				if (ex < xmin || ex + fudge >= xmax) {
+					e.classList.add("hide");
+				}
+				else {
+					zoom_child(e, xmin, ratio);
+					update_text(e);
+				}
+			}
+		}
+		search();
+	}
+	function unzoom(dont_update_text) {
+		unzoombtn.classList.add("hide");
+		var el = document.getElementById("frames").children;
+		for(var i = 0; i < el.length; i++) {
+			el[i].classList.remove("parent");
+			el[i].classList.remove("hide");
+			zoom_reset(el[i]);
+			if(!dont_update_text) update_text(el[i]);
+		}
+		search();
+	}
+	function clearzoom() {
+		unzoom();
+
+		// remove zoom state
+		var params = get_params();
+		if (params.x) delete params.x;
+		if (params.y) delete params.y;
+		history.replaceState(null, null, parse_params(params));
+	}
+
+	// search
+	function toggle_ignorecase() {
+		ignorecase = !ignorecase;
+		if (ignorecase) {
+			ignorecaseBtn.classList.add("show");
+		} else {
+			ignorecaseBtn.classList.remove("show");
+		}
+		reset_search();
+		search();
+	}
+	function reset_search() {
+		var el = document.querySelectorAll("#frames rect");
+		for (var i = 0; i < el.length; i++) {
+			orig_load(el[i], "fill")
+		}
+		var params = get_params();
+		delete params.s;
+		history.replaceState(null, null, parse_params(params));
+	}
+	function search_prompt() {
+		if (!searching) {
+			var term = prompt("Enter a search term (regexp " +
+			    "allowed, eg: ^ext4_)"
+			    + (ignorecase ? ", ignoring case" : "")
+			    + "\nPress Ctrl-i to toggle case sensitivity", "");
+			if (term != null) search(term);
+		} else {
+			reset_search();
+			searching = 0;
+			currentSearchTerm = null;
+			searchbtn.classList.remove("show");
+			searchbtn.firstChild.nodeValue = "Search"
+			matchedtxt.classList.add("hide");
+			matchedtxt.firstChild.nodeValue = ""
+		}
+	}
+	function search(term) {
+		if (term) currentSearchTerm = term;
+		if (currentSearchTerm === null) return;
+
+		var re = new RegExp(currentSearchTerm, ignorecase ? 'i' : '');
+		var el = document.getElementById("frames").children;
+		var matches = new Object();
+		var maxwidth = 0;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var func = g_to_func(e);
+			var rect = find_child(e, "rect");
+			if (func == null || rect == null)
+				continue;
+
+			// Save max width. Only works as we have a root frame
+			var w = parseFloat(rect.attributes.width.value);
+			if (w > maxwidth)
+				maxwidth = w;
+
+			if (func.match(re)) {
+				// highlight
+				var x = parseFloat(rect.attributes.x.value);
+				orig_save(rect, "fill");
+				rect.attributes.fill.value = "rgb(230,0,230)";
+
+				// remember matches
+				if (matches[x] == undefined) {
+					matches[x] = w;
+				} else {
+					if (w > matches[x]) {
+						// overwrite with parent
+						matches[x] = w;
+					}
+				}
+				searching = 1;
+			}
+		}
+		if (!searching)
+			return;
+		var params = get_params();
+		params.s = currentSearchTerm;
+		history.replaceState(null, null, parse_params(params));
+
+		searchbtn.classList.add("show");
+		searchbtn.firstChild.nodeValue = "Reset Search";
+
+		// calculate percent matched, excluding vertical overlap
+		var count = 0;
+		var lastx = -1;
+		var lastw = 0;
+		var keys = Array();
+		for (k in matches) {
+			if (matches.hasOwnProperty(k))
+				keys.push(k);
+		}
+		// sort the matched frames by their x location
+		// ascending, then width descending
+		keys.sort(function(a, b){
+			return a - b;
+		});
+		// Step through frames saving only the biggest bottom-up frames
+		// thanks to the sort order. This relies on the tree property
+		// where children are always smaller than their parents.
+		var fudge = 0.0001;	// JavaScript floating point
+		for (var k in keys) {
+			var x = parseFloat(keys[k]);
+			var w = matches[keys[k]];
+			if (x >= lastx + lastw - fudge) {
+				count += w;
+				lastx = x;
+				lastw = w;
+			}
+		}
+		// display matched percent
+		matchedtxt.classList.remove("hide");
+		var pct = 100 * count / maxwidth;
+		if (pct != 100) pct = pct.toFixed(1)
+		matchedtxt.firstChild.nodeValue = "Matched: " + pct + "%";
+	}
+]]>
+</script>
+<rect x="0.0" y="0" width="1200.0" height="454.0" fill="url(#background)"  />
+<text id="title" x="600.00" y="24" >cpu-2 | llama-server | fast quartile | full</text>
+<text id="details" x="10.00" y="437" > </text>
+<text id="unzoom" x="10.00" y="24" class="hide">Reset Zoom</text>
+<text id="search" x="1090.00" y="24" >Search</text>
+<text id="ignorecase" x="1174.00" y="24" >ic</text>
+<text id="matched" x="1090.00" y="437" > </text>
+<g id="frames">
+<g >
+<title>0xffff61bc9ec8 (1 CPU samples, 0.17%)</title><rect x="176.3" y="165" width="2.0" height="15.0" fill="rgb(232,127,30)" rx="2" ry="2" />
+<text  x="179.25" y="175.5" ></text>
+</g>
+<g >
+<title>server_queue::start_loop(long) (6 CPU samples, 1.03%)</title><rect x="324.3" y="341" width="12.1" height="15.0" fill="rgb(233,131,31)" rx="2" ry="2" />
+<text  x="327.26" y="351.5" ></text>
+</g>
+<g >
+<title>__vsnprintf_internal (2 CPU samples, 0.34%)</title><rect x="214.8" y="229" width="4.0" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="217.78" y="239.5" ></text>
+</g>
+<g >
+<title>std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::push_back(char) (16 CPU samples, 2.75%)</title><rect x="1145.4" y="373" width="32.4" height="15.0" fill="rgb(234,133,31)" rx="2" ry="2" />
+<text  x="1148.40" y="383.5" >st..</text>
+</g>
+<g >
+<title>cuStreamSynchronize (1 CPU samples, 0.17%)</title><rect x="208.7" y="245" width="2.0" height="15.0" fill="rgb(240,162,38)" rx="2" ry="2" />
+<text  x="211.69" y="255.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;::basic_json(nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (1 CPU samples, 0.17%)</title><rect x="121.5" y="149" width="2.0" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="124.51" y="159.5" ></text>
+</g>
+<g >
+<title>0xffff61b276c8 (1 CPU samples, 0.17%)</title><rect x="34.3" y="373" width="2.1" height="15.0" fill="rgb(215,49,11)" rx="2" ry="2" />
+<text  x="37.33" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_backend_sched_copy_input(ggml_backend_sched*, ggml_backend_sched_split*, ggml_tensor*) (2 CPU samples, 0.34%)</title><rect x="206.7" y="309" width="4.0" height="15.0" fill="rgb(241,167,40)" rx="2" ry="2" />
+<text  x="209.67" y="319.5" ></text>
+</g>
+<g >
+<title>0xffff95268da8 (1 CPU samples, 0.17%)</title><rect x="202.6" y="245" width="2.0" height="15.0" fill="rgb(214,41,10)" rx="2" ry="2" />
+<text  x="205.61" y="255.5" ></text>
+</g>
+<g >
+<title>ggml_view_tensor (1 CPU samples, 0.17%)</title><rect x="210.7" y="245" width="2.0" height="15.0" fill="rgb(233,129,30)" rx="2" ry="2" />
+<text  x="213.72" y="255.5" ></text>
+</g>
+<g >
+<title>__GI___pthread_enable_asynccancel (1 CPU samples, 0.17%)</title><rect x="370.9" y="373" width="2.0" height="15.0" fill="rgb(240,165,39)" rx="2" ry="2" />
+<text  x="373.89" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_can_fuse(ggml_cgraph const*, int, std::initializer_list&lt;ggml_op&gt;, std::initializer_list&lt;ggml_unary_op&gt;) (3 CPU samples, 0.52%)</title><rect x="194.5" y="277" width="6.1" height="15.0" fill="rgb(241,169,40)" rx="2" ry="2" />
+<text  x="197.50" y="287.5" ></text>
+</g>
+<g >
+<title>cudaLaunchKernel (2 CPU samples, 0.34%)</title><rect x="170.2" y="261" width="4.0" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="173.17" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff61b5d8bc (1 CPU samples, 0.17%)</title><rect x="174.2" y="101" width="2.1" height="15.0" fill="rgb(221,75,18)" rx="2" ry="2" />
+<text  x="177.23" y="111.5" ></text>
+</g>
+<g >
+<title>cuCtxGetDevice_v2 (1 CPU samples, 0.17%)</title><rect x="200.6" y="181" width="2.0" height="15.0" fill="rgb(227,102,24)" rx="2" ry="2" />
+<text  x="203.58" y="191.5" ></text>
+</g>
+<g >
+<title>ggml_backend_sched_graph_compute_async (1 CPU samples, 0.17%)</title><rect x="229.0" y="165" width="2.0" height="15.0" fill="rgb(243,177,42)" rx="2" ry="2" />
+<text  x="231.97" y="175.5" ></text>
+</g>
+<g >
+<title>0xffff9526749c (1 CPU samples, 0.17%)</title><rect x="208.7" y="261" width="2.0" height="15.0" fill="rgb(211,28,6)" rx="2" ry="2" />
+<text  x="211.69" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff61bca58c (2 CPU samples, 0.34%)</title><rect x="170.2" y="165" width="4.0" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="173.17" y="175.5" ></text>
+</g>
+<g >
+<title>server_tokens::push_back(mtmd_input_chunk const*) (1 CPU samples, 0.17%)</title><rect x="322.2" y="309" width="2.1" height="15.0" fill="rgb(227,104,25)" rx="2" ry="2" />
+<text  x="325.23" y="319.5" ></text>
+</g>
+<g >
+<title>0xffff61bc9370 (1 CPU samples, 0.17%)</title><rect x="176.3" y="181" width="2.0" height="15.0" fill="rgb(241,168,40)" rx="2" ry="2" />
+<text  x="179.25" y="191.5" ></text>
+</g>
+<g >
+<title>ggml_backend_sched_split_graph (5 CPU samples, 0.86%)</title><rect x="658.8" y="373" width="10.1" height="15.0" fill="rgb(208,17,4)" rx="2" ry="2" />
+<text  x="661.80" y="383.5" ></text>
+</g>
+<g >
+<title>_int_malloc (1 CPU samples, 0.17%)</title><rect x="218.8" y="325" width="2.1" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="221.83" y="335.5" ></text>
+</g>
+<g >
+<title>0xffff61b5c5e8 (1 CPU samples, 0.17%)</title><rect x="176.3" y="117" width="2.0" height="15.0" fill="rgb(205,3,0)" rx="2" ry="2" />
+<text  x="179.25" y="127.5" ></text>
+</g>
+<g >
+<title>ggml_backend_cuda_buffer_type_get_alloc_size(ggml_backend_buffer_type*, ggml_tensor const*) (1 CPU samples, 0.17%)</title><rect x="226.9" y="133" width="2.1" height="15.0" fill="rgb(254,227,54)" rx="2" ry="2" />
+<text  x="229.94" y="143.5" ></text>
+</g>
+<g >
+<title>0xffff61b5ce0c (1 CPU samples, 0.17%)</title><rect x="184.4" y="133" width="2.0" height="15.0" fill="rgb(210,24,5)" rx="2" ry="2" />
+<text  x="187.36" y="143.5" ></text>
+</g>
+<g >
+<title>server_context_impl::iterate(std::vector&lt;server_slot, std::allocator&lt;server_slot&gt; &gt;&amp;, std::function&lt;void (server_slot&amp;)&gt;) (2 CPU samples, 0.34%)</title><rect x="328.3" y="293" width="4.1" height="15.0" fill="rgb(252,219,52)" rx="2" ry="2" />
+<text  x="331.32" y="303.5" ></text>
+</g>
+<g >
+<title>std::_Function_handler&lt;void (llama_ubatch const&amp;, ggml_tensor*, char const*, int), llama_context::graph_get_cb() const::{lambda(llama_ubatch const&amp;, ggml_tensor*, char const*, int)#1}&gt;::_M_invoke(std::_Any_data const&amp;, llama_ubatch const&amp;, ggml_tensor*&amp;&amp;, char const*&amp;&amp;, int&amp;&amp;) (2 CPU samples, 0.34%)</title><rect x="214.8" y="277" width="4.0" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="217.78" y="287.5" ></text>
+</g>
+<g >
+<title>mtmd_tokenizer::add_media(std::vector&lt;mtmd_bitmap const*, std::allocator&lt;mtmd_bitmap const*&gt; &gt;&amp;) (6 CPU samples, 1.03%)</title><rect x="308.0" y="293" width="12.2" height="15.0" fill="rgb(209,19,4)" rx="2" ry="2" />
+<text  x="311.04" y="303.5" ></text>
+</g>
+<g >
+<title>0xffff61ade734 (1 CPU samples, 0.17%)</title><rect x="208.7" y="197" width="2.0" height="15.0" fill="rgb(231,122,29)" rx="2" ry="2" />
+<text  x="211.69" y="207.5" ></text>
+</g>
+<g >
+<title>void mul_mat_q&lt;(ggml_type)2, 40, false, (ggml_prec)30, false&gt;(char const*, char const*, int const*, int const*, ggml_cuda_mm_id_tile_spec const*, float*, float*, float const*, ggml_glu_op, float, float const*, float const*, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, uint3) (1 CPU samples, 0.17%)</title><rect x="174.2" y="261" width="2.1" height="15.0" fill="rgb(240,161,38)" rx="2" ry="2" />
+<text  x="177.23" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff61a1281c (1 CPU samples, 0.17%)</title><rect x="174.2" y="197" width="2.1" height="15.0" fill="rgb(243,176,42)" rx="2" ry="2" />
+<text  x="177.23" y="207.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_get_device() (1 CPU samples, 0.17%)</title><rect x="180.3" y="213" width="2.0" height="15.0" fill="rgb(250,209,50)" rx="2" ry="2" />
+<text  x="183.31" y="223.5" ></text>
+</g>
+<g >
+<title>mtmd_subcontext::encode(mtmd_subctx_encode_params*) (3 CPU samples, 0.52%)</title><rect x="772.3" y="373" width="6.1" height="15.0" fill="rgb(240,162,38)" rx="2" ry="2" />
+<text  x="775.34" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61b29e10 (1 CPU samples, 0.17%)</title><rect x="40.4" y="373" width="2.0" height="15.0" fill="rgb(223,87,20)" rx="2" ry="2" />
+<text  x="43.41" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_backend_sched_alloc_graph (2 CPU samples, 0.34%)</title><rect x="224.9" y="181" width="4.1" height="15.0" fill="rgb(221,77,18)" rx="2" ry="2" />
+<text  x="227.91" y="191.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache_context::next() (1 CPU samples, 0.17%)</title><rect x="727.7" y="373" width="2.1" height="15.0" fill="rgb(232,127,30)" rx="2" ry="2" />
+<text  x="730.73" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61ab651c (1 CPU samples, 0.17%)</title><rect x="184.4" y="149" width="2.0" height="15.0" fill="rgb(220,70,16)" rx="2" ry="2" />
+<text  x="187.36" y="159.5" ></text>
+</g>
+<g >
+<title>common_memory::seq_rm(int, int, int) const (2 CPU samples, 0.34%)</title><rect x="328.3" y="261" width="4.1" height="15.0" fill="rgb(246,192,45)" rx="2" ry="2" />
+<text  x="331.32" y="271.5" ></text>
+</g>
+<g >
+<title>cuLaunchKernel (1 CPU samples, 0.17%)</title><rect x="174.2" y="213" width="2.1" height="15.0" fill="rgb(238,155,37)" rx="2" ry="2" />
+<text  x="177.23" y="223.5" ></text>
+</g>
+<g >
+<title>server_tokens::server_tokens(mtmd::input_chunks&amp;, bool) (1 CPU samples, 0.17%)</title><rect x="322.2" y="325" width="2.1" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="325.23" y="335.5" ></text>
+</g>
+<g >
+<title>0xffff61bc9370 (2 CPU samples, 0.34%)</title><rect x="170.2" y="197" width="4.0" height="15.0" fill="rgb(241,168,40)" rx="2" ry="2" />
+<text  x="173.17" y="207.5" ></text>
+</g>
+<g >
+<title>llama_context::state_seq_get_data(int, unsigned char*, unsigned long, unsigned int) (1 CPU samples, 0.17%)</title><rect x="220.9" y="261" width="2.0" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="223.86" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff95298384 (1 CPU samples, 0.17%)</title><rect x="78.9" y="373" width="2.1" height="15.0" fill="rgb(251,216,51)" rx="2" ry="2" />
+<text  x="81.93" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61af3fc4 (1 CPU samples, 0.17%)</title><rect x="208.7" y="117" width="2.0" height="15.0" fill="rgb(227,105,25)" rx="2" ry="2" />
+<text  x="211.69" y="127.5" ></text>
+</g>
+<g >
+<title>ggml_backend_tensor_get_n (1 CPU samples, 0.17%)</title><rect x="220.9" y="213" width="2.0" height="15.0" fill="rgb(240,162,38)" rx="2" ry="2" />
+<text  x="223.86" y="223.5" ></text>
+</g>
+<g >
+<title>llama_io_write_host::~llama_io_write_host() (1 CPU samples, 0.17%)</title><rect x="220.9" y="245" width="2.0" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="223.86" y="255.5" ></text>
+</g>
+<g >
+<title>stbi__zbuild_huffman(stbi__zhuffman*, unsigned char const*, int) (1 CPU samples, 0.17%)</title><rect x="1068.4" y="373" width="2.0" height="15.0" fill="rgb(232,124,29)" rx="2" ry="2" />
+<text  x="1071.35" y="383.5" ></text>
+</g>
+<g >
+<title>cudaHostRegister (1 CPU samples, 0.17%)</title><rect x="220.9" y="165" width="2.0" height="15.0" fill="rgb(214,42,10)" rx="2" ry="2" />
+<text  x="223.86" y="175.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;llama_token_data, std::allocator&lt;llama_token_data&gt; &gt;::_M_default_append(unsigned long) (1 CPU samples, 0.17%)</title><rect x="1179.9" y="373" width="2.0" height="15.0" fill="rgb(211,28,6)" rx="2" ry="2" />
+<text  x="1182.86" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61ab6140 (1 CPU samples, 0.17%)</title><rect x="202.6" y="149" width="2.0" height="15.0" fill="rgb(206,5,1)" rx="2" ry="2" />
+<text  x="205.61" y="159.5" ></text>
+</g>
+<g >
+<title>void launch_mul_mat_q&lt;(ggml_type)2, 40, false, (ggml_prec)30, false&gt;(ggml_backend_cuda_context&amp;, mmq_args const&amp;, CUstream_st*) (1 CPU samples, 0.17%)</title><rect x="174.2" y="277" width="2.1" height="15.0" fill="rgb(236,144,34)" rx="2" ry="2" />
+<text  x="177.23" y="287.5" ></text>
+</g>
+<g >
+<title>stbi__load_and_postprocess_8bit(stbi__context*, int*, int*, int*, int) (30 CPU samples, 5.15%)</title><rect x="247.2" y="293" width="60.8" height="15.0" fill="rgb(211,29,7)" rx="2" ry="2" />
+<text  x="250.22" y="303.5" >stbi__..</text>
+</g>
+<g >
+<title>__GI_memchr (17 CPU samples, 2.92%)</title><rect x="336.4" y="341" width="34.5" height="15.0" fill="rgb(233,132,31)" rx="2" ry="2" />
+<text  x="339.43" y="351.5" >__..</text>
+</g>
+<g >
+<title>llm_graph_context::cb(ggml_tensor*, char const*, int) const (2 CPU samples, 0.34%)</title><rect x="214.8" y="293" width="4.0" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="217.78" y="303.5" ></text>
+</g>
+<g >
+<title>isalnum (4 CPU samples, 0.69%)</title><rect x="703.4" y="373" width="8.1" height="15.0" fill="rgb(247,195,46)" rx="2" ry="2" />
+<text  x="706.40" y="383.5" ></text>
+</g>
+<g >
+<title>llama_vocab::impl::tokenize(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, bool, bool) const (1 CPU samples, 0.17%)</title><rect x="320.2" y="245" width="2.0" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="323.21" y="255.5" ></text>
+</g>
+<g >
+<title>server_slot::prompt_save(server_prompt_cache&amp;) const (1 CPU samples, 0.17%)</title><rect x="334.4" y="277" width="2.0" height="15.0" fill="rgb(229,113,27)" rx="2" ry="2" />
+<text  x="337.40" y="287.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache::seq_rm(int, int, int) (2 CPU samples, 0.34%)</title><rect x="328.3" y="213" width="4.1" height="15.0" fill="rgb(251,213,50)" rx="2" ry="2" />
+<text  x="331.32" y="223.5" ></text>
+</g>
+<g >
+<title>0xffff61bc9ec8 (2 CPU samples, 0.34%)</title><rect x="170.2" y="181" width="4.0" height="15.0" fill="rgb(232,127,30)" rx="2" ry="2" />
+<text  x="173.17" y="191.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache::prepare(std::vector&lt;llama_ubatch, std::allocator&lt;llama_ubatch&gt; &gt; const&amp;) (2 CPU samples, 0.34%)</title><rect x="715.6" y="373" width="4.0" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="718.57" y="383.5" ></text>
+</g>
+<g >
+<title>__pthread_rwlock_unlock@GLIBC_2 (1 CPU samples, 0.17%)</title><rect x="577.7" y="373" width="2.0" height="15.0" fill="rgb(209,21,5)" rx="2" ry="2" />
+<text  x="580.70" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_gallocr_alloc_graph (2 CPU samples, 0.34%)</title><rect x="162.1" y="325" width="4.0" height="15.0" fill="rgb(207,10,2)" rx="2" ry="2" />
+<text  x="165.06" y="335.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_op_rms_norm_fused(ggml_backend_cuda_context&amp;, ggml_tensor*, ggml_tensor*) (1 CPU samples, 0.17%)</title><rect x="200.6" y="277" width="2.0" height="15.0" fill="rgb(208,17,4)" rx="2" ry="2" />
+<text  x="203.58" y="287.5" ></text>
+</g>
+<g >
+<title>0xffff61bc99c8 (1 CPU samples, 0.17%)</title><rect x="70.8" y="373" width="2.1" height="15.0" fill="rgb(216,55,13)" rx="2" ry="2" />
+<text  x="73.82" y="383.5" ></text>
+</g>
+<g >
+<title>llama_model::build_graph(llm_graph_params const&amp;) const (4 CPU samples, 0.69%)</title><rect x="210.7" y="341" width="8.1" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="213.72" y="351.5" ></text>
+</g>
+<g >
+<title>mtmd_tokenizer::tokenize(mtmd_input_chunks*) (7 CPU samples, 1.20%)</title><rect x="308.0" y="309" width="14.2" height="15.0" fill="rgb(226,99,23)" rx="2" ry="2" />
+<text  x="311.04" y="319.5" ></text>
+</g>
+<g >
+<title>cuLaunchKernelEx (1 CPU samples, 0.17%)</title><rect x="178.3" y="197" width="2.0" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="181.28" y="207.5" ></text>
+</g>
+<g >
+<title>0xffff61a63a24 (1 CPU samples, 0.17%)</title><rect x="200.6" y="165" width="2.0" height="15.0" fill="rgb(236,146,35)" rx="2" ry="2" />
+<text  x="203.58" y="175.5" ></text>
+</g>
+<g >
+<title>ggml_can_fuse_subgraph_ext (1 CPU samples, 0.17%)</title><rect x="196.5" y="261" width="2.1" height="15.0" fill="rgb(206,9,2)" rx="2" ry="2" />
+<text  x="199.53" y="271.5" ></text>
+</g>
+<g >
+<title>__aarch64_swp4_rel (1 CPU samples, 0.17%)</title><rect x="174.2" y="69" width="2.1" height="15.0" fill="rgb(215,48,11)" rx="2" ry="2" />
+<text  x="177.23" y="79.5" ></text>
+</g>
+<g >
+<title>cudaGetDevice (1 CPU samples, 0.17%)</title><rect x="200.6" y="213" width="2.0" height="15.0" fill="rgb(210,27,6)" rx="2" ry="2" />
+<text  x="203.58" y="223.5" ></text>
+</g>
+<g >
+<title>cudaLaunchKernelExC (1 CPU samples, 0.17%)</title><rect x="178.3" y="229" width="2.0" height="15.0" fill="rgb(212,34,8)" rx="2" ry="2" />
+<text  x="181.28" y="239.5" ></text>
+</g>
+<g >
+<title>llama_token_data_array_partial_sort_inplace(llama_token_data_array*, int) (2 CPU samples, 0.34%)</title><rect x="324.3" y="229" width="4.0" height="15.0" fill="rgb(244,182,43)" rx="2" ry="2" />
+<text  x="327.26" y="239.5" ></text>
+</g>
+<g >
+<title>0xffff61bd1230 (1 CPU samples, 0.17%)</title><rect x="220.9" y="101" width="2.0" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="223.86" y="111.5" ></text>
+</g>
+<g >
+<title>llm_tokenizer_spm_session::try_add_bigram(int, int) (1 CPU samples, 0.17%)</title><rect x="320.2" y="213" width="2.0" height="15.0" fill="rgb(242,171,41)" rx="2" ry="2" />
+<text  x="323.21" y="223.5" ></text>
+</g>
+<g >
+<title>0xffff61b5cd64 (1 CPU samples, 0.17%)</title><rect x="178.3" y="101" width="2.0" height="15.0" fill="rgb(231,122,29)" rx="2" ry="2" />
+<text  x="181.28" y="111.5" ></text>
+</g>
+<g >
+<title>0xffff95268da8 (1 CPU samples, 0.17%)</title><rect x="178.3" y="213" width="2.0" height="15.0" fill="rgb(214,41,10)" rx="2" ry="2" />
+<text  x="181.28" y="223.5" ></text>
+</g>
+<g >
+<title>ggml_nbytes (2 CPU samples, 0.34%)</title><rect x="693.3" y="373" width="4.0" height="15.0" fill="rgb(247,194,46)" rx="2" ry="2" />
+<text  x="696.26" y="383.5" ></text>
+</g>
+<g >
+<title>mul_mat_vec_q_switch_type(void const*, ggml_type, void const*, int const*, ggml_cuda_mm_fusion_args_device, float*, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, CUstream_st*) (3 CPU samples, 0.52%)</title><rect x="176.3" y="277" width="6.0" height="15.0" fill="rgb(225,96,22)" rx="2" ry="2" />
+<text  x="179.25" y="287.5" ></text>
+</g>
+<g >
+<title>std::_Function_handler&lt;std::unique_ptr&lt;server_http_res, std::default_delete&lt;server_http_res&gt; &gt; (server_http_req const&amp;), ex_wrapper(std::function&lt;std::unique_ptr&lt;server_http_res, std::default_delete&lt;server_http_res&gt; &gt; (server_http_req const&amp;)&gt;)::{lambda(server_http_req const&amp;)#1}&gt;::_M_invoke(std::_Any_data const&amp;, server_http_req const&amp;) (34 CPU samples, 5.84%)</title><rect x="87.0" y="309" width="69.0" height="15.0" fill="rgb(243,176,42)" rx="2" ry="2" />
+<text  x="90.04" y="319.5" >std::_F..</text>
+</g>
+<g >
+<title>llama_kv_cache::seq_rm(int, int, int) (2 CPU samples, 0.34%)</title><rect x="328.3" y="229" width="4.1" height="15.0" fill="rgb(251,213,50)" rx="2" ry="2" />
+<text  x="331.32" y="239.5" ></text>
+</g>
+<g >
+<title>__aarch64_ldset4_acq (2 CPU samples, 0.34%)</title><rect x="472.3" y="373" width="4.0" height="15.0" fill="rgb(252,219,52)" rx="2" ry="2" />
+<text  x="475.27" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff95268da8 (1 CPU samples, 0.17%)</title><rect x="204.6" y="245" width="2.1" height="15.0" fill="rgb(214,41,10)" rx="2" ry="2" />
+<text  x="207.64" y="255.5" ></text>
+</g>
+<g >
+<title>llama-server (582 CPU samples, 100.00%)</title><rect x="10.0" y="389" width="1180.0" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="13.00" y="399.5" >llama-server</text>
+</g>
+<g >
+<title>ggml_cuda_try_fuse(ggml_backend_cuda_context*, ggml_cgraph*, int) (9 CPU samples, 1.55%)</title><rect x="188.4" y="293" width="18.3" height="15.0" fill="rgb(214,44,10)" rx="2" ry="2" />
+<text  x="191.42" y="303.5" ></text>
+</g>
+<g >
+<title>0xffff61bc9ec8 (1 CPU samples, 0.17%)</title><rect x="174.2" y="165" width="2.1" height="15.0" fill="rgb(232,127,30)" rx="2" ry="2" />
+<text  x="177.23" y="175.5" ></text>
+</g>
+<g >
+<title>operator new(unsigned long) (1 CPU samples, 0.17%)</title><rect x="218.8" y="357" width="2.1" height="15.0" fill="rgb(233,131,31)" rx="2" ry="2" />
+<text  x="221.83" y="367.5" ></text>
+</g>
+<g >
+<title>__memcpy_sve (23 CPU samples, 3.95%)</title><rect x="512.8" y="373" width="46.7" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="515.82" y="383.5" >__me..</text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::detail::parser&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::parse(bool, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;&amp;) (16 CPU samples, 2.75%)</title><rect x="87.0" y="229" width="32.5" height="15.0" fill="rgb(216,55,13)" rx="2" ry="2" />
+<text  x="90.04" y="239.5" >nl..</text>
+</g>
+<g >
+<title>ex_wrapper(std::function&lt;std::unique_ptr&lt;server_http_res, std::default_delete&lt;server_http_res&gt; &gt; (server_http_req const&amp;)&gt;)::{lambda(server_http_req const&amp;)#1}::operator()(server_http_req const&amp;) const (34 CPU samples, 5.84%)</title><rect x="87.0" y="293" width="69.0" height="15.0" fill="rgb(251,213,50)" rx="2" ry="2" />
+<text  x="90.04" y="303.5" >ex_wrap..</text>
+</g>
+<g >
+<title>__pthread_rwlock_rdlock@GLIBC_2 (2 CPU samples, 0.34%)</title><rect x="573.6" y="373" width="4.1" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="576.64" y="383.5" ></text>
+</g>
+<g >
+<title>cudaLaunchKernel (1 CPU samples, 0.17%)</title><rect x="174.2" y="245" width="2.1" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="177.23" y="255.5" ></text>
+</g>
+<g >
+<title>ggml_can_fuse_subgraph_ext (1 CPU samples, 0.17%)</title><rect x="668.9" y="373" width="2.1" height="15.0" fill="rgb(206,9,2)" rx="2" ry="2" />
+<text  x="671.93" y="383.5" ></text>
+</g>
+<g >
+<title>cuLaunchKernel (2 CPU samples, 0.34%)</title><rect x="170.2" y="229" width="4.0" height="15.0" fill="rgb(238,155,37)" rx="2" ry="2" />
+<text  x="173.17" y="239.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache_iswa::state_write(llama_io_write_i&amp;, int, unsigned int) const (1 CPU samples, 0.17%)</title><rect x="334.4" y="229" width="2.0" height="15.0" fill="rgb(236,144,34)" rx="2" ry="2" />
+<text  x="337.40" y="239.5" ></text>
+</g>
+<g >
+<title>0xffff61b152a0 (1 CPU samples, 0.17%)</title><rect x="182.3" y="101" width="2.1" height="15.0" fill="rgb(225,94,22)" rx="2" ry="2" />
+<text  x="185.34" y="111.5" ></text>
+</g>
+<g >
+<title>stbi_zlib_decode_malloc_guesssize_headerflag (19 CPU samples, 3.26%)</title><rect x="269.5" y="245" width="38.5" height="15.0" fill="rgb(252,220,52)" rx="2" ry="2" />
+<text  x="272.52" y="255.5" >stb..</text>
+</g>
+<g >
+<title>ggml_backend_cpu_graph_compute(ggml_backend*, ggml_cgraph*) (1 CPU samples, 0.17%)</title><rect x="166.1" y="309" width="2.0" height="15.0" fill="rgb(230,117,27)" rx="2" ry="2" />
+<text  x="169.12" y="319.5" ></text>
+</g>
+<g >
+<title>0xffff61ade2b8 (1 CPU samples, 0.17%)</title><rect x="208.7" y="213" width="2.0" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="211.69" y="223.5" ></text>
+</g>
+<g >
+<title>0xffff61bc9370 (1 CPU samples, 0.17%)</title><rect x="174.2" y="181" width="2.1" height="15.0" fill="rgb(241,168,40)" rx="2" ry="2" />
+<text  x="177.23" y="191.5" ></text>
+</g>
+<g >
+<title>0xffff61b5ca2c (1 CPU samples, 0.17%)</title><rect x="176.3" y="101" width="2.0" height="15.0" fill="rgb(223,83,19)" rx="2" ry="2" />
+<text  x="179.25" y="111.5" ></text>
+</g>
+<g >
+<title>malloc_consolidate (1 CPU samples, 0.17%)</title><rect x="739.9" y="373" width="2.0" height="15.0" fill="rgb(239,159,38)" rx="2" ry="2" />
+<text  x="742.90" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff95268da8 (1 CPU samples, 0.17%)</title><rect x="176.3" y="229" width="2.0" height="15.0" fill="rgb(214,41,10)" rx="2" ry="2" />
+<text  x="179.25" y="239.5" ></text>
+</g>
+<g >
+<title>0xffff61b5d968 (1 CPU samples, 0.17%)</title><rect x="58.7" y="373" width="2.0" height="15.0" fill="rgb(227,101,24)" rx="2" ry="2" />
+<text  x="61.66" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61a12f1c (1 CPU samples, 0.17%)</title><rect x="208.7" y="229" width="2.0" height="15.0" fill="rgb(246,189,45)" rx="2" ry="2" />
+<text  x="211.69" y="239.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_kernel_can_use_pdl(void const*) (1 CPU samples, 0.17%)</title><rect x="186.4" y="261" width="2.0" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="189.39" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff61b4a84c (1 CPU samples, 0.17%)</title><rect x="208.7" y="181" width="2.0" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="211.69" y="191.5" ></text>
+</g>
+<g >
+<title>mtmd_encode_impl(mtmd_context*, mtmd_image_tokens const*, std::vector&lt;float, std::allocator&lt;float&gt; &gt;&amp;) (4 CPU samples, 0.69%)</title><rect x="222.9" y="229" width="8.1" height="15.0" fill="rgb(206,5,1)" rx="2" ry="2" />
+<text  x="225.89" y="239.5" ></text>
+</g>
+<g >
+<title>ggml_is_contiguous_0 (1 CPU samples, 0.17%)</title><rect x="691.2" y="373" width="2.1" height="15.0" fill="rgb(226,101,24)" rx="2" ry="2" />
+<text  x="694.24" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_backend_sched_graph_compute (1 CPU samples, 0.17%)</title><rect x="229.0" y="181" width="2.0" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="231.97" y="191.5" ></text>
+</g>
+<g >
+<title>std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::find(char, unsigned long) const (36 CPU samples, 6.19%)</title><rect x="1072.4" y="373" width="73.0" height="15.0" fill="rgb(221,77,18)" rx="2" ry="2" />
+<text  x="1075.41" y="383.5" >std::__c..</text>
+</g>
+<g >
+<title>server_context_impl::get_available_slot(server_task const&amp;) (1 CPU samples, 0.17%)</title><rect x="334.4" y="293" width="2.0" height="15.0" fill="rgb(212,35,8)" rx="2" ry="2" />
+<text  x="337.40" y="303.5" ></text>
+</g>
+<g >
+<title>0xffff61b542b8 (1 CPU samples, 0.17%)</title><rect x="220.9" y="85" width="2.0" height="15.0" fill="rgb(248,198,47)" rx="2" ry="2" />
+<text  x="223.86" y="95.5" ></text>
+</g>
+<g >
+<title>__GI___pthread_mutex_unlock_usercnt (1 CPU samples, 0.17%)</title><rect x="174.2" y="85" width="2.1" height="15.0" fill="rgb(231,123,29)" rx="2" ry="2" />
+<text  x="177.23" y="95.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;::basic_json(nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (1 CPU samples, 0.17%)</title><rect x="121.5" y="133" width="2.0" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="124.51" y="143.5" ></text>
+</g>
+<g >
+<title>ggml_visit_parents_graph (2 CPU samples, 0.34%)</title><rect x="697.3" y="373" width="4.1" height="15.0" fill="rgb(213,38,9)" rx="2" ry="2" />
+<text  x="700.32" y="383.5" ></text>
+</g>
+<g >
+<title>__GI___pthread_mutex_unlock_usercnt (1 CPU samples, 0.17%)</title><rect x="172.2" y="101" width="2.0" height="15.0" fill="rgb(231,123,29)" rx="2" ry="2" />
+<text  x="175.20" y="111.5" ></text>
+</g>
+<g >
+<title>cuMemHostRegister_v2 (1 CPU samples, 0.17%)</title><rect x="220.9" y="133" width="2.0" height="15.0" fill="rgb(233,133,31)" rx="2" ry="2" />
+<text  x="223.86" y="143.5" ></text>
+</g>
+<g >
+<title>ggml_backend_sched_alloc_graph (1 CPU samples, 0.17%)</title><rect x="654.7" y="373" width="2.1" height="15.0" fill="rgb(221,77,18)" rx="2" ry="2" />
+<text  x="657.74" y="383.5" ></text>
+</g>
+<g >
+<title>common_json::operator[](char const*) (1 CPU samples, 0.17%)</title><rect x="121.5" y="213" width="2.0" height="15.0" fill="rgb(220,70,16)" rx="2" ry="2" />
+<text  x="124.51" y="223.5" ></text>
+</g>
+<g >
+<title>0xffff9a390004 (1 CPU samples, 0.17%)</title><rect x="85.0" y="373" width="2.0" height="15.0" fill="rgb(234,133,31)" rx="2" ry="2" />
+<text  x="88.02" y="383.5" ></text>
+</g>
+<g >
+<title>stbi__parse_zlib(stbi__zbuf*, int) (55 CPU samples, 9.45%)</title><rect x="956.8" y="373" width="111.6" height="15.0" fill="rgb(249,203,48)" rx="2" ry="2" />
+<text  x="959.84" y="383.5" >stbi__parse_z..</text>
+</g>
+<g >
+<title>server_context_impl::pre_decode()::{lambda(server_slot&amp;)#5}::operator()(server_slot&amp;) const (2 CPU samples, 0.34%)</title><rect x="328.3" y="277" width="4.1" height="15.0" fill="rgb(208,13,3)" rx="2" ry="2" />
+<text  x="331.32" y="287.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_op_set_rows(ggml_backend_cuda_context&amp;, ggml_tensor*) (1 CPU samples, 0.17%)</title><rect x="186.4" y="293" width="2.0" height="15.0" fill="rgb(237,149,35)" rx="2" ry="2" />
+<text  x="189.39" y="303.5" ></text>
+</g>
+<g >
+<title>0xffff95268b58 (2 CPU samples, 0.34%)</title><rect x="170.2" y="245" width="4.0" height="15.0" fill="rgb(211,28,6)" rx="2" ry="2" />
+<text  x="173.17" y="255.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_get_device() (1 CPU samples, 0.17%)</title><rect x="186.4" y="245" width="2.0" height="15.0" fill="rgb(250,209,50)" rx="2" ry="2" />
+<text  x="189.39" y="255.5" ></text>
+</g>
+<g >
+<title>std::_Hashtable&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, int&gt;, std::allocator&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt;, std::hash&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;true, false, true&gt; &gt;::find(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (1 CPU samples, 0.17%)</title><rect x="320.2" y="181" width="2.0" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="323.21" y="191.5" ></text>
+</g>
+<g >
+<title>0xffff61ab4d74 (1 CPU samples, 0.17%)</title><rect x="182.3" y="149" width="2.1" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="185.34" y="159.5" ></text>
+</g>
+<g >
+<title>llm_graph_context::build_inp_embd(ggml_tensor*, float) const (1 CPU samples, 0.17%)</title><rect x="735.8" y="373" width="2.1" height="15.0" fill="rgb(227,104,25)" rx="2" ry="2" />
+<text  x="738.84" y="383.5" ></text>
+</g>
+<g >
+<title>sha256_transform (17 CPU samples, 2.92%)</title><rect x="851.4" y="373" width="34.5" height="15.0" fill="rgb(211,32,7)" rx="2" ry="2" />
+<text  x="854.41" y="383.5" >sh..</text>
+</g>
+<g >
+<title>std::_Function_handler&lt;void (llama_ubatch const&amp;, ggml_tensor*, char const*, int), llama_context::graph_get_cb() const::{lambda(llama_ubatch const&amp;, ggml_tensor*, char const*, int)#1}&gt;::_M_invoke(std::_Any_data const&amp;, llama_ubatch const&amp;, ggml_tensor*&amp;&amp;, char const*&amp;&amp;, int&amp;&amp;) (1 CPU samples, 0.17%)</title><rect x="212.7" y="261" width="2.1" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="215.75" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff61bc9370 (1 CPU samples, 0.17%)</title><rect x="178.3" y="165" width="2.0" height="15.0" fill="rgb(241,168,40)" rx="2" ry="2" />
+<text  x="181.28" y="175.5" ></text>
+</g>
+<g >
+<title>ggml_backend_cuda_device_supports_buft(ggml_backend_device*, ggml_backend_buffer_type*) (1 CPU samples, 0.17%)</title><rect x="224.9" y="133" width="2.0" height="15.0" fill="rgb(252,220,52)" rx="2" ry="2" />
+<text  x="227.91" y="143.5" ></text>
+</g>
+<g >
+<title>llama_sampler_chain_apply(llama_sampler*, llama_token_data_array*) (2 CPU samples, 0.34%)</title><rect x="324.3" y="261" width="4.0" height="15.0" fill="rgb(228,109,26)" rx="2" ry="2" />
+<text  x="327.26" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff61ad4bf4 (1 CPU samples, 0.17%)</title><rect x="22.2" y="373" width="2.0" height="15.0" fill="rgb(240,165,39)" rx="2" ry="2" />
+<text  x="25.16" y="383.5" ></text>
+</g>
+<g >
+<title>cuLaunchKernelEx (2 CPU samples, 0.34%)</title><rect x="182.3" y="229" width="4.1" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="185.34" y="239.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache::seq_rm(int, int, int) (2 CPU samples, 0.34%)</title><rect x="719.6" y="373" width="4.1" height="15.0" fill="rgb(251,213,50)" rx="2" ry="2" />
+<text  x="722.62" y="383.5" ></text>
+</g>
+<g >
+<title>server_context_impl::update_slots() (5 CPU samples, 0.86%)</title><rect x="220.9" y="357" width="10.1" height="15.0" fill="rgb(216,52,12)" rx="2" ry="2" />
+<text  x="223.86" y="367.5" ></text>
+</g>
+<g >
+<title>__vsnprintf_chk (2 CPU samples, 0.34%)</title><rect x="214.8" y="245" width="4.0" height="15.0" fill="rgb(247,193,46)" rx="2" ry="2" />
+<text  x="217.78" y="255.5" ></text>
+</g>
+<g >
+<title>__printf_buffer (2 CPU samples, 0.34%)</title><rect x="214.8" y="213" width="4.0" height="15.0" fill="rgb(219,68,16)" rx="2" ry="2" />
+<text  x="217.78" y="223.5" ></text>
+</g>
+<g >
+<title>0xffff61b5d7f0 (1 CPU samples, 0.17%)</title><rect x="56.6" y="373" width="2.1" height="15.0" fill="rgb(231,122,29)" rx="2" ry="2" />
+<text  x="59.63" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_backend_buft_get_alloc_size (1 CPU samples, 0.17%)</title><rect x="164.1" y="293" width="2.0" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="167.09" y="303.5" ></text>
+</g>
+<g >
+<title>__libc_malloc (3 CPU samples, 0.52%)</title><rect x="506.7" y="373" width="6.1" height="15.0" fill="rgb(241,166,39)" rx="2" ry="2" />
+<text  x="509.74" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61b432c0 (1 CPU samples, 0.17%)</title><rect x="220.9" y="53" width="2.0" height="15.0" fill="rgb(206,5,1)" rx="2" ry="2" />
+<text  x="223.86" y="63.5" ></text>
+</g>
+<g >
+<title>httplib::Server::process_request(httplib::Stream&amp;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, int, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, int, bool, bool&amp;, std::function&lt;void (httplib::Request&amp;)&gt; const&amp;, bool*) (34 CPU samples, 5.84%)</title><rect x="87.0" y="357" width="69.0" height="15.0" fill="rgb(212,36,8)" rx="2" ry="2" />
+<text  x="90.04" y="367.5" >httplib..</text>
+</g>
+<g >
+<title>0xffff61b47c80 (1 CPU samples, 0.17%)</title><rect x="52.6" y="373" width="2.0" height="15.0" fill="rgb(241,168,40)" rx="2" ry="2" />
+<text  x="55.58" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_backend_cuda_buffer_get_tensor_n(ggml_backend_buffer*, ggml_tensor const* const*, void* const*, unsigned long const*, unsigned long const*, unsigned long) (1 CPU samples, 0.17%)</title><rect x="220.9" y="197" width="2.0" height="15.0" fill="rgb(250,207,49)" rx="2" ry="2" />
+<text  x="223.86" y="207.5" ></text>
+</g>
+<g >
+<title>0xffff61b5c500 (1 CPU samples, 0.17%)</title><rect x="174.2" y="117" width="2.1" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="177.23" y="127.5" ></text>
+</g>
+<g >
+<title>ggml_format_name (1 CPU samples, 0.17%)</title><rect x="212.7" y="245" width="2.1" height="15.0" fill="rgb(217,57,13)" rx="2" ry="2" />
+<text  x="215.75" y="255.5" ></text>
+</g>
+<g >
+<title>mtmd_helper_bitmap_init_from_buf (38 CPU samples, 6.53%)</title><rect x="231.0" y="325" width="77.0" height="15.0" fill="rgb(211,29,7)" rx="2" ry="2" />
+<text  x="234.00" y="335.5" >mtmd_hel..</text>
+</g>
+<g >
+<title>0xffff61bc9318 (1 CPU samples, 0.17%)</title><rect x="204.6" y="197" width="2.1" height="15.0" fill="rgb(228,109,26)" rx="2" ry="2" />
+<text  x="207.64" y="207.5" ></text>
+</g>
+<g >
+<title>__vsnprintf_internal (1 CPU samples, 0.17%)</title><rect x="212.7" y="213" width="2.1" height="15.0" fill="rgb(237,150,35)" rx="2" ry="2" />
+<text  x="215.75" y="223.5" ></text>
+</g>
+<g >
+<title>0xffff61a8c494 (1 CPU samples, 0.17%)</title><rect x="204.6" y="181" width="2.1" height="15.0" fill="rgb(209,19,4)" rx="2" ry="2" />
+<text  x="207.64" y="191.5" ></text>
+</g>
+<g >
+<title>mtmd_batch_encode (4 CPU samples, 0.69%)</title><rect x="222.9" y="245" width="8.1" height="15.0" fill="rgb(244,180,43)" rx="2" ry="2" />
+<text  x="225.89" y="255.5" ></text>
+</g>
+<g >
+<title>llama_context::process_ubatch(llama_ubatch const&amp;, llm_graph_type, llama_memory_context_i*, ggml_status&amp;) (31 CPU samples, 5.33%)</title><rect x="156.0" y="357" width="62.8" height="15.0" fill="rgb(210,26,6)" rx="2" ry="2" />
+<text  x="158.98" y="367.5" >llama_..</text>
+</g>
+<g >
+<title>sha256_update (8 CPU samples, 1.37%)</title><rect x="231.0" y="277" width="16.2" height="15.0" fill="rgb(240,163,39)" rx="2" ry="2" />
+<text  x="234.00" y="287.5" ></text>
+</g>
+<g >
+<title>server_http_context::post(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, std::function&lt;std::unique_ptr&lt;server_http_res, std::default_delete&lt;server_http_res&gt; &gt; (server_http_req const&amp;)&gt; const&amp;) const::{lambda(httplib::Request const&amp;, httplib::Response&amp;)#1}::operator()(httplib::Request const&amp;, httplib::Response&amp;) const (34 CPU samples, 5.84%)</title><rect x="87.0" y="325" width="69.0" height="15.0" fill="rgb(211,28,6)" rx="2" ry="2" />
+<text  x="90.04" y="335.5" >server_..</text>
+</g>
+<g >
+<title>ggml_cuda_mmq_get_J_best(ggml_type, long, bool, int, unsigned long, ggml_prec, int*) (1 CPU samples, 0.17%)</title><rect x="679.1" y="373" width="2.0" height="15.0" fill="rgb(250,209,50)" rx="2" ry="2" />
+<text  x="682.07" y="383.5" ></text>
+</g>
+<g >
+<title>stbi__parse_png_file(stbi__png*, int, int) (30 CPU samples, 5.15%)</title><rect x="247.2" y="261" width="60.8" height="15.0" fill="rgb(253,221,53)" rx="2" ry="2" />
+<text  x="250.22" y="271.5" >stbi__..</text>
+</g>
+<g >
+<title>__aarch64_ldadd4_acq (1 CPU samples, 0.17%)</title><rect x="470.2" y="373" width="2.1" height="15.0" fill="rgb(228,109,26)" rx="2" ry="2" />
+<text  x="473.24" y="383.5" ></text>
+</g>
+<g >
+<title>handle_media(std::vector&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, std::allocator&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt;&amp;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (16 CPU samples, 2.75%)</title><rect x="123.5" y="213" width="32.5" height="15.0" fill="rgb(223,85,20)" rx="2" ry="2" />
+<text  x="126.54" y="223.5" >ha..</text>
+</g>
+<g >
+<title>0xffff61a013e0 (1 CPU samples, 0.17%)</title><rect x="12.0" y="373" width="2.1" height="15.0" fill="rgb(232,124,29)" rx="2" ry="2" />
+<text  x="15.03" y="383.5" ></text>
+</g>
+<g >
+<title>httplib::Server::dispatch_request(httplib::Request&amp;, httplib::Response&amp;, std::vector&lt;std::pair&lt;std::unique_ptr&lt;httplib::detail::MatcherBase, std::default_delete&lt;httplib::detail::MatcherBase&gt; &gt;, std::function&lt;void (httplib::Request const&amp;, httplib::Response&amp;)&gt; &gt;, std::allocator&lt;std::pair&lt;std::unique_ptr&lt;httplib::detail::MatcherBase, std::default_delete&lt;httplib::detail::MatcherBase&gt; &gt;, std::function&lt;void (httplib::Request const&amp;, httplib::Response&amp;)&gt; &gt; &gt; &gt; const&amp;, httplib::Stream&amp;) (34 CPU samples, 5.84%)</title><rect x="87.0" y="341" width="69.0" height="15.0" fill="rgb(247,193,46)" rx="2" ry="2" />
+<text  x="90.04" y="351.5" >httplib..</text>
+</g>
+<g >
+<title>server_context_impl::create_checkpoint(server_slot&amp;, long, int, int) (1 CPU samples, 0.17%)</title><rect x="220.9" y="293" width="2.0" height="15.0" fill="rgb(250,210,50)" rx="2" ry="2" />
+<text  x="223.86" y="303.5" ></text>
+</g>
+<g >
+<title>server_task_result_cmpl_partial::to_json() (1 CPU samples, 0.17%)</title><rect x="849.4" y="373" width="2.0" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="852.38" y="383.5" ></text>
+</g>
+<g >
+<title>__memcpy_sve (1 CPU samples, 0.17%)</title><rect x="121.5" y="101" width="2.0" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="124.51" y="111.5" ></text>
+</g>
+<g >
+<title>ggml_format_name (2 CPU samples, 0.34%)</title><rect x="214.8" y="261" width="4.0" height="15.0" fill="rgb(217,57,13)" rx="2" ry="2" />
+<text  x="217.78" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff61a74ef4 (1 CPU samples, 0.17%)</title><rect x="208.7" y="133" width="2.0" height="15.0" fill="rgb(212,33,7)" rx="2" ry="2" />
+<text  x="211.69" y="143.5" ></text>
+</g>
+<g >
+<title>0xffff61ab614c (1 CPU samples, 0.17%)</title><rect x="170.2" y="149" width="2.0" height="15.0" fill="rgb(226,100,23)" rx="2" ry="2" />
+<text  x="173.17" y="159.5" ></text>
+</g>
+<g >
+<title>cuLaunchKernelEx (1 CPU samples, 0.17%)</title><rect x="202.6" y="229" width="2.0" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="205.61" y="239.5" ></text>
+</g>
+<g >
+<title>stbi_load_from_memory (30 CPU samples, 5.15%)</title><rect x="247.2" y="309" width="60.8" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="250.22" y="319.5" >stbi_l..</text>
+</g>
+<g >
+<title>ggml_backend_tensor_alloc (1 CPU samples, 0.17%)</title><rect x="164.1" y="309" width="2.0" height="15.0" fill="rgb(253,221,53)" rx="2" ry="2" />
+<text  x="167.09" y="319.5" ></text>
+</g>
+<g >
+<title>0xffff61b28088 (1 CPU samples, 0.17%)</title><rect x="36.4" y="373" width="2.0" height="15.0" fill="rgb(225,96,22)" rx="2" ry="2" />
+<text  x="39.36" y="383.5" ></text>
+</g>
+<g >
+<title>llm_graph_context::cb(ggml_tensor*, char const*, int) const (1 CPU samples, 0.17%)</title><rect x="212.7" y="277" width="2.1" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="215.75" y="287.5" ></text>
+</g>
+<g >
+<title>server_routes::handle_completions_impl(server_http_req const&amp;, server_task_type, common_json const&amp;, std::vector&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, std::allocator&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt; const&amp;, task_response_type, common_chat_session const&amp;) (46 CPU samples, 7.90%)</title><rect x="231.0" y="357" width="93.3" height="15.0" fill="rgb(220,73,17)" rx="2" ry="2" />
+<text  x="234.00" y="367.5" >server_rout..</text>
+</g>
+<g >
+<title>mtmd_image_preproc_out::append(mtmd_hparams const&amp;, mtmd_image_u8 const&amp;, bool) (6 CPU samples, 1.03%)</title><rect x="308.0" y="261" width="12.2" height="15.0" fill="rgb(241,166,39)" rx="2" ry="2" />
+<text  x="311.04" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff61b2834c (1 CPU samples, 0.17%)</title><rect x="38.4" y="373" width="2.0" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="41.38" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61b42bdc (1 CPU samples, 0.17%)</title><rect x="50.5" y="373" width="2.1" height="15.0" fill="rgb(216,53,12)" rx="2" ry="2" />
+<text  x="53.55" y="383.5" ></text>
+</g>
+<g >
+<title>cuCtxGetDevice_v2 (1 CPU samples, 0.17%)</title><rect x="168.1" y="229" width="2.1" height="15.0" fill="rgb(227,102,24)" rx="2" ry="2" />
+<text  x="171.14" y="239.5" ></text>
+</g>
+<g >
+<title>void ggml_cuda_kernel_launch&lt;void (*)(void const*, void const*, int const*, ggml_cuda_mm_fusion_args_device, float*, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int), void const*&amp;, void const*&amp;, int const*&amp;, ggml_cuda_mm_fusion_args_device const&amp;, float*&amp;, unsigned int const&amp;, uint3 const&amp;, unsigned int const&amp;, unsigned int const&amp;, unsigned int const&amp;, uint3 const&amp;, unsigned int const&amp;, unsigned int const&amp;, unsigned int const&amp;, uint3 const&amp;, unsigned int const&amp;, unsigned int const&amp;, unsigned int const&amp;, unsigned int const&amp;&gt;(void (*)(void const*, void const*, int const*, ggml_cuda_mm_fusion_args_device, float*, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int), ggml_cuda_kernel_launch_params const&amp;, void const*&amp;, void const*&amp;, int const*&amp;, ggml_cuda_mm_fusion_args_device const&amp;, float*&amp;, unsigned int const&amp;, uint3 const&amp;, unsigned int const&amp;, unsigned int const&amp;, unsigned int const&amp;, uint3 const&amp;, unsigned int const&amp;, unsigned int const&amp;, unsigned int const&amp;, uint3 const&amp;, unsigned int const&amp;, unsigned int const&amp;, unsigned int const&amp;, unsigned int const&amp;) (2 CPU samples, 0.34%)</title><rect x="178.3" y="245" width="4.0" height="15.0" fill="rgb(227,102,24)" rx="2" ry="2" />
+<text  x="181.28" y="255.5" ></text>
+</g>
+<g >
+<title>llama_vocab::text_to_token(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) const (1 CPU samples, 0.17%)</title><rect x="320.2" y="197" width="2.0" height="15.0" fill="rgb(243,175,42)" rx="2" ry="2" />
+<text  x="323.21" y="207.5" ></text>
+</g>
+<g >
+<title>base64_decode(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (28 CPU samples, 4.81%)</title><rect x="591.9" y="373" width="56.8" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="594.89" y="383.5" >base64..</text>
+</g>
+<g >
+<title>std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::find(char, unsigned long) const (17 CPU samples, 2.92%)</title><rect x="336.4" y="357" width="34.5" height="15.0" fill="rgb(221,77,18)" rx="2" ry="2" />
+<text  x="339.43" y="367.5" >st..</text>
+</g>
+<g >
+<title>common_prompt_checkpoint::update_tgt(llama_context*, int, unsigned int) (1 CPU samples, 0.17%)</title><rect x="220.9" y="277" width="2.0" height="15.0" fill="rgb(254,226,54)" rx="2" ry="2" />
+<text  x="223.86" y="287.5" ></text>
+</g>
+<g >
+<title>0xffff61a722b8 (1 CPU samples, 0.17%)</title><rect x="16.1" y="373" width="2.0" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="19.08" y="383.5" ></text>
+</g>
+<g >
+<title>server_context_impl::pre_decode() (5 CPU samples, 0.86%)</title><rect x="220.9" y="341" width="10.1" height="15.0" fill="rgb(254,225,53)" rx="2" ry="2" />
+<text  x="223.86" y="351.5" ></text>
+</g>
+<g >
+<title>__memcpy_sve (1 CPU samples, 0.17%)</title><rect x="322.2" y="277" width="2.1" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="325.23" y="287.5" ></text>
+</g>
+<g >
+<title>bool nlohmann::json_abi_v3_12_0::detail::parser&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::sax_parse_internal&lt;nlohmann::json_abi_v3_12_0::detail::json_sax_dom_parser&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt; &gt;(nlohmann::json_abi_v3_12_0::detail::json_sax_dom_parser&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;*) (16 CPU samples, 2.75%)</title><rect x="87.0" y="213" width="32.5" height="15.0" fill="rgb(213,37,8)" rx="2" ry="2" />
+<text  x="90.04" y="223.5" >bo..</text>
+</g>
+<g >
+<title>void std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::_M_construct&lt;char*&gt;(char*, char*, std::forward_iterator_tag) (1 CPU samples, 0.17%)</title><rect x="121.5" y="117" width="2.0" height="15.0" fill="rgb(231,121,29)" rx="2" ry="2" />
+<text  x="124.51" y="127.5" ></text>
+</g>
+<g >
+<title>stbi__create_png_image_raw(stbi__png*, unsigned char*, unsigned int, int, unsigned int, unsigned int, int, int) (33 CPU samples, 5.67%)</title><rect x="889.9" y="373" width="66.9" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="892.93" y="383.5" >stbi__c..</text>
+</g>
+<g >
+<title>mtmd_subcontext::encode_batch(int, mtmd_image_f32_batch const*, std::vector&lt;float, std::allocator&lt;float&gt; &gt;&amp;) (4 CPU samples, 0.69%)</title><rect x="222.9" y="213" width="8.1" height="15.0" fill="rgb(226,100,24)" rx="2" ry="2" />
+<text  x="225.89" y="223.5" ></text>
+</g>
+<g >
+<title>0xffff61b09794 (1 CPU samples, 0.17%)</title><rect x="30.3" y="373" width="2.0" height="15.0" fill="rgb(206,6,1)" rx="2" ry="2" />
+<text  x="33.27" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61a73914 (1 CPU samples, 0.17%)</title><rect x="178.3" y="85" width="2.0" height="15.0" fill="rgb(245,185,44)" rx="2" ry="2" />
+<text  x="181.28" y="95.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_get_tensor_n(int, ggml_tensor const* const*, void* const*, unsigned long const*, unsigned long const*, unsigned long) (1 CPU samples, 0.17%)</title><rect x="220.9" y="181" width="2.0" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="223.86" y="191.5" ></text>
+</g>
+<g >
+<title>0xffff95269cec (1 CPU samples, 0.17%)</title><rect x="220.9" y="149" width="2.0" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="223.86" y="159.5" ></text>
+</g>
+<g >
+<title>llm_tokenizer_spm_session::tokenize(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, std::vector&lt;int, std::allocator&lt;int&gt; &gt;&amp;) (1 CPU samples, 0.17%)</title><rect x="320.2" y="229" width="2.0" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="323.21" y="239.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;int, std::allocator&lt;int&gt; &gt;::~vector() (1 CPU samples, 0.17%)</title><rect x="1177.8" y="373" width="2.1" height="15.0" fill="rgb(229,112,26)" rx="2" ry="2" />
+<text  x="1180.84" y="383.5" ></text>
+</g>
+<g >
+<title>mtmd_tokenizer::add_text(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, bool) (1 CPU samples, 0.17%)</title><rect x="320.2" y="293" width="2.0" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="323.21" y="303.5" ></text>
+</g>
+<g >
+<title>ggml_backend_buft_get_alloc_size (1 CPU samples, 0.17%)</title><rect x="162.1" y="309" width="2.0" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="165.06" y="319.5" ></text>
+</g>
+<g >
+<title>__libc_malloc (1 CPU samples, 0.17%)</title><rect x="218.8" y="341" width="2.1" height="15.0" fill="rgb(241,166,39)" rx="2" ry="2" />
+<text  x="221.83" y="351.5" ></text>
+</g>
+<g >
+<title>server_context_impl::pre_decode() (2 CPU samples, 0.34%)</title><rect x="328.3" y="309" width="4.1" height="15.0" fill="rgb(254,225,53)" rx="2" ry="2" />
+<text  x="331.32" y="319.5" ></text>
+</g>
+<g >
+<title>0xffff95268da8 (2 CPU samples, 0.34%)</title><rect x="182.3" y="245" width="4.1" height="15.0" fill="rgb(214,41,10)" rx="2" ry="2" />
+<text  x="185.34" y="255.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_can_fuse(ggml_cgraph const*, int, std::initializer_list&lt;ggml_op&gt;, std::initializer_list&lt;ggml_unary_op&gt;) (3 CPU samples, 0.52%)</title><rect x="671.0" y="373" width="6.0" height="15.0" fill="rgb(241,169,40)" rx="2" ry="2" />
+<text  x="673.96" y="383.5" ></text>
+</g>
+<g >
+<title>llama_io_write_host::~llama_io_write_host() (1 CPU samples, 0.17%)</title><rect x="220.9" y="229" width="2.0" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="223.86" y="239.5" ></text>
+</g>
+<g >
+<title>__strlen_asimd (1 CPU samples, 0.17%)</title><rect x="119.5" y="213" width="2.0" height="15.0" fill="rgb(235,138,33)" rx="2" ry="2" />
+<text  x="122.48" y="223.5" ></text>
+</g>
+<g >
+<title>_init (6 CPU samples, 1.03%)</title><rect x="579.7" y="373" width="12.2" height="15.0" fill="rgb(233,130,31)" rx="2" ry="2" />
+<text  x="582.73" y="383.5" ></text>
+</g>
+<g >
+<title>common_json::operator[](std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (1 CPU samples, 0.17%)</title><rect x="121.5" y="197" width="2.0" height="15.0" fill="rgb(236,142,34)" rx="2" ry="2" />
+<text  x="124.51" y="207.5" ></text>
+</g>
+<g >
+<title>server_routes::handle_completions_impl(server_http_req const&amp;, server_task_type, common_json const&amp;, std::vector&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, std::allocator&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt; const&amp;, task_response_type, common_chat_session const&amp;) (1 CPU samples, 0.17%)</title><rect x="847.4" y="373" width="2.0" height="15.0" fill="rgb(220,73,17)" rx="2" ry="2" />
+<text  x="850.35" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61ab651c (1 CPU samples, 0.17%)</title><rect x="178.3" y="117" width="2.0" height="15.0" fill="rgb(220,70,16)" rx="2" ry="2" />
+<text  x="181.28" y="127.5" ></text>
+</g>
+<g >
+<title>encode_mtmd_chunk(server_slot const&amp;, std::unique_ptr&lt;mtmd_batch, mtmd::mtmd_batch_deleter&gt;&amp;, unsigned long) (4 CPU samples, 0.69%)</title><rect x="222.9" y="261" width="8.1" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="225.89" y="271.5" ></text>
+</g>
+<g >
+<title>void set_rows_cuda&lt;float, long, __half&gt;(float const*, long const*, __half*, long, long, long, long, long, long, long, long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, CUstream_st*) (1 CPU samples, 0.17%)</title><rect x="186.4" y="277" width="2.0" height="15.0" fill="rgb(213,41,9)" rx="2" ry="2" />
+<text  x="189.39" y="287.5" ></text>
+</g>
+<g >
+<title>ggml_backend_sched_backend_id_from_cur(ggml_backend_sched*, ggml_tensor*) (1 CPU samples, 0.17%)</title><rect x="224.9" y="149" width="2.0" height="15.0" fill="rgb(250,211,50)" rx="2" ry="2" />
+<text  x="227.91" y="159.5" ></text>
+</g>
+<g >
+<title>oaicompat_chat_params_parse(llama_vocab const*, common_json&amp;, server_chat_params const&amp;, std::vector&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, std::allocator&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt;&amp;, common_chat_session&amp;) (18 CPU samples, 3.09%)</title><rect x="119.5" y="245" width="36.5" height="15.0" fill="rgb(209,19,4)" rx="2" ry="2" />
+<text  x="122.48" y="255.5" >oai..</text>
+</g>
+<g >
+<title>0xffff61bca58c (1 CPU samples, 0.17%)</title><rect x="202.6" y="165" width="2.0" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="205.61" y="175.5" ></text>
+</g>
+<g >
+<title>llama_sampler_top_k_apply(llama_sampler*, llama_token_data_array*) (2 CPU samples, 0.34%)</title><rect x="324.3" y="245" width="4.0" height="15.0" fill="rgb(210,26,6)" rx="2" ry="2" />
+<text  x="327.26" y="255.5" ></text>
+</g>
+<g >
+<title>__printf_buffer_write (1 CPU samples, 0.17%)</title><rect x="216.8" y="197" width="2.0" height="15.0" fill="rgb(220,73,17)" rx="2" ry="2" />
+<text  x="219.80" y="207.5" ></text>
+</g>
+<g >
+<title>ggml_backend_cuda_graph_compute(ggml_backend*, ggml_cgraph*) (1 CPU samples, 0.17%)</title><rect x="652.7" y="373" width="2.0" height="15.0" fill="rgb(231,121,28)" rx="2" ry="2" />
+<text  x="655.71" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61ad4ff4 (1 CPU samples, 0.17%)</title><rect x="24.2" y="373" width="2.0" height="15.0" fill="rgb(215,46,11)" rx="2" ry="2" />
+<text  x="27.19" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61bca58c (1 CPU samples, 0.17%)</title><rect x="178.3" y="133" width="2.0" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="181.28" y="143.5" ></text>
+</g>
+<g >
+<title>server_queue::yield_to_queue(std::function&lt;void ()&gt;&amp;&amp;) (4 CPU samples, 0.69%)</title><rect x="222.9" y="293" width="8.1" height="15.0" fill="rgb(231,121,28)" rx="2" ry="2" />
+<text  x="225.89" y="303.5" ></text>
+</g>
+<g >
+<title>cudaLaunchKernelExC (1 CPU samples, 0.17%)</title><rect x="176.3" y="245" width="2.0" height="15.0" fill="rgb(212,34,8)" rx="2" ry="2" />
+<text  x="179.25" y="255.5" ></text>
+</g>
+<g >
+<title>ggml_backend_cuda_graph_compute(ggml_backend*, ggml_cgraph*) (1 CPU samples, 0.17%)</title><rect x="229.0" y="149" width="2.0" height="15.0" fill="rgb(231,121,28)" rx="2" ry="2" />
+<text  x="231.97" y="159.5" ></text>
+</g>
+<g >
+<title>llm_graph_context::build_attn(llm_graph_input_attn_kv_iswa*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, float, int) const (1 CPU samples, 0.17%)</title><rect x="210.7" y="293" width="2.0" height="15.0" fill="rgb(209,19,4)" rx="2" ry="2" />
+<text  x="213.72" y="303.5" ></text>
+</g>
+<g >
+<title>mtmd_subcontext::encode(mtmd_subctx_encode_params*) (4 CPU samples, 0.69%)</title><rect x="222.9" y="197" width="8.1" height="15.0" fill="rgb(240,162,38)" rx="2" ry="2" />
+<text  x="225.89" y="207.5" ></text>
+</g>
+<g >
+<title>0xffff9527ba80 (1 CPU samples, 0.17%)</title><rect x="74.9" y="373" width="2.0" height="15.0" fill="rgb(222,79,18)" rx="2" ry="2" />
+<text  x="77.88" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_op_rms_norm_fused_add(ggml_backend_cuda_context&amp;, ggml_tensor*, ggml_tensor*, ggml_tensor*) (1 CPU samples, 0.17%)</title><rect x="202.6" y="277" width="2.0" height="15.0" fill="rgb(209,19,4)" rx="2" ry="2" />
+<text  x="205.61" y="287.5" ></text>
+</g>
+<g >
+<title>0xffff61a12534 (1 CPU samples, 0.17%)</title><rect x="176.3" y="197" width="2.0" height="15.0" fill="rgb(253,222,53)" rx="2" ry="2" />
+<text  x="179.25" y="207.5" ></text>
+</g>
+<g >
+<title>0xffff95265db8 (1 CPU samples, 0.17%)</title><rect x="200.6" y="197" width="2.0" height="15.0" fill="rgb(227,101,24)" rx="2" ry="2" />
+<text  x="203.58" y="207.5" ></text>
+</g>
+<g >
+<title>0xffff61ab592c (1 CPU samples, 0.17%)</title><rect x="20.1" y="373" width="2.1" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="23.14" y="383.5" ></text>
+</g>
+<g >
+<title>__vsnprintf_chk (1 CPU samples, 0.17%)</title><rect x="212.7" y="229" width="2.1" height="15.0" fill="rgb(247,193,46)" rx="2" ry="2" />
+<text  x="215.75" y="239.5" ></text>
+</g>
+<g >
+<title>0xffff61b2a0f4 (1 CPU samples, 0.17%)</title><rect x="182.3" y="117" width="2.1" height="15.0" fill="rgb(239,159,38)" rx="2" ry="2" />
+<text  x="185.34" y="127.5" ></text>
+</g>
+<g >
+<title>llama_model_gemma3::build_arch_graph(llm_graph_params const&amp;) const (4 CPU samples, 0.69%)</title><rect x="210.7" y="325" width="8.1" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="213.72" y="335.5" ></text>
+</g>
+<g >
+<title>__memcpy_sve (1 CPU samples, 0.17%)</title><rect x="202.6" y="117" width="2.0" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="205.61" y="127.5" ></text>
+</g>
+<g >
+<title>0xffff61ab6310 (1 CPU samples, 0.17%)</title><rect x="174.2" y="133" width="2.1" height="15.0" fill="rgb(212,35,8)" rx="2" ry="2" />
+<text  x="177.23" y="143.5" ></text>
+</g>
+<g >
+<title>server_context_impl::update_slots() (4 CPU samples, 0.69%)</title><rect x="324.3" y="325" width="8.1" height="15.0" fill="rgb(216,52,12)" rx="2" ry="2" />
+<text  x="327.26" y="335.5" ></text>
+</g>
+<g >
+<title>ggml_backend_buft_get_alloc_size (1 CPU samples, 0.17%)</title><rect x="226.9" y="149" width="2.1" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="229.94" y="159.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_graph_update_required(ggml_backend_cuda_context*, ggml_cgraph*) (1 CPU samples, 0.17%)</title><rect x="229.0" y="133" width="2.0" height="15.0" fill="rgb(242,171,41)" rx="2" ry="2" />
+<text  x="231.97" y="143.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache_iswa::seq_rm(int, int, int) (2 CPU samples, 0.34%)</title><rect x="328.3" y="245" width="4.1" height="15.0" fill="rgb(221,74,17)" rx="2" ry="2" />
+<text  x="331.32" y="255.5" ></text>
+</g>
+<g >
+<title>cudaLaunchKernelExC (1 CPU samples, 0.17%)</title><rect x="202.6" y="261" width="2.0" height="15.0" fill="rgb(212,34,8)" rx="2" ry="2" />
+<text  x="205.61" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff61bc9370 (1 CPU samples, 0.17%)</title><rect x="202.6" y="197" width="2.0" height="15.0" fill="rgb(241,168,40)" rx="2" ry="2" />
+<text  x="205.61" y="207.5" ></text>
+</g>
+<g >
+<title>0xffff61b26ee0 (1 CPU samples, 0.17%)</title><rect x="32.3" y="373" width="2.0" height="15.0" fill="rgb(207,11,2)" rx="2" ry="2" />
+<text  x="35.30" y="383.5" ></text>
+</g>
+<g >
+<title>std::_Rb_tree&lt;int, int, std::_Identity&lt;int&gt;, std::less&lt;int&gt;, std::allocator&lt;int&gt; &gt;::_M_erase(std::_Rb_tree_node&lt;int&gt;*) (1 CPU samples, 0.17%)</title><rect x="1070.4" y="373" width="2.0" height="15.0" fill="rgb(207,12,2)" rx="2" ry="2" />
+<text  x="1073.38" y="383.5" ></text>
+</g>
+<g >
+<title>bool std::operator==&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, char const*) (1 CPU samples, 0.17%)</title><rect x="119.5" y="229" width="2.0" height="15.0" fill="rgb(205,1,0)" rx="2" ry="2" />
+<text  x="122.48" y="239.5" ></text>
+</g>
+<g >
+<title>llama_context::graph_compute(ggml_cgraph*, bool) (22 CPU samples, 3.78%)</title><rect x="166.1" y="341" width="44.6" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="169.12" y="351.5" >llam..</text>
+</g>
+<g >
+<title>std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::find(char, unsigned long) const (3 CPU samples, 0.52%)</title><rect x="149.9" y="181" width="6.1" height="15.0" fill="rgb(221,77,18)" rx="2" ry="2" />
+<text  x="152.90" y="191.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;* std::__do_uninit_copy&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; const*, std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;*&gt;(std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; const*, std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; const*, std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;*) (1 CPU samples, 0.17%)</title><rect x="121.5" y="165" width="2.0" height="15.0" fill="rgb(234,137,32)" rx="2" ry="2" />
+<text  x="124.51" y="175.5" ></text>
+</g>
+<g >
+<title>ggml_gallocr_alloc_graph (1 CPU samples, 0.17%)</title><rect x="226.9" y="165" width="2.1" height="15.0" fill="rgb(207,10,2)" rx="2" ry="2" />
+<text  x="229.94" y="175.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache::state_write(llama_io_write_i&amp;, int, unsigned int) const (1 CPU samples, 0.17%)</title><rect x="725.7" y="373" width="2.0" height="15.0" fill="rgb(216,53,12)" rx="2" ry="2" />
+<text  x="728.70" y="383.5" ></text>
+</g>
+<g >
+<title>__memcpy_sve (1 CPU samples, 0.17%)</title><rect x="267.5" y="229" width="2.0" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="270.49" y="239.5" ></text>
+</g>
+<g >
+<title>ggml_backend_cuda_graph_compute(ggml_backend*, ggml_cgraph*) (19 CPU samples, 3.26%)</title><rect x="168.1" y="309" width="38.6" height="15.0" fill="rgb(231,121,28)" rx="2" ry="2" />
+<text  x="171.14" y="319.5" >ggm..</text>
+</g>
+<g >
+<title>cudaGetDevice (1 CPU samples, 0.17%)</title><rect x="168.1" y="261" width="2.1" height="15.0" fill="rgb(210,27,6)" rx="2" ry="2" />
+<text  x="171.14" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff61bca58c (1 CPU samples, 0.17%)</title><rect x="176.3" y="149" width="2.0" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="179.25" y="159.5" ></text>
+</g>
+<g >
+<title>sha256_transform (7 CPU samples, 1.20%)</title><rect x="233.0" y="261" width="14.2" height="15.0" fill="rgb(211,32,7)" rx="2" ry="2" />
+<text  x="236.02" y="271.5" ></text>
+</g>
+<g >
+<title>jinja::member_expression::execute_impl(jinja::context&amp;) const (1 CPU samples, 0.17%)</title><rect x="711.5" y="373" width="2.0" height="15.0" fill="rgb(244,182,43)" rx="2" ry="2" />
+<text  x="714.51" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_gallocr_alloc_graph (3 CPU samples, 0.52%)</title><rect x="685.2" y="373" width="6.0" height="15.0" fill="rgb(207,10,2)" rx="2" ry="2" />
+<text  x="688.15" y="383.5" ></text>
+</g>
+<g >
+<title>cudaGetDevice (1 CPU samples, 0.17%)</title><rect x="180.3" y="197" width="2.0" height="15.0" fill="rgb(210,27,6)" rx="2" ry="2" />
+<text  x="183.31" y="207.5" ></text>
+</g>
+<g >
+<title>0xffff61a63a24 (1 CPU samples, 0.17%)</title><rect x="186.4" y="181" width="2.0" height="15.0" fill="rgb(236,146,35)" rx="2" ry="2" />
+<text  x="189.39" y="191.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::detail::lexer&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::scan_string() (16 CPU samples, 2.75%)</title><rect x="87.0" y="197" width="32.5" height="15.0" fill="rgb(209,21,5)" rx="2" ry="2" />
+<text  x="90.04" y="207.5" >nl..</text>
+</g>
+<g >
+<title>0xffff61b4c3ec (1 CPU samples, 0.17%)</title><rect x="176.3" y="85" width="2.0" height="15.0" fill="rgb(247,194,46)" rx="2" ry="2" />
+<text  x="179.25" y="95.5" ></text>
+</g>
+<g >
+<title>0xffff61ab6310 (1 CPU samples, 0.17%)</title><rect x="176.3" y="133" width="2.0" height="15.0" fill="rgb(212,35,8)" rx="2" ry="2" />
+<text  x="179.25" y="143.5" ></text>
+</g>
+<g >
+<title>0xffff61a58538 (1 CPU samples, 0.17%)</title><rect x="220.9" y="117" width="2.0" height="15.0" fill="rgb(212,36,8)" rx="2" ry="2" />
+<text  x="223.86" y="127.5" ></text>
+</g>
+<g >
+<title>ggml_nbytes (1 CPU samples, 0.17%)</title><rect x="164.1" y="277" width="2.0" height="15.0" fill="rgb(247,194,46)" rx="2" ry="2" />
+<text  x="167.09" y="287.5" ></text>
+</g>
+<g >
+<title>0xffff61b11e28 (1 CPU samples, 0.17%)</title><rect x="202.6" y="133" width="2.0" height="15.0" fill="rgb(223,87,20)" rx="2" ry="2" />
+<text  x="205.61" y="143.5" ></text>
+</g>
+<g >
+<title>0xffff61b6d33c (1 CPU samples, 0.17%)</title><rect x="60.7" y="373" width="2.0" height="15.0" fill="rgb(250,211,50)" rx="2" ry="2" />
+<text  x="63.69" y="383.5" ></text>
+</g>
+<g >
+<title>_init (1 CPU samples, 0.17%)</title><rect x="99.2" y="181" width="2.0" height="15.0" fill="rgb(233,130,31)" rx="2" ry="2" />
+<text  x="102.21" y="191.5" ></text>
+</g>
+<g >
+<title>process_mtmd_prompt(mtmd_context*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, std::vector&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, std::allocator&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt; const&amp;, mtmd_helper_init_opt const&amp;, bool) (46 CPU samples, 7.90%)</title><rect x="231.0" y="341" width="93.3" height="15.0" fill="rgb(214,42,10)" rx="2" ry="2" />
+<text  x="234.00" y="351.5" >process_mtm..</text>
+</g>
+<g >
+<title>ggml_backend_cuda_synchronize(ggml_backend*) (1 CPU samples, 0.17%)</title><rect x="208.7" y="293" width="2.0" height="15.0" fill="rgb(252,220,52)" rx="2" ry="2" />
+<text  x="211.69" y="303.5" ></text>
+</g>
+<g >
+<title>0xffff61bca58c (1 CPU samples, 0.17%)</title><rect x="174.2" y="149" width="2.1" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="177.23" y="159.5" ></text>
+</g>
+<g >
+<title>0xffff9526263c (1 CPU samples, 0.17%)</title><rect x="72.9" y="373" width="2.0" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="75.85" y="383.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::detail::lexer&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::get() (20 CPU samples, 3.44%)</title><rect x="778.4" y="373" width="40.6" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="781.42" y="383.5" >nlo..</text>
+</g>
+<g >
+<title>cudaStreamSynchronize (1 CPU samples, 0.17%)</title><rect x="208.7" y="277" width="2.0" height="15.0" fill="rgb(217,58,14)" rx="2" ry="2" />
+<text  x="211.69" y="287.5" ></text>
+</g>
+<g >
+<title>0xffff61b41bc0 (3 CPU samples, 0.52%)</title><rect x="42.4" y="373" width="6.1" height="15.0" fill="rgb(209,18,4)" rx="2" ry="2" />
+<text  x="45.44" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_kernel_can_use_pdl(void const*) (1 CPU samples, 0.17%)</title><rect x="677.0" y="373" width="2.1" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="680.04" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_mul_mat_q(ggml_backend_cuda_context&amp;, ggml_tensor const*, ggml_tensor const*, ggml_tensor const*, ggml_tensor*, ggml_cuda_mm_fusion_args_host const*) (4 CPU samples, 0.69%)</title><rect x="168.1" y="293" width="8.2" height="15.0" fill="rgb(248,201,48)" rx="2" ry="2" />
+<text  x="171.14" y="303.5" ></text>
+</g>
+<g >
+<title>void mul_mat_vec_q_switch_ncols_dst&lt;(ggml_type)2&gt;(void const*, void const*, int const*, ggml_cuda_mm_fusion_args_device, float*, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, CUstream_st*) (3 CPU samples, 0.52%)</title><rect x="176.3" y="261" width="6.0" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="179.25" y="271.5" ></text>
+</g>
+<g >
+<title>void std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::_M_construct&lt;char*&gt;(char*, char*, std::forward_iterator_tag) (1 CPU samples, 0.17%)</title><rect x="1188.0" y="373" width="2.0" height="15.0" fill="rgb(231,121,29)" rx="2" ry="2" />
+<text  x="1190.97" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff95268b58 (1 CPU samples, 0.17%)</title><rect x="174.2" y="229" width="2.1" height="15.0" fill="rgb(211,28,6)" rx="2" ry="2" />
+<text  x="177.23" y="239.5" ></text>
+</g>
+<g >
+<title>server_context_impl::process_single_task(server_task&amp;&amp;, bool) (2 CPU samples, 0.34%)</title><rect x="332.4" y="309" width="4.0" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="335.37" y="319.5" ></text>
+</g>
+<g >
+<title>0xffff61bc9ec8 (1 CPU samples, 0.17%)</title><rect x="202.6" y="181" width="2.0" height="15.0" fill="rgb(232,127,30)" rx="2" ry="2" />
+<text  x="205.61" y="191.5" ></text>
+</g>
+<g >
+<title>std::_Function_handler&lt;std::unique_ptr&lt;server_http_res, std::default_delete&lt;server_http_res&gt; &gt; (server_http_req const&amp;), server_routes::init_routes()::{lambda(server_http_req const&amp;)#10}&gt;::_M_invoke(std::_Any_data const&amp;, server_http_req const&amp;) (34 CPU samples, 5.84%)</title><rect x="87.0" y="277" width="69.0" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="90.04" y="287.5" >std::_F..</text>
+</g>
+<g >
+<title>oaicompat_content_load_media(common_json&amp;, server_chat_params const&amp;, std::vector&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, std::allocator&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt;&amp;) (17 CPU samples, 2.92%)</title><rect x="121.5" y="229" width="34.5" height="15.0" fill="rgb(218,63,15)" rx="2" ry="2" />
+<text  x="124.51" y="239.5" >oa..</text>
+</g>
+<g >
+<title>cudaLaunchKernelExC (1 CPU samples, 0.17%)</title><rect x="204.6" y="261" width="2.1" height="15.0" fill="rgb(212,34,8)" rx="2" ry="2" />
+<text  x="207.64" y="271.5" ></text>
+</g>
+<g >
+<title>sha256_hash (8 CPU samples, 1.37%)</title><rect x="231.0" y="293" width="16.2" height="15.0" fill="rgb(231,120,28)" rx="2" ry="2" />
+<text  x="234.00" y="303.5" ></text>
+</g>
+<g >
+<title>__printf_buffer (1 CPU samples, 0.17%)</title><rect x="212.7" y="197" width="2.1" height="15.0" fill="rgb(219,68,16)" rx="2" ry="2" />
+<text  x="215.75" y="207.5" ></text>
+</g>
+<g >
+<title>base64_decode(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (16 CPU samples, 2.75%)</title><rect x="123.5" y="197" width="32.5" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="126.54" y="207.5" >ba..</text>
+</g>
+<g >
+<title>server_run(common_params&amp;, int, char**, server_role&amp;, server_run_opts const&amp;) (6 CPU samples, 1.03%)</title><rect x="324.3" y="357" width="12.1" height="15.0" fill="rgb(206,8,2)" rx="2" ry="2" />
+<text  x="327.26" y="367.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache::state_write(llama_io_write_i&amp;, int, unsigned int) const (1 CPU samples, 0.17%)</title><rect x="334.4" y="213" width="2.0" height="15.0" fill="rgb(216,53,12)" rx="2" ry="2" />
+<text  x="337.40" y="223.5" ></text>
+</g>
+<g >
+<title>llm_graph_context::build_qkv(llama_layer const&amp;, ggml_tensor*, long, long, long, long, long, long, int, bool) const (1 CPU samples, 0.17%)</title><rect x="737.9" y="373" width="2.0" height="15.0" fill="rgb(208,14,3)" rx="2" ry="2" />
+<text  x="740.87" y="383.5" ></text>
+</g>
+<g >
+<title>llm_graph_context::build_attn_mha(ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, long, float, int) const (1 CPU samples, 0.17%)</title><rect x="210.7" y="277" width="2.0" height="15.0" fill="rgb(205,4,0)" rx="2" ry="2" />
+<text  x="213.72" y="287.5" ></text>
+</g>
+<g >
+<title>ggml_format_name (1 CPU samples, 0.17%)</title><rect x="210.7" y="229" width="2.0" height="15.0" fill="rgb(217,57,13)" rx="2" ry="2" />
+<text  x="213.72" y="239.5" ></text>
+</g>
+<g >
+<title>server_queue::process_new_tasks(bool) (2 CPU samples, 0.34%)</title><rect x="332.4" y="325" width="4.0" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="335.37" y="335.5" ></text>
+</g>
+<g >
+<title>0xffff61af4014 (1 CPU samples, 0.17%)</title><rect x="28.2" y="373" width="2.1" height="15.0" fill="rgb(243,176,42)" rx="2" ry="2" />
+<text  x="31.25" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61af3964 (1 CPU samples, 0.17%)</title><rect x="26.2" y="373" width="2.0" height="15.0" fill="rgb(209,19,4)" rx="2" ry="2" />
+<text  x="29.22" y="383.5" ></text>
+</g>
+<g >
+<title>cudaGetDevice (1 CPU samples, 0.17%)</title><rect x="186.4" y="229" width="2.0" height="15.0" fill="rgb(210,27,6)" rx="2" ry="2" />
+<text  x="189.39" y="239.5" ></text>
+</g>
+<g >
+<title>quantize_mmq_q8_1_cuda(float const*, int const*, void*, ggml_type, long, long, long, long, long, long, long, long, CUstream_st*) (2 CPU samples, 0.34%)</title><rect x="170.2" y="277" width="4.0" height="15.0" fill="rgb(251,213,51)" rx="2" ry="2" />
+<text  x="173.17" y="287.5" ></text>
+</g>
+<g >
+<title>__pthread_mutex_lock@GLIBC_2 (1 CPU samples, 0.17%)</title><rect x="569.6" y="373" width="2.0" height="15.0" fill="rgb(239,160,38)" rx="2" ry="2" />
+<text  x="572.59" y="383.5" ></text>
+</g>
+<g >
+<title>__pthread_rwlock_rdlock@GLIBC_2 (1 CPU samples, 0.17%)</title><rect x="184.4" y="117" width="2.0" height="15.0" fill="rgb(243,178,42)" rx="2" ry="2" />
+<text  x="187.36" y="127.5" ></text>
+</g>
+<g >
+<title>0xffff95265e60 (1 CPU samples, 0.17%)</title><rect x="180.3" y="181" width="2.0" height="15.0" fill="rgb(206,6,1)" rx="2" ry="2" />
+<text  x="183.31" y="191.5" ></text>
+</g>
+<g >
+<title>ggml_cpu_extra_work_size (1 CPU samples, 0.17%)</title><rect x="166.1" y="277" width="2.0" height="15.0" fill="rgb(242,171,40)" rx="2" ry="2" />
+<text  x="169.12" y="287.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_try_fuse(ggml_backend_cuda_context*, ggml_cgraph*, int) (1 CPU samples, 0.17%)</title><rect x="683.1" y="373" width="2.1" height="15.0" fill="rgb(214,44,10)" rx="2" ry="2" />
+<text  x="686.13" y="383.5" ></text>
+</g>
+<g >
+<title>llama_model_gemma3::graph&lt;true&gt;::graph(llm_graph_params const&amp;) (4 CPU samples, 0.69%)</title><rect x="210.7" y="309" width="8.1" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="213.72" y="319.5" ></text>
+</g>
+<g >
+<title>0xffff61a12534 (2 CPU samples, 0.34%)</title><rect x="182.3" y="213" width="4.1" height="15.0" fill="rgb(253,222,53)" rx="2" ry="2" />
+<text  x="185.34" y="223.5" ></text>
+</g>
+<g >
+<title>__printf_buffer_write (1 CPU samples, 0.17%)</title><rect x="567.6" y="373" width="2.0" height="15.0" fill="rgb(220,73,17)" rx="2" ry="2" />
+<text  x="570.56" y="383.5" ></text>
+</g>
+<g >
+<title>__GI___pthread_mutex_unlock_usercnt (1 CPU samples, 0.17%)</title><rect x="372.9" y="373" width="2.0" height="15.0" fill="rgb(231,123,29)" rx="2" ry="2" />
+<text  x="375.92" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_blck_size (1 CPU samples, 0.17%)</title><rect x="226.9" y="101" width="2.1" height="15.0" fill="rgb(230,116,27)" rx="2" ry="2" />
+<text  x="229.94" y="111.5" ></text>
+</g>
+<g >
+<title>llama_context::state_seq_get_size(int, unsigned int) (1 CPU samples, 0.17%)</title><rect x="334.4" y="261" width="2.0" height="15.0" fill="rgb(229,110,26)" rx="2" ry="2" />
+<text  x="337.40" y="271.5" ></text>
+</g>
+<g >
+<title>llama_vocab::tokenize(char const*, int, int*, int, bool, bool) const (1 CPU samples, 0.17%)</title><rect x="320.2" y="277" width="2.0" height="15.0" fill="rgb(208,14,3)" rx="2" ry="2" />
+<text  x="323.21" y="287.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_op_set_rows(ggml_backend_cuda_context&amp;, ggml_tensor*) (1 CPU samples, 0.17%)</title><rect x="681.1" y="373" width="2.0" height="15.0" fill="rgb(237,149,35)" rx="2" ry="2" />
+<text  x="684.10" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_get_device() (1 CPU samples, 0.17%)</title><rect x="200.6" y="229" width="2.0" height="15.0" fill="rgb(250,209,50)" rx="2" ry="2" />
+<text  x="203.58" y="239.5" ></text>
+</g>
+<g >
+<title>0xffff61bc9234 (1 CPU samples, 0.17%)</title><rect x="68.8" y="373" width="2.0" height="15.0" fill="rgb(248,198,47)" rx="2" ry="2" />
+<text  x="71.80" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff95265db8 (1 CPU samples, 0.17%)</title><rect x="168.1" y="245" width="2.1" height="15.0" fill="rgb(227,101,24)" rx="2" ry="2" />
+<text  x="171.14" y="255.5" ></text>
+</g>
+<g >
+<title>0xffff61b5d8bc (1 CPU samples, 0.17%)</title><rect x="172.2" y="117" width="2.0" height="15.0" fill="rgb(221,75,18)" rx="2" ry="2" />
+<text  x="175.20" y="127.5" ></text>
+</g>
+<g >
+<title>all (582 CPU samples, 100%)</title><rect x="10.0" y="405" width="1180.0" height="15.0" fill="rgb(213,39,9)" rx="2" ry="2" />
+<text  x="13.00" y="415.5" ></text>
+</g>
+<g >
+<title>0xffff61a12534 (1 CPU samples, 0.17%)</title><rect x="202.6" y="213" width="2.0" height="15.0" fill="rgb(253,222,53)" rx="2" ry="2" />
+<text  x="205.61" y="223.5" ></text>
+</g>
+<g >
+<title>0xffff61a05728 (1 CPU samples, 0.17%)</title><rect x="14.1" y="373" width="2.0" height="15.0" fill="rgb(208,14,3)" rx="2" ry="2" />
+<text  x="17.05" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61a894d8 (1 CPU samples, 0.17%)</title><rect x="18.1" y="373" width="2.0" height="15.0" fill="rgb(227,101,24)" rx="2" ry="2" />
+<text  x="21.11" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61b5a3d4 (1 CPU samples, 0.17%)</title><rect x="54.6" y="373" width="2.0" height="15.0" fill="rgb(213,40,9)" rx="2" ry="2" />
+<text  x="57.60" y="383.5" ></text>
+</g>
+<g >
+<title>std::_Function_handler&lt;void (), server_context_impl::pre_decode()::{lambda(server_slot&amp;)#5}::operator()(server_slot&amp;) const::{lambda()#1}&gt;::_M_invoke(std::_Any_data const&amp;) (4 CPU samples, 0.69%)</title><rect x="222.9" y="277" width="8.1" height="15.0" fill="rgb(227,104,25)" rx="2" ry="2" />
+<text  x="225.89" y="287.5" ></text>
+</g>
+<g >
+<title>cudaGetLastError (1 CPU samples, 0.17%)</title><rect x="650.7" y="373" width="2.0" height="15.0" fill="rgb(253,222,53)" rx="2" ry="2" />
+<text  x="653.69" y="383.5" ></text>
+</g>
+<g >
+<title>stbi__load_main(stbi__context*, int*, int*, int*, int, stbi__result_info*, int) (30 CPU samples, 5.15%)</title><rect x="247.2" y="277" width="60.8" height="15.0" fill="rgb(226,100,23)" rx="2" ry="2" />
+<text  x="250.22" y="287.5" >stbi__..</text>
+</g>
+<g >
+<title>httplib::Stream::write(char const*) (1 CPU samples, 0.17%)</title><rect x="701.4" y="373" width="2.0" height="15.0" fill="rgb(236,144,34)" rx="2" ry="2" />
+<text  x="704.37" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61ab6310 (1 CPU samples, 0.17%)</title><rect x="172.2" y="149" width="2.0" height="15.0" fill="rgb(212,35,8)" rx="2" ry="2" />
+<text  x="175.20" y="159.5" ></text>
+</g>
+<g >
+<title>server_routes::init_routes()::{lambda(server_http_req const&amp;)#10}::operator()(server_http_req const&amp;) const (34 CPU samples, 5.84%)</title><rect x="87.0" y="261" width="69.0" height="15.0" fill="rgb(254,227,54)" rx="2" ry="2" />
+<text  x="90.04" y="271.5" >server_..</text>
+</g>
+<g >
+<title>server_context_impl::pre_decode()::{lambda(server_slot&amp;)#5}::operator()(server_slot&amp;) const (5 CPU samples, 0.86%)</title><rect x="220.9" y="309" width="10.1" height="15.0" fill="rgb(208,13,3)" rx="2" ry="2" />
+<text  x="223.86" y="319.5" ></text>
+</g>
+<g >
+<title>llama_context::state_seq_write_data(llama_io_write_i&amp;, int, unsigned int) (1 CPU samples, 0.17%)</title><rect x="334.4" y="245" width="2.0" height="15.0" fill="rgb(235,138,33)" rx="2" ry="2" />
+<text  x="337.40" y="255.5" ></text>
+</g>
+<g >
+<title>cuLaunchKernelEx (1 CPU samples, 0.17%)</title><rect x="176.3" y="213" width="2.0" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="179.25" y="223.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_kernel_can_use_pdl(void const*) (1 CPU samples, 0.17%)</title><rect x="200.6" y="245" width="2.0" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="203.58" y="255.5" ></text>
+</g>
+<g >
+<title>0xffff61b6d348 (3 CPU samples, 0.52%)</title><rect x="62.7" y="373" width="6.1" height="15.0" fill="rgb(222,79,18)" rx="2" ry="2" />
+<text  x="65.71" y="383.5" ></text>
+</g>
+<g >
+<title>sha256_update (2 CPU samples, 0.34%)</title><rect x="885.9" y="373" width="4.0" height="15.0" fill="rgb(240,163,39)" rx="2" ry="2" />
+<text  x="888.88" y="383.5" ></text>
+</g>
+<g >
+<title>cudaLaunchKernelExC (2 CPU samples, 0.34%)</title><rect x="182.3" y="261" width="4.1" height="15.0" fill="rgb(212,34,8)" rx="2" ry="2" />
+<text  x="185.34" y="271.5" ></text>
+</g>
+<g >
+<title>void std::vector&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;, std::allocator&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; &gt; &gt;::_M_realloc_insert&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;(__gnu_cxx::__normal_iterator&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;*, std::vector&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;, std::allocator&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; &gt; &gt; &gt;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;&amp;&amp;) (1 CPU samples, 0.17%)</title><rect x="121.5" y="181" width="2.0" height="15.0" fill="rgb(219,67,16)" rx="2" ry="2" />
+<text  x="124.51" y="191.5" ></text>
+</g>
+<g >
+<title>[Broken backtraces] (140 CPU samples, 24.05%)</title><rect x="87.0" y="373" width="283.9" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="90.04" y="383.5" >[Broken backtraces]</text>
+</g>
+<g >
+<title>void rms_norm_f32_dispatch&lt;true, false, false&gt;(dim3, ggml_tensor const*, float*, int, int, int, long, long, long, float, ggml_tensor const*, long, long, long, uint3, uint3, uint3, uint3, ggml_tensor const*, long, long, long, uint3, uint3, uint3, uint3, CUstream_st*, float) (1 CPU samples, 0.17%)</title><rect x="200.6" y="261" width="2.0" height="15.0" fill="rgb(226,99,23)" rx="2" ry="2" />
+<text  x="203.58" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff61bc9ec8 (2 CPU samples, 0.34%)</title><rect x="182.3" y="181" width="4.1" height="15.0" fill="rgb(232,127,30)" rx="2" ry="2" />
+<text  x="185.34" y="191.5" ></text>
+</g>
+<g >
+<title>0xffff61aea214 (1 CPU samples, 0.17%)</title><rect x="168.1" y="197" width="2.1" height="15.0" fill="rgb(246,189,45)" rx="2" ry="2" />
+<text  x="171.14" y="207.5" ></text>
+</g>
+<g >
+<title>ggml_backend_sched_graph_compute_async (1 CPU samples, 0.17%)</title><rect x="656.8" y="373" width="2.0" height="15.0" fill="rgb(243,177,42)" rx="2" ry="2" />
+<text  x="659.77" y="383.5" ></text>
+</g>
+<g >
+<title>llama_vocab::tokenize(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, bool, bool) const (1 CPU samples, 0.17%)</title><rect x="320.2" y="261" width="2.0" height="15.0" fill="rgb(232,128,30)" rx="2" ry="2" />
+<text  x="323.21" y="271.5" ></text>
+</g>
+<g >
+<title>mtmd_input_chunk_copy (1 CPU samples, 0.17%)</title><rect x="322.2" y="293" width="2.1" height="15.0" fill="rgb(220,72,17)" rx="2" ry="2" />
+<text  x="325.23" y="303.5" ></text>
+</g>
+<g >
+<title>_init (1 CPU samples, 0.17%)</title><rect x="147.9" y="181" width="2.0" height="15.0" fill="rgb(233,130,31)" rx="2" ry="2" />
+<text  x="150.87" y="191.5" ></text>
+</g>
+<g >
+<title>0xffff61a00290 (1 CPU samples, 0.17%)</title><rect x="168.1" y="181" width="2.1" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="171.14" y="191.5" ></text>
+</g>
+<g >
+<title>stbi__parse_zlib(stbi__zbuf*, int) (19 CPU samples, 3.26%)</title><rect x="269.5" y="229" width="38.5" height="15.0" fill="rgb(249,203,48)" rx="2" ry="2" />
+<text  x="272.52" y="239.5" >stb..</text>
+</g>
+<g >
+<title>0xffff61a7ba88 (1 CPU samples, 0.17%)</title><rect x="208.7" y="165" width="2.0" height="15.0" fill="rgb(212,33,7)" rx="2" ry="2" />
+<text  x="211.69" y="175.5" ></text>
+</g>
+<g >
+<title>server_context_impl::iterate(std::vector&lt;server_slot, std::allocator&lt;server_slot&gt; &gt;&amp;, std::function&lt;void (server_slot&amp;)&gt;) (2 CPU samples, 0.34%)</title><rect x="324.3" y="309" width="4.0" height="15.0" fill="rgb(252,219,52)" rx="2" ry="2" />
+<text  x="327.26" y="319.5" ></text>
+</g>
+<g >
+<title>__printf_buffer (3 CPU samples, 0.52%)</title><rect x="561.5" y="373" width="6.1" height="15.0" fill="rgb(219,68,16)" rx="2" ry="2" />
+<text  x="564.48" y="383.5" ></text>
+</g>
+<g >
+<title>std::_Function_handler&lt;void (server_slot&amp;), server_context_impl::post_decode(int, int)::{lambda(server_slot&amp;)#2}&gt;::_M_invoke(std::_Any_data const&amp;, server_slot&amp;) (2 CPU samples, 0.34%)</title><rect x="324.3" y="293" width="4.0" height="15.0" fill="rgb(241,167,40)" rx="2" ry="2" />
+<text  x="327.26" y="303.5" ></text>
+</g>
+<g >
+<title>__aarch64_swp4_rel (15 CPU samples, 2.58%)</title><rect x="476.3" y="373" width="30.4" height="15.0" fill="rgb(215,48,11)" rx="2" ry="2" />
+<text  x="479.32" y="383.5" >__..</text>
+</g>
+<g >
+<title>__GI_memchr (47 CPU samples, 8.08%)</title><rect x="374.9" y="373" width="95.3" height="15.0" fill="rgb(233,132,31)" rx="2" ry="2" />
+<text  x="377.95" y="383.5" >__GI_memchr</text>
+</g>
+<g >
+<title>mtmd_tokenize (7 CPU samples, 1.20%)</title><rect x="308.0" y="325" width="14.2" height="15.0" fill="rgb(206,8,1)" rx="2" ry="2" />
+<text  x="311.04" y="335.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::detail::lexer&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::get() (9 CPU samples, 1.55%)</title><rect x="101.2" y="181" width="18.3" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="104.24" y="191.5" ></text>
+</g>
+<g >
+<title>0xffff61ab6eb8 (1 CPU samples, 0.17%)</title><rect x="182.3" y="133" width="2.1" height="15.0" fill="rgb(221,75,18)" rx="2" ry="2" />
+<text  x="185.34" y="143.5" ></text>
+</g>
+<g >
+<title>ggml_permute (1 CPU samples, 0.17%)</title><rect x="210.7" y="261" width="2.0" height="15.0" fill="rgb(243,175,42)" rx="2" ry="2" />
+<text  x="213.72" y="271.5" ></text>
+</g>
+<g >
+<title>mtmd_image_preproc_out::append(mtmd_hparams const&amp;, mtmd_image_u8 const&amp;, bool) (15 CPU samples, 2.58%)</title><rect x="741.9" y="373" width="30.4" height="15.0" fill="rgb(241,166,39)" rx="2" ry="2" />
+<text  x="744.92" y="383.5" >mt..</text>
+</g>
+<g >
+<title>0xffff61b5c500 (1 CPU samples, 0.17%)</title><rect x="172.2" y="133" width="2.0" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="175.20" y="143.5" ></text>
+</g>
+<g >
+<title>0xffff61b54bf0 (1 CPU samples, 0.17%)</title><rect x="220.9" y="69" width="2.0" height="15.0" fill="rgb(213,40,9)" rx="2" ry="2" />
+<text  x="223.86" y="79.5" ></text>
+</g>
+<g >
+<title>__aarch64_ldadd4_acq (1 CPU samples, 0.17%)</title><rect x="184.4" y="101" width="2.0" height="15.0" fill="rgb(228,109,26)" rx="2" ry="2" />
+<text  x="187.36" y="111.5" ></text>
+</g>
+<g >
+<title>ggml_backend_sched_alloc_graph (5 CPU samples, 0.86%)</title><rect x="156.0" y="341" width="10.1" height="15.0" fill="rgb(221,77,18)" rx="2" ry="2" />
+<text  x="158.98" y="351.5" ></text>
+</g>
+<g >
+<title>0xffff61a7bbd0 (1 CPU samples, 0.17%)</title><rect x="208.7" y="149" width="2.0" height="15.0" fill="rgb(223,83,19)" rx="2" ry="2" />
+<text  x="211.69" y="159.5" ></text>
+</g>
+<g >
+<title>ggml_backend_sched_split_graph (1 CPU samples, 0.17%)</title><rect x="224.9" y="165" width="2.0" height="15.0" fill="rgb(208,17,4)" rx="2" ry="2" />
+<text  x="227.91" y="175.5" ></text>
+</g>
+<g >
+<title>__memset_zva64 (1 CPU samples, 0.17%)</title><rect x="559.5" y="373" width="2.0" height="15.0" fill="rgb(205,1,0)" rx="2" ry="2" />
+<text  x="562.45" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_nbytes (1 CPU samples, 0.17%)</title><rect x="226.9" y="117" width="2.1" height="15.0" fill="rgb(247,194,46)" rx="2" ry="2" />
+<text  x="229.94" y="127.5" ></text>
+</g>
+<g >
+<title>server_context_impl::iterate(std::vector&lt;server_slot, std::allocator&lt;server_slot&gt; &gt;&amp;, std::function&lt;void (server_slot&amp;)&gt;) (5 CPU samples, 0.86%)</title><rect x="220.9" y="325" width="10.1" height="15.0" fill="rgb(252,219,52)" rx="2" ry="2" />
+<text  x="223.86" y="335.5" ></text>
+</g>
+<g >
+<title>0xffff61a12534 (1 CPU samples, 0.17%)</title><rect x="178.3" y="181" width="2.0" height="15.0" fill="rgb(253,222,53)" rx="2" ry="2" />
+<text  x="181.28" y="191.5" ></text>
+</g>
+<g >
+<title>0xffff61a1281c (2 CPU samples, 0.34%)</title><rect x="170.2" y="213" width="4.0" height="15.0" fill="rgb(243,176,42)" rx="2" ry="2" />
+<text  x="173.17" y="223.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_op_rms_norm_mul_rope_fused(ggml_backend_cuda_context&amp;, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*) (1 CPU samples, 0.17%)</title><rect x="204.6" y="277" width="2.1" height="15.0" fill="rgb(209,22,5)" rx="2" ry="2" />
+<text  x="207.64" y="287.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_should_fuse_mul_mat(ggml_tensor const*, ggml_tensor const*, ggml_tensor const*, ggml_tensor const*, ggml_tensor const*, ggml_tensor const*, ggml_tensor const*) (1 CPU samples, 0.17%)</title><rect x="198.6" y="261" width="2.0" height="15.0" fill="rgb(249,206,49)" rx="2" ry="2" />
+<text  x="201.56" y="271.5" ></text>
+</g>
+<g >
+<title>0xffff61b441b4 (1 CPU samples, 0.17%)</title><rect x="220.9" y="37" width="2.0" height="15.0" fill="rgb(236,146,35)" rx="2" ry="2" />
+<text  x="223.86" y="47.5" ></text>
+</g>
+<g >
+<title>hash_sha256_hex[abi:cxx11](void const*, unsigned long) (8 CPU samples, 1.37%)</title><rect x="231.0" y="309" width="16.2" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="234.00" y="319.5" ></text>
+</g>
+<g >
+<title>void set_input_attn_mask_impl&lt;unsigned short, false, true, true, false&gt;(args_set_input_attn_mask const&amp;, unsigned short*) (2 CPU samples, 0.34%)</title><rect x="1183.9" y="373" width="4.1" height="15.0" fill="rgb(226,98,23)" rx="2" ry="2" />
+<text  x="1186.92" y="383.5" ></text>
+</g>
+<g >
+<title>llm_graph_context::build_norm(ggml_tensor*, ggml_tensor*, ggml_tensor*, llm_norm_type, int) const (1 CPU samples, 0.17%)</title><rect x="212.7" y="293" width="2.1" height="15.0" fill="rgb(205,1,0)" rx="2" ry="2" />
+<text  x="215.75" y="303.5" ></text>
+</g>
+<g >
+<title>ggml_graph_plan (1 CPU samples, 0.17%)</title><rect x="166.1" y="293" width="2.0" height="15.0" fill="rgb(221,76,18)" rx="2" ry="2" />
+<text  x="169.12" y="303.5" ></text>
+</g>
+<g >
+<title>mtmd_image_preprocessor_fixed_size::preprocess(mtmd_image_u8 const&amp;) const (6 CPU samples, 1.03%)</title><rect x="308.0" y="277" width="12.2" height="15.0" fill="rgb(242,172,41)" rx="2" ry="2" />
+<text  x="311.04" y="287.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache_context::~llama_kv_cache_context() (1 CPU samples, 0.17%)</title><rect x="729.8" y="373" width="2.0" height="15.0" fill="rgb(235,141,33)" rx="2" ry="2" />
+<text  x="732.76" y="383.5" ></text>
+</g>
+<g >
+<title>llama_batch_allocr::clear() (1 CPU samples, 0.17%)</title><rect x="713.5" y="373" width="2.1" height="15.0" fill="rgb(222,82,19)" rx="2" ry="2" />
+<text  x="716.54" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_nbytes (1 CPU samples, 0.17%)</title><rect x="162.1" y="293" width="2.0" height="15.0" fill="rgb(247,194,46)" rx="2" ry="2" />
+<text  x="165.06" y="303.5" ></text>
+</g>
+<g >
+<title>0xffff61b41bc8 (1 CPU samples, 0.17%)</title><rect x="48.5" y="373" width="2.0" height="15.0" fill="rgb(207,11,2)" rx="2" ry="2" />
+<text  x="51.52" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff95265db8 (1 CPU samples, 0.17%)</title><rect x="186.4" y="213" width="2.0" height="15.0" fill="rgb(227,101,24)" rx="2" ry="2" />
+<text  x="189.39" y="223.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_mul_mat_vec_q(ggml_backend_cuda_context&amp;, ggml_tensor const*, ggml_tensor const*, ggml_tensor const*, ggml_tensor*, ggml_cuda_mm_fusion_args_host const*) (5 CPU samples, 0.86%)</title><rect x="176.3" y="293" width="10.1" height="15.0" fill="rgb(230,118,28)" rx="2" ry="2" />
+<text  x="179.25" y="303.5" ></text>
+</g>
+<g >
+<title>0xffff61bc9370 (2 CPU samples, 0.34%)</title><rect x="182.3" y="197" width="4.1" height="15.0" fill="rgb(241,168,40)" rx="2" ry="2" />
+<text  x="185.34" y="207.5" ></text>
+</g>
+<g >
+<title>common_chat_tools_to_json_oaicompat(std::vector&lt;common_chat_tool, std::allocator&lt;common_chat_tool&gt; &gt; const&amp;) (1 CPU samples, 0.17%)</title><rect x="648.7" y="373" width="2.0" height="15.0" fill="rgb(212,32,7)" rx="2" ry="2" />
+<text  x="651.66" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff9a390000 (2 CPU samples, 0.34%)</title><rect x="81.0" y="373" width="4.0" height="15.0" fill="rgb(209,22,5)" rx="2" ry="2" />
+<text  x="83.96" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61bc9ec8 (1 CPU samples, 0.17%)</title><rect x="178.3" y="149" width="2.0" height="15.0" fill="rgb(232,127,30)" rx="2" ry="2" />
+<text  x="181.28" y="159.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_kernel_can_use_pdl(void const*) (1 CPU samples, 0.17%)</title><rect x="180.3" y="229" width="2.0" height="15.0" fill="rgb(244,181,43)" rx="2" ry="2" />
+<text  x="183.31" y="239.5" ></text>
+</g>
+<g >
+<title>cuLaunchKernelEx (1 CPU samples, 0.17%)</title><rect x="204.6" y="229" width="2.1" height="15.0" fill="rgb(217,59,14)" rx="2" ry="2" />
+<text  x="207.64" y="239.5" ></text>
+</g>
+<g >
+<title>__pthread_once@GLIBC_2 (1 CPU samples, 0.17%)</title><rect x="571.6" y="373" width="2.0" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="574.62" y="383.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache::slot_info::size() const (1 CPU samples, 0.17%)</title><rect x="723.7" y="373" width="2.0" height="15.0" fill="rgb(214,45,10)" rx="2" ry="2" />
+<text  x="726.68" y="383.5" ></text>
+</g>
+<g >
+<title>common_sampler_sample(common_sampler*, llama_context*, int, bool) (2 CPU samples, 0.34%)</title><rect x="324.3" y="277" width="4.0" height="15.0" fill="rgb(221,75,17)" rx="2" ry="2" />
+<text  x="327.26" y="287.5" ></text>
+</g>
+<g >
+<title>_init (1 CPU samples, 0.17%)</title><rect x="166.1" y="261" width="2.0" height="15.0" fill="rgb(233,130,31)" rx="2" ry="2" />
+<text  x="169.12" y="271.5" ></text>
+</g>
+<g >
+<title>common_json::parse(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (16 CPU samples, 2.75%)</title><rect x="87.0" y="245" width="32.5" height="15.0" fill="rgb(251,214,51)" rx="2" ry="2" />
+<text  x="90.04" y="255.5" >co..</text>
+</g>
+<g >
+<title>0xffff61b41bc0 (1 CPU samples, 0.17%)</title><rect x="204.6" y="165" width="2.1" height="15.0" fill="rgb(209,18,4)" rx="2" ry="2" />
+<text  x="207.64" y="175.5" ></text>
+</g>
+<g >
+<title>llama_token_data_array_partial_sort_inplace(llama_token_data_array*, int) (2 CPU samples, 0.34%)</title><rect x="731.8" y="373" width="4.0" height="15.0" fill="rgb(244,182,43)" rx="2" ry="2" />
+<text  x="734.79" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_backend_sched_split_graph (3 CPU samples, 0.52%)</title><rect x="156.0" y="325" width="6.1" height="15.0" fill="rgb(208,17,4)" rx="2" ry="2" />
+<text  x="158.98" y="335.5" ></text>
+</g>
+<g >
+<title>0xffff61a12534 (1 CPU samples, 0.17%)</title><rect x="204.6" y="213" width="2.1" height="15.0" fill="rgb(253,222,53)" rx="2" ry="2" />
+<text  x="207.64" y="223.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_get_device() (1 CPU samples, 0.17%)</title><rect x="168.1" y="277" width="2.1" height="15.0" fill="rgb(250,209,50)" rx="2" ry="2" />
+<text  x="171.14" y="287.5" ></text>
+</g>
+<g >
+<title>cuCtxGetDevice_v2 (1 CPU samples, 0.17%)</title><rect x="186.4" y="197" width="2.0" height="15.0" fill="rgb(227,102,24)" rx="2" ry="2" />
+<text  x="189.39" y="207.5" ></text>
+</g>
+<g >
+<title>0xffff9527ba84 (1 CPU samples, 0.17%)</title><rect x="76.9" y="373" width="2.0" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="79.91" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff61bca58c (2 CPU samples, 0.34%)</title><rect x="182.3" y="165" width="4.1" height="15.0" fill="rgb(234,135,32)" rx="2" ry="2" />
+<text  x="185.34" y="175.5" ></text>
+</g>
+<g >
+<title>ggml_backend_sched_graph_compute_async (22 CPU samples, 3.78%)</title><rect x="166.1" y="325" width="44.6" height="15.0" fill="rgb(243,177,42)" rx="2" ry="2" />
+<text  x="169.12" y="335.5" >ggml..</text>
+</g>
+<g >
+<title>0xffff61a010f4 (1 CPU samples, 0.17%)</title><rect x="10.0" y="373" width="2.0" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="13.00" y="383.5" ></text>
+</g>
+<g >
+<title>__aarch64_swp4_rel (1 CPU samples, 0.17%)</title><rect x="172.2" y="85" width="2.0" height="15.0" fill="rgb(215,48,11)" rx="2" ry="2" />
+<text  x="175.20" y="95.5" ></text>
+</g>
+<g >
+<title>0xffff61a639ec (1 CPU samples, 0.17%)</title><rect x="168.1" y="213" width="2.1" height="15.0" fill="rgb(212,33,7)" rx="2" ry="2" />
+<text  x="171.14" y="223.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::detail::lexer&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::scan_string() (14 CPU samples, 2.41%)</title><rect x="819.0" y="373" width="28.4" height="15.0" fill="rgb(209,21,5)" rx="2" ry="2" />
+<text  x="821.97" y="383.5" >nl..</text>
+</g>
+<g >
+<title>stbi__create_png_image_raw(stbi__png*, unsigned char*, unsigned int, int, unsigned int, unsigned int, int, int) (11 CPU samples, 1.89%)</title><rect x="247.2" y="245" width="22.3" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="250.22" y="255.5" >s..</text>
+</g>
+<g >
+<title>strcmp (1 CPU samples, 0.17%)</title><rect x="1181.9" y="373" width="2.0" height="15.0" fill="rgb(217,58,13)" rx="2" ry="2" />
+<text  x="1184.89" y="383.5" ></text>
+</g>
+<g >
+<title>quantize_row_q8_1_cuda(float const*, void*, long, long, long, long, long, long, long, long, CUstream_st*) (2 CPU samples, 0.34%)</title><rect x="182.3" y="277" width="4.1" height="15.0" fill="rgb(228,106,25)" rx="2" ry="2" />
+<text  x="185.34" y="287.5" ></text>
+</g>
+</g>
+</svg>

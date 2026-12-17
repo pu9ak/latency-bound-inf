@@ -1,0 +1,1230 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" width="1200" height="502" onload="init(evt)" viewBox="0 0 1200 502" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- Flame graph stack visualization. See https://github.com/brendangregg/FlameGraph for latest version, and http://www.brendangregg.com/flamegraphs.html for examples. -->
+<!-- NOTES:  -->
+<defs>
+	<linearGradient id="background" y1="0" y2="1" x1="0" x2="0" >
+		<stop stop-color="#eeeeee" offset="5%" />
+		<stop stop-color="#eeeeb0" offset="95%" />
+	</linearGradient>
+</defs>
+<style type="text/css">
+	text { font-family:Verdana; font-size:12px; fill:rgb(0,0,0); }
+	#search, #ignorecase { opacity:0.1; cursor:pointer; }
+	#search:hover, #search.show, #ignorecase:hover, #ignorecase.show { opacity:1; }
+	#subtitle { text-anchor:middle; font-color:rgb(160,160,160); }
+	#title { text-anchor:middle; font-size:17px}
+	#unzoom { cursor:pointer; }
+	#frames > *:hover { stroke:black; stroke-width:0.5; cursor:pointer; }
+	.hide { display:none; }
+	.parent { opacity:0.5; }
+</style>
+<script type="text/ecmascript">
+<![CDATA[
+	"use strict";
+	var details, searchbtn, unzoombtn, matchedtxt, svg, searching, currentSearchTerm, ignorecase, ignorecaseBtn;
+	function init(evt) {
+		details = document.getElementById("details").firstChild;
+		searchbtn = document.getElementById("search");
+		ignorecaseBtn = document.getElementById("ignorecase");
+		unzoombtn = document.getElementById("unzoom");
+		matchedtxt = document.getElementById("matched");
+		svg = document.getElementsByTagName("svg")[0];
+		searching = 0;
+		currentSearchTerm = null;
+
+		// use GET parameters to restore a flamegraphs state.
+		var params = get_params();
+		if (params.x && params.y)
+			zoom(find_group(document.querySelector('[x="' + params.x + '"][y="' + params.y + '"]')));
+                if (params.s) search(params.s);
+	}
+
+	// event listeners
+	window.addEventListener("click", function(e) {
+		var target = find_group(e.target);
+		if (target) {
+			if (target.nodeName == "a") {
+				if (e.ctrlKey === false) return;
+				e.preventDefault();
+			}
+			if (target.classList.contains("parent")) unzoom(true);
+			zoom(target);
+			if (!document.querySelector('.parent')) {
+				// we have basically done a clearzoom so clear the url
+				var params = get_params();
+				if (params.x) delete params.x;
+				if (params.y) delete params.y;
+				history.replaceState(null, null, parse_params(params));
+				unzoombtn.classList.add("hide");
+				return;
+			}
+
+			// set parameters for zoom state
+			var el = target.querySelector("rect");
+			if (el && el.attributes && el.attributes.y && el.attributes._orig_x) {
+				var params = get_params()
+				params.x = el.attributes._orig_x.value;
+				params.y = el.attributes.y.value;
+				history.replaceState(null, null, parse_params(params));
+			}
+		}
+		else if (e.target.id == "unzoom") clearzoom();
+		else if (e.target.id == "search") search_prompt();
+		else if (e.target.id == "ignorecase") toggle_ignorecase();
+	}, false)
+
+	// mouse-over for info
+	// show
+	window.addEventListener("mouseover", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = "Function: " + g_to_text(target);
+	}, false)
+
+	// clear
+	window.addEventListener("mouseout", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = ' ';
+	}, false)
+
+	// ctrl-F for search
+	// ctrl-I to toggle case-sensitive search
+	window.addEventListener("keydown",function (e) {
+		if (e.keyCode === 114 || (e.ctrlKey && e.keyCode === 70)) {
+			e.preventDefault();
+			search_prompt();
+		}
+		else if (e.ctrlKey && e.keyCode === 73) {
+			e.preventDefault();
+			toggle_ignorecase();
+		}
+	}, false)
+
+	// functions
+	function get_params() {
+		var params = {};
+		var paramsarr = window.location.search.substr(1).split('&');
+		for (var i = 0; i < paramsarr.length; ++i) {
+			var tmp = paramsarr[i].split("=");
+			if (!tmp[0] || !tmp[1]) continue;
+			params[tmp[0]]  = decodeURIComponent(tmp[1]);
+		}
+		return params;
+	}
+	function parse_params(params) {
+		var uri = "?";
+		for (var key in params) {
+			uri += key + '=' + encodeURIComponent(params[key]) + '&';
+		}
+		if (uri.slice(-1) == "&")
+			uri = uri.substring(0, uri.length - 1);
+		if (uri == '?')
+			uri = window.location.href.split('?')[0];
+		return uri;
+	}
+	function find_child(node, selector) {
+		var children = node.querySelectorAll(selector);
+		if (children.length) return children[0];
+	}
+	function find_group(node) {
+		var parent = node.parentElement;
+		if (!parent) return;
+		if (parent.id == "frames") return node;
+		return find_group(parent);
+	}
+	function orig_save(e, attr, val) {
+		if (e.attributes["_orig_" + attr] != undefined) return;
+		if (e.attributes[attr] == undefined) return;
+		if (val == undefined) val = e.attributes[attr].value;
+		e.setAttribute("_orig_" + attr, val);
+	}
+	function orig_load(e, attr) {
+		if (e.attributes["_orig_"+attr] == undefined) return;
+		e.attributes[attr].value = e.attributes["_orig_" + attr].value;
+		e.removeAttribute("_orig_"+attr);
+	}
+	function g_to_text(e) {
+		var text = find_child(e, "title").firstChild.nodeValue;
+		return (text)
+	}
+	function g_to_func(e) {
+		var func = g_to_text(e);
+		// if there's any manipulation we want to do to the function
+		// name before it's searched, do it here before returning.
+		return (func);
+	}
+	function update_text(e) {
+		var r = find_child(e, "rect");
+		var t = find_child(e, "text");
+		var w = parseFloat(r.attributes.width.value) -3;
+		var txt = find_child(e, "title").textContent.replace(/\([^(]*\)$/,"");
+		t.attributes.x.value = parseFloat(r.attributes.x.value) + 3;
+
+		// Smaller than this size won't fit anything
+		if (w < 2 * 12 * 0.59) {
+			t.textContent = "";
+			return;
+		}
+
+		t.textContent = txt;
+		var sl = t.getSubStringLength(0, txt.length);
+		// check if only whitespace or if we can fit the entire string into width w
+		if (/^ *$/.test(txt) || sl < w)
+			return;
+
+		// this isn't perfect, but gives a good starting point
+		// and avoids calling getSubStringLength too often
+		var start = Math.floor((w/sl) * txt.length);
+		for (var x = start; x > 0; x = x-2) {
+			if (t.getSubStringLength(0, x + 2) <= w) {
+				t.textContent = txt.substring(0, x) + "..";
+				return;
+			}
+		}
+		t.textContent = "";
+	}
+
+	// zoom
+	function zoom_reset(e) {
+		if (e.attributes != undefined) {
+			orig_load(e, "x");
+			orig_load(e, "width");
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_reset(c[i]);
+		}
+	}
+	function zoom_child(e, x, ratio) {
+		if (e.attributes != undefined) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = (parseFloat(e.attributes.x.value) - x - 10) * ratio + 10;
+				if (e.tagName == "text")
+					e.attributes.x.value = find_child(e.parentNode, "rect[x]").attributes.x.value + 3;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseFloat(e.attributes.width.value) * ratio;
+			}
+		}
+
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_child(c[i], x - 10, ratio);
+		}
+	}
+	function zoom_parent(e) {
+		if (e.attributes) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = 10;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseInt(svg.width.baseVal.value) - (10 * 2);
+			}
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_parent(c[i]);
+		}
+	}
+	function zoom(node) {
+		var attr = find_child(node, "rect").attributes;
+		var width = parseFloat(attr.width.value);
+		var xmin = parseFloat(attr.x.value);
+		var xmax = parseFloat(xmin + width);
+		var ymin = parseFloat(attr.y.value);
+		var ratio = (svg.width.baseVal.value - 2 * 10) / width;
+
+		// XXX: Workaround for JavaScript float issues (fix me)
+		var fudge = 0.0001;
+
+		unzoombtn.classList.remove("hide");
+
+		var el = document.getElementById("frames").children;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var a = find_child(e, "rect").attributes;
+			var ex = parseFloat(a.x.value);
+			var ew = parseFloat(a.width.value);
+			var upstack;
+			// Is it an ancestor
+			if (0 == 0) {
+				upstack = parseFloat(a.y.value) > ymin;
+			} else {
+				upstack = parseFloat(a.y.value) < ymin;
+			}
+			if (upstack) {
+				// Direct ancestor
+				if (ex <= xmin && (ex+ew+fudge) >= xmax) {
+					e.classList.add("parent");
+					zoom_parent(e);
+					update_text(e);
+				}
+				// not in current path
+				else
+					e.classList.add("hide");
+			}
+			// Children maybe
+			else {
+				// no common path
+				if (ex < xmin || ex + fudge >= xmax) {
+					e.classList.add("hide");
+				}
+				else {
+					zoom_child(e, xmin, ratio);
+					update_text(e);
+				}
+			}
+		}
+		search();
+	}
+	function unzoom(dont_update_text) {
+		unzoombtn.classList.add("hide");
+		var el = document.getElementById("frames").children;
+		for(var i = 0; i < el.length; i++) {
+			el[i].classList.remove("parent");
+			el[i].classList.remove("hide");
+			zoom_reset(el[i]);
+			if(!dont_update_text) update_text(el[i]);
+		}
+		search();
+	}
+	function clearzoom() {
+		unzoom();
+
+		// remove zoom state
+		var params = get_params();
+		if (params.x) delete params.x;
+		if (params.y) delete params.y;
+		history.replaceState(null, null, parse_params(params));
+	}
+
+	// search
+	function toggle_ignorecase() {
+		ignorecase = !ignorecase;
+		if (ignorecase) {
+			ignorecaseBtn.classList.add("show");
+		} else {
+			ignorecaseBtn.classList.remove("show");
+		}
+		reset_search();
+		search();
+	}
+	function reset_search() {
+		var el = document.querySelectorAll("#frames rect");
+		for (var i = 0; i < el.length; i++) {
+			orig_load(el[i], "fill")
+		}
+		var params = get_params();
+		delete params.s;
+		history.replaceState(null, null, parse_params(params));
+	}
+	function search_prompt() {
+		if (!searching) {
+			var term = prompt("Enter a search term (regexp " +
+			    "allowed, eg: ^ext4_)"
+			    + (ignorecase ? ", ignoring case" : "")
+			    + "\nPress Ctrl-i to toggle case sensitivity", "");
+			if (term != null) search(term);
+		} else {
+			reset_search();
+			searching = 0;
+			currentSearchTerm = null;
+			searchbtn.classList.remove("show");
+			searchbtn.firstChild.nodeValue = "Search"
+			matchedtxt.classList.add("hide");
+			matchedtxt.firstChild.nodeValue = ""
+		}
+	}
+	function search(term) {
+		if (term) currentSearchTerm = term;
+		if (currentSearchTerm === null) return;
+
+		var re = new RegExp(currentSearchTerm, ignorecase ? 'i' : '');
+		var el = document.getElementById("frames").children;
+		var matches = new Object();
+		var maxwidth = 0;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var func = g_to_func(e);
+			var rect = find_child(e, "rect");
+			if (func == null || rect == null)
+				continue;
+
+			// Save max width. Only works as we have a root frame
+			var w = parseFloat(rect.attributes.width.value);
+			if (w > maxwidth)
+				maxwidth = w;
+
+			if (func.match(re)) {
+				// highlight
+				var x = parseFloat(rect.attributes.x.value);
+				orig_save(rect, "fill");
+				rect.attributes.fill.value = "rgb(230,0,230)";
+
+				// remember matches
+				if (matches[x] == undefined) {
+					matches[x] = w;
+				} else {
+					if (w > matches[x]) {
+						// overwrite with parent
+						matches[x] = w;
+					}
+				}
+				searching = 1;
+			}
+		}
+		if (!searching)
+			return;
+		var params = get_params();
+		params.s = currentSearchTerm;
+		history.replaceState(null, null, parse_params(params));
+
+		searchbtn.classList.add("show");
+		searchbtn.firstChild.nodeValue = "Reset Search";
+
+		// calculate percent matched, excluding vertical overlap
+		var count = 0;
+		var lastx = -1;
+		var lastw = 0;
+		var keys = Array();
+		for (k in matches) {
+			if (matches.hasOwnProperty(k))
+				keys.push(k);
+		}
+		// sort the matched frames by their x location
+		// ascending, then width descending
+		keys.sort(function(a, b){
+			return a - b;
+		});
+		// Step through frames saving only the biggest bottom-up frames
+		// thanks to the sort order. This relies on the tree property
+		// where children are always smaller than their parents.
+		var fudge = 0.0001;	// JavaScript floating point
+		for (var k in keys) {
+			var x = parseFloat(keys[k]);
+			var w = matches[keys[k]];
+			if (x >= lastx + lastw - fudge) {
+				count += w;
+				lastx = x;
+				lastw = w;
+			}
+		}
+		// display matched percent
+		matchedtxt.classList.remove("hide");
+		var pct = 100 * count / maxwidth;
+		if (pct != 100) pct = pct.toFixed(1)
+		matchedtxt.firstChild.nodeValue = "Matched: " + pct + "%";
+	}
+]]>
+</script>
+<rect x="0.0" y="0" width="1200.0" height="502.0" fill="url(#background)"  />
+<text id="title" x="600.00" y="24" >sampled-1 | llama-server | fast quartile | pre-slot</text>
+<text id="details" x="10.00" y="485" > </text>
+<text id="unzoom" x="10.00" y="24" class="hide">Reset Zoom</text>
+<text id="search" x="1090.00" y="24" >Search</text>
+<text id="ignorecase" x="1174.00" y="24" >ic</text>
+<text id="matched" x="1090.00" y="485" > </text>
+<g id="frames">
+<g >
+<title>mtmd_tokenizer::tokenize(mtmd_input_chunks*) (6 CPU samples, 1.33%)</title><rect x="222.4" y="357" width="15.7" height="15.0" fill="rgb(226,99,23)" rx="2" ry="2" />
+<text  x="225.40" y="367.5" ></text>
+</g>
+<g >
+<title>__GI_memchr (50 CPU samples, 11.11%)</title><rect x="290.6" y="421" width="131.1" height="15.0" fill="rgb(233,132,31)" rx="2" ry="2" />
+<text  x="293.58" y="431.5" >__GI_memchr</text>
+</g>
+<g >
+<title>base64_decode(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (24 CPU samples, 5.33%)</title><rect x="489.9" y="421" width="62.9" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="492.87" y="431.5" >base64..</text>
+</g>
+<g >
+<title>ggml_backend_cuda_buffer_get_tensor_n(ggml_backend_buffer*, ggml_tensor const* const*, void* const*, unsigned long const*, unsigned long const*, unsigned long) (1 CPU samples, 0.22%)</title><rect x="120.1" y="341" width="2.7" height="15.0" fill="rgb(250,207,49)" rx="2" ry="2" />
+<text  x="123.13" y="351.5" ></text>
+</g>
+<g >
+<title>ex_wrapper(std::function&lt;std::unique_ptr&lt;server_http_res, std::default_delete&lt;server_http_res&gt; &gt; (server_http_req const&amp;)&gt;)::{lambda(server_http_req const&amp;)#1}::operator()(server_http_req const&amp;) const (1 CPU samples, 0.22%)</title><rect x="15.2" y="405" width="2.7" height="15.0" fill="rgb(251,213,50)" rx="2" ry="2" />
+<text  x="18.24" y="415.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::detail::parser&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::parse(bool, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;&amp;) (19 CPU samples, 4.22%)</title><rect x="17.9" y="277" width="49.8" height="15.0" fill="rgb(216,55,13)" rx="2" ry="2" />
+<text  x="20.87" y="287.5" >nlohm..</text>
+</g>
+<g >
+<title>httplib::Server::process_and_close_socket(int) (1 CPU samples, 0.22%)</title><rect x="12.6" y="373" width="2.6" height="15.0" fill="rgb(253,221,52)" rx="2" ry="2" />
+<text  x="15.62" y="383.5" ></text>
+</g>
+<g >
+<title>0xffff70edbcdc (1 CPU samples, 0.22%)</title><rect x="122.8" y="229" width="2.6" height="15.0" fill="rgb(220,72,17)" rx="2" ry="2" />
+<text  x="125.76" y="239.5" ></text>
+</g>
+<g >
+<title>0xffff3d072320 (1 CPU samples, 0.22%)</title><rect x="120.1" y="53" width="2.7" height="15.0" fill="rgb(216,52,12)" rx="2" ry="2" />
+<text  x="123.13" y="63.5" ></text>
+</g>
+<g >
+<title>httplib::detail::has_header(httplib::detail::insertion_ordered_multimap&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, httplib::detail::case_ignore::equal_to&gt; const&amp;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (1 CPU samples, 0.22%)</title><rect x="12.6" y="325" width="2.6" height="15.0" fill="rgb(224,89,21)" rx="2" ry="2" />
+<text  x="15.62" y="335.5" ></text>
+</g>
+<g >
+<title>llama_context::state_seq_get_data(int, unsigned char*, unsigned long, unsigned int) (1 CPU samples, 0.22%)</title><rect x="120.1" y="405" width="2.7" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="123.13" y="415.5" ></text>
+</g>
+<g >
+<title>stbi__create_png_image_raw(stbi__png*, unsigned char*, unsigned int, int, unsigned int, unsigned int, int, int) (13 CPU samples, 2.89%)</title><rect x="146.4" y="293" width="34.0" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="149.36" y="303.5" >st..</text>
+</g>
+<g >
+<title>llama_vocab::tokenize(char const*, int, int*, int, bool, bool) const (1 CPU samples, 0.22%)</title><rect x="235.5" y="325" width="2.6" height="15.0" fill="rgb(208,14,3)" rx="2" ry="2" />
+<text  x="238.51" y="335.5" ></text>
+</g>
+<g >
+<title>0xffff3d9d1230 (1 CPU samples, 0.22%)</title><rect x="120.1" y="245" width="2.7" height="15.0" fill="rgb(223,87,20)" rx="2" ry="2" />
+<text  x="123.13" y="255.5" ></text>
+</g>
+<g >
+<title>0xffff3cc38188 (1 CPU samples, 0.22%)</title><rect x="120.1" y="85" width="2.7" height="15.0" fill="rgb(252,220,52)" rx="2" ry="2" />
+<text  x="123.13" y="95.5" ></text>
+</g>
+<g >
+<title>mtmd_input_chunk_copy (2 CPU samples, 0.44%)</title><rect x="238.1" y="341" width="5.3" height="15.0" fill="rgb(220,72,17)" rx="2" ry="2" />
+<text  x="241.13" y="351.5" ></text>
+</g>
+<g >
+<title>server_routes::init_routes()::{lambda(server_http_req const&amp;)#10}::operator()(server_http_req const&amp;) const (1 CPU samples, 0.22%)</title><rect x="15.2" y="373" width="2.7" height="15.0" fill="rgb(254,227,54)" rx="2" ry="2" />
+<text  x="18.24" y="383.5" ></text>
+</g>
+<g >
+<title>stbi__parse_png_file(stbi__png*, int, int) (29 CPU samples, 6.44%)</title><rect x="146.4" y="309" width="76.0" height="15.0" fill="rgb(253,221,53)" rx="2" ry="2" />
+<text  x="149.36" y="319.5" >stbi__pa..</text>
+</g>
+<g >
+<title>__GI___recv (1 CPU samples, 0.22%)</title><rect x="117.5" y="325" width="2.6" height="15.0" fill="rgb(224,88,21)" rx="2" ry="2" />
+<text  x="120.51" y="335.5" ></text>
+</g>
+<g >
+<title>void std::vector&lt;llm_symbol, std::allocator&lt;llm_symbol&gt; &gt;::_M_realloc_insert&lt;llm_symbol&amp;&gt;(__gnu_cxx::__normal_iterator&lt;llm_symbol*, std::vector&lt;llm_symbol, std::allocator&lt;llm_symbol&gt; &gt; &gt;, llm_symbol&amp;) (1 CPU samples, 0.22%)</title><rect x="235.5" y="261" width="2.6" height="15.0" fill="rgb(230,119,28)" rx="2" ry="2" />
+<text  x="238.51" y="271.5" ></text>
+</g>
+<g >
+<title>server_context_impl::process_single_task(server_task&amp;&amp;, bool) (3 CPU samples, 0.67%)</title><rect x="243.4" y="357" width="7.8" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="246.38" y="367.5" ></text>
+</g>
+<g >
+<title>std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::find(char, unsigned long) const (49 CPU samples, 10.89%)</title><rect x="1024.8" y="421" width="128.5" height="15.0" fill="rgb(221,77,18)" rx="2" ry="2" />
+<text  x="1027.80" y="431.5" >std::__cxx11::ba..</text>
+</g>
+<g >
+<title>all (450 CPU samples, 100%)</title><rect x="10.0" y="453" width="1180.0" height="15.0" fill="rgb(213,39,9)" rx="2" ry="2" />
+<text  x="13.00" y="463.5" ></text>
+</g>
+<g >
+<title>httplib::Server::process_request(httplib::Stream&amp;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, int, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, int, bool, bool&amp;, std::function&lt;void (httplib::Request&amp;)&gt; const&amp;, bool*) (38 CPU samples, 8.44%)</title><rect x="17.9" y="405" width="99.6" height="15.0" fill="rgb(212,36,8)" rx="2" ry="2" />
+<text  x="20.87" y="415.5" >httplib::Ser..</text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;::basic_json(nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (1 CPU samples, 0.22%)</title><rect x="67.7" y="181" width="2.6" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="70.69" y="191.5" ></text>
+</g>
+<g >
+<title>stbi__zbuild_huffman(stbi__zhuffman*, unsigned char const*, int) (1 CPU samples, 0.22%)</title><rect x="253.9" y="341" width="2.6" height="15.0" fill="rgb(232,124,29)" rx="2" ry="2" />
+<text  x="256.87" y="351.5" ></text>
+</g>
+<g >
+<title>ggml_backend_tensor_get_n (1 CPU samples, 0.22%)</title><rect x="120.1" y="357" width="2.7" height="15.0" fill="rgb(240,162,38)" rx="2" ry="2" />
+<text  x="123.13" y="367.5" ></text>
+</g>
+<g >
+<title>hash_sha256_hex[abi:cxx11](void const*, unsigned long) (8 CPU samples, 1.78%)</title><rect x="125.4" y="357" width="21.0" height="15.0" fill="rgb(229,111,26)" rx="2" ry="2" />
+<text  x="128.38" y="367.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::detail::lexer&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::get() (22 CPU samples, 4.89%)</title><rect x="605.2" y="421" width="57.7" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="608.24" y="431.5" >nlohma..</text>
+</g>
+<g >
+<title>llama_io_write_host::~llama_io_write_host() (1 CPU samples, 0.22%)</title><rect x="122.8" y="325" width="2.6" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="125.76" y="335.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::detail::lexer&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::get() (9 CPU samples, 2.00%)</title><rect x="44.1" y="229" width="23.6" height="15.0" fill="rgb(208,16,3)" rx="2" ry="2" />
+<text  x="47.09" y="239.5" >n..</text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::detail::lexer&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::scan_string() (18 CPU samples, 4.00%)</title><rect x="662.9" y="421" width="47.2" height="15.0" fill="rgb(209,21,5)" rx="2" ry="2" />
+<text  x="665.93" y="431.5" >nloh..</text>
+</g>
+<g >
+<title>0xffffb3514497d4a8 (1 CPU samples, 0.22%)</title><rect x="117.5" y="293" width="2.6" height="15.0" fill="rgb(205,2,0)" rx="2" ry="2" />
+<text  x="120.51" y="303.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;::basic_json(nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (2 CPU samples, 0.44%)</title><rect x="17.9" y="149" width="5.2" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="20.87" y="159.5" ></text>
+</g>
+<g >
+<title>httplib::detail::has_conflicting_content_length(httplib::detail::insertion_ordered_multimap&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, httplib::detail::case_ignore::equal_to&gt; const&amp;) (1 CPU samples, 0.22%)</title><rect x="12.6" y="341" width="2.6" height="15.0" fill="rgb(248,200,47)" rx="2" ry="2" />
+<text  x="15.62" y="351.5" ></text>
+</g>
+<g >
+<title>sha256_update (8 CPU samples, 1.78%)</title><rect x="125.4" y="325" width="21.0" height="15.0" fill="rgb(240,163,39)" rx="2" ry="2" />
+<text  x="128.38" y="335.5" ></text>
+</g>
+<g >
+<title>base64_decode(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (18 CPU samples, 4.00%)</title><rect x="70.3" y="245" width="47.2" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="73.31" y="255.5" >base..</text>
+</g>
+<g >
+<title>server_routes::handle_completions_impl(server_http_req const&amp;, server_task_type, common_json const&amp;, std::vector&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, std::allocator&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt; const&amp;, task_response_type, common_chat_session const&amp;) (45 CPU samples, 10.00%)</title><rect x="125.4" y="405" width="118.0" height="15.0" fill="rgb(220,73,17)" rx="2" ry="2" />
+<text  x="128.38" y="415.5" >server_routes:..</text>
+</g>
+<g >
+<title>llama_context::state_seq_get_data(int, unsigned char*, unsigned long, unsigned int) (1 CPU samples, 0.22%)</title><rect x="122.8" y="341" width="2.6" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="125.76" y="351.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;::basic_json(nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (2 CPU samples, 0.44%)</title><rect x="17.9" y="197" width="5.2" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="20.87" y="207.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache::seq_rm(int, int, int) (1 CPU samples, 0.22%)</title><rect x="243.4" y="229" width="2.6" height="15.0" fill="rgb(251,213,50)" rx="2" ry="2" />
+<text  x="246.38" y="239.5" ></text>
+</g>
+<g >
+<title>httplib::Server::dispatch_request(httplib::Request&amp;, httplib::Response&amp;, std::vector&lt;std::pair&lt;std::unique_ptr&lt;httplib::detail::MatcherBase, std::default_delete&lt;httplib::detail::MatcherBase&gt; &gt;, std::function&lt;void (httplib::Request const&amp;, httplib::Response&amp;)&gt; &gt;, std::allocator&lt;std::pair&lt;std::unique_ptr&lt;httplib::detail::MatcherBase, std::default_delete&lt;httplib::detail::MatcherBase&gt; &gt;, std::function&lt;void (httplib::Request const&amp;, httplib::Response&amp;)&gt; &gt; &gt; &gt; const&amp;, httplib::Stream&amp;) (38 CPU samples, 8.44%)</title><rect x="17.9" y="389" width="99.6" height="15.0" fill="rgb(247,193,46)" rx="2" ry="2" />
+<text  x="20.87" y="399.5" >httplib::Ser..</text>
+</g>
+<g >
+<title>0xffff3d858614 (1 CPU samples, 0.22%)</title><rect x="120.1" y="261" width="2.7" height="15.0" fill="rgb(250,207,49)" rx="2" ry="2" />
+<text  x="123.13" y="271.5" ></text>
+</g>
+<g >
+<title>handle_media(std::vector&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, std::allocator&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt;&amp;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (18 CPU samples, 4.00%)</title><rect x="70.3" y="261" width="47.2" height="15.0" fill="rgb(223,85,20)" rx="2" ry="2" />
+<text  x="73.31" y="271.5" >hand..</text>
+</g>
+<g >
+<title>httplib::detail::SocketStream::read(char*, unsigned long) (1 CPU samples, 0.22%)</title><rect x="117.5" y="373" width="2.6" height="15.0" fill="rgb(240,163,39)" rx="2" ry="2" />
+<text  x="120.51" y="383.5" ></text>
+</g>
+<g >
+<title>llama_io_write_host::~llama_io_write_host() (1 CPU samples, 0.22%)</title><rect x="120.1" y="389" width="2.7" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="123.13" y="399.5" ></text>
+</g>
+<g >
+<title>0xffffb3514497cfc0 (1 CPU samples, 0.22%)</title><rect x="117.5" y="277" width="2.6" height="15.0" fill="rgb(227,105,25)" rx="2" ry="2" />
+<text  x="120.51" y="287.5" ></text>
+</g>
+<g >
+<title>common_chat_templates_apply(common_chat_templates const*, common_chat_templates_inputs const&amp;) (1 CPU samples, 0.22%)</title><rect x="15.2" y="325" width="2.7" height="15.0" fill="rgb(242,174,41)" rx="2" ry="2" />
+<text  x="18.24" y="335.5" ></text>
+</g>
+<g >
+<title>[Broken backtraces] (106 CPU samples, 23.56%)</title><rect x="12.6" y="421" width="278.0" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="15.62" y="431.5" >[Broken backtraces]</text>
+</g>
+<g >
+<title>common_chat_template_generation_prompt[abi:cxx11](common_chat_template const&amp;, autoparser::generation_params const&amp;) (1 CPU samples, 0.22%)</title><rect x="15.2" y="277" width="2.7" height="15.0" fill="rgb(206,7,1)" rx="2" ry="2" />
+<text  x="18.24" y="287.5" ></text>
+</g>
+<g >
+<title>stbi_load_from_memory (29 CPU samples, 6.44%)</title><rect x="146.4" y="357" width="76.0" height="15.0" fill="rgb(219,65,15)" rx="2" ry="2" />
+<text  x="149.36" y="367.5" >stbi_loa..</text>
+</g>
+<g >
+<title>0xffff3d8187c8 (1 CPU samples, 0.22%)</title><rect x="122.8" y="181" width="2.6" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="125.76" y="191.5" ></text>
+</g>
+<g >
+<title>httplib::detail::read_socket(int, void*, unsigned long, int) (1 CPU samples, 0.22%)</title><rect x="117.5" y="357" width="2.6" height="15.0" fill="rgb(237,147,35)" rx="2" ry="2" />
+<text  x="120.51" y="367.5" ></text>
+</g>
+<g >
+<title>isalnum (3 CPU samples, 0.67%)</title><rect x="101.8" y="229" width="7.8" height="15.0" fill="rgb(247,195,46)" rx="2" ry="2" />
+<text  x="104.78" y="239.5" ></text>
+</g>
+<g >
+<title>NSYS_OSRT_ioctl_0 (1 CPU samples, 0.22%)</title><rect x="120.1" y="117" width="2.7" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="123.13" y="127.5" ></text>
+</g>
+<g >
+<title>sha256_hash (8 CPU samples, 1.78%)</title><rect x="125.4" y="341" width="21.0" height="15.0" fill="rgb(231,120,28)" rx="2" ry="2" />
+<text  x="128.38" y="351.5" ></text>
+</g>
+<g >
+<title>ex_wrapper(std::function&lt;std::unique_ptr&lt;server_http_res, std::default_delete&lt;server_http_res&gt; &gt; (server_http_req const&amp;)&gt;)::{lambda(server_http_req const&amp;)#1}::operator()(server_http_req const&amp;) const (38 CPU samples, 8.44%)</title><rect x="17.9" y="341" width="99.6" height="15.0" fill="rgb(251,213,50)" rx="2" ry="2" />
+<text  x="20.87" y="351.5" >ex_wrapper(s..</text>
+</g>
+<g >
+<title>0xffff3d9d8e74 (1 CPU samples, 0.22%)</title><rect x="122.8" y="149" width="2.6" height="15.0" fill="rgb(247,195,46)" rx="2" ry="2" />
+<text  x="125.76" y="159.5" ></text>
+</g>
+<g >
+<title>stbi__create_png_image_raw(stbi__png*, unsigned char*, unsigned int, int, unsigned int, unsigned int, int, int) (36 CPU samples, 8.00%)</title><rect x="767.8" y="421" width="94.4" height="15.0" fill="rgb(215,47,11)" rx="2" ry="2" />
+<text  x="770.82" y="431.5" >stbi__creat..</text>
+</g>
+<g >
+<title>mtmd_tokenizer::add_text(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, bool) (1 CPU samples, 0.22%)</title><rect x="235.5" y="341" width="2.6" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="238.51" y="351.5" ></text>
+</g>
+<g >
+<title>0xffff3d9549bc (1 CPU samples, 0.22%)</title><rect x="120.1" y="213" width="2.7" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="123.13" y="223.5" ></text>
+</g>
+<g >
+<title>llama-server (450 CPU samples, 100.00%)</title><rect x="10.0" y="437" width="1180.0" height="15.0" fill="rgb(237,148,35)" rx="2" ry="2" />
+<text  x="13.00" y="447.5" >llama-server</text>
+</g>
+<g >
+<title>llm_tokenizer_spm_session::tokenize(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, std::vector&lt;int, std::allocator&lt;int&gt; &gt;&amp;) (1 CPU samples, 0.22%)</title><rect x="235.5" y="277" width="2.6" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="238.51" y="287.5" ></text>
+</g>
+<g >
+<title>_init (6 CPU samples, 1.33%)</title><rect x="474.1" y="421" width="15.8" height="15.0" fill="rgb(233,130,31)" rx="2" ry="2" />
+<text  x="477.13" y="431.5" ></text>
+</g>
+<g >
+<title>stbi__load_and_postprocess_8bit(stbi__context*, int*, int*, int*, int) (29 CPU samples, 6.44%)</title><rect x="146.4" y="341" width="76.0" height="15.0" fill="rgb(211,29,7)" rx="2" ry="2" />
+<text  x="149.36" y="351.5" >stbi__lo..</text>
+</g>
+<g >
+<title>std::_Rb_tree&lt;unsigned int, unsigned int, std::_Identity&lt;unsigned int&gt;, std::less&lt;unsigned int&gt;, std::allocator&lt;unsigned int&gt; &gt;::erase(unsigned int const&amp;) (1 CPU samples, 0.22%)</title><rect x="243.4" y="197" width="2.6" height="15.0" fill="rgb(226,98,23)" rx="2" ry="2" />
+<text  x="246.38" y="207.5" ></text>
+</g>
+<g >
+<title>mtmd_image_tokens_get_n_tokens (1 CPU samples, 0.22%)</title><rect x="602.6" y="421" width="2.6" height="15.0" fill="rgb(209,22,5)" rx="2" ry="2" />
+<text  x="605.62" y="431.5" ></text>
+</g>
+<g >
+<title>stbi__parse_zlib(stbi__zbuf*, int) (2 CPU samples, 0.44%)</title><rect x="251.2" y="373" width="5.3" height="15.0" fill="rgb(249,203,48)" rx="2" ry="2" />
+<text  x="254.24" y="383.5" ></text>
+</g>
+<g >
+<title>std::_Function_handler&lt;std::unique_ptr&lt;server_http_res, std::default_delete&lt;server_http_res&gt; &gt; (server_http_req const&amp;), server_routes::init_routes()::{lambda(server_http_req const&amp;)#10}&gt;::_M_invoke(std::_Any_data const&amp;, server_http_req const&amp;) (38 CPU samples, 8.44%)</title><rect x="17.9" y="325" width="99.6" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="20.87" y="335.5" >std::_Functi..</text>
+</g>
+<g >
+<title>common_chat_template_direct_apply_impl(common_chat_template const&amp;, autoparser::generation_params const&amp;, std::optional&lt;common_json&gt; const&amp;, std::optional&lt;common_json&gt; const&amp;, std::optional&lt;common_json&gt; const&amp;) (1 CPU samples, 0.22%)</title><rect x="15.2" y="245" width="2.7" height="15.0" fill="rgb(232,126,30)" rx="2" ry="2" />
+<text  x="18.24" y="255.5" ></text>
+</g>
+<g >
+<title>void std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::_M_construct&lt;char*&gt;(char*, char*, std::forward_iterator_tag) (2 CPU samples, 0.44%)</title><rect x="17.9" y="101" width="5.2" height="15.0" fill="rgb(231,121,29)" rx="2" ry="2" />
+<text  x="20.87" y="111.5" ></text>
+</g>
+<g >
+<title>stbi_zlib_decode_malloc_guesssize_headerflag (16 CPU samples, 3.56%)</title><rect x="180.4" y="293" width="42.0" height="15.0" fill="rgb(252,220,52)" rx="2" ry="2" />
+<text  x="183.44" y="303.5" >stb..</text>
+</g>
+<g >
+<title>sha256_transform (20 CPU samples, 4.44%)</title><rect x="710.1" y="421" width="52.5" height="15.0" fill="rgb(211,32,7)" rx="2" ry="2" />
+<text  x="713.13" y="431.5" >sha25..</text>
+</g>
+<g >
+<title>server_queue::process_new_tasks(bool) (3 CPU samples, 0.67%)</title><rect x="243.4" y="373" width="7.8" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="246.38" y="383.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_get_tensor_n(int, ggml_tensor const* const*, void* const*, unsigned long const*, unsigned long const*, unsigned long) (1 CPU samples, 0.22%)</title><rect x="120.1" y="325" width="2.7" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="123.13" y="335.5" ></text>
+</g>
+<g >
+<title>0xffff3d901d44 (1 CPU samples, 0.22%)</title><rect x="120.1" y="149" width="2.7" height="15.0" fill="rgb(254,228,54)" rx="2" ry="2" />
+<text  x="123.13" y="159.5" ></text>
+</g>
+<g >
+<title>mtmd_tokenizer::add_media(std::vector&lt;mtmd_bitmap const*, std::allocator&lt;mtmd_bitmap const*&gt; &gt;&amp;) (5 CPU samples, 1.11%)</title><rect x="222.4" y="341" width="13.1" height="15.0" fill="rgb(209,19,4)" rx="2" ry="2" />
+<text  x="225.40" y="351.5" ></text>
+</g>
+<g >
+<title>std::_Function_handler&lt;std::unique_ptr&lt;server_http_res, std::default_delete&lt;server_http_res&gt; &gt; (server_http_req const&amp;), ex_wrapper(std::function&lt;std::unique_ptr&lt;server_http_res, std::default_delete&lt;server_http_res&gt; &gt; (server_http_req const&amp;)&gt;)::{lambda(server_http_req const&amp;)#1}&gt;::_M_invoke(std::_Any_data const&amp;, server_http_req const&amp;) (38 CPU samples, 8.44%)</title><rect x="17.9" y="357" width="99.6" height="15.0" fill="rgb(243,176,42)" rx="2" ry="2" />
+<text  x="20.87" y="367.5" >std::_Functi..</text>
+</g>
+<g >
+<title>__GI_memchr (12 CPU samples, 2.67%)</title><rect x="259.1" y="389" width="31.5" height="15.0" fill="rgb(233,132,31)" rx="2" ry="2" />
+<text  x="262.11" y="399.5" >__..</text>
+</g>
+<g >
+<title>isalnum (4 CPU samples, 0.89%)</title><rect x="552.8" y="421" width="10.5" height="15.0" fill="rgb(247,195,46)" rx="2" ry="2" />
+<text  x="555.80" y="431.5" ></text>
+</g>
+<g >
+<title>stbi__parse_zlib(stbi__zbuf*, int) (60 CPU samples, 13.33%)</title><rect x="862.2" y="421" width="157.4" height="15.0" fill="rgb(249,203,48)" rx="2" ry="2" />
+<text  x="865.22" y="431.5" >stbi__parse_zlib(stb..</text>
+</g>
+<g >
+<title>common_json::parse(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (19 CPU samples, 4.22%)</title><rect x="17.9" y="293" width="49.8" height="15.0" fill="rgb(251,214,51)" rx="2" ry="2" />
+<text  x="20.87" y="303.5" >commo..</text>
+</g>
+<g >
+<title>jinja::value_object_t::at(std::shared_ptr&lt;jinja::value_t&gt; const&amp;, std::shared_ptr&lt;jinja::value_t&gt;&amp;) (1 CPU samples, 0.22%)</title><rect x="563.3" y="421" width="2.6" height="15.0" fill="rgb(250,211,50)" rx="2" ry="2" />
+<text  x="566.29" y="431.5" ></text>
+</g>
+<g >
+<title>server_http_context::post(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, std::function&lt;std::unique_ptr&lt;server_http_res, std::default_delete&lt;server_http_res&gt; &gt; (server_http_req const&amp;)&gt; const&amp;) const::{lambda(httplib::Request const&amp;, httplib::Response&amp;)#1}::operator()(httplib::Request const&amp;, httplib::Response&amp;) const (38 CPU samples, 8.44%)</title><rect x="17.9" y="373" width="99.6" height="15.0" fill="rgb(211,28,6)" rx="2" ry="2" />
+<text  x="20.87" y="383.5" >server_http_..</text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::detail::lexer&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::scan_string() (17 CPU samples, 3.78%)</title><rect x="23.1" y="245" width="44.6" height="15.0" fill="rgb(209,21,5)" rx="2" ry="2" />
+<text  x="26.11" y="255.5" >nloh..</text>
+</g>
+<g >
+<title>0xffff70f0c070 (1 CPU samples, 0.22%)</title><rect x="122.8" y="213" width="2.6" height="15.0" fill="rgb(243,176,42)" rx="2" ry="2" />
+<text  x="125.76" y="223.5" ></text>
+</g>
+<g >
+<title>__memcpy_sve (2 CPU samples, 0.44%)</title><rect x="17.9" y="85" width="5.2" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="20.87" y="95.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache::state_read_meta(llama_io_read_i&amp;, unsigned int, unsigned int, llama_kv_cache::slot_info&amp;, int, llama_kv_cache::slot_info const*) (1 CPU samples, 0.22%)</title><rect x="243.4" y="245" width="2.6" height="15.0" fill="rgb(224,91,21)" rx="2" ry="2" />
+<text  x="246.38" y="255.5" ></text>
+</g>
+<g >
+<title>_init (1 CPU samples, 0.22%)</title><rect x="99.2" y="229" width="2.6" height="15.0" fill="rgb(233,130,31)" rx="2" ry="2" />
+<text  x="102.16" y="239.5" ></text>
+</g>
+<g >
+<title>llama_io_write_host::~llama_io_write_host() (1 CPU samples, 0.22%)</title><rect x="122.8" y="309" width="2.6" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="125.76" y="319.5" ></text>
+</g>
+<g >
+<title>server_context_impl::get_available_slot(server_task const&amp;) (1 CPU samples, 0.22%)</title><rect x="122.8" y="373" width="2.6" height="15.0" fill="rgb(212,35,8)" rx="2" ry="2" />
+<text  x="125.76" y="383.5" ></text>
+</g>
+<g >
+<title>server_slot::prompt_save(server_prompt_cache&amp;) const (2 CPU samples, 0.44%)</title><rect x="246.0" y="325" width="5.2" height="15.0" fill="rgb(229,113,27)" rx="2" ry="2" />
+<text  x="249.00" y="335.5" ></text>
+</g>
+<g >
+<title>0xffffb351434f1574 (1 CPU samples, 0.22%)</title><rect x="117.5" y="309" width="2.6" height="15.0" fill="rgb(210,27,6)" rx="2" ry="2" />
+<text  x="120.51" y="319.5" ></text>
+</g>
+<g >
+<title>common_chat_templates_apply_jinja(common_chat_templates const*, common_chat_templates_inputs const&amp;) (1 CPU samples, 0.22%)</title><rect x="15.2" y="309" width="2.7" height="15.0" fill="rgb(244,180,43)" rx="2" ry="2" />
+<text  x="18.24" y="319.5" ></text>
+</g>
+<g >
+<title>llama_context::state_seq_set_data(int, unsigned char const*, unsigned long, unsigned int) (1 CPU samples, 0.22%)</title><rect x="243.4" y="309" width="2.6" height="15.0" fill="rgb(243,174,41)" rx="2" ry="2" />
+<text  x="246.38" y="319.5" ></text>
+</g>
+<g >
+<title>cuMemcpyDtoHAsync_v2 (1 CPU samples, 0.22%)</title><rect x="122.8" y="197" width="2.6" height="15.0" fill="rgb(205,1,0)" rx="2" ry="2" />
+<text  x="125.76" y="207.5" ></text>
+</g>
+<g >
+<title>cudaHostRegister (1 CPU samples, 0.22%)</title><rect x="120.1" y="309" width="2.7" height="15.0" fill="rgb(214,42,10)" rx="2" ry="2" />
+<text  x="123.13" y="319.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;::basic_json(nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (2 CPU samples, 0.44%)</title><rect x="17.9" y="133" width="5.2" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="20.87" y="143.5" ></text>
+</g>
+<g >
+<title>server_queue::process_new_tasks(bool) (1 CPU samples, 0.22%)</title><rect x="122.8" y="405" width="2.6" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="125.76" y="415.5" ></text>
+</g>
+<g >
+<title>mtmd_image_preproc_out::append(mtmd_hparams const&amp;, mtmd_image_u8 const&amp;, bool) (4 CPU samples, 0.89%)</title><rect x="222.4" y="309" width="10.5" height="15.0" fill="rgb(241,166,39)" rx="2" ry="2" />
+<text  x="225.40" y="319.5" ></text>
+</g>
+<g >
+<title>server_prompt_cache::alloc(server_prompt const&amp;, unsigned long, unsigned long) (1 CPU samples, 0.22%)</title><rect x="248.6" y="309" width="2.6" height="15.0" fill="rgb(205,2,0)" rx="2" ry="2" />
+<text  x="251.62" y="319.5" ></text>
+</g>
+<g >
+<title>0xffff3d951554 (1 CPU samples, 0.22%)</title><rect x="120.1" y="181" width="2.7" height="15.0" fill="rgb(219,66,15)" rx="2" ry="2" />
+<text  x="123.13" y="191.5" ></text>
+</g>
+<g >
+<title>ggml_backend_cuda_buffer_get_tensor_n(ggml_backend_buffer*, ggml_tensor const* const*, void* const*, unsigned long const*, unsigned long const*, unsigned long) (1 CPU samples, 0.22%)</title><rect x="122.8" y="277" width="2.6" height="15.0" fill="rgb(250,207,49)" rx="2" ry="2" />
+<text  x="125.76" y="287.5" ></text>
+</g>
+<g >
+<title>0xffff76000000 (1 CPU samples, 0.22%)</title><rect x="10.0" y="421" width="2.6" height="15.0" fill="rgb(228,106,25)" rx="2" ry="2" />
+<text  x="13.00" y="431.5" ></text>
+</g>
+<g >
+<title>server_tokens::server_tokens(mtmd::input_chunks&amp;, bool) (2 CPU samples, 0.44%)</title><rect x="238.1" y="373" width="5.3" height="15.0" fill="rgb(223,84,20)" rx="2" ry="2" />
+<text  x="241.13" y="383.5" ></text>
+</g>
+<g >
+<title>mtmd_image_preprocessor_fixed_size::preprocess(mtmd_image_u8 const&amp;) const (5 CPU samples, 1.11%)</title><rect x="222.4" y="325" width="13.1" height="15.0" fill="rgb(242,172,41)" rx="2" ry="2" />
+<text  x="225.40" y="335.5" ></text>
+</g>
+<g >
+<title>0xffff3d9d6e0c (1 CPU samples, 0.22%)</title><rect x="122.8" y="165" width="2.6" height="15.0" fill="rgb(252,216,51)" rx="2" ry="2" />
+<text  x="125.76" y="175.5" ></text>
+</g>
+<g >
+<title>llama_vocab::tokenize(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, bool, bool) const (1 CPU samples, 0.22%)</title><rect x="235.5" y="309" width="2.6" height="15.0" fill="rgb(232,128,30)" rx="2" ry="2" />
+<text  x="238.51" y="319.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::detail::json_sax_dom_parser&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::key(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;&amp;) (2 CPU samples, 0.44%)</title><rect x="17.9" y="245" width="5.2" height="15.0" fill="rgb(208,15,3)" rx="2" ry="2" />
+<text  x="20.87" y="255.5" ></text>
+</g>
+<g >
+<title>common_json::operator[](std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (1 CPU samples, 0.22%)</title><rect x="67.7" y="245" width="2.6" height="15.0" fill="rgb(236,142,34)" rx="2" ry="2" />
+<text  x="70.69" y="255.5" ></text>
+</g>
+<g >
+<title>0xffff3d951e78 (1 CPU samples, 0.22%)</title><rect x="120.1" y="165" width="2.7" height="15.0" fill="rgb(220,71,17)" rx="2" ry="2" />
+<text  x="123.13" y="175.5" ></text>
+</g>
+<g >
+<title>cudaMemcpyAsync (1 CPU samples, 0.22%)</title><rect x="122.8" y="245" width="2.6" height="15.0" fill="rgb(252,218,52)" rx="2" ry="2" />
+<text  x="125.76" y="255.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache::state_read_sinfo(llama_io_read_i&amp;, int, unsigned int, std::vector&lt;llama_kv_cache::slot_info, std::allocator&lt;llama_kv_cache::slot_info&gt; &gt;*, std::vector&lt;llama_kv_cache::slot_info, std::allocator&lt;llama_kv_cache::slot_info&gt; &gt; const*) (1 CPU samples, 0.22%)</title><rect x="243.4" y="261" width="2.6" height="15.0" fill="rgb(247,193,46)" rx="2" ry="2" />
+<text  x="246.38" y="271.5" ></text>
+</g>
+<g >
+<title>void std::vector&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;, std::allocator&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; &gt; &gt;::_M_realloc_insert&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;(__gnu_cxx::__normal_iterator&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;*, std::vector&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;, std::allocator&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; &gt; &gt; &gt;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;&amp;&amp;) (2 CPU samples, 0.44%)</title><rect x="17.9" y="229" width="5.2" height="15.0" fill="rgb(219,67,16)" rx="2" ry="2" />
+<text  x="20.87" y="239.5" ></text>
+</g>
+<g >
+<title>llama_context::state_seq_read_data(llama_io_read_i&amp;, int, unsigned int) (1 CPU samples, 0.22%)</title><rect x="243.4" y="293" width="2.6" height="15.0" fill="rgb(232,127,30)" rx="2" ry="2" />
+<text  x="246.38" y="303.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;::basic_json(nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (2 CPU samples, 0.44%)</title><rect x="17.9" y="181" width="5.2" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="20.87" y="191.5" ></text>
+</g>
+<g >
+<title>bool nlohmann::json_abi_v3_12_0::detail::parser&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;::sax_parse_internal&lt;nlohmann::json_abi_v3_12_0::detail::json_sax_dom_parser&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt; &gt;(nlohmann::json_abi_v3_12_0::detail::json_sax_dom_parser&lt;nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;, nlohmann::json_abi_v3_12_0::detail::iterator_input_adapter&lt;__gnu_cxx::__normal_iterator&lt;char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt; &gt;*) (19 CPU samples, 4.22%)</title><rect x="17.9" y="261" width="49.8" height="15.0" fill="rgb(213,37,8)" rx="2" ry="2" />
+<text  x="20.87" y="271.5" >bool ..</text>
+</g>
+<g >
+<title>0xffff3d9542b8 (1 CPU samples, 0.22%)</title><rect x="120.1" y="229" width="2.7" height="15.0" fill="rgb(252,220,52)" rx="2" ry="2" />
+<text  x="123.13" y="239.5" ></text>
+</g>
+<g >
+<title>0xffff70ed9cec (1 CPU samples, 0.22%)</title><rect x="120.1" y="293" width="2.7" height="15.0" fill="rgb(229,110,26)" rx="2" ry="2" />
+<text  x="123.13" y="303.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache::state_write(llama_io_write_i&amp;, int, unsigned int) const (1 CPU samples, 0.22%)</title><rect x="246.0" y="261" width="2.6" height="15.0" fill="rgb(216,53,12)" rx="2" ry="2" />
+<text  x="249.00" y="271.5" ></text>
+</g>
+<g >
+<title>__memset_zva64 (1 CPU samples, 0.22%)</title><rect x="471.5" y="421" width="2.6" height="15.0" fill="rgb(205,1,0)" rx="2" ry="2" />
+<text  x="474.51" y="431.5" ></text>
+</g>
+<g >
+<title>__memcpy_sve (14 CPU samples, 3.11%)</title><rect x="434.8" y="421" width="36.7" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="437.80" y="431.5" >__m..</text>
+</g>
+<g >
+<title>common_chat_template_generation_prompt_impl[abi:cxx11](common_chat_template const&amp;, autoparser::generation_params const&amp;, std::optional&lt;common_json&gt; const&amp;, std::optional&lt;common_json&gt; const&amp;, std::optional&lt;common_json&gt; const&amp;) (1 CPU samples, 0.22%)</title><rect x="15.2" y="261" width="2.7" height="15.0" fill="rgb(210,23,5)" rx="2" ry="2" />
+<text  x="18.24" y="271.5" ></text>
+</g>
+<g >
+<title>server_prompt_cache::load(server_prompt&amp;, server_tokens const&amp;, llama_context*, llama_context*, int) (1 CPU samples, 0.22%)</title><rect x="243.4" y="325" width="2.6" height="15.0" fill="rgb(227,102,24)" rx="2" ry="2" />
+<text  x="246.38" y="335.5" ></text>
+</g>
+<g >
+<title>process_mtmd_prompt(mtmd_context*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, std::vector&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, std::allocator&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt; const&amp;, mtmd_helper_init_opt const&amp;, bool) (45 CPU samples, 10.00%)</title><rect x="125.4" y="389" width="118.0" height="15.0" fill="rgb(214,42,10)" rx="2" ry="2" />
+<text  x="128.38" y="399.5" >process_mtmd_p..</text>
+</g>
+<g >
+<title>sha256_update (2 CPU samples, 0.44%)</title><rect x="762.6" y="421" width="5.2" height="15.0" fill="rgb(240,163,39)" rx="2" ry="2" />
+<text  x="765.58" y="431.5" ></text>
+</g>
+<g >
+<title>__memcpy_sve (1 CPU samples, 0.22%)</title><rect x="232.9" y="293" width="2.6" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="235.89" y="303.5" ></text>
+</g>
+<g >
+<title>__aarch64_swp4_rel (3 CPU samples, 0.67%)</title><rect x="421.7" y="421" width="7.9" height="15.0" fill="rgb(215,48,11)" rx="2" ry="2" />
+<text  x="424.69" y="431.5" ></text>
+</g>
+<g >
+<title>stbi_zlib_decode_malloc_guesssize_headerflag (2 CPU samples, 0.44%)</title><rect x="251.2" y="389" width="5.3" height="15.0" fill="rgb(252,220,52)" rx="2" ry="2" />
+<text  x="254.24" y="399.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;::basic_json(nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (2 CPU samples, 0.44%)</title><rect x="17.9" y="117" width="5.2" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="20.87" y="127.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache::seq_rm(int, int, int) (1 CPU samples, 0.22%)</title><rect x="243.4" y="213" width="2.6" height="15.0" fill="rgb(251,213,50)" rx="2" ry="2" />
+<text  x="246.38" y="223.5" ></text>
+</g>
+<g >
+<title>0xffff3d9da3f8 (1 CPU samples, 0.22%)</title><rect x="122.8" y="133" width="2.6" height="15.0" fill="rgb(226,97,23)" rx="2" ry="2" />
+<text  x="125.76" y="143.5" ></text>
+</g>
+<g >
+<title>server_tokens::push_back(mtmd_input_chunk const*) (2 CPU samples, 0.44%)</title><rect x="238.1" y="357" width="5.3" height="15.0" fill="rgb(227,104,25)" rx="2" ry="2" />
+<text  x="241.13" y="367.5" ></text>
+</g>
+<g >
+<title>autoparser::peg_generator::generate_parser(common_chat_template const&amp;, autoparser::generation_params const&amp;, autoparser::autoparser const&amp;) (1 CPU samples, 0.22%)</title><rect x="15.2" y="293" width="2.7" height="15.0" fill="rgb(242,173,41)" rx="2" ry="2" />
+<text  x="18.24" y="303.5" ></text>
+</g>
+<g >
+<title>cuMemHostRegister_v2 (1 CPU samples, 0.22%)</title><rect x="120.1" y="277" width="2.7" height="15.0" fill="rgb(233,133,31)" rx="2" ry="2" />
+<text  x="123.13" y="287.5" ></text>
+</g>
+<g >
+<title>llama_context::state_seq_write_data(llama_io_write_i&amp;, int, unsigned int) (1 CPU samples, 0.22%)</title><rect x="246.0" y="293" width="2.6" height="15.0" fill="rgb(235,138,33)" rx="2" ry="2" />
+<text  x="249.00" y="303.5" ></text>
+</g>
+<g >
+<title>common_chat_session::common_chat_session(common_chat_templates const*, llama_vocab const*, common_chat_templates_inputs const&amp;, common_chat_session_params const&amp;) (1 CPU samples, 0.22%)</title><rect x="15.2" y="341" width="2.7" height="15.0" fill="rgb(233,131,31)" rx="2" ry="2" />
+<text  x="18.24" y="351.5" ></text>
+</g>
+<g >
+<title>stbi__parse_zlib(stbi__zbuf*, int) (16 CPU samples, 3.56%)</title><rect x="180.4" y="277" width="42.0" height="15.0" fill="rgb(249,203,48)" rx="2" ry="2" />
+<text  x="183.44" y="287.5" >stb..</text>
+</g>
+<g >
+<title>server_run(common_params&amp;, int, char**, server_role&amp;, server_run_opts const&amp;) (3 CPU samples, 0.67%)</title><rect x="243.4" y="405" width="7.8" height="15.0" fill="rgb(206,8,2)" rx="2" ry="2" />
+<text  x="246.38" y="415.5" ></text>
+</g>
+<g >
+<title>stbi__compute_huffman_codes(stbi__zbuf*) (2 CPU samples, 0.44%)</title><rect x="251.2" y="357" width="5.3" height="15.0" fill="rgb(217,56,13)" rx="2" ry="2" />
+<text  x="254.24" y="367.5" ></text>
+</g>
+<g >
+<title>void std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::_M_construct&lt;char*&gt;(char*, char*, std::forward_iterator_tag) (1 CPU samples, 0.22%)</title><rect x="1187.4" y="421" width="2.6" height="15.0" fill="rgb(231,121,29)" rx="2" ry="2" />
+<text  x="1190.38" y="431.5" ></text>
+</g>
+<g >
+<title>std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::basic_string&lt;std::allocator&lt;char&gt; &gt;(char const*, std::allocator&lt;char&gt; const&amp;) (1 CPU samples, 0.22%)</title><rect x="248.6" y="277" width="2.6" height="15.0" fill="rgb(214,42,10)" rx="2" ry="2" />
+<text  x="251.62" y="287.5" ></text>
+</g>
+<g >
+<title>server_routes::init_routes()::{lambda(server_http_req const&amp;)#10}::operator()(server_http_req const&amp;) const (38 CPU samples, 8.44%)</title><rect x="17.9" y="309" width="99.6" height="15.0" fill="rgb(254,227,54)" rx="2" ry="2" />
+<text  x="20.87" y="319.5" >server_route..</text>
+</g>
+<g >
+<title>server_queue::start_loop(long) (3 CPU samples, 0.67%)</title><rect x="243.4" y="389" width="7.8" height="15.0" fill="rgb(233,131,31)" rx="2" ry="2" />
+<text  x="246.38" y="399.5" ></text>
+</g>
+<g >
+<title>stbi__load_main(stbi__context*, int*, int*, int*, int, stbi__result_info*, int) (29 CPU samples, 6.44%)</title><rect x="146.4" y="325" width="76.0" height="15.0" fill="rgb(226,100,23)" rx="2" ry="2" />
+<text  x="149.36" y="335.5" >stbi__lo..</text>
+</g>
+<g >
+<title>NSYS_OSRT_recv_1 (1 CPU samples, 0.22%)</title><rect x="117.5" y="341" width="2.6" height="15.0" fill="rgb(245,185,44)" rx="2" ry="2" />
+<text  x="120.51" y="351.5" ></text>
+</g>
+<g >
+<title>llama_vocab::impl::tokenize(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, bool, bool) const (1 CPU samples, 0.22%)</title><rect x="235.5" y="293" width="2.6" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="238.51" y="303.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;* std::__do_uninit_copy&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; const*, std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;*&gt;(std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; const*, std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; const*, std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;*) (2 CPU samples, 0.44%)</title><rect x="17.9" y="213" width="5.2" height="15.0" fill="rgb(234,137,32)" rx="2" ry="2" />
+<text  x="20.87" y="223.5" ></text>
+</g>
+<g >
+<title>oaicompat_chat_params_parse(llama_vocab const*, common_json&amp;, server_chat_params const&amp;, std::vector&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, std::allocator&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt;&amp;, common_chat_session&amp;) (19 CPU samples, 4.22%)</title><rect x="67.7" y="293" width="49.8" height="15.0" fill="rgb(209,19,4)" rx="2" ry="2" />
+<text  x="70.69" y="303.5" >oaico..</text>
+</g>
+<g >
+<title>oaicompat_chat_params_parse(llama_vocab const*, common_json&amp;, server_chat_params const&amp;, std::vector&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, std::allocator&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt;&amp;, common_chat_session&amp;) (1 CPU samples, 0.22%)</title><rect x="15.2" y="357" width="2.7" height="15.0" fill="rgb(209,19,4)" rx="2" ry="2" />
+<text  x="18.24" y="367.5" ></text>
+</g>
+<g >
+<title>std::_Function_handler&lt;std::unique_ptr&lt;server_http_res, std::default_delete&lt;server_http_res&gt; &gt; (server_http_req const&amp;), server_routes::init_routes()::{lambda(server_http_req const&amp;)#10}&gt;::_M_invoke(std::_Any_data const&amp;, server_http_req const&amp;) (1 CPU samples, 0.22%)</title><rect x="15.2" y="389" width="2.7" height="15.0" fill="rgb(246,190,45)" rx="2" ry="2" />
+<text  x="18.24" y="399.5" ></text>
+</g>
+<g >
+<title>0xffff3da9c834 (1 CPU samples, 0.22%)</title><rect x="120.1" y="133" width="2.7" height="15.0" fill="rgb(205,3,0)" rx="2" ry="2" />
+<text  x="123.13" y="143.5" ></text>
+</g>
+<g >
+<title>server_tokens::get_common_prefix(server_tokens const&amp;) const (1 CPU samples, 0.22%)</title><rect x="248.6" y="293" width="2.6" height="15.0" fill="rgb(231,120,28)" rx="2" ry="2" />
+<text  x="251.62" y="303.5" ></text>
+</g>
+<g >
+<title>0xffff7600000c (1 CPU samples, 0.22%)</title><rect x="256.5" y="389" width="2.6" height="15.0" fill="rgb(248,200,47)" rx="2" ry="2" />
+<text  x="259.49" y="399.5" ></text>
+</g>
+<g >
+<title>sha256_transform (6 CPU samples, 1.33%)</title><rect x="130.6" y="309" width="15.8" height="15.0" fill="rgb(211,32,7)" rx="2" ry="2" />
+<text  x="133.62" y="319.5" ></text>
+</g>
+<g >
+<title>std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::find(char, unsigned long) const (3 CPU samples, 0.67%)</title><rect x="109.6" y="229" width="7.9" height="15.0" fill="rgb(221,77,18)" rx="2" ry="2" />
+<text  x="112.64" y="239.5" ></text>
+</g>
+<g >
+<title>0xffff3d957850 (1 CPU samples, 0.22%)</title><rect x="120.1" y="197" width="2.7" height="15.0" fill="rgb(237,147,35)" rx="2" ry="2" />
+<text  x="123.13" y="207.5" ></text>
+</g>
+<g >
+<title>ggml_cuda_get_tensor_n(int, ggml_tensor const* const*, void* const*, unsigned long const*, unsigned long const*, unsigned long) (1 CPU samples, 0.22%)</title><rect x="122.8" y="261" width="2.6" height="15.0" fill="rgb(210,25,6)" rx="2" ry="2" />
+<text  x="125.76" y="271.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;::basic_json(nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (2 CPU samples, 0.44%)</title><rect x="17.9" y="165" width="5.2" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="20.87" y="175.5" ></text>
+</g>
+<g >
+<title>std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::find(char, unsigned long) const (13 CPU samples, 2.89%)</title><rect x="256.5" y="405" width="34.1" height="15.0" fill="rgb(221,77,18)" rx="2" ry="2" />
+<text  x="259.49" y="415.5" >st..</text>
+</g>
+<g >
+<title>oaicompat_content_load_media(common_json&amp;, server_chat_params const&amp;, std::vector&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, std::allocator&lt;std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt;&amp;) (19 CPU samples, 4.22%)</title><rect x="67.7" y="277" width="49.8" height="15.0" fill="rgb(218,63,15)" rx="2" ry="2" />
+<text  x="70.69" y="287.5" >oaico..</text>
+</g>
+<g >
+<title>common_json::operator[](char const*) (1 CPU samples, 0.22%)</title><rect x="67.7" y="261" width="2.6" height="15.0" fill="rgb(220,70,16)" rx="2" ry="2" />
+<text  x="70.69" y="271.5" ></text>
+</g>
+<g >
+<title>server_context_impl::get_available_slot(server_task const&amp;) (3 CPU samples, 0.67%)</title><rect x="243.4" y="341" width="7.8" height="15.0" fill="rgb(212,35,8)" rx="2" ry="2" />
+<text  x="246.38" y="351.5" ></text>
+</g>
+<g >
+<title>__strlen_asimd (1 CPU samples, 0.22%)</title><rect x="248.6" y="261" width="2.6" height="15.0" fill="rgb(235,138,33)" rx="2" ry="2" />
+<text  x="251.62" y="271.5" ></text>
+</g>
+<g >
+<title>__libc_free (1 CPU samples, 0.22%)</title><rect x="429.6" y="421" width="2.6" height="15.0" fill="rgb(223,85,20)" rx="2" ry="2" />
+<text  x="432.56" y="431.5" ></text>
+</g>
+<g >
+<title>nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;::basic_json(nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; const&amp;) (1 CPU samples, 0.22%)</title><rect x="67.7" y="197" width="2.6" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="70.69" y="207.5" ></text>
+</g>
+<g >
+<title>0xffff3ca6a534 (1 CPU samples, 0.22%)</title><rect x="120.1" y="101" width="2.7" height="15.0" fill="rgb(213,40,9)" rx="2" ry="2" />
+<text  x="123.13" y="111.5" ></text>
+</g>
+<g >
+<title>_init (2 CPU samples, 0.44%)</title><rect x="38.8" y="229" width="5.3" height="15.0" fill="rgb(233,130,31)" rx="2" ry="2" />
+<text  x="41.84" y="239.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache_iswa::state_write(llama_io_write_i&amp;, int, unsigned int) const (1 CPU samples, 0.22%)</title><rect x="246.0" y="277" width="2.6" height="15.0" fill="rgb(236,144,34)" rx="2" ry="2" />
+<text  x="249.00" y="287.5" ></text>
+</g>
+<g >
+<title>llama_kv_cache_iswa::state_read(llama_io_read_i&amp;, int, unsigned int) (1 CPU samples, 0.22%)</title><rect x="243.4" y="277" width="2.6" height="15.0" fill="rgb(250,207,49)" rx="2" ry="2" />
+<text  x="246.38" y="287.5" ></text>
+</g>
+<g >
+<title>httplib::detail::BodyReader::read(char*, unsigned long) (1 CPU samples, 0.22%)</title><rect x="117.5" y="389" width="2.6" height="15.0" fill="rgb(216,53,12)" rx="2" ry="2" />
+<text  x="120.51" y="399.5" ></text>
+</g>
+<g >
+<title>ggml_backend_tensor_get_n (1 CPU samples, 0.22%)</title><rect x="122.8" y="293" width="2.6" height="15.0" fill="rgb(240,162,38)" rx="2" ry="2" />
+<text  x="125.76" y="303.5" ></text>
+</g>
+<g >
+<title>mtmd_image_preproc_out::append(mtmd_hparams const&amp;, mtmd_image_u8 const&amp;, bool) (14 CPU samples, 3.11%)</title><rect x="565.9" y="421" width="36.7" height="15.0" fill="rgb(241,166,39)" rx="2" ry="2" />
+<text  x="568.91" y="431.5" >mtm..</text>
+</g>
+<g >
+<title>std::_Hashtable&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, int&gt;, std::allocator&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, int&gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt;, std::hash&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;true, false, true&gt; &gt;::find(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (2 CPU samples, 0.44%)</title><rect x="1019.6" y="421" width="5.2" height="15.0" fill="rgb(229,114,27)" rx="2" ry="2" />
+<text  x="1022.56" y="431.5" ></text>
+</g>
+<g >
+<title>__libc_malloc (1 CPU samples, 0.22%)</title><rect x="432.2" y="421" width="2.6" height="15.0" fill="rgb(241,166,39)" rx="2" ry="2" />
+<text  x="435.18" y="431.5" ></text>
+</g>
+<g >
+<title>mtmd_helper_bitmap_init_from_buf (37 CPU samples, 8.22%)</title><rect x="125.4" y="373" width="97.0" height="15.0" fill="rgb(211,29,7)" rx="2" ry="2" />
+<text  x="128.38" y="383.5" >mtmd_helper..</text>
+</g>
+<g >
+<title>void std::vector&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;, std::allocator&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; &gt; &gt;::_M_realloc_insert&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;(__gnu_cxx::__normal_iterator&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;*, std::vector&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;, std::allocator&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; &gt; &gt; &gt;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt;&amp;&amp;) (1 CPU samples, 0.22%)</title><rect x="67.7" y="229" width="2.6" height="15.0" fill="rgb(219,67,16)" rx="2" ry="2" />
+<text  x="70.69" y="239.5" ></text>
+</g>
+<g >
+<title>std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::push_back(char) (13 CPU samples, 2.89%)</title><rect x="1153.3" y="421" width="34.1" height="15.0" fill="rgb(234,133,31)" rx="2" ry="2" />
+<text  x="1156.29" y="431.5" >st..</text>
+</g>
+<g >
+<title>_init (1 CPU samples, 0.22%)</title><rect x="12.6" y="309" width="2.6" height="15.0" fill="rgb(233,130,31)" rx="2" ry="2" />
+<text  x="15.62" y="319.5" ></text>
+</g>
+<g >
+<title>0xffff76041ae0 (1 CPU samples, 0.22%)</title><rect x="12.6" y="405" width="2.6" height="15.0" fill="rgb(236,146,35)" rx="2" ry="2" />
+<text  x="15.62" y="415.5" ></text>
+</g>
+<g >
+<title>std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;* std::__do_uninit_copy&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; const*, std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;*&gt;(std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; const*, std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt; const*, std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, nlohmann::json_abi_v3_12_0::basic_json&lt;nlohmann::json_abi_v3_12_0::ordered_map, std::vector, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_12_0::adl_serializer, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;, void&gt; &gt;*) (1 CPU samples, 0.22%)</title><rect x="67.7" y="213" width="2.6" height="15.0" fill="rgb(234,137,32)" rx="2" ry="2" />
+<text  x="70.69" y="223.5" ></text>
+</g>
+<g >
+<title>std::_Rb_tree_rebalance_for_erase(std::_Rb_tree_node_base*, std::_Rb_tree_node_base&amp;) (1 CPU samples, 0.22%)</title><rect x="243.4" y="181" width="2.6" height="15.0" fill="rgb(220,72,17)" rx="2" ry="2" />
+<text  x="246.38" y="191.5" ></text>
+</g>
+<g >
+<title>httplib::detail::read_content_with_length(httplib::Stream&amp;, unsigned long, std::function&lt;bool (unsigned long, unsigned long)&gt;, std::function&lt;bool (char const*, unsigned long, unsigned long, unsigned long)&gt;, unsigned long) (1 CPU samples, 0.22%)</title><rect x="117.5" y="405" width="2.6" height="15.0" fill="rgb(252,217,52)" rx="2" ry="2" />
+<text  x="120.51" y="415.5" ></text>
+</g>
+<g >
+<title>httplib::ThreadPool::worker(bool) (1 CPU samples, 0.22%)</title><rect x="12.6" y="389" width="2.6" height="15.0" fill="rgb(246,192,46)" rx="2" ry="2" />
+<text  x="15.62" y="399.5" ></text>
+</g>
+<g >
+<title>stbi__parse_png_file(stbi__png*, int, int) (2 CPU samples, 0.44%)</title><rect x="251.2" y="405" width="5.3" height="15.0" fill="rgb(253,221,53)" rx="2" ry="2" />
+<text  x="254.24" y="415.5" ></text>
+</g>
+<g >
+<title>std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt;::operator=(std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; const&amp;) (1 CPU samples, 0.22%)</title><rect x="232.9" y="309" width="2.6" height="15.0" fill="rgb(226,97,23)" rx="2" ry="2" />
+<text  x="235.89" y="319.5" ></text>
+</g>
+<g >
+<title>server_context_impl::process_single_task(server_task&amp;&amp;, bool) (1 CPU samples, 0.22%)</title><rect x="122.8" y="389" width="2.6" height="15.0" fill="rgb(240,164,39)" rx="2" ry="2" />
+<text  x="125.76" y="399.5" ></text>
+</g>
+<g >
+<title>llama_context::state_seq_get_data(int, unsigned char*, unsigned long, unsigned int) (1 CPU samples, 0.22%)</title><rect x="246.0" y="309" width="2.6" height="15.0" fill="rgb(236,145,34)" rx="2" ry="2" />
+<text  x="249.00" y="319.5" ></text>
+</g>
+<g >
+<title>0xffff3d8c58b8 (1 CPU samples, 0.22%)</title><rect x="122.8" y="117" width="2.6" height="15.0" fill="rgb(216,55,13)" rx="2" ry="2" />
+<text  x="125.76" y="127.5" ></text>
+</g>
+<g >
+<title>NSYS_OSRT_pthread_mutex_lock_1 (1 CPU samples, 0.22%)</title><rect x="122.8" y="101" width="2.6" height="15.0" fill="rgb(220,69,16)" rx="2" ry="2" />
+<text  x="125.76" y="111.5" ></text>
+</g>
+<g >
+<title>mtmd_tokenize (6 CPU samples, 1.33%)</title><rect x="222.4" y="373" width="15.7" height="15.0" fill="rgb(206,8,1)" rx="2" ry="2" />
+<text  x="225.40" y="383.5" ></text>
+</g>
+<g >
+<title>__memcpy_sve (2 CPU samples, 0.44%)</title><rect x="238.1" y="325" width="5.3" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="241.13" y="335.5" ></text>
+</g>
+<g >
+<title>0xffff3cc35b24 (1 CPU samples, 0.22%)</title><rect x="120.1" y="69" width="2.7" height="15.0" fill="rgb(220,70,16)" rx="2" ry="2" />
+<text  x="123.13" y="79.5" ></text>
+</g>
+<g >
+<title>__memcpy_sve (1 CPU samples, 0.22%)</title><rect x="67.7" y="149" width="2.6" height="15.0" fill="rgb(209,20,4)" rx="2" ry="2" />
+<text  x="70.69" y="159.5" ></text>
+</g>
+<g >
+<title>httplib::Server::process_request(httplib::Stream&amp;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, int, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, int, bool, bool&amp;, std::function&lt;void (httplib::Request&amp;)&gt; const&amp;, bool*) (1 CPU samples, 0.22%)</title><rect x="12.6" y="357" width="2.6" height="15.0" fill="rgb(212,36,8)" rx="2" ry="2" />
+<text  x="15.62" y="367.5" ></text>
+</g>
+<g >
+<title>void std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;::_M_construct&lt;char*&gt;(char*, char*, std::forward_iterator_tag) (1 CPU samples, 0.22%)</title><rect x="67.7" y="165" width="2.6" height="15.0" fill="rgb(231,121,29)" rx="2" ry="2" />
+<text  x="70.69" y="175.5" ></text>
+</g>
+<g >
+<title>llama_io_write_host::~llama_io_write_host() (1 CPU samples, 0.22%)</title><rect x="120.1" y="373" width="2.7" height="15.0" fill="rgb(216,51,12)" rx="2" ry="2" />
+<text  x="123.13" y="383.5" ></text>
+</g>
+<g >
+<title>__pthread_getspecific@GLIBC_2 (1 CPU samples, 0.22%)</title><rect x="120.1" y="37" width="2.7" height="15.0" fill="rgb(205,1,0)" rx="2" ry="2" />
+<text  x="123.13" y="47.5" ></text>
+</g>
+<g >
+<title>server_slot::prompt_save(server_prompt_cache&amp;) const (1 CPU samples, 0.22%)</title><rect x="122.8" y="357" width="2.6" height="15.0" fill="rgb(229,113,27)" rx="2" ry="2" />
+<text  x="125.76" y="367.5" ></text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,6 @@
+cpu-2 all median scheduled CPU ms before slot {'python': 10.74, 'llama-server': 113.1}
+cpu-2 fast median scheduled CPU ms before slot {'python': 8.17, 'llama-server': 75.38}
+cpu-2 slow median scheduled CPU ms before slot {'python': 12.11, 'llama-server': 131.99}
+cpu-3 all median scheduled CPU ms before slot {'python': 11.8, 'llama-server': 114.68}
+cpu-3 fast median scheduled CPU ms before slot {'python': 9.2, 'llama-server': 77.79}
+cpu-3 slow median scheduled CPU ms before slot {'python': 12.29, 'llama-server': 131.8}
