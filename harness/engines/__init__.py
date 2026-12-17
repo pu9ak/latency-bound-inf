@@ -1,1 +1,1 @@
-"""One module per inference engine. Each one starts its engine and times a single request."""
+"""Serving engines (start, ready, stop) and request clients (prepare, send, time); see base.py."""

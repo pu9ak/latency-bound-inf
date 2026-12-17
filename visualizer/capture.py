@@ -35,7 +35,8 @@ import httpx
 from harness import config as config_module
 from harness.config import CellConfig
 from harness.device import device_snapshot
-from harness.engines.llama_server import encode_request, send, server_command
+from harness.engines.llama_server import server_command
+from harness.engines.openai_chat import OpenAIChatClient
 from harness.runner import harness_commit
 from harness.tenancy import Tenants, server_config
 from harness.tiles import load_tiles
@@ -97,12 +98,12 @@ def wait_until_healthy(url: str, process: subprocess.Popen, timeout_s: float = 1
 async def send_frames(url: str, body: bytes, n: int, period_s: float) -> list[dict]:
     """n requests, one every period_s (or back to back if 0). One dict per frame."""
     rows = []
-    async with httpx.AsyncClient(timeout=600) as client:
+    async with OpenAIChatClient(request_timeout_s=600).session(url) as send:
         start = time.monotonic()
         for i in range(n):
             await asyncio.sleep(max(0.0, start + i * period_s - time.monotonic()))
             t_send = time.monotonic()
-            reply = await send(client, url, body)
+            reply = await send(body)
             rows.append(
                 {
                     "i": i,
@@ -136,7 +137,7 @@ def capture(args: argparse.Namespace) -> Path:
     bundle_dir = args.out / f"{datetime.now():%Y%m%d-%H%M%S}-{args.name}"
     bundle_dir.mkdir(parents=True)
     tiles, tile_source = load_tiles(config.tiles)
-    body = encode_request(tiles[0].png, config.model.prompt, config.model.max_tokens)
+    body = OpenAIChatClient().prepare(tiles[0].png, config.model.prompt, config.model.max_tokens)
     session = f"lbi-{bundle_dir.name}"
 
     meta = {

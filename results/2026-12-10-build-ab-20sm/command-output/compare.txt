@@ -1,0 +1,7 @@
+| cell | frames | p50 ms | p99 ms | p99/p50 | miss @ D=T | overwritten | misses by cause | median service > D | wait max ms | prefill mean ms | J/frame GPU | GPU MHz mean | GPU MHz at send p50 | slowest 1% vs p50 ms | tail stage | GPU load | interrupted |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ab-new-T5 | 60 | 788.3 | 822.7 | 1.044 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 650.3 | 10.54 | 766.0 | 315.0 | 34.9 | outside_engine +35.7 | clean | no |
+| ab-old-T5 | 60 | 1534.3 | 1568.5 | 1.022 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 1398.9 | 32.54 | 939.0 | 315.0 | 40.2 | outside_engine +34.4 | clean | no |
+| ab-old-T5 | 60 | 1536.9 | 1570.6 | 1.022 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 1399.1 | 32.47 | 939.0 | 315.0 | 37.7 | outside_engine +30.4 | clean | no |
+
+figure: results/2026-12-10-build-ab-20sm/figures/miss_vs_deadline.png

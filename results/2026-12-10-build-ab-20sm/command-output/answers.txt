@@ -1,0 +1,8 @@
+ab-old-T5-20261210-031535 {'keep': 29, 'drop': 31}
+ab-new-T5-20261210-032134 {'keep': 30, 'drop': 30}
+ab-old-T5-20261210-032717 {'keep': 29, 'drop': 31}
+ab-new-T5-20261210-032134 vs ab-old-T5-20261210-031535: same tile and answer on 57 of 60
+  req 46: tile 00046: keep -> drop
+  req 48: tile 00048: drop -> keep
+  req 51: tile 00051: drop -> keep
+ab-old-T5-20261210-032717 vs ab-old-T5-20261210-031535: same tile and answer on 60 of 60

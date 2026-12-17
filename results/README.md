@@ -13,6 +13,12 @@ can be computed later from the same data.
 | [2026-11-30-preflight-and-partition-checks](2026-11-30-preflight-and-partition-checks/) | Do the GPU-load preflight (#11) and MPS partition sizes (#13) work on the Thor? | Yes: busy GPU waited or skipped; MPS reported 10, 6 and 4 SMs as asked | checks, not results; 5 frames per cell |
 | [2026-12-02-pr22-partition-checks](2026-12-02-pr22-partition-checks/) | At the PR #22 head, do the partition check's exit statuses, partition sizes and skipped manifests work on the Thor? | Yes on the 12-SM boot: exit 0, 3 and 1 as documented; MPS reported 6 SMs as asked; a too-big cell wrote a `does_not_fit` manifest | checks, not results; no frames |
 | [2026-12-03-miss-causes](2026-12-03-miss-causes/) | Why did each missed frame in three saved cells miss (#5)? | In both partitioned cells every served miss is `slow_service`: the median frame is already over D = T. Neighbour bursts add about 1.5%; GPU load cannot separate tenants | first look, 5 to 27 frames per cell; `power.csv` kept on the Thor (checksums in the folder) |
+| [2026-12-05-s4-partition-size](2026-12-05-s4-partition-size/) | How does frame time change with MPS partition size, and does a 6-SM partition beat time-slicing with three busy tenants (#14)? | Engine time scales about as 1/SMs on the 12-SM boot; busy neighbours do not slow a 6-SM partition; time-slicing is 2.7 s slower than the 6-SM partition (p50) | rep1 of S4, 60 frames per cell; predictions and repeats to come |
+| [2026-12-05-s1-neighbour-load](2026-12-05-s1-neighbour-load/) | Do busy neighbours make tenant 0 miss D = 3 s, time-sliced or on [4, 4, 4] MPS partitions (#20, S1)? | Yes: alone 0 of 60 frames miss D = 3 s; with two saturating or bursty neighbours 60 of 60 miss, in both sharing modes; none miss D = T = 10 s | rep1, 60 frames per cell, 12-SM boot; the bursty neighbours were busy about 97–99% of the time, so light load is not tested |
+| [2026-12-05-s2-period](2026-12-05-s2-period/) | Alone, which periods T can tenant 0 meet with D = T (#20, S2 / Gate 3)? | T = 20 and 5 s: 0 of 60 miss; T = 2 and 1.5 s: 60 of 60 miss. All four counts match the pre-registered prediction | rep1, 60 frames per cell, 12-SM boot |
+| [2026-12-10-thor-checks-20sm](2026-12-10-thor-checks-20sm/) | Do container cells without `[tenancy]` (#35) and the engine/client split (#29) run on the Thor? | Yes: host and container cells each 20 of 20 ok, streamed and engine timings recorded, nothing left running | 20-SM boot, functional checks, 20 frames per cell |
+| [2026-12-10-build-ab-20sm](2026-12-10-build-ab-20sm/) | How much does llama.cpp `9d7b2d7` (head-72 flash attention) speed up a frame, and does the 12-SM fit predict 20 SMs? | Frame p50 1534 → 788 ms (1.95x); the fit predicted 1538 ms for the old build; answers agree on 57 of 60 | 20-SM boot, 60 frames per cell, old build run twice; pre-registered |
+| [2026-12-10-stack-b-smolvla-20sm](2026-12-10-stack-b-smolvla-20sm/) | Does Stack B run through the controller and repeat the old run_b1 SmolVLA latency (#6)? | Yes: p50 284.9 ms vs 289.2 ms (−1.5%) | 20-SM boot, 20 frames, one repeat |
 
 ## What a folder holds
 
@@ -60,3 +66,39 @@ for cell in r.cells:
 
 The tables are plain CSV, so `csv`, numpy or pandas read them directly too.
 Keep a folder under about 50 MB; past that, switch `power.csv` to Parquet.
+
+## Known errors in saved cells
+
+**Our own server in `co_tenants` (#26).** Before the fix for #26, a cell with
+`placement = "container"` left out only the PID of the `docker run` client. nvidia-smi
+reports the host PID of the server inside the container, so each record of such a cell
+also lists our own llama-server. Every saved cell with records in this folder has the
+error: all of them ran in a container. Cells run before the fix on the Thor have it too,
+including the S4 cells (#14) started before the fix was merged.
+
+A cell has the error if its placement is `container` and its manifest has no
+`co_tenants_excluded_pids`. To list the affected cells here:
+
+```bash
+python3 - <<'PY'
+import csv, json, pathlib
+for cells in sorted(pathlib.Path("results").glob("*/cells.csv")):
+    for row in csv.DictReader(cells.open()):
+        manifest = cells.parent / "manifests" / f"{row['cell']}.json"
+        fixed = manifest.exists() and "co_tenants_excluded_pids" in json.loads(manifest.read_text())
+        if row["placement"] == "container" and not fixed:
+            print(cells.parent.name, row["cell"])
+for manifest in sorted(pathlib.Path("results").glob("*/raw/*/manifest.json")):
+    m = json.loads(manifest.read_text())
+    if m.get("tenancy", {}).get("placement") == "container" and "co_tenants_excluded_pids" not in m:
+        print(manifest.parts[1], manifest.parent.name)
+PY
+```
+
+No correction is made in `results/`, and the raw records stay as they are. No answer in a
+folder README uses `co_tenants`: the miss causes and `neighbour_overlap_s` come from the
+neighbours' request logs, and `compare` and `plot_tenancy` do not read it. Only the
+printed `n_co_tenants` and `co_tenants` columns (`harness.report`) count one process too
+many. When you read them for an affected cell, our own server is the only `llama-server`
+in an alone cell. In the saved three-tenant cells it is the `llama-server` with the
+highest PID, because tenant 0 starts last; that is an inference, not a recorded fact.

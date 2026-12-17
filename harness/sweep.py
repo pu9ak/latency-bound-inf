@@ -41,6 +41,7 @@ from harness import compare
 from harness import config as config_module
 from harness import paper_style as ps
 from harness.report import report
+from harness.serving import ENGINES
 
 # The only cell settings that may differ between the cells of a sweep.
 VARIED = {"id", "cadence_s", "frames"}
@@ -71,17 +72,22 @@ def check_sweep_config(config: config_module.Config) -> None:
 
 
 def controller_command(
-    config_path: Path, sweep_dir: Path, engine: str, max_minutes: float | None
+    config_path: Path, sweep_dir: Path, engine: str | None, max_minutes: float | None
 ) -> list[str]:
-    """The controller command line that runs every cell of the sweep into sweep_dir."""
+    """The controller command line that runs every cell of the sweep into sweep_dir.
+
+    With no `engine` the controller takes the config's [serving] selection.
+    """
     command = [sys.executable, "-m", "harness.controller", str(config_path)]
-    command += ["--engine", engine, "--runs-dir", str(sweep_dir)]
+    if engine is not None:
+        command += ["--engine", engine]
+    command += ["--runs-dir", str(sweep_dir)]
     if max_minutes is not None:
         command += ["--max-minutes", str(max_minutes)]
     return command
 
 
-def run_sweep(config_path: Path, engine: str, max_minutes: float | None) -> Path:
+def run_sweep(config_path: Path, engine: str | None, max_minutes: float | None) -> Path:
     """Run every cell of the sweep config into a new sweep directory; return it."""
     config = config_module.load(config_path)
     check_sweep_config(config)
@@ -174,7 +180,9 @@ def main() -> None:
     actions = parser.add_subparsers(dest="action", required=True)
     run = actions.add_parser("run", help="run every cell of a sweep config, then show it")
     run.add_argument("config", type=Path)
-    run.add_argument("--engine", choices=["llama", "dummy"], default="llama")
+    run.add_argument(
+        "--engine", choices=list(ENGINES), help="default: the config's [serving] engine"
+    )
     run.add_argument("--max-minutes", type=float, help="passed to the controller")
     run.add_argument("--figures", type=Path, metavar="DIR", help="also draw the sweep here")
     shown = actions.add_parser("show", help="show a sweep from its cell directories")

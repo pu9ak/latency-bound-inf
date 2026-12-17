@@ -5,8 +5,9 @@ The design is in `DESIGN.md`; the thesis notes and plans are in `control-folder/
 
 Stack A: a 4-bit Gemma 3 4B VLM labels one satellite tile per frame on a fixed
 cadence T, through a depth-1 mailbox, and the harness logs when each answer
-arrived against the deadline. Stack B (robot policies, `harness/run_b1.py`) uses
-the same records and reporter.
+arrived against the deadline. Stack B (robot policies, SmolVLA and pi0.5) runs
+through the same controller, configured by `configs/stack_b.toml`, and uses the
+same records and reporter.
 
 ## From SSH login to a running dummy cell
 

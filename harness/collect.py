@@ -55,6 +55,7 @@ def cell_row(cell_dir: Path, manifest: dict, static: dict) -> dict:
         "engine_kind": manifest.get("engine_kind"),
         "model_file_sha256": manifest.get("model_file_sha256"),
         "cadence_s": manifest.get("cadence_s"),
+        "deadline_s": manifest.get("deadline_s"),  # None: one period (cells before #6)
         "frames_requested": manifest.get("frames_requested"),
         "warmup_frames": manifest.get("warmup_frames"),
         "tenants": tenancy.get("tenants", 1),

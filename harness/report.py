@@ -30,6 +30,13 @@ median_service_exceeds_budget` says whether a typical frame could meet D = T at
 all. The per-miss table reads the neighbours' own request logs
 (background-N.jsonl) for the time each missed frame overlapped them.
 
+A cell the operator stopped (Ctrl-C) has `aborted` in its manifest, and its
+summary has `interrupted` near the top: why it stopped, how many of the requested
+frames were sent, and the frames the interrupt cut short (`cut_short_by_interrupt`).
+Those frames stay in the records and in `outcomes`, but they are not deadline
+misses: they are left out of `deadline_misses`, the miss rate and the per-miss
+table, and `deadline_misses.cut_short_by_interrupt` counts them.
+
 GPU load during the run is checked here too, against the preflight limit in the
 manifest (harness/preflight.py). gpu_util.csv holds total load, so only the gaps
 between our own requests say anything about other jobs: a gap runs from one
@@ -109,14 +116,35 @@ class DeviceTrace:
         return float(in_window.mean()) * (t_end - t_start)
 
     def clock_at(self, clock: str, t: float) -> float:
-        """A clock ('gpu' or 'memory') in MHz at the last sample at or before t; NaN if none."""
-        index = np.searchsorted(self.t, t, side="right") - 1
-        return float(self.clocks_mhz[clock][index]) if index >= 0 else float("nan")
+        """A clock ('gpu' or 'memory') in MHz at the last reading at or before t; NaN if none.
+
+        Samples without a reading of this clock are passed over: the memory clock is
+        read only every memory_clock_interval_s, so most rows have none.
+        """
+        read = ~np.isnan(self.clocks_mhz[clock])
+        times, values = self.t[read], self.clocks_mhz[clock][read]
+        index = np.searchsorted(times, t, side="right") - 1
+        return float(values[index]) if index >= 0 else float("nan")
+
+    def time_to_reach(self, clock: str, t_start: float, t_end: float, mhz: float) -> float:
+        """Seconds from t_start to the first reading from t_start to t_end at or above mhz.
+
+        NaN if no reading in the window reaches it. Used for how long the unpinned
+        GPU clock takes to climb from idle once a frame is sent.
+        """
+        window = self._window(t_start, t_end)
+        values = self.clocks_mhz[clock][window]
+        reached = np.flatnonzero(values >= mhz)  # NaN compares False
+        return float(self.t[window][reached[0]] - t_start) if len(reached) else float("nan")
+
+    def clock_readings(self, clock: str, t_start: float, t_end: float) -> np.ndarray:
+        """A clock's readings from t_start to t_end, samples without one left out."""
+        in_window = self.clocks_mhz[clock][self._window(t_start, t_end)]
+        return in_window[~np.isnan(in_window)]
 
     def median_clock(self, clock: str, t_start: float, t_end: float) -> float:
         """Median of a clock's samples from t_start to t_end; NaN if there are none."""
-        in_window = self.clocks_mhz[clock][self._window(t_start, t_end)]
-        in_window = in_window[~np.isnan(in_window)]
+        in_window = self.clock_readings(clock, t_start, t_end)
         return float(np.median(in_window)) if len(in_window) else float("nan")
 
 
@@ -441,6 +469,44 @@ def median_service_exceeds_budget(records: list[RequestRecord]) -> bool | None:
     return median_s > float(np.median(budgets))
 
 
+# A stopped cell. The interrupt also stops the engine, so the frame in flight
+# fails with no answer. That failure is the operator's, not the system's.
+def cut_short_by_interrupt(manifest: dict, records: list[RequestRecord]) -> list[int]:
+    """req_ids of the frames an interrupt cut short, in a cell the manifest marks `aborted`.
+
+    These are the error frames after the last answered or overwritten frame.
+    The records hold no monotonic time of the interrupt, so the rule is: once
+    the interrupt stops the engine, every frame after it fails. An error that
+    a later frame recovered from was a failure of the run, and stays a miss.
+    Empty for a cell that ran to the end.
+    """
+    if not manifest.get("aborted"):
+        return []
+    cut_short = []
+    for record in sorted(records, key=lambda r: r.req_id, reverse=True):
+        if record.outcome != "error":
+            break
+        cut_short.append(record.req_id)
+    return sorted(cut_short)
+
+
+def interruption(manifest: dict, records: list[RequestRecord]) -> dict | None:
+    """How an interrupted cell stopped; None for a cell that ran to the end."""
+    if not manifest.get("aborted"):
+        return None
+    return {
+        "aborted": manifest["aborted"],
+        "frames_sent": len(records),
+        "frames_requested": manifest.get("frames_requested"),
+        "cut_short_by_interrupt": cut_short_by_interrupt(manifest, records),
+    }
+
+
+def scored_records(records: list[RequestRecord], cut_short: list[int]) -> list[RequestRecord]:
+    """The frames that count for deadlines: all but those an interrupt cut short."""
+    return [r for r in records if r.req_id not in cut_short]
+
+
 MISS_COLUMNS = [
     "req_id",
     "tile_id",
@@ -605,7 +671,12 @@ def write_misses_csv(rows: list[dict], path: Path) -> None:
             writer.writerow({k: "" if v is None else v for k, v in row.items()})
 
 
-def summarize(records: list[RequestRecord], device: DeviceTrace) -> dict:
+def summarize(
+    records: list[RequestRecord], device: DeviceTrace, cut_short: list[int] | None = None
+) -> dict:
+    """The summary of one cell's records. `cut_short` lists the frames an interrupt
+    cut short (`cut_short_by_interrupt`): they count in `outcomes`, not in misses."""
+    cut_short = cut_short or []
     answered = answered_records(records)
     by_outcome = {
         outcome: sum(r.outcome == outcome for r in records)
@@ -616,8 +687,10 @@ def summarize(records: list[RequestRecord], device: DeviceTrace) -> dict:
     feeder_late = [r.feeder_late_s for r in records if r.feeder_late_s is not None]
     if feeder_late:
         summary["feeder_late_ms"] = percentiles_ms(feeder_late)
-    misses = deadline_misses(records)
+    misses = deadline_misses(scored_records(records, cut_short))
     if misses is not None:
+        if cut_short:
+            misses["cut_short_by_interrupt"] = len(cut_short)
         summary["deadline_misses"] = misses
     if not answered:
         return summary
@@ -886,20 +959,26 @@ def report(run_dir: Path, figures_dir: Path | None = None, misses_csv: Path | No
     summary = {"run": run_dir.name, "cell_id": manifest.get("cell_id")}
     if manifest.get("skipped"):
         summary["skipped"] = manifest["skipped"]  # nothing was measured
-    summary |= summarize(records, device)
-    if period_s is not None and records:
-        summary["miss_rate_at_cadence"] = round(miss_rate_at(records, period_s), 4)
+    interrupted = interruption(manifest, records)
+    cut_short = []
+    if interrupted is not None:
+        summary["interrupted"] = interrupted
+        cut_short = interrupted["cut_short_by_interrupt"]
+    scored = scored_records(records, cut_short)
+    summary |= summarize(records, device, cut_short)
+    if period_s is not None and scored:
+        summary["miss_rate_at_cadence"] = round(miss_rate_at(scored, period_s), 4)
     gpu_util = read_gpu_utilization_csv(run_dir / "gpu_util.csv")
     summary["gpu_load_between_requests"] = load_between_requests(manifest, records, gpu_util)
     if misses_csv is not None:
         neighbours = busy_intervals(neighbour_requests_of(run_dir))
-        write_misses_csv(miss_rows(records, device, gpu_util, neighbours), misses_csv)
+        write_misses_csv(miss_rows(scored, device, gpu_util, neighbours), misses_csv)
 
     if figures_dir is not None and answered_records(records):
         figures_dir.mkdir(parents=True, exist_ok=True)
         ps.apply()
         plot_latency_cdf(records, period_s, figures_dir / "latency_cdf.png")
-        plot_miss_rate_vs_deadline(records, period_s, figures_dir / "miss_vs_deadline.png")
+        plot_miss_rate_vs_deadline(scored, period_s, figures_dir / "miss_vs_deadline.png")
         plot_timeline(records, device, gpu_util, period_s, figures_dir / "timeline.png")
     return summary
 

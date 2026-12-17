@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import pytest
 
 from harness import config as config_module
-from harness import controller, preflight
+from harness import controller, preflight, serving
 from harness.preflight import GpuBusy, PreflightFailed, check_gpu_load, wait_for_quiet_gpu
 
 FAKE_NVIDIA_SMI = """\
@@ -133,7 +133,9 @@ def manifest_of(tmp_path: Path, cell_id: str) -> dict:
 def run(tmp_path: Path, engine: str = "dummy", wait_s: float = 0) -> BaseException | None:
     config = config_module.load(write_config(tmp_path, wait_s))
     try:
-        controller.run_cell(config, config.cell("c"), engine, stop_at=None, model_hash=None)
+        controller.run_cell(
+            config, config.cell("c"), serving.select(config, engine), stop_at=None, model_hash=None
+        )
     except (GpuBusy, PreflightFailed) as exc:
         return exc
     return None

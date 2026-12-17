@@ -1,0 +1,1353 @@
+check: s4-n1-12sm: partitions of [12] SMs on a 12-SM GPU
+check: s4-n1-10sm: partitions of [10] SMs on a 12-SM GPU
+check: s4-n1-6sm: partitions of [6] SMs on a 12-SM GPU
+check: s4-n1-4sm: partitions of [4] SMs on a 12-SM GPU
+check: s4-n3-6-4-2-idle: partitions of [6, 4, 2] SMs on a 12-SM GPU
+check: s4-n3-6-4-2-busy: partitions of [6, 4, 2] SMs on a 12-SM GPU
+check: s4-n3-4-4-4-busy: partitions of [4, 4, 4] SMs on a 12-SM GPU
+s4-n1-alone: preflight pass: GPU load peak 2% over 20 s (mean 0.1%, 0 of 192 samples above the limit); limit 10%
+{
+  "run": "s4-n1-alone-20261205-005407",
+  "cell_id": "s4-n1-alone",
+  "n_requests": 60,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 60,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.6,
+    "p99": 1.3,
+    "p99_over_p50": 2.28,
+    "max": 1.3
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 60,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.0602
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 2373.1,
+    "p99": 2403.4,
+    "p99_over_p50": 1.013,
+    "max": 2403.9
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 0.1013,
+  "energy_per_request_j": {
+    "gpu": 38.45,
+    "board": 98.47
+  },
+  "gpu_mhz": {
+    "mean": 759.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 2373.1,
+    "p99": 2403.4,
+    "p99_over_p50": 1.013,
+    "max": 2403.9
+  },
+  "prefill_ms": {
+    "mean": 2232.7,
+    "max": 2240.3
+  },
+  "engine_ms": {
+    "p50": 2233.7,
+    "p99": 2240.0,
+    "p99_over_p50": 1.003,
+    "max": 2240.3
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.569,
+      "max": 0.1
+    },
+    "prompt": {
+      "p50": 2233.7,
+      "p99": 2240.0,
+      "p99_over_p50": 1.003,
+      "max": 2240.3
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "outside_engine": {
+      "p50": 138.7,
+      "p99": 167.5,
+      "p99_over_p50": 1.207,
+      "max": 171.2
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 30.7,
+    "by_stage": {
+      "wait": 0.0,
+      "prompt": 6.6,
+      "decode": 0.0,
+      "outside_engine": 24.7
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 315.0,
+      "p99": 315.0,
+      "p99_over_p50": 1.0,
+      "max": 315.0,
+      "slowest_1pct_mean": 315.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "memory_at_send": {
+      "p50": null,
+      "p99": null,
+      "p99_over_p50": null,
+      "max": null,
+      "slowest_1pct_mean": null
+    },
+    "memory_during": {
+      "p50": 3200.0,
+      "p99": 3637.1,
+      "p99_over_p50": 1.137,
+      "max": 4266.0,
+      "slowest_1pct_mean": 3200.0
+    }
+  },
+  "miss_rate_at_cadence": 0.0,
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 3911,
+    "n_over_limit": 0,
+    "peak_pct": 6.0,
+    "verdict": "clean"
+  }
+}
+cell directory: /data/projects/rohan/runs/s4-12sm/rep1/s4-n1-alone-20261205-005407
+s4-n1-12sm: preflight pass: GPU load peak 3% over 20 s (mean 0.1%, 0 of 190 samples above the limit); limit 10%
+{
+  "run": "s4-n1-12sm-20261205-010447",
+  "cell_id": "s4-n1-12sm",
+  "n_requests": 60,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 60,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.6,
+    "p99": 1.1,
+    "p99_over_p50": 1.98,
+    "max": 1.2
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 60,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.0602
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 2370.9,
+    "p99": 2398.4,
+    "p99_over_p50": 1.012,
+    "max": 2401.8
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 0.1013,
+  "energy_per_request_j": {
+    "gpu": 38.52,
+    "board": 98.77
+  },
+  "gpu_mhz": {
+    "mean": 760.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 2370.9,
+    "p99": 2398.4,
+    "p99_over_p50": 1.012,
+    "max": 2401.8
+  },
+  "prefill_ms": {
+    "mean": 2233.6,
+    "max": 2239.0
+  },
+  "engine_ms": {
+    "p50": 2234.4,
+    "p99": 2239.0,
+    "p99_over_p50": 1.002,
+    "max": 2239.0
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.378,
+      "max": 0.1
+    },
+    "prompt": {
+      "p50": 2234.4,
+      "p99": 2239.0,
+      "p99_over_p50": 1.002,
+      "max": 2239.0
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "outside_engine": {
+      "p50": 138.6,
+      "p99": 164.1,
+      "p99_over_p50": 1.183,
+      "max": 166.0
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 30.9,
+    "by_stage": {
+      "wait": 0.0,
+      "prompt": 4.6,
+      "decode": 0.0,
+      "outside_engine": 24.1
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 315.0,
+      "p99": 315.0,
+      "p99_over_p50": 1.0,
+      "max": 315.0,
+      "slowest_1pct_mean": 315.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "memory_at_send": {
+      "p50": null,
+      "p99": null,
+      "p99_over_p50": null,
+      "max": null,
+      "slowest_1pct_mean": null
+    },
+    "memory_during": {
+      "p50": 3200.0,
+      "p99": 3200.0,
+      "p99_over_p50": 1.0,
+      "max": 3200.0,
+      "slowest_1pct_mean": 3200.0
+    }
+  },
+  "miss_rate_at_cadence": 0.0,
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 3909,
+    "n_over_limit": 0,
+    "peak_pct": 5.0,
+    "verdict": "clean"
+  }
+}
+cell directory: /data/projects/rohan/runs/s4-12sm/rep1/s4-n1-12sm-20261205-010447
+s4-n1-10sm: preflight pass: GPU load peak 3% over 20 s (mean 0.2%, 0 of 189 samples above the limit); limit 10%
+{
+  "run": "s4-n1-10sm-20261205-011529",
+  "cell_id": "s4-n1-10sm",
+  "n_requests": 60,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 60,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.5,
+    "p99": 1.1,
+    "p99_over_p50": 2.377,
+    "max": 1.1
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 60,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.0602
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 2771.5,
+    "p99": 2798.0,
+    "p99_over_p50": 1.01,
+    "max": 2798.0
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 0.1012,
+  "energy_per_request_j": {
+    "gpu": 41.51,
+    "board": 108.24
+  },
+  "gpu_mhz": {
+    "mean": 801.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 2771.5,
+    "p99": 2798.0,
+    "p99_over_p50": 1.01,
+    "max": 2798.0
+  },
+  "prefill_ms": {
+    "mean": 2633.2,
+    "max": 2641.1
+  },
+  "engine_ms": {
+    "p50": 2635.0,
+    "p99": 2640.7,
+    "p99_over_p50": 1.002,
+    "max": 2641.1
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.486,
+      "max": 0.1
+    },
+    "prompt": {
+      "p50": 2635.0,
+      "p99": 2640.7,
+      "p99_over_p50": 1.002,
+      "max": 2641.1
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "outside_engine": {
+      "p50": 138.4,
+      "p99": 162.6,
+      "p99_over_p50": 1.175,
+      "max": 162.8
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 26.6,
+    "by_stage": {
+      "wait": 0.0,
+      "prompt": 0.4,
+      "decode": 0.0,
+      "outside_engine": 24.1
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 315.0,
+      "p99": 315.0,
+      "p99_over_p50": 1.0,
+      "max": 315.0,
+      "slowest_1pct_mean": 315.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "memory_at_send": {
+      "p50": null,
+      "p99": null,
+      "p99_over_p50": null,
+      "max": null,
+      "slowest_1pct_mean": null
+    },
+    "memory_during": {
+      "p50": 3200.0,
+      "p99": 3200.0,
+      "p99_over_p50": 1.0,
+      "max": 3200.0,
+      "slowest_1pct_mean": 3200.0
+    }
+  },
+  "miss_rate_at_cadence": 0.0,
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 3673,
+    "n_over_limit": 0,
+    "peak_pct": 6.0,
+    "verdict": "clean"
+  }
+}
+cell directory: /data/projects/rohan/runs/s4-12sm/rep1/s4-n1-10sm-20261205-011529
+s4-n1-6sm: preflight pass: GPU load peak 3% over 20 s (mean 0.2%, 0 of 188 samples above the limit); limit 10%
+{
+  "run": "s4-n1-6sm-20261205-012613",
+  "cell_id": "s4-n1-6sm",
+  "n_requests": 60,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 60,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.6,
+    "p99": 1.3,
+    "p99_over_p50": 1.977,
+    "max": 1.3
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 60,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.0602
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 4437.7,
+    "p99": 4465.6,
+    "p99_over_p50": 1.006,
+    "max": 4468.7
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 0.101,
+  "energy_per_request_j": {
+    "gpu": 52.89,
+    "board": 148.53
+  },
+  "gpu_mhz": {
+    "mean": 978.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 4437.7,
+    "p99": 4465.6,
+    "p99_over_p50": 1.006,
+    "max": 4468.7
+  },
+  "prefill_ms": {
+    "mean": 4295.5,
+    "max": 4306.5
+  },
+  "engine_ms": {
+    "p50": 4296.0,
+    "p99": 4305.3,
+    "p99_over_p50": 1.002,
+    "max": 4306.5
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.278,
+      "max": 0.1
+    },
+    "prompt": {
+      "p50": 4296.0,
+      "p99": 4305.3,
+      "p99_over_p50": 1.002,
+      "max": 4306.5
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "outside_engine": {
+      "p50": 140.3,
+      "p99": 170.3,
+      "p99_over_p50": 1.214,
+      "max": 170.8
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 31.0,
+    "by_stage": {
+      "wait": 0.0,
+      "prompt": 1.8,
+      "decode": 0.0,
+      "outside_engine": 30.6
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 315.0,
+      "p99": 315.0,
+      "p99_over_p50": 1.0,
+      "max": 315.0,
+      "slowest_1pct_mean": 315.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "memory_at_send": {
+      "p50": null,
+      "p99": null,
+      "p99_over_p50": null,
+      "max": null,
+      "slowest_1pct_mean": null
+    },
+    "memory_during": {
+      "p50": 3200.0,
+      "p99": 3200.0,
+      "p99_over_p50": 1.0,
+      "max": 3200.0,
+      "slowest_1pct_mean": 3200.0
+    }
+  },
+  "miss_rate_at_cadence": 0.0,
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 2690,
+    "n_over_limit": 0,
+    "peak_pct": 9.0,
+    "verdict": "clean"
+  }
+}
+cell directory: /data/projects/rohan/runs/s4-12sm/rep1/s4-n1-6sm-20261205-012613
+s4-n1-4sm: preflight pass: GPU load peak 2% over 20 s (mean 0.1%, 0 of 189 samples above the limit); limit 10%
+{
+  "run": "s4-n1-4sm-20261205-013707",
+  "cell_id": "s4-n1-4sm",
+  "n_requests": 60,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 60,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.8,
+    "p99": 1.3,
+    "p99_over_p50": 1.606,
+    "max": 1.3
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 60,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.0602
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 6512.6,
+    "p99": 6543.9,
+    "p99_over_p50": 1.005,
+    "max": 6544.0
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 0.1006,
+  "energy_per_request_j": {
+    "gpu": 65.04,
+    "board": 198.49
+  },
+  "gpu_mhz": {
+    "mean": 1191.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 6512.6,
+    "p99": 6543.9,
+    "p99_over_p50": 1.005,
+    "max": 6544.0
+  },
+  "prefill_ms": {
+    "mean": 6371.6,
+    "max": 6384.6
+  },
+  "engine_ms": {
+    "p50": 6371.9,
+    "p99": 6384.6,
+    "p99_over_p50": 1.002,
+    "max": 6384.6
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.457,
+      "max": 0.1
+    },
+    "prompt": {
+      "p50": 6371.9,
+      "p99": 6384.6,
+      "p99_over_p50": 1.002,
+      "max": 6384.6
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "outside_engine": {
+      "p50": 141.4,
+      "p99": 170.4,
+      "p99_over_p50": 1.204,
+      "max": 171.5
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 31.5,
+    "by_stage": {
+      "wait": 0.0,
+      "prompt": 12.7,
+      "decode": 0.0,
+      "outside_engine": 17.9
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 333.0,
+      "p99": 396.0,
+      "p99_over_p50": 1.189,
+      "max": 396.0,
+      "slowest_1pct_mean": 369.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "memory_at_send": {
+      "p50": null,
+      "p99": null,
+      "p99_over_p50": null,
+      "max": null,
+      "slowest_1pct_mean": null
+    },
+    "memory_during": {
+      "p50": 3200.0,
+      "p99": 3200.0,
+      "p99_over_p50": 1.0,
+      "max": 3200.0,
+      "slowest_1pct_mean": 3200.0
+    }
+  },
+  "miss_rate_at_cadence": 0.0,
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 1465,
+    "n_over_limit": 0,
+    "peak_pct": 6.0,
+    "verdict": "clean"
+  }
+}
+cell directory: /data/projects/rohan/runs/s4-12sm/rep1/s4-n1-4sm-20261205-013707
+s4-n3-6-4-2-idle: preflight pass: GPU load peak 5% over 20 s (mean 0.2%, 0 of 190 samples above the limit); limit 10%
+{
+  "run": "s4-n3-6-4-2-idle-20261205-014813",
+  "cell_id": "s4-n3-6-4-2-idle",
+  "n_requests": 60,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 60,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.8,
+    "p99": 1.2,
+    "p99_over_p50": 1.619,
+    "max": 1.2
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 60,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.0602
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 4447.4,
+    "p99": 4496.0,
+    "p99_over_p50": 1.011,
+    "max": 4497.3
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 0.101,
+  "energy_per_request_j": {
+    "gpu": 52.74,
+    "board": 148.77
+  },
+  "gpu_mhz": {
+    "mean": 974.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 4447.4,
+    "p99": 4496.0,
+    "p99_over_p50": 1.011,
+    "max": 4497.3
+  },
+  "prefill_ms": {
+    "mean": 4295.0,
+    "max": 4310.8
+  },
+  "engine_ms": {
+    "p50": 4295.4,
+    "p99": 4308.4,
+    "p99_over_p50": 1.003,
+    "max": 4310.8
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.32,
+      "max": 0.1
+    },
+    "prompt": {
+      "p50": 4295.4,
+      "p99": 4308.4,
+      "p99_over_p50": 1.003,
+      "max": 4310.8
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "outside_engine": {
+      "p50": 156.7,
+      "p99": 192.0,
+      "p99_over_p50": 1.225,
+      "max": 192.9
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 49.9,
+    "by_stage": {
+      "wait": -0.0,
+      "prompt": 8.9,
+      "decode": 0.0,
+      "outside_engine": 36.2
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 315.0,
+      "p99": 315.0,
+      "p99_over_p50": 1.0,
+      "max": 315.0,
+      "slowest_1pct_mean": 315.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "memory_at_send": {
+      "p50": null,
+      "p99": null,
+      "p99_over_p50": null,
+      "max": null,
+      "slowest_1pct_mean": null
+    },
+    "memory_during": {
+      "p50": 3200.0,
+      "p99": 3200.0,
+      "p99_over_p50": 1.0,
+      "max": 3200.0,
+      "slowest_1pct_mean": 3200.0
+    }
+  },
+  "miss_rate_at_cadence": 0.0,
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 2687,
+    "n_over_limit": 0,
+    "peak_pct": 4.0,
+    "verdict": "not applicable",
+    "reason": "other tenants share the GPU; total load cannot separate them"
+  }
+}
+cell directory: /data/projects/rohan/runs/s4-12sm/rep1/s4-n3-6-4-2-idle-20261205-014813
+s4-n3-6-4-2-busy: preflight pass: GPU load peak 2% over 20 s (mean 0.1%, 0 of 189 samples above the limit); limit 10%
+{
+  "run": "s4-n3-6-4-2-busy-20261205-015914",
+  "cell_id": "s4-n3-6-4-2-busy",
+  "n_requests": 60,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 60,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.7,
+    "p99": 1.3,
+    "p99_over_p50": 1.963,
+    "max": 1.3
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 60,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.0602
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 4444.5,
+    "p99": 4483.7,
+    "p99_over_p50": 1.009,
+    "max": 4486.2
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 0.101,
+  "energy_per_request_j": {
+    "gpu": 88.62,
+    "board": 196.79
+  },
+  "gpu_mhz": {
+    "mean": 1376.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 4444.5,
+    "p99": 4483.7,
+    "p99_over_p50": 1.009,
+    "max": 4486.2
+  },
+  "prefill_ms": {
+    "mean": 4303.6,
+    "max": 4321.5
+  },
+  "engine_ms": {
+    "p50": 4303.8,
+    "p99": 4319.7,
+    "p99_over_p50": 1.004,
+    "max": 4321.5
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.098,
+      "max": 0.1
+    },
+    "prompt": {
+      "p50": 4303.8,
+      "p99": 4319.7,
+      "p99_over_p50": 1.004,
+      "max": 4321.5
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "outside_engine": {
+      "p50": 142.5,
+      "p99": 174.2,
+      "p99_over_p50": 1.222,
+      "max": 176.7
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 41.7,
+    "by_stage": {
+      "wait": -0.0,
+      "prompt": 11.1,
+      "decode": 0.0,
+      "outside_engine": 28.6
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "memory_at_send": {
+      "p50": null,
+      "p99": null,
+      "p99_over_p50": null,
+      "max": null,
+      "slowest_1pct_mean": null
+    },
+    "memory_during": {
+      "p50": 3200.0,
+      "p99": 3200.0,
+      "p99_over_p50": 1.0,
+      "max": 3200.0,
+      "slowest_1pct_mean": 3200.0
+    }
+  },
+  "miss_rate_at_cadence": 0.0,
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 2692,
+    "n_over_limit": 2692,
+    "peak_pct": 98.0,
+    "verdict": "not applicable",
+    "reason": "other tenants share the GPU; total load cannot separate them"
+  }
+}
+cell directory: /data/projects/rohan/runs/s4-12sm/rep1/s4-n3-6-4-2-busy-20261205-015914
+s4-n3-4-4-4-busy: preflight pass: GPU load peak 3% over 20 s (mean 0.2%, 0 of 189 samples above the limit); limit 10%
+{
+  "run": "s4-n3-4-4-4-busy-20261205-021017",
+  "cell_id": "s4-n3-4-4-4-busy",
+  "n_requests": 60,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 60,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.7,
+    "p99": 1.3,
+    "p99_over_p50": 1.805,
+    "max": 1.3
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 60,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.0602
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 6538.1,
+    "p99": 6611.5,
+    "p99_over_p50": 1.011,
+    "max": 6613.8
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 0.1006,
+  "energy_per_request_j": {
+    "gpu": 135.16,
+    "board": 293.06
+  },
+  "gpu_mhz": {
+    "mean": 1376.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 6538.1,
+    "p99": 6611.5,
+    "p99_over_p50": 1.011,
+    "max": 6613.8
+  },
+  "prefill_ms": {
+    "mean": 6410.0,
+    "max": 6481.9
+  },
+  "engine_ms": {
+    "p50": 6403.3,
+    "p99": 6467.7,
+    "p99_over_p50": 1.01,
+    "max": 6481.9
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.087,
+      "max": 0.1
+    },
+    "prompt": {
+      "p50": 6403.3,
+      "p99": 6467.7,
+      "p99_over_p50": 1.01,
+      "max": 6481.9
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "outside_engine": {
+      "p50": 137.0,
+      "p99": 160.3,
+      "p99_over_p50": 1.17,
+      "max": 161.5
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 75.7,
+    "by_stage": {
+      "wait": 0.0,
+      "prompt": 49.0,
+      "decode": 0.0,
+      "outside_engine": 24.5
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "memory_at_send": {
+      "p50": null,
+      "p99": null,
+      "p99_over_p50": null,
+      "max": null,
+      "slowest_1pct_mean": null
+    },
+    "memory_during": {
+      "p50": 3200.0,
+      "p99": 3200.0,
+      "p99_over_p50": 1.0,
+      "max": 3200.0,
+      "slowest_1pct_mean": 3200.0
+    }
+  },
+  "miss_rate_at_cadence": 0.0,
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 1451,
+    "n_over_limit": 1451,
+    "peak_pct": 98.0,
+    "verdict": "not applicable",
+    "reason": "other tenants share the GPU; total load cannot separate them"
+  }
+}
+cell directory: /data/projects/rohan/runs/s4-12sm/rep1/s4-n3-4-4-4-busy-20261205-021017
+s4-n3-timeslice-busy: preflight pass: GPU load peak 3% over 20 s (mean 0.1%, 0 of 187 samples above the limit); limit 10%
+{
+  "run": "s4-n3-timeslice-busy-20261205-022134",
+  "cell_id": "s4-n3-timeslice-busy",
+  "n_requests": 60,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 60,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.7,
+    "p99": 1.3,
+    "p99_over_p50": 1.885,
+    "max": 1.3
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 60,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.0602
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 7125.8,
+    "p99": 7398.8,
+    "p99_over_p50": 1.038,
+    "max": 7525.0
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.2
+  },
+  "throughput_rps": 0.1005,
+  "energy_per_request_j": {
+    "gpu": 141.82,
+    "board": 306.71
+  },
+  "gpu_mhz": {
+    "mean": 1379.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 7125.8,
+    "p99": 7398.8,
+    "p99_over_p50": 1.038,
+    "max": 7525.0
+  },
+  "prefill_ms": {
+    "mean": 6938.4,
+    "max": 7106.1
+  },
+  "engine_ms": {
+    "p50": 6963.9,
+    "p99": 7103.4,
+    "p99_over_p50": 1.02,
+    "max": 7106.1
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.2,
+      "p99_over_p50": 1.873,
+      "max": 0.2
+    },
+    "prompt": {
+      "p50": 6963.9,
+      "p99": 7103.4,
+      "p99_over_p50": 1.02,
+      "max": 7106.1
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "outside_engine": {
+      "p50": 138.3,
+      "p99": 468.8,
+      "p99_over_p50": 3.39,
+      "max": 469.6
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 399.2,
+    "by_stage": {
+      "wait": 0.0,
+      "prompt": 95.5,
+      "decode": 0.0,
+      "outside_engine": 327.2
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    },
+    "memory_at_send": {
+      "p50": null,
+      "p99": null,
+      "p99_over_p50": null,
+      "max": null,
+      "slowest_1pct_mean": null
+    },
+    "memory_during": {
+      "p50": 3200.0,
+      "p99": 3200.0,
+      "p99_over_p50": 1.0,
+      "max": 3200.0,
+      "slowest_1pct_mean": 3200.0
+    }
+  },
+  "miss_rate_at_cadence": 0.0,
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 1127,
+    "n_over_limit": 1122,
+    "peak_pct": 98.0,
+    "verdict": "not applicable",
+    "reason": "other tenants share the GPU; total load cannot separate them"
+  }
+}
+cell directory: /data/projects/rohan/runs/s4-12sm/rep1/s4-n3-timeslice-busy-20261205-022134
+exit=0

@@ -7,9 +7,11 @@ from types import SimpleNamespace
 import pytest
 
 from harness import config as config_module
-from harness import controller
+from harness import controller, tenancy
 from harness.config import CellConfig
+from harness.engines import llama_server
 from harness.mps import DoesNotFit, Mps, check_partition_sizes
+from harness.serving import Selection
 from harness.tests.test_preflight import (  # noqa: F401 - fixtures
     events,
     manifest_of,
@@ -17,7 +19,7 @@ from harness.tests.test_preflight import (  # noqa: F401 - fixtures
     run_main,
     write_config,
 )
-from harness.tests.test_tenancy import BASE, FakeMpsControl
+from harness.tests.test_tenancy import BASE, LLAMA_SERVER, FakeMpsControl
 
 
 def config_text(tmp_path: Path, cells: dict[str, str]) -> str:
@@ -76,6 +78,7 @@ def run_controller(monkeypatch, tmp_path):
     return run
 
 
+DUMMY = Selection(engine="dummy", client="dummy", protocol="in-process-sleep")
 PARTITIONED = 'sharing = "mps-partitioned"\nsms_per_tenant = {}\n'
 
 
@@ -214,7 +217,7 @@ NOT_FIT = {"why": "needs 20 SMs, 12 are free", "gpu_sms": 12, "sms_per_chunk": 2
 def test_a_cell_that_does_not_fit_writes_a_skipped_manifest(tmp_path, events):  # noqa: F811
     config = config_module.load(write_config(tmp_path))
     with pytest.raises(DoesNotFit):
-        controller.run_cell(config, config.cell("c"), "dummy", None, None, NOT_FIT)
+        controller.run_cell(config, config.cell("c"), DUMMY, None, None, NOT_FIT)
     manifest = manifest_of(tmp_path, "c")
     assert manifest["skipped"] == "does_not_fit" and "aborted" not in manifest
     assert manifest["does_not_fit"] == NOT_FIT  # the GPU as the check saw it
@@ -270,7 +273,35 @@ def test_a_skipped_manifest_says_what_the_cell_asked_for(tmp_path):
     )
     config = config_module.load(path)
     with pytest.raises(DoesNotFit):
-        controller.run_cell(config, config.cell("big"), "dummy", None, None, NOT_FIT)
+        controller.run_cell(config, config.cell("big"), DUMMY, None, None, NOT_FIT)
     tenancy = manifest_of(tmp_path, "big")["tenancy"]
     assert tenancy["sharing"] == "mps-partitioned" and tenancy["sms_requested"] == [20]
     assert tenancy["tenants"] == 1 and tenancy["sms_verified"] is None  # nothing was made
+
+
+def test_check_builds_each_cells_server_settings_and_stops_on_a_failure(
+    fake_mps, monkeypatch, tmp_path, capsys
+):
+    # Issue #35: --check passed a config whose server settings could not be built,
+    # and the run stopped at its first server start. Now --check builds them, starts nothing.
+    text = BASE.replace('[tenancy]\nmps_dir = "~/.lbi-mps"\n', "") + LLAMA_SERVER
+    text += '[[cells]]\nid = "alone"\ncadence_s = 3\nframes = 5\nplacement = "container"\n'
+    path = tmp_path / "c.toml"
+    path.write_text(text)
+    monkeypatch.setattr(sys, "argv", ["controller", str(path), "--check"])
+    started = []
+    monkeypatch.setattr(llama_server.LlamaServer, "__enter__", started.append)
+    with pytest.raises(SystemExit) as ok:
+        controller.main()
+    assert ok.value.code == 0 and "1 of 1 cell(s) would run" in capsys.readouterr().out
+
+    def as_before_the_fix(config, port, container_name, env):  # read a missing [tenancy]
+        return config.tenancy.mps_dir
+
+    monkeypatch.setattr(tenancy, "server_config", as_before_the_fix)
+    with pytest.raises(SystemExit) as bad:
+        controller.main()
+    assert bad.value.code == "check: 1 problem(s); no cell was run"  # a message: status 1
+    err = capsys.readouterr().err
+    assert "cell alone: tenant 0: no server settings: AttributeError(" in err
+    assert started == []  # no server was started

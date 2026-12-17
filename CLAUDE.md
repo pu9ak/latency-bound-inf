@@ -18,7 +18,8 @@ Two use cases on one NVIDIA Jetson AGX Thor (JetPack 7, CUDA 13.2, `sm_110`, 122
 one-token keep/drop answers, miss rate at deadline D applied to the log afterwards.
 Build order and gates are in DESIGN.md section 4; gate and experiment results go in `results/`.
 Co-runners and power modes are later extensions; the config loader refuses cells that ask for them.
-Stack B (`run_b1.py`) keeps the older fixed-rate runner and shares records and reporting.
+Stack B runs through the same controller from `configs/stack_b.toml` (policy, inputs, release schedule, deadline).
+`run_b1.py`, the older fixed-rate runner, stays until the controller repeats its saved SmolVLA run on the Thor (#6).
 
 ## Layout
 
@@ -47,7 +48,8 @@ uv run python -m harness.controller configs/gate1.toml --engine dummy  # gate 1,
 uv run python -m harness.gate1 runs/gate1-T1-<timestamp>              # gate 1 checks
 uv run python -m harness.controller configs/stack_a.toml --cells alone-T20 --max-minutes 90  # Stack A
 uv run python -m harness.controller configs/space_multitenancy.toml --cells <ids> --check  # validate cells, run none (before an overnight run)
-/data/projects/pulak/envs/lerobot/bin/python -m harness.run_b1 --policy smolvla latency  # Stack B
+/data/projects/pulak/envs/lerobot/bin/python -m harness.controller configs/stack_b.toml --cells smolvla-T1-repeat  # Stack B
+uv run python -m harness.controller configs/stack_b.toml --engine dummy  # Stack B, no GPU
 uv run python -m harness.report <cell dir> [--figures DIR]            # quick look at one raw cell, printed
 uv run python -m harness.collect <cell dirs...> -o results/<date>-<question>  # raw cells -> results folder
 uv run python -m harness.compare results/<date>-<question>           # table + miss-rate curves from results

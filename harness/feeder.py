@@ -107,6 +107,7 @@ async def run_mailbox(
     max_late_fraction: float = 0.1,
     stop_at: float | None = None,
     run: MailboxRun | None = None,
+    deadline_s: float | None = None,
 ) -> MailboxRun:
     """Emit frames on a fixed schedule through a depth-1 mailbox to one consumer.
 
@@ -114,11 +115,14 @@ async def run_mailbox(
     run's static record fields (engine, model, quant, power_mode) for frames
     that never reach the model. `stop_at` (monotonic) ends emission early.
     Pass a `run` to have it filled in place, so an interrupted cell keeps the
-    records it already has.
+    records it already has. A frame's deadline is `deadline_s` after its
+    release; None means one period, i.e. when the next frame is released.
     """
     mailbox = Mailbox()
     if run is None:
         run = MailboxRun()
+    if deadline_s is None:
+        deadline_s = period_s
     start = time.monotonic() + start_delay_s
 
     async def emit() -> None:
@@ -130,7 +134,7 @@ async def run_mailbox(
             if t_obs - t_arrival > max_late_fraction * period_s:
                 run.emitter_faults.append(EmitterFault(frame_id, t_obs - t_arrival))
             tile_id = tile_ids[frame_id % len(tile_ids)]
-            frame = Frame(frame_id, tile_id, t_obs, t_obs + period_s, t_scheduled=t_arrival)
+            frame = Frame(frame_id, tile_id, t_obs, t_obs + deadline_s, t_scheduled=t_arrival)
             run.frames_emitted += 1
             replaced = mailbox.put(frame)
             if replaced is not None:
