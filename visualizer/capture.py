@@ -231,6 +231,7 @@ def capture(args: argparse.Namespace) -> Path:
         "nsys_version": nsys("--version").strip(),
         "gpu_metrics": args.gpu_metrics,
         "soc_metrics": args.soc_metrics,
+        "soc_settle_s": args.soc_settle if args.soc_metrics else None,
         "deadline_s": args.deadline,
         "deadline_origin": "request send" if args.deadline else None,
         "preflight": {
@@ -259,6 +260,10 @@ def capture(args: argparse.Namespace) -> Path:
                 collect = collection_args(args.gpu_metrics, args.soc_metrics)
                 output = f"--output={bundle_dir / 'profile'}"
                 nsys("start", f"--session={session}", *collect, output)
+                if args.soc_metrics:
+                    # nsys starts SoC sampling seconds after the trace (19 s on 2026-12-17):
+                    # wait, so every traced frame has DRAM samples. The bundle checks coverage.
+                    time.sleep(args.soc_settle)
                 frames = asyncio.run(send_frames(server.url, body, args.frames, args.period))
                 nsys("stop", f"--session={session}")
                 meta["gpu_clock_mhz_after"] = gpu_clock_mhz()
@@ -296,6 +301,10 @@ def main() -> None:
     parser.add_argument(
         "--soc-metrics", action="store_true", help="DRAM throughput by source (t264); needs root"
     )
+    parser.add_argument(
+        "--soc-settle", type=float, default=30.0,
+        help="with --soc-metrics, seconds to wait after nsys start before the first frame",
+    )  # fmt: skip
     parser.add_argument(
         "--cuda-trace",
         choices=["auto", "hardware", "software"],

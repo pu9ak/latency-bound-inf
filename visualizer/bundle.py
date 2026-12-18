@@ -564,6 +564,29 @@ def build(bundle_dir: Path) -> dict:
     soc = read_soc_dram(db)
     if soc:
         soc_dram = soc_columns(soc, launch_ns, columns, frames, meta, slices, others)
+    if slices is not None:
+        # The preflight only looks before the capture: a labmate's job that starts later
+        # shows up here, as a process other than tenant 0 and its neighbours on the GPU.
+        neighbours = max(0, (meta.get("tenants") or 1) - 1)
+        counts = defaultdict(int)
+        for _, _, pid in slices:
+            counts[pid] += 1
+        strangers = [o for o in owners if not o["tenant0"]]
+        if len(strangers) > neighbours:
+            listed = ", ".join(
+                f"{o['name']} pid {o['pid']} ({counts[o['pid']]} slices)" for o in strangers
+            )
+            warnings.append(
+                f"{len(strangers)} other processes held the GPU during the capture; the cell has "
+                f"{neighbours} neighbour(s): another job shared the GPU ({listed})"
+            )
+    if soc_dram:
+        short = [i for i, share in soc_dram["coverage"].items() if share < 1]
+        if short:
+            warnings.append(
+                f"SoC DRAM samples do not cover frame(s) {', '.join(short)} "
+                f"(coverage {', '.join(str(soc_dram['coverage'][i]) for i in short)})"
+            )
     deadline = None
     if meta.get("deadline_s"):
         deadline = {"ms": meta["deadline_s"] * 1e3, "origin": meta.get("deadline_origin")}

@@ -5,6 +5,9 @@
 # under nsys); tenants 1 and 2 run saturating requests in their own containers.
 #   - fg-n3-6sm-busy:       every tenant on its own 6-SM MPS partition (18 of 20 SMs)
 #   - fg-n3-timeslice-busy: the three tenants time-slice the whole GPU
+#   - fg-n3-6sm-idle:       as fg-n3-6sm-busy, but the neighbours are idle. With --soc-metrics
+#                           the device's GPU DRAM traffic is then tenant 0's alone, which
+#                           compares with tenant 0's own time slices in fg-n3-timeslice-busy.
 # Both captures use the software CUDA trace (--cuda-trace software), so kernel
 # times are comparable. T = 10 s exceeds the slowest service time (~4.5 s on 20 SMs
 # in the pilot), so frames do not queue. D = 4.5 s, from request send.
@@ -78,4 +81,14 @@ frames = 5
 tenants = 3
 load = "saturating"
 sharing = "timeslice"
+placement = "container"
+
+[[cells]]
+id = "fg-n3-6sm-idle"
+cadence_s = 10.0
+frames = 5
+tenants = 3
+load = "idle"
+sharing = "mps-partitioned"
+sms_per_tenant = 6
 placement = "container"

@@ -162,3 +162,29 @@ def test_soc_dram_for_a_group_is_the_mean_of_every_sample_inside_its_launches():
     ]
     own = rows["GPU DRAM read, tenant 0's own time slices"]
     assert own["value"] == 40.0 and own["samples"] == 4
+
+
+def test_under_time_slicing_kernel_time_splits_into_time_holding_the_gpu():
+    from visualizer.compare import intersect_us
+
+    # tenant 0 holds the GPU 0-2 and 6-8 ms; its kernel stays open 1-7 ms
+    assert intersect_us([(1000, 7000)], [(0, 2000), (6000, 8000)]) == 2000
+    assert intersect_us([(0, 10)], []) == 0
+
+    launches = [(f, 1000, 6000, "flash_attn", 4, 256) for f in range(2)]
+    sliced = make_bundle(launches, [10, 10], sharing="timeslice")
+    sliced["gpu_slices"] = {
+        "owners": [
+            {"pid": 1, "name": "t0", "tenant0": True},
+            {"pid": 2, "name": "n", "tenant0": False},
+        ],
+        "rows": [
+            [f, a, 2000, o] for f in range(2) for a, o in ((0, 0), (2000, 1), (4000, 1), (6000, 0))
+        ],
+    }
+    [group] = groups(sliced)[0].values()
+    assert group["ms_per_frame"] == 6.0 and group["on_gpu_ms_per_frame"] == 2.0
+    # inside the 0-7 ms span: 0-2 ms and 6-7 ms
+    assert summarize(sliced)["values"]["tenant0_on_gpu_ms"] == 3.0
+    mps = make_bundle(launches, [10, 10], sharing="mps-partitioned")
+    assert groups(mps)[0]["flash_attn|4|256"]["on_gpu_ms_per_frame"] is None

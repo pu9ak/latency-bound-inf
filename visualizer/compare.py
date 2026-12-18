@@ -35,6 +35,10 @@ SOURCES = {
     "busy_ms": ("nsys CUDA trace, union of kernel intervals", "tenant 0 process"),
     "idle_ms": ("nsys CUDA trace, no kernel running inside the span", "tenant 0 process"),
     "outside_gpu_ms": ("client time minus GPU span", "tenant 0 request"),
+    "tenant0_on_gpu_ms": (
+        "nsys --gpuctxsw, union of tenant 0's own time slices inside the frame (time-slicing)",
+        "tenant 0 process's GPU contexts",
+    ),
     "others_on_gpu_ms": (
         "nsys --gpuctxsw (GPU_CONTEXT_SWITCH_EVENTS), union of other processes' time slices",
         "whole GPU, inside tenant 0's frame",
@@ -89,6 +93,37 @@ def union_us(intervals: list[tuple[float, float]]) -> float:
     return total
 
 
+def intersect_us(a: list[tuple], b: list[tuple]) -> float:
+    """Length of (union of a) intersected with (union of b)."""
+    events = sorted(
+        [(s, 1, 0) for s, _ in a] + [(e, -1, 0) for _, e in a]
+        + [(s, 1, 1) for s, _ in b] + [(e, -1, 1) for _, e in b]
+    )  # fmt: skip
+    depth, total, last = [0, 0], 0.0, None
+    for t, step, which in events:
+        if last is not None and depth[0] > 0 and depth[1] > 0:
+            total += t - last
+        depth[which] += step
+        last = t
+    return total
+
+
+def own_slices(bundle: dict) -> dict[int, list[tuple]] | None:
+    """Per frame, the time slices when tenant 0's context held the GPU (time-slicing only).
+
+    None when context switches were not recorded, or under MPS: there tenant 0 runs
+    on its own SMs at the same time as its neighbours, so it never waits for a slice.
+    """
+    slices = bundle.get("gpu_slices")
+    if slices is None or (bundle["meta"].get("sharing") or "").startswith("mps"):
+        return None
+    out: dict[int, list[tuple]] = defaultdict(list)
+    for frame, start, dur, owner in slices["rows"]:
+        if slices["owners"][owner]["tenant0"]:
+            out[frame].append((start, start + dur))
+    return out
+
+
 def used_frames(bundle: dict) -> list[dict]:
     frames = bundle["frames"]
     return frames[1:] if len(frames) > 1 else frames
@@ -130,9 +165,24 @@ def groups(bundle: dict) -> tuple[dict, dict]:
         group_intervals[key][frame].append((start, end))
         family_intervals[fam][frame].append((start, end))
     n = len(used)
+    own = own_slices(bundle)
     for key, g in by_group.items():
         per_frame = [union_us(group_intervals[key].get(f, [])) / 1e3 for f in sorted(used)]
         g["ms_per_frame"] = round(median(per_frame), 3)
+        # time-slicing: the part of that time when tenant 0 actually held the GPU
+        g["on_gpu_ms_per_frame"] = (
+            None
+            if own is None
+            else round(
+                median(
+                    [
+                        intersect_us(group_intervals[key].get(f, []), own.get(f, [])) / 1e3
+                        for f in sorted(used)
+                    ]
+                ),
+                3,
+            )
+        )
         g["launches_per_frame"] = round(g["launches"] / n, 2)
         g["mean_launch_ms"] = round(g.pop("launch_us") / g["launches"] / 1e3, 4)
         del g["launches"]
@@ -232,6 +282,19 @@ def soc_memory(bundle: dict, group: dict) -> list[dict]:
     return out
 
 
+def tenant0_on_gpu(bundle: dict, frames: list[dict]) -> float | None:
+    """Median over frames of the time tenant 0 held the GPU inside its GPU span."""
+    own = own_slices(bundle)
+    if own is None:
+        return None
+    return median(
+        [
+            intersect_us(own.get(f["index"], []), [(0.0, f["gpu_span_ms"] * 1e3)]) / 1e3
+            for f in frames
+        ]
+    )
+
+
 def summarize(bundle: dict, deadline_ms: float | None = None) -> dict:
     """One capture's numbers for the compare view; deadline_ms overrides the stored D."""
     meta, frames = bundle["meta"], used_frames(bundle)
@@ -261,6 +324,7 @@ def summarize(bundle: dict, deadline_ms: float | None = None) -> dict:
                 if f.get("client_latency_ms") is not None
             ]
         ),
+        "tenant0_on_gpu_ms": tenant0_on_gpu(bundle, frames),
         "others_on_gpu_ms": median([f.get("others_on_gpu_ms") for f in frames]),
         "gpu_slices_tenant0": median([f.get("gpu_slices_tenant0") for f in frames]),
         "kernels": median([f["kernels"] for f in frames]),
