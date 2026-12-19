@@ -91,8 +91,8 @@ No existing workload, clock setting or MPS configuration was changed by Codex.
 6. Trace selected requests to separate CPU execution, runnable delay, blocking,
    GPU execution and synchronization. Use profiling controls, not profiled
    request times as an unprofiled baseline.
-7. Start the approved larger campaign only after those checks. Target 1,000
-   measured requests per workload and condition across at least five starts.
+7. Start the approved larger campaign only after those checks. Start with 100
+   measured requests per workload and condition across paired independent starts.
    Robot dispatch ticks are a separate denominator. Assess p99 uncertainty and
    correlation before deciding whether more samples are needed.
 
@@ -106,3 +106,11 @@ Do not use it as an opportunistic baseline.
 Retain the approved soft targets: 20 ms effect of interest, 2 ms apparatus p99
 and 5 ms confidence-interval half-width. Report deviations and uncertainty.
 Keep phase 4 and the issues open until the required evidence is available.
+
+## Approved pilot update
+
+The GPU was explicitly handed to Codex at 04:31 EST. Both new adapters have now passed real functional checks: five robot chunks with 150 commands, and four satellite labels with ordered engine events and valid native CPU counters. The corrected process-local robot trace preserved all 150 commands; its data are diagnostic, not performance evidence.
+
+Pulak changed the campaign to 100 requests per workload/condition, then a total of 200 only after a statistically significant paired condition difference. The pilot compares all optional monitors on versus off across ten paired fresh-process starts. Its primary statistic is the p99 engine interval difference. Whole-run label randomization preserves within-run dependence; Holm correction covers both workloads. Any additional 100 requests are confirmation data. Invalid or missing results must not be silently excluded to make the comparison evaluable.
+
+The external protocol is saved before collection at `/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/protocol.json`. The optional `--observed-contention` mode retains actual busy preflight readings, permits the recorded shared-host study without waiting, and tags that scope. It still rejects unreadable GPU measurements. It never declares the host isolated.

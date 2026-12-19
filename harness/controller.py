@@ -97,7 +97,7 @@ from harness.device import (
 from harness.engines.base import NO_REPLY, RequestClient, ServingEngine
 from harness.feeder import MailboxRun, run_closed_loop_frames, run_mailbox
 from harness.mailbox import Frame
-from harness.preflight import GpuBusy, PreflightFailed, require, wait_for_quiet_gpu
+from harness.preflight import BUSY, GpuBusy, PreflightFailed, require, wait_for_quiet_gpu
 from harness.records import RequestRecord, write_records
 from harness.report import report
 from harness.serving import (
@@ -254,6 +254,7 @@ def run_cell(
     model_hash: str | None,
     does_not_fit: dict | None = None,
     functional: bool = False,
+    observed_contention: bool = False,
 ) -> Path:
     """Run one cell into its own directory.
 
@@ -263,6 +264,8 @@ def run_cell(
     A cell skipped here (GPU busy, or partitions that do not fit) raises GpuBusy
     or mps.DoesNotFit after writing its manifest.
     """
+    if functional and observed_contention:
+        raise ValueError("functional and observed-contention are separate measurement scopes")
     cell_dir = config.harness.runs_dir / f"{cell.id}-{datetime.now():%Y%m%d-%H%M%S}"
     cell_dir.mkdir(parents=True)
     if functional:
@@ -281,6 +284,13 @@ def run_cell(
         "config_text": config.text,
         "harness_commit": harness_commit(),
         "performance_eligible": not functional,
+        "measurement_scope": (
+            "functional"
+            if functional
+            else "observed-contention"
+            if observed_contention
+            else "screened"
+        ),
         "engine_kind": engine_kind,
         "serving": serving.describe(),
         "client": client.describe(),
@@ -340,7 +350,7 @@ def run_cell(
             preflight = wait_for_quiet_gpu(
                 config.harness.gpu_load_limit_pct,
                 config.harness.preflight_window_s,
-                config.harness.preflight_wait_s,
+                0.0 if observed_contention else config.harness.preflight_wait_s,
                 allow_unmeasured=engine_kind == "dummy",
                 run_s=cell_run_s(config, cell),
                 stop_at=stop_at,
@@ -348,7 +358,10 @@ def run_cell(
             )
             manifest["preflight"] = preflight.manifest()
             preflight.write_csv(cell_dir / "preflight.csv")
-            require(preflight)
+            # A recorded shared-host study explicitly permits a busy device.
+            # It still requires readable measurements; never manufacture a pass.
+            if not observed_contention or preflight.verdict != BUSY:
+                require(preflight)
         monitors = config.harness.monitors
         with (
             Tegrastats(cell_dir / "tegrastats.log") if "tegrastats" in monitors else nullcontext(),
@@ -524,9 +537,17 @@ def main() -> None:
         "the cell's functional checks must hold (exit 1 if not)",
     )
     parser.add_argument(
+        "--observed-contention",
+        action="store_true",
+        help="record a shared-host timing study: retain busy preflight samples, "
+        "do not wait for idle, tag measurement_scope observed-contention",
+    )
+    parser.add_argument(
         "--runs-dir", type=Path, metavar="DIR", help="put cell directories here, not in runs_dir"
     )
     args = parser.parse_args()
+    if args.functional and args.observed_contention:
+        parser.error("--functional and --observed-contention are separate scopes")
 
     config = config_module.load(args.config)
     if args.runs_dir is not None:
@@ -563,6 +584,7 @@ def main() -> None:
                 model_hash,
                 does_not_fit.get(cell.id),
                 functional=args.functional,
+                observed_contention=args.observed_contention,
             )
         except FunctionalChecksFailed as exc:  # a functional run's own verdict: stop here
             raise SystemExit(f"functional checks failed: {exc}") from None

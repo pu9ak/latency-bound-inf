@@ -1,6 +1,6 @@
 # Candidate single-PNG engine timing hook
 
-Status: source patch prepared; native build and real GPU validation pending.
+Status: private native build and four real satellite requests passed. Clock containment and process CPU counters passed; calibrated timing accuracy and observer effects remain pending.
 Do not use this candidate as accepted phase 4 timing evidence.
 
 Apply `decoded-rgb-v1.patch` to the llama.cpp revision in `source.json`.
@@ -51,3 +51,5 @@ Before acceptance, test a real approved tile and valid label, clock containment,
 vision-encoder coverage, output completion, and delay recovery before and after
 the boundary. Check pixel identity and the unchanged prompt/output settings.
 Run overhead comparisons using the same private source/build in all arms.
+
+The hook also reports its process ID and `CLOCK_PROCESS_CPUTIME_ID` delta over the engine interval. This counts scheduled CPU execution across server threads, not GPU time or elapsed waiting. Fixed reference meters preserve these values in pilot sidecars.

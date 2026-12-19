@@ -192,6 +192,55 @@ def test_load_over_the_limit_skips_the_cell_before_the_first_frame(tmp_path, gpu
     assert manifest["frames_emitted"] == 0
 
 
+def test_observed_contention_keeps_busy_evidence_and_runs(tmp_path, gpu_load, events):
+    gpu_load(37)
+    config = config_module.load(write_config(tmp_path, wait_s=600))
+    controller.run_cell(
+        config,
+        config.cell("c"),
+        serving.select(config, "dummy"),
+        None,
+        None,
+        observed_contention=True,
+    )
+    manifest = manifest_of(tmp_path, "c")
+    assert verdicts(manifest) == ["busy"]
+    assert manifest["preflight"]["wait_s"] == 0
+    assert manifest["measurement_scope"] == "observed-contention"
+    assert manifest["performance_eligible"] and manifest["complete"]
+    assert manifest["frames_served"] == 3 and "skipped" not in manifest
+
+
+def test_observed_contention_still_rejects_unreadable_measurements(tmp_path, gpu_load, events):
+    gpu_load("[N/A]")
+    config = config_module.load(write_config(tmp_path))
+    with pytest.raises(PreflightFailed, match="unreadable"):
+        controller.run_cell(
+            config,
+            config.cell("c"),
+            serving.select(config, "dummy"),
+            None,
+            None,
+            observed_contention=True,
+        )
+    assert manifest_of(tmp_path, "c")["frames_emitted"] == 0
+
+
+def test_functional_and_observed_contention_are_distinct_scopes(tmp_path):
+    config = config_module.load(write_config(tmp_path))
+    with pytest.raises(ValueError, match="separate measurement scopes"):
+        controller.run_cell(
+            config,
+            config.cell("c"),
+            serving.select(config, "dummy"),
+            None,
+            None,
+            functional=True,
+            observed_contention=True,
+        )
+    assert not (tmp_path / "runs").exists()
+
+
 def test_busy_then_quiet_within_the_wait_runs_the_cell(tmp_path, gpu_load, events, monkeypatch):
     gpu_load(60)
     real_check = preflight.check_gpu_load

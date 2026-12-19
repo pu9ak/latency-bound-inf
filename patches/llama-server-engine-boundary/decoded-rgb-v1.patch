@@ -1,5 +1,5 @@
 diff --git a/tools/server/server-common.cpp b/tools/server/server-common.cpp
-index 311eb4f12..ea68c0cb9 100644
+index 311eb4f12..b1ddb7657 100644
 --- a/tools/server/server-common.cpp
 +++ b/tools/server/server-common.cpp
 @@ -1056,7 +1056,7 @@ server_tokens process_mtmd_prompt(
@@ -7,11 +7,11 @@ index 311eb4f12..ea68c0cb9 100644
          const std::vector<raw_buffer> & files,
          const mtmd_helper_init_opt & init_opt,
 -        bool is_placeholder) {
-+        bool is_placeholder, int64_t * decoded_ready_ns) {
++        bool is_placeholder, int64_t * decoded_ready_ns, int64_t * decoded_cpu_ns) {
      // these will be freed upon going out of scope
      mtmd::bitmaps bitmaps;
      std::vector<mtmd_helper::video_ptr> videos;
-@@ -1070,6 +1070,14 @@ server_tokens process_mtmd_prompt(
+@@ -1070,6 +1070,15 @@ server_tokens process_mtmd_prompt(
              videos.emplace_back(out.video_ctx);
          }
      }
@@ -22,23 +22,25 @@ index 311eb4f12..ea68c0cb9 100644
 +            files[0].size() >= sizeof(png_magic) &&
 +            memcmp(files[0].data(), png_magic, sizeof(png_magic)) == 0) {
 +        *decoded_ready_ns = server_engine_monotonic_ns();
++        if (decoded_cpu_ns) { *decoded_cpu_ns = server_engine_process_cpu_ns(); }
 +    }
      // process prompt
      std::vector<server_tokens> inputs;
      // multimodal
 diff --git a/tools/server/server-common.h b/tools/server/server-common.h
-index 01bf12e61..db2965221 100644
+index 01bf12e61..9759b614c 100644
 --- a/tools/server/server-common.h
 +++ b/tools/server/server-common.h
-@@ -10,6 +10,7 @@
+@@ -10,6 +10,8 @@
  
  #include "json.h"
  
 +#include <time.h>
++#include <unistd.h>
  #include <atomic>
  #include <chrono>
  #include <condition_variable>
-@@ -25,6 +26,14 @@
+@@ -25,6 +27,14 @@
  
  using json = common_json;
  
@@ -53,20 +55,33 @@ index 01bf12e61..db2965221 100644
  #define SLT_DBG(slot, fmt, ...) LOG_DBG("slot %12.*s: id %2d | task %d | " fmt, 12, __func__, (slot).id, ((slot).task ? (slot).task->id : -1), __VA_ARGS__)
  #define SLT_TRC(slot, fmt, ...) LOG_TRC("slot %12.*s: id %2d | task %d | " fmt, 12, __func__, (slot).id, ((slot).task ? (slot).task->id : -1), __VA_ARGS__)
  #define SLT_INF(slot, fmt, ...) LOG_INF("slot %12.*s: id %2d | task %d | " fmt, 12, __func__, (slot).id, ((slot).task ? (slot).task->id : -1), __VA_ARGS__)
-@@ -305,7 +314,7 @@ server_tokens process_mtmd_prompt(
+@@ -99,6 +109,12 @@ json format_error_response(const std::string & message, const enum error_type ty
+ // path of the running llama-server binary, used to spawn siblings. throws on failure
+ std::filesystem::path get_server_exec_path();
+ 
++inline int64_t server_engine_process_cpu_ns() {
++    struct timespec ts;
++    GGML_ASSERT(clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts) == 0);
++    return int64_t(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
++}
++
+ //
+ // random string / id
+ //
+@@ -305,7 +321,7 @@ server_tokens process_mtmd_prompt(
                                          const std::string & prompt,
                                          const std::vector<raw_buffer> & files,
                                           const mtmd_helper_init_opt & init_opt,
 -                                          bool is_placeholder = false);
-+                                          bool is_placeholder = false, int64_t * decoded_ready_ns = nullptr);
++                                          bool is_placeholder = false, int64_t * decoded_ready_ns = nullptr, int64_t * decoded_cpu_ns = nullptr);
  
  // decode one media url (http/file/data-uri) into out_files; throws on failure
  void handle_media(std::vector<raw_buffer> & out_files, const std::string & url, const std::string & media_path);
 diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
-index 48f1e93a2..39ad407be 100644
+index 48f1e93a2..e0e12ca52 100644
 --- a/tools/server/server-context.cpp
 +++ b/tools/server/server-context.cpp
-@@ -2401,7 +2401,10 @@ private:
+@@ -2401,7 +2401,11 @@ private:
      }
  
      void send_final_response(server_slot & slot) {
@@ -74,35 +89,38 @@ index 48f1e93a2..39ad407be 100644
          auto res = std::make_unique<server_task_result_cmpl_final>();
 +        res->engine_submit_ns = slot.task->engine_submit_ns;
 +        res->engine_ready_ns = engine_ready_ns;
++        res->engine_cpu_ns = server_engine_process_cpu_ns() - slot.task->engine_submit_cpu_ns;
  
          res->id      = slot.task->id;
          res->id_slot = slot.id;
-@@ -5347,10 +5350,11 @@ std::unique_ptr<server_res_generator> server_routes::handle_completions_impl(
+@@ -5347,10 +5351,12 @@ std::unique_ptr<server_res_generator> server_routes::handle_completions_impl(
  
          // process prompt
          std::vector<server_tokens> inputs;
 +        int64_t engine_submit_ns = 0;
++        int64_t engine_submit_cpu_ns = 0;
  
          if (res_type != TASK_RESPONSE_TYPE_NONE && ctx_server.mctx != nullptr) {
              // This is the case used by OAI compatible chat path with MTMD. TODO It can be moved to the path below.
 -            inputs.push_back(process_mtmd_prompt(ctx_server.mctx, prompt.get<std::string>(), files, ctx_server.init_opt));
-+            inputs.push_back(process_mtmd_prompt(ctx_server.mctx, prompt.get<std::string>(), files, ctx_server.init_opt, false, &engine_submit_ns));
++            inputs.push_back(process_mtmd_prompt(ctx_server.mctx, prompt.get<std::string>(), files, ctx_server.init_opt, false, &engine_submit_ns, &engine_submit_cpu_ns));
          } else {
              // Everything else, including multimodal completions.
              inputs = tokenize_input_prompts(ctx_server.vocab, ctx_server.mctx, prompt, true, true, ctx_server.init_opt);
-@@ -5364,6 +5368,7 @@ std::unique_ptr<server_res_generator> server_routes::handle_completions_impl(
+@@ -5364,6 +5370,8 @@ std::unique_ptr<server_res_generator> server_routes::handle_completions_impl(
              task.id = rd.get_new_id();
  
              task.tokens = std::move(inputs[i]);
 +            task.engine_submit_ns = engine_submit_ns;
++            task.engine_submit_cpu_ns = engine_submit_cpu_ns;
              task.params = server_schema::eval_llama_cmpl_schema(
                      ctx_server.vocab,
                      params,
 diff --git a/tools/server/server-task.cpp b/tools/server/server-task.cpp
-index 1a0d434a1..163768a2e 100644
+index 1a0d434a1..7bd347cbd 100644
 --- a/tools/server/server-task.cpp
 +++ b/tools/server/server-task.cpp
-@@ -508,6 +508,17 @@ json server_task_result_cmpl_final::to_json_oaicompat_chat_stream() {
+@@ -508,6 +508,19 @@ json server_task_result_cmpl_final::to_json_oaicompat_chat_stream() {
      if (stats.is_set()) {
          deltas.back()["timings"] = stats.to_json();
      }
@@ -115,29 +133,33 @@ index 1a0d434a1..163768a2e 100644
 +            // later server task queue residence stays inside the interval.
 +            {"start_ns", engine_submit_ns},
 +            {"ready_ns", engine_ready_ns},
++            {"process_cpu_ns", engine_cpu_ns},
++            {"pid", int(getpid())},
 +        };
 +    }
  
      // extra fields for debugging purposes
      if (verbose && !deltas.empty()) {
 diff --git a/tools/server/server-task.h b/tools/server/server-task.h
-index 21b649ac4..ca8e69ec0 100644
+index 21b649ac4..42add1acc 100644
 --- a/tools/server/server-task.h
 +++ b/tools/server/server-task.h
-@@ -162,6 +162,7 @@ struct task_result_state {
+@@ -162,6 +162,8 @@ struct task_result_state {
  };
  
  struct server_task {
 +    int64_t engine_submit_ns = 0;
++    int64_t engine_submit_cpu_ns = 0;
      int id = -1; // to be filled by server_queue
  
      // TODO @ngxson : remove this field and implement a mapping task_id -> idx in the response_reader
-@@ -404,6 +405,8 @@ struct completion_token_output {
+@@ -404,6 +406,9 @@ struct completion_token_output {
  };
  
  struct server_task_result_cmpl_final : server_task_result {
 +    int64_t engine_submit_ns = 0;
 +    int64_t engine_ready_ns = 0;
++    int64_t engine_cpu_ns = 0;
      common_chat_input content;
      llama_tokens tokens;
  
