@@ -79,6 +79,7 @@
         <div class="tiles" id="memplan-tiles"></div>
         <div class="timeline-wrap"><canvas class="timeline" id="memplan-map"></canvas><div class="tooltip" hidden></div></div>
         <div class="legend" id="memplan-legend"></div>
+        <p class="muted small">Per-block verdicts: <b>freed</b> and <b>kept</b> (not freed by the end of the graph) come from the plan. <b>Accessed</b> and <b>accessed but not used</b> are unknown: they need an address trace (NVBit or compute-sanitizer, 100–1,000 times slower), which no capture has yet.</p>
         <h4>Largest blocks <span class="muted small">(the same data as a table)</span></h4>
         <table id="memplan-blocks"><thead><tr>
           <th>tensor (in-place reuse →)</th><th class="num">MiB</th><th class="num">offset MiB</th>
