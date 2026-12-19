@@ -316,6 +316,63 @@ def split_frames(kernels: list[tuple]) -> list[list[tuple]]:
     return frames
 
 
+MARKER = "frameglass frame "  # NVTX range name prefix, followed by the frame index
+
+
+def session_start_ns(db: sqlite3.Connection) -> int | None:
+    """nsys session start on the target's system clock (CLOCK_MONOTONIC), or None."""
+    try:
+        row = db.execute("select systemClockNs from TARGET_INFO_SESSION_START_TIME").fetchone()
+    except sqlite3.Error:
+        return None
+    return row[0] if row else None
+
+
+def marker_windows(db: sqlite3.Connection) -> dict[int, tuple[int, int]] | None:
+    """NVTX ranges "frameglass frame <i>" that the measured process wrote around each frame."""
+    tables = {r[0] for r in db.execute("select name from sqlite_master where type = 'table'")}
+    if "NVTX_EVENTS" not in tables:
+        return None
+    rows = db.execute(
+        "select n.start, n.end, coalesce(n.text, s.value) from NVTX_EVENTS n "
+        "left join StringIds s on s.id = n.textId where n.end is not null"
+    ).fetchall()
+    out = {}
+    for start, end, text in rows:
+        if text and text.startswith(MARKER) and text[len(MARKER) :].isdigit():
+            out[int(text[len(MARKER) :])] = (start, end)
+    return out or None
+
+
+def time_windows(db: sqlite3.Connection, client: list[dict]) -> dict[int, tuple[int, int]] | None:
+    """Each frame's send to finish on the trace clock, from the client's CLOCK_MONOTONIC times."""
+    base = session_start_ns(db)
+    if base is None:
+        return None
+    out = {}
+    for f in client:
+        a, b = f.get("t_send_monotonic_s"), f.get("t_done_monotonic_s")
+        if a is None or b is None:
+            return None
+        out[f["i"]] = (round(a * 1e9) - base, round(b * 1e9) - base)
+    return out or None
+
+
+def match_frames(kernels: list[tuple], windows: dict[int, tuple[int, int]]) -> tuple[list, int]:
+    """Kernels whose start falls in a frame's window belong to that frame; the rest are counted.
+    Returns the frames in index order (a frame with no kernel is left out) and the leftovers."""
+    frames: dict[int, list] = defaultdict(list)
+    outside = 0
+    ordered = sorted(windows.items(), key=lambda x: x[1][0])
+    for kernel in kernels:
+        hit = next((i for i, (a, b) in ordered if a <= kernel[0] <= b), None)
+        if hit is None:
+            outside += 1
+        else:
+            frames[hit].append(kernel)
+    return [frames[i] for i in sorted(frames)], outside
+
+
 def label_streams(kernels: list[tuple], engine: str = "llama") -> dict[int, str]:
     """llama.cpp: the stream that runs im2col is the vision encoder, the rest the language
     model (a rule, not a fact from the model). Other engines: the stream number."""
@@ -641,7 +698,26 @@ def build(bundle_dir: Path) -> dict:
     launch_ns: list[tuple[int, int]] = []  # absolute (start, end) of each kernel row
     frames_out = []
     columns: dict[str, list] = defaultdict(list)
-    frames = split_frames(kernels)
+    # Frames: an NVTX marker from the measured process, else the client's send-to-finish
+    # times on the trace clock, else (older captures) gaps between kernels taken in order.
+    by_order = split_frames(kernels)
+    order_source = (
+        f"gaps of more than {FRAME_GAP_NS / 1e6:g} ms between kernels, in order (inferred)"
+    )
+    frames, frame_match = by_order, {"method": "order", "source": order_source}
+    time_source = (
+        "client send-to-finish times (CLOCK_MONOTONIC) on the trace clock via nsys's session start"
+    )
+    for method, windows, source in (
+        ("marker", marker_windows(db), f"NVTX ranges '{MARKER}<i>' from the measured process"),
+        ("time", time_windows(db, client), time_source),
+    ):
+        if windows:
+            frames, outside = match_frames(kernels, windows)
+            same = [len(f) for f in frames] == [len(f) for f in by_order]
+            frame_match = {"method": method, "source": source, "kernels_outside": outside,
+                           "agrees_with_order": same}  # fmt: skip
+            break
     for index, frame in enumerate(frames):
         t0, t_end = frame[0][0], max(k[1] for k in frame)
         by_family: dict[str, float] = defaultdict(float)
@@ -730,6 +806,11 @@ def build(bundle_dir: Path) -> dict:
             f"{meta['preflight'].get('verdict')}): a check that it runs; times and DRAM are "
             "not measurements"
         )
+    if frame_match["method"] != "order" and not frame_match["agrees_with_order"]:
+        warnings.append(
+            f"frames matched by {frame_match['method']} differ from the order-based split "
+            f"({frame_match['kernels_outside']} kernels outside every frame): check the trace"
+        )
     if len(frames_out) != len(client):
         warnings.append(f"{len(frames_out)} frames in the trace, {len(client)} sent by the client")
     assigned = sms_assigned(meta, gpu)
@@ -778,6 +859,7 @@ def build(bundle_dir: Path) -> dict:
         "frames": frames_out,
         "kernels": columns,
         "gpu_clock": gpu_clock,
+        "frame_match": frame_match,
         "cuda_memory": cuda_memory,
         "memcpy": memcpy_rows,
         "gpu_slices": None if slices is None else {"owners": owners, "rows": slice_rows},

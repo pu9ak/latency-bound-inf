@@ -33,6 +33,18 @@ from harness.tiles import load_tiles
 GO_POLL_S = 0.05
 
 
+def frame_marker(i: int):
+    """Open the NVTX range "frameglass frame <i>" (visualizer.bundle.MARKER) and return the
+    function that closes it; a no-op when torch is not importable."""
+    try:
+        import torch
+
+        torch.cuda.nvtx.range_push(f"frameglass frame {i}")
+        return torch.cuda.nvtx.range_pop
+    except Exception:  # noqa: BLE001 - markers are optional; the bundle falls back to time
+        return lambda: None
+
+
 def wall_at(monotonic_s: float) -> float:
     """time.time() at an earlier time.monotonic() reading."""
     return time.time() - (time.monotonic() - monotonic_s)
@@ -90,7 +102,11 @@ async def run(
             await asyncio.sleep(max(0.0, start + i * period_s - time.monotonic()))
             k = i % len(inputs.bodies)
             t_send = time.monotonic()
-            reply = await send(inputs.bodies[k])
+            mark = frame_marker(i)  # NVTX range around the frame: the bundle matches by it
+            try:
+                reply = await send(inputs.bodies[k])
+            finally:
+                mark()
             rows.append(frame_row(i, inputs.ids[k], t_send, reply))
     if memory_history:
         save_memory_history(out)

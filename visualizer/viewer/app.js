@@ -536,7 +536,7 @@ function renderHeader() {
   $("#title").textContent = m.name || bundleId;
   const extra = (m.server_args || []).join(" ");
   const d = bundle.deadline;
-  $("#subtitle").textContent = `${bundleId} · ${stackText(m)} · ${bundle.gpu.name} · ${smsText(assigned(bundle))} · ${m.tenants || 1} tenant(s), ${m.load || "none"} neighbours, ${m.sharing || "timeslice"} · CUDA trace ${m.cuda_trace || "unknown"}${d ? ` · D = ${fmt(d.ms)} ms from ${d.origin}` : ""}${extra ? " · " + extra : ""}${m.notes ? " · " + m.notes : ""}`;
+  $("#subtitle").textContent = `${bundleId} · ${stackText(m)} · ${bundle.gpu.name} · ${smsText(assigned(bundle))} · ${m.tenants || 1} tenant(s), ${m.load || "none"} neighbours, ${m.sharing || "timeslice"} · CUDA trace ${m.cuda_trace || "unknown"} · frames matched by ${(bundle.frame_match || { method: "order" }).method}${d ? ` · D = ${fmt(d.ms)} ms from ${d.origin}` : ""}${extra ? " · " + extra : ""}${m.notes ? " · " + m.notes : ""}`;
   $("#warnings").replaceChildren(...(bundle.warnings || []).map((w) => el("li", { textContent: w })));
 }
 

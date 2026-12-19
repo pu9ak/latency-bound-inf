@@ -392,3 +392,13 @@ def test_expected_memory_time_uses_bandwidth_measured_for_the_sm_count():
     l2, dram = read_bandwidth(13)  # halfway: linear between the two measurements
     assert abs(l2 - (594.7 + 1418.7) / 2) < 1e-6 and abs(dram - (194.7 + 256.0) / 2) < 1e-6
     assert read_bandwidth(1) == (594.7, 194.7)  # below the range: the nearest measurement
+
+
+def test_frames_match_by_time_window_and_count_leftovers():
+    from visualizer.bundle import match_frames
+
+    # (start, end, ...) rows; windows on the trace clock: frame 0 [100, 200], frame 1 [500, 600]
+    kernels = [(90, 95), (120, 130), (150, 160), (300, 310), (510, 520), (590, 650)]
+    frames, outside = match_frames(kernels, {1: (500, 600), 0: (100, 200)})
+    assert [len(f) for f in frames] == [2, 2] and outside == 2  # 90 and 300 start outside
+    assert frames[1][-1][0] == 590  # a kernel that starts inside belongs, even if it ends later
