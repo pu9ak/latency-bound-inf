@@ -39,6 +39,7 @@ class Reply:
     # Robot policies: actions in the chunk, and the engine's own stage timings.
     n_actions: int | None = None
     engine_stages_ms: dict[str, float] | None = None
+    actions: object | None = None  # CPU array, never serialized into request records
 
 
 # What a failed request records: no tokens, no times.

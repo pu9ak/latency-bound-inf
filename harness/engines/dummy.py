@@ -84,6 +84,9 @@ class DummyEngine:
         self.sleeps.append(sleep)
         return sleep
 
+    def prepare_actions(self, chunk: int, dim: int):
+        self.actions = np.zeros((chunk, dim), dtype=np.float32)
+
     async def serve(self) -> tuple[str, float]:
         """Answer one request: sleep the next draw. Returns the label and the sleep in seconds."""
         sleep = self._next_sleep()
@@ -110,6 +113,8 @@ class DummyClient:
                 t_first_token=t,
                 t_last_token=t,
                 text=label,
+                actions=getattr(endpoint, "actions", None),
+                n_actions=len(endpoint.actions) if hasattr(endpoint, "actions") else None,
                 n_prompt_tokens=0,
                 n_output_tokens=1,
                 engine_prompt_ms=sleep * 1000,

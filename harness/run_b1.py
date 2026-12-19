@@ -22,7 +22,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from harness import runner
-from harness.device import gpu_co_tenants, power_mode
+from harness.device import power_mode
 from harness.records import RequestRecord
 from harness.synthetic import synthetic_observation
 
@@ -59,7 +59,6 @@ async def measure(args: argparse.Namespace, policy, mode: str) -> list[RequestRe
     loop = asyncio.get_running_loop()
 
     async def send_one(req_id: int, t_arrival: float, deadline: float | None):
-        co_tenants = asyncio.create_task(gpu_co_tenants(exclude_pids={os.getpid()}))
         observation = observations[req_id % OBSERVATION_POOL_SIZE]
         t_send = time.monotonic()
         reply = await loop.run_in_executor(gpu_worker, policy.act, observation, TASK)
@@ -80,7 +79,6 @@ async def measure(args: argparse.Namespace, policy, mode: str) -> list[RequestRe
             model=policy.checkpoint,
             quant=policy.weight_dtype(),
             power_mode=mode,
-            co_tenants=await co_tenants,
             n_actions=reply.n_actions,
             engine_stages_ms=reply.stages_ms,
         )
@@ -106,6 +104,7 @@ def main() -> None:
 
     config = vars(args) | {
         "stack": "B1",
+        "co_tenants_excluded_pids": [os.getpid()],
         "lerobot_version": lerobot.__version__,
         "policy_type": policy_type,
         "checkpoint": checkpoint,

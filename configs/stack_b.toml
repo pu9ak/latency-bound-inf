@@ -14,7 +14,7 @@
 #   4. Release frame i at t0 + i * cadence_s, i = 0 .. frames-1, into a depth-1
 #      mailbox. The policy takes the newest frame when it is free; a frame replaced
 #      before the policy takes it is recorded as `overwritten` (a miss).
-#   5. Frame i's deadline is its release time + deadline_s (default: cadence_s).
+#   5. Frame i's deadline is its scheduled release + deadline_s (default: cadence_s).
 #      A frame misses if its action chunk is not back in the controller by then.
 
 stack = "B"

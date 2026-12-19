@@ -26,6 +26,7 @@ os.environ.setdefault("TRITON_PTXAS_BLACKWELL_PATH", "/usr/local/cuda/bin/ptxas"
 class ChunkReply:
     t_ready: float  # monotonic time the postprocessed chunk was on the CPU
     n_actions: int
+    actions: np.ndarray
     stages_ms: dict[str, float]  # preprocess, inference, postprocess
 
 
@@ -85,12 +86,13 @@ class LeRobotPolicy:
 
         # Unnormalizing is per action dimension, so the whole chunk goes through as
         # (chunk_size, action_dim) in one call instead of one call per action.
-        actions = self.postprocessor(chunk.squeeze(0)).cpu()
+        actions = self.postprocessor(chunk.squeeze(0)).cpu().float().numpy()
         t3 = time.monotonic()
 
         return ChunkReply(
             t_ready=t3,
             n_actions=actions.shape[0],
+            actions=actions,
             stages_ms={
                 "preprocess": (t1 - t0) * 1000,
                 "inference": (t2 - t1) * 1000,

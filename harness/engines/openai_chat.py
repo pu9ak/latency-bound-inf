@@ -119,8 +119,8 @@ async def send(client: httpx.AsyncClient, url: str, body: bytes) -> Reply:
             usage = chunk.get("usage", usage)
             timings = chunk.get("timings", timings)
 
-    if t_last_token is None:  # no content came back; fall back to end of stream
-        t_last_token = time.monotonic()
+    if t_last_token is None or not "".join(text_parts).strip():
+        raise ValueError("empty model response")
 
     return Reply(
         t_first_token=t_first_token,

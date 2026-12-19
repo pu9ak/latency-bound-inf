@@ -71,10 +71,80 @@ If `[tiles] dir` in the config does not exist, synthetic noise images are used i
 
 ## Timing semantics
 
-Latency is `t_end - t_obs` (DESIGN.md): from the frame's arrival, so time waiting in
-the mailbox counts. A frame misses deadline D if it finished later than D after
-arrival, or was overwritten by the next frame before the model took it. D is
-applied in the reporter, so one log gives the miss rate at every deadline.
+The [measurement contract](control-folder/notes/measurement-contract.md) lists
+the included preparation costs and remaining measurement gaps. The
+[engineering error budget](control-folder/notes/engineering-error-budget.md)
+records approved soft research targets. These targets have not yet
+been validated by isolated performance runs.
 
-Record field names map to DESIGN.md as `t_arrival` = `t_obs`, `t_send` = `t_start`,
-`t_last_token` = `t_end`, `engine_prompt_ms` = `prompt_ms`, `output_text` = `label`.
+The [readiness review](control-folder/notes/harness-readiness.md) records the
+remaining validation, intervention decisions and stopping rule. Shared-host
+real-policy checks use `python -m harness.functional --out DIR`, with the
+policy and dataset dependencies described below. These checks bypass the
+idle-only preflight and always record `performance_eligible = false`.
+
+For new controller runs, latency is `t_usable - t_scheduled`. A result at the
+deadline is on time. Later results, overwritten frames, invalid replies and
+errors count as misses. A late wake consumes part of the original budget.
+Use the `complete` flag to exclude truncated cells. Records without
+`timing = "scheduled"` retain their original arrival-to-reply convention.
+
+| Timestamp | Event |
+| --- | --- |
+| `t_scheduled` | Planned release on the monotonic clock |
+| `t_arrival` | Actual feeder wake |
+| `t_send` | Handoff to the client |
+| `t_last_token` | Last streamed content token or a returned action chunk |
+| `t_usable` | Validated decision available or usable actions installed |
+
+Stack A pre-encodes request bodies. It checks the trimmed answer against the
+configured labels. Use the 20 s next-capture cutoff as an experimental
+assumption. Report the 1.5 s stress case separately.
+
+The controller keeps requests, process samples and control ticks in memory
+during measurement. A separate thread queries GPU memory holders at one-second
+intervals. After measurement, each send is matched to the most recent completed
+query started within two seconds of that send. A missing `t_process_sample`
+in a new run means unknown coverage. Inspect `process_monitor.samples` in the
+manifest for query times, gaps and failures. Process presence alone cannot
+establish GPU activity or exclusive access. Exclude shared or unverified hosts
+from isolated performance comparisons.
+
+## Robot action replay
+
+Use `configs/stack_b.toml` for synthetic periodic request regression tests.
+Use [the SO-100 configuration](configs/stack_b_replay.toml) for action replay.
+This mode runs a simulated consumer and sends no commands to hardware.
+
+The Thor policy environment needs LeRobot 0.6.1 with its dataset dependencies.
+For the existing Thor installation you can add those dependencies in a separate
+directory. Set the following variables in the repository root.
+
+```bash
+PY=/data/projects/pulak/envs/lerobot/bin/python
+DEPS="$HOME/Desktop/thor-harness-review/dataset-deps"
+uv pip install --target "$DEPS" --python "$PY" 'datasets>=4.8,<5' 'pyarrow>=21,<30' 'pandas>=2,<3' 'av>=15,<16' 'jsonlines>=4,<5' 'numpy==2.2.6' 'huggingface-hub==1.33.0'
+PYTHONPATH="$DEPS" "$PY" -m harness.controller configs/stack_b_replay.toml --check
+```
+
+The check validates configuration. To run on an available Thor, omit
+`--check`. Add `--engine dummy` for stand-in actions. The first replay may
+download the pinned public dataset revision. It predecodes an episode prefix
+before timing and checks frame indices, timestamps, task and six joint values.
+The top and wrist cameras map to camera1 and camera2. The third camera is absent.
+
+In a control cell, `frames` counts dispatch ticks. Tick zero primes the queue
+and has no deadline. After dispatch the consumer requests one 50-action chunk
+when at most 25 contiguous commands remain and the replay still needs actions.
+Only one request can be outstanding. A prediction from observation i covers
+ticks i+1 through i+50. The newest usable command wins each overlapping tick.
+Expired slots cannot be filled retroactively. Invalid chunks leave the old
+queue intact. An empty slot advances the clock and records a stall.
+
+At 30 Hz with 25 commands left, the refill target is the last covered tick
+(+833.33 ms). The first uncovered tick is at +866.67 ms. A refill at +850 ms
+misses the target and can still prevent a stall. The report separates startup,
+refill misses, empty ticks, nominal stall duration, dispatch lateness and
+observation age. The manifest retains the actual commands and their source
+observations under `control_ticks`. Use `harness.report` or `harness.compare`
+for these variable deadlines. Replay does not measure closed-loop task success.

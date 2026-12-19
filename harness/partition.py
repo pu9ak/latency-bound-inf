@@ -107,11 +107,11 @@ def r1(value: float | None) -> float | None:
 def frame_row(record: RequestRecord, device: DeviceTrace) -> dict:
     """One frame of tenant 0: its times (ms) and clocks (MHz). Blank where it had no answer."""
     row = {"req_id": record.req_id, "outcome": record.outcome}
-    if record.t_last_token is None or record.t_send is None:
+    if record.t_done is None or record.t_send is None:
         return row
-    t_send, t_done = record.t_send, record.t_last_token
+    t_send, t_done = record.t_send, record.t_done
     row |= {
-        "frame_ms": r1(record.latency_s * 1000),
+        "frame_ms": record.latency_s * 1000,
         "wait_ms": r1(record.waiting_s * 1000),
         "service_ms": r1((t_done - t_send) * 1000),
         "engine_ms": r1(record.engine_total_ms),
@@ -212,6 +212,8 @@ def cell_rows(loaded: results.Results) -> tuple[list[dict], dict[str, list[dict]
     for cell in sorted(loaded.cells, key=lambda c: c["wall_start"] or ""):  # in run order
         name = cell["cell"]
         manifest = manifests[name]
+        if "control" in manifest:
+            raise ValueError("use harness.compare for dynamic refill deadlines")
         frames[name] = frame_rows(loaded, name)
         cut_short = cut_short_by_interrupt(manifest, loaded.records(name))
         sms, source = verified_sms(manifest, by_mask)
@@ -225,6 +227,8 @@ def cell_rows(loaded: results.Results) -> tuple[list[dict], dict[str, list[dict]
                 "load": cell.get("load") or "none",
                 "sharing": cell.get("sharing") or "timeslice",
                 "period_s": cell["cadence_s"],
+                "time_origin": manifest.get("timing", "arrival"),
+                "budget_s": manifest.get("deadline_s"),
                 "sms": sms,
                 "sms_source": source,
                 "pg_mask": pg_mask(manifest),
@@ -697,7 +701,7 @@ def deadline_rows(rows: list[dict], frames: dict[str, list[dict]], deadlines_s: 
     for r in rows:
         baseline = time_sliced_baseline(r, rows)
         answered = values(frames[r["cell"]], "frame_ms")
-        for deadline_s in deadlines_s or [r["period_s"]]:
+        for deadline_s in deadlines_s or [r.get("budget_s") or r["period_s"]]:
             late = sum(v > deadline_s * 1000 for v in answered)
             out.append(
                 {
@@ -706,7 +710,7 @@ def deadline_rows(rows: list[dict], frames: dict[str, list[dict]], deadlines_s: 
                     "tenant": results.MEASURED_TENANT,
                     "period_s": r["period_s"],
                     "deadline_s": deadline_s,
-                    "time_origin": "arrival",
+                    "time_origin": r.get("time_origin", "arrival"),
                     "scheduled": r["scheduled"],
                     "unanswered": r["scheduled"] - len(answered),
                     "cut_short": r["cut_short"] if r["interrupted"] else None,
@@ -764,7 +768,7 @@ def plot_sharing_misses(loaded: results.Results, rows: list[dict], path: Path) -
             lw=1.1,
             label=f"{r['cell_id']}: {r['setting']}",
         )
-    ax.set_xlabel("deadline $D$ (s), from frame arrival")
+    ax.set_xlabel("deadline $D$ (s), from release")
     ax.set_ylabel("frames that miss $D$ (%)")
     ax.set_ylim(-2, 103)
     ax.grid(axis="y")

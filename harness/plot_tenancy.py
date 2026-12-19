@@ -57,8 +57,8 @@ def load_cell(loaded: results.Results, cell: dict) -> dict:
     name = cell["cell"]
     records = loaded.records(name)
     neighbours = loaded.neighbour_requests(name)
-    t_start = min(r.t_arrival for r in records)
-    t_end = max((r.t_last_token or r.t_arrival) for r in records)
+    t_start = min(r.t_origin for r in records)
+    t_end = max((r.t_done or r.t_origin) for r in records)
     latencies = np.array([r.latency_s for r in records if r.latency_s is not None])
     return {
         "name": name,
@@ -292,7 +292,7 @@ def plot_timeline(cells: list[dict], out: Path, load: str, mark_s: float) -> Non
     axes = np.atleast_1d(axes)
     end = 0.0
     for ax, letter, (cell, label) in zip(axes, "abcd", panels, strict=False):
-        t0 = min(r.t_arrival for r in cell["records"])
+        t0 = min(r.t_origin for r in cell["records"])
         neighbours = cell["neighbours"]
         rows = sorted(neighbours, reverse=True)  # neighbour n on top, tenant 0 at the bottom
         for row, tenant in enumerate(rows, start=1):
@@ -306,13 +306,13 @@ def plot_timeline(cells: list[dict], out: Path, load: str, mark_s: float) -> Non
                 )
         late = 0
         for r in cell["records"]:
-            obs, deadline = r.t_arrival - t0, r.t_arrival - t0 + mark_s
+            obs, deadline = r.t_origin - t0, r.t_origin - t0 + mark_s
             ax.plot([deadline] * 2, [-0.36, 0.36], color=ps.INK, lw=ps.LW, ls=ps.DEADLINE_LS)
-            if r.t_last_token is None:  # never ran
+            if r.t_done is None:  # never ran
                 late += 1
                 continue
-            start, stop = r.t_send - t0, r.t_last_token - t0
-            missed = r.t_last_token - r.t_arrival > mark_s
+            start, stop = r.t_send - t0, r.t_done - t0
+            missed = r.t_done - r.t_origin > mark_s
             late += missed
             if start - obs > 0.05:  # waited in the mailbox
                 ax.add_patch(
@@ -339,7 +339,7 @@ def plot_timeline(cells: list[dict], out: Path, load: str, mark_s: float) -> Non
             ax.text(
                 (start + stop) / 2,
                 -0.5,
-                f"{r.t_last_token - r.t_arrival:.1f}",
+                f"{r.t_done - r.t_origin:.1f}",
                 ha="center",
                 va="top",
                 fontsize=ps.F_SMALL,

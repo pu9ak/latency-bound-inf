@@ -74,22 +74,25 @@ from pathlib import Path
 
 from harness import config as config_module
 from harness import mps
+from harness.action_queue import ActionQueue, run_control
 from harness.config import CellConfig, Config
 from harness.device import (
     POWER_CSV,
     DeviceSampler,
     GpuUtilization,
+    ProcessSampler,
     Tegrastats,
     device_snapshot,
-    gpu_co_tenants,
     power_mode,
 )
 from harness.engines.base import NO_REPLY, RequestClient, ServingEngine
+from harness.engines.dummy import DummyEngine
 from harness.engines.lerobot import LeRobotEngine
 from harness.feeder import MailboxRun, run_mailbox
 from harness.mailbox import Frame
 from harness.preflight import GpuBusy, PreflightFailed, require, wait_for_quiet_gpu
 from harness.records import RequestRecord, write_records
+from harness.replay import load_so100
 from harness.report import report
 from harness.runner import harness_commit
 from harness.serving import (
@@ -137,7 +140,7 @@ def stack_a_inputs(client: RequestClient, config: Config, tiles: list[Tile]) -> 
 def stack_b_inputs(
     engine: ServingEngine, client: RequestClient, config: Config, cell: CellConfig
 ) -> Inputs:
-    """Seeded synthetic observations shaped as the cell's policy takes them.
+    """Prepare recorded observations or a seeded synthetic regression pool.
 
     The loaded policy says the shapes. The dummy engine loads none, so it uses
     the shapes the config declares (none, if it declares none).
@@ -150,6 +153,12 @@ def stack_b_inputs(
         manifest["lerobot_version"] = engine.version
     else:
         cameras, state_dim, quant = settings.cameras or {}, settings.state_dim or 0, "n/a"
+    if observations.source == "so100":
+        ids, rows, replay = load_so100(cell.control.episode, cell.frames)
+        if state_dim != 6 or not set(replay["views"]).issubset(cameras):
+            raise ValueError("SO-100 needs a six-dimensional state and camera1/camera2 inputs")
+        bodies = [client.prepare_observation(obs, task) for obs, task in rows]
+        return Inputs(ids, bodies, settings.checkpoint, quant, manifest | replay)
     seeds = range(observations.first_seed, observations.first_seed + observations.pool_size)
     bodies = [
         client.prepare_observation(
@@ -188,17 +197,41 @@ async def measure(
         "power_mode": power_mode(),
     }
 
+    if cell.control and isinstance(engine, DummyEngine):
+        engine.prepare_actions(cell.control.chunk, cell.control.dim)
     async with client.session(engine.endpoint) as send:
         for i in range(config.harness.warmup_frames):
             await send(bodies[i % len(bodies)])
 
-        async def send_frame(frame: Frame) -> RequestRecord:
-            co_tenants = asyncio.create_task(gpu_co_tenants(exclude_pids=engine.pids()))
+        async def send_frame(
+            frame: Frame, tick: int | None = None, queue: ActionQueue | None = None
+        ) -> RequestRecord:
+            index = frame.frame_id if tick is None else tick
+            usable = None
+            reply = NO_REPLY
             t_send = time.monotonic()
             try:
-                reply, error = await send(bodies[frame.frame_id % len(bodies)]), None
+                reply = await send(bodies[index % len(bodies)])
+                error = None
+                if config.stack == "A":
+                    label = reply.text.strip()
+                    if not label or (config.model.labels and label not in config.model.labels):
+                        error = f"invalid label: {reply.text!r}"
+                    elif (
+                        reply.n_output_tokens is not None
+                        and not 0 < reply.n_output_tokens <= config.model.max_tokens
+                    ):
+                        error = "invalid output token count"
+                if reply.t_last_token is None:
+                    error = "missing reply timestamp"
+                if queue is not None and error is None:
+                    if reply.n_actions != queue.chunk:
+                        raise ValueError("wrong action count")
+                    usable = queue.install(reply.actions, tick, frame.t_scheduled, frame.frame_id)
+                elif error is None:
+                    usable = time.monotonic()
             except Exception as exc:  # noqa: BLE001 - a failed request is a data point
-                reply, error = NO_REPLY, repr(exc)
+                error = repr(exc)
             return RequestRecord(
                 req_id=frame.frame_id,
                 t_arrival=frame.t_obs,
@@ -211,7 +244,9 @@ async def measure(
                 output_text=reply.text,
                 engine_prompt_ms=reply.engine_prompt_ms,
                 engine_decode_ms=reply.engine_decode_ms,
-                co_tenants=await co_tenants,
+                t_usable=usable,
+                control_tick=tick,
+                timing="scheduled",
                 error=error,
                 n_actions=reply.n_actions,
                 engine_stages_ms=reply.engine_stages_ms,
@@ -220,6 +255,17 @@ async def measure(
                 **static,
             )
 
+        if cell.control:
+            await run_control(
+                run,
+                send_frame,
+                inputs.ids,
+                cell,
+                start_wait_s(config, cell),
+                stop_at,
+                config.harness.emitter_max_late_fraction,
+            )
+            return
         await run_mailbox(
             send_frame,
             period_s=cell.cadence_s,
@@ -257,6 +303,7 @@ def run_cell(
 
     manifest = {
         "cell_id": cell.id,
+        "timing": "scheduled",
         "stack": config.stack,
         "config_path": str(config.path),
         "config_sha256": config.sha256,
@@ -308,6 +355,7 @@ def run_cell(
     manifest["sensors"] = sampler.sensors
     tenants = Tenants(config, cell, cell_dir)
     tenant0_container = container_name(cell, 0) if cell.placement == "container" else None
+    processes = None
     run = MailboxRun()
     try:
         if does_not_fit is not None:  # found before the run: no preflight, no tenant
@@ -340,7 +388,8 @@ def run_cell(
                     else:
                         inputs = stack_b_inputs(engine, client, config, cell)
                         manifest |= {"quant": inputs.quant, "inputs": inputs.manifest}
-                    asyncio.run(measure(engine, client, config, cell, inputs, run, stop_at))
+                    with ProcessSampler(engine.pids()) as processes:
+                        asyncio.run(measure(engine, client, config, cell, inputs, run, stop_at))
     except GpuBusy:
         manifest["skipped"] = "gpu_busy"  # no tenant started, no frame sent
         raise
@@ -360,6 +409,19 @@ def run_cell(
         raise
     finally:
         manifest["wall_end"] = datetime.now().astimezone().isoformat(timespec="seconds")
+        if cell.control:
+            manifest["control"] = asdict(cell.control)
+            manifest["control_ticks"] = run.control_ticks
+            manifest["ticks_requested"] = cell.frames
+            manifest["frames_requested"] = run.frames_emitted  # refill count is event-driven
+        completed = len(run.control_ticks) if cell.control else len(run.records)
+        manifest["complete"] = (
+            completed == cell.frames
+            and "aborted" not in manifest
+            and len(run.records) == run.frames_emitted
+        )
+        if processes is not None:
+            processes.attach(run.records, manifest)
         manifest |= run.frame_counts()
         manifest["emitter_faults"] = [
             {"frame_id": f.frame_id, "late_s": round(f.late_s, 6)} for f in run.emitter_faults

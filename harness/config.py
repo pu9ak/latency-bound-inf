@@ -30,7 +30,7 @@ SHARING = ("timeslice", "mps", "mps-partitioned")
 PLACEMENTS = ("host", "container")
 
 STACKS = ("A", "B")
-OBSERVATION_SOURCES = ("synthetic",)  # recorded LIBERO observations are a later extension
+OBSERVATION_SOURCES = ("synthetic", "so100")  # recorded LIBERO observations are a later extension
 
 
 def partition_sms(raw: int | list[int], tenants: int) -> tuple[int, ...]:
@@ -140,6 +140,21 @@ class TenancyConfig:
 
 
 @dataclass(frozen=True)
+class ControlConfig:
+    hz: int = 30
+    chunk: int = 50
+    refill: int = 25
+    dim: int = 6
+    episode: int = 0
+
+    def __post_init__(self):
+        if any(type(v) is not int for v in vars(self).values()):
+            raise ValueError("control settings must be integers")
+        if self.hz <= 0 or self.dim <= 0 or not 0 < self.refill < self.chunk or self.episode < 0:
+            raise ValueError("control needs positive hz and dim, 0 < refill < chunk, episode >= 0")
+
+
+@dataclass(frozen=True)
 class CellConfig:
     id: str
     cadence_s: float
@@ -156,10 +171,13 @@ class CellConfig:
     # Seconds after its release by which a frame's answer must arrive.
     # None: the frame period (cadence_s), i.e. before the next frame is released.
     deadline_s: float | None = None
+    control: ControlConfig | None = None
     policy: str | None = None  # Stack B: the [policies.<name>] this cell runs
 
     @property
-    def deadline_after_s(self) -> float:
+    def deadline_after_s(self) -> float | None:
+        if self.control:
+            return None  # each refill has its own absolute cutoff
         return self.cadence_s if self.deadline_s is None else self.deadline_s
 
 
@@ -189,9 +207,13 @@ class Config:
 
 
 def _cell(raw: dict) -> CellConfig:
+    control = ControlConfig(**raw["control"]) if "control" in raw else None
+    if control and ("cadence_s" in raw or "deadline_s" in raw):
+        raise ValueError("control cells derive cadence and deadlines from the action queue")
     cell = CellConfig(
+        control=control,
         id=raw["id"],
-        cadence_s=float(raw["cadence_s"]),
+        cadence_s=1 / control.hz if control else float(raw["cadence_s"]),
         frames=int(raw["frames"]),
         co_runner=raw.get("co_runner", "none"),
         power_mode=raw.get("power_mode", "current"),
@@ -255,7 +277,7 @@ def _policy(name: str, raw: dict) -> PolicyConfig:
 
 def _observations(raw: dict) -> ObservationConfig:
     observations = ObservationConfig(
-        task=raw["task"],
+        task="" if raw.get("source") == "so100" else raw["task"],
         source=raw.get("source", "synthetic"),
         pool_size=int(raw.get("pool_size", 64)),
         first_seed=int(raw.get("first_seed", 0)),
@@ -278,6 +300,8 @@ def _check_stack(path: Path, stack: str, raw: dict, cells: list[CellConfig]) -> 
         if "model" not in raw:
             raise ValueError(f"{path}: a Stack A config needs a [model] section")
         for cell in cells:
+            if cell.control is not None:
+                raise ValueError("control requires Stack B")
             if cell.policy is not None:
                 raise ValueError(f"cell {cell.id}: `policy` is for Stack B configs")
         return
@@ -290,6 +314,10 @@ def _check_stack(path: Path, stack: str, raw: dict, cells: list[CellConfig]) -> 
                 f"cell {cell.id}: policy must be one of {sorted(raw['policies'])}, "
                 f"not {cell.policy!r}"
             )
+        if raw["observations"].get("source") == "so100" and (
+            not cell.control or cell.control.hz != 30 or cell.control.dim != 6
+        ):
+            raise ValueError("SO-100 replay needs 30 Hz and six action dimensions")
         # Background tenants are VLM servers (harness/tenancy.py); a Stack B cell runs alone.
         if cell.tenants != 1 or cell.sharing != "timeslice" or cell.placement != "host":
             raise NotImplementedError(

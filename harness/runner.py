@@ -12,7 +12,7 @@ from collections.abc import Awaitable, Callable
 from datetime import datetime
 from pathlib import Path
 
-from harness.device import POWER_CSV, DeviceSampler, Tegrastats
+from harness.device import POWER_CSV, DeviceSampler, ProcessSampler, Tegrastats
 from harness.feeder import SendOne, run_closed_loop, run_fixed_rate
 from harness.records import RequestRecord, write_records
 from harness.report import report
@@ -80,9 +80,15 @@ def measure_and_report(
     }
     (run_dir / "run.json").write_text(json.dumps(config, indent=2) + "\n")
 
-    with Tegrastats(run_dir / "tegrastats.log"), DeviceSampler() as device:
+    with (
+        Tegrastats(run_dir / "tegrastats.log"),
+        DeviceSampler() as device,
+        ProcessSampler(set(config.get("co_tenants_excluded_pids", []))) as processes,
+    ):
         records = asyncio.run(measure())
 
+    processes.attach(records, config)
+    (run_dir / "run.json").write_text(json.dumps(config, indent=2) + "\n")
     write_records(run_dir / "records.jsonl", records)
     device.write_csv(run_dir / POWER_CSV)
     print(json.dumps(report(run_dir), indent=2))

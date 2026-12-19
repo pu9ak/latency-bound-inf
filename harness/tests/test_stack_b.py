@@ -242,18 +242,19 @@ def test_lerobot_is_imported_only_when_a_policy_loads():
     assert lerobot_engine.load_policy  # the import that would need them is inside
 
 
-def test_mailbox_deadline_is_release_plus_deadline_s():
+def test_mailbox_deadline_is_scheduled_release_plus_deadline_s():
     async def serve(frame):
         return RequestRecord.overwritten(
             frame.frame_id,
             frame.t_obs,
             frame.deadline,
             None,
+            t_scheduled=frame.t_scheduled,
             **{"engine": "e", "model": "m", "quant": "q", "power_mode": "p"},
         )
 
     run = asyncio.run(run_mailbox(serve, 0.02, 5, ["x"], {}, start_delay_s=0.01, deadline_s=0.5))
-    assert [round(r.deadline - r.t_arrival, 9) for r in run.records] == [0.5] * 5
+    assert [round(r.deadline - r.t_scheduled, 9) for r in run.records] == [0.5] * 5
 
 
 # --- whole cells ------------------------------------------------------------------------
@@ -324,3 +325,32 @@ def test_stack_b_runs_with_the_dummy_engine_on_declared_shapes(tmp_path):
     manifest = json.loads((cell_dir / "manifest.json").read_text())
     assert manifest["frames_served"] == 3 and manifest["quant"] == "n/a"
     assert manifest["inputs"]["camera_shapes"]["observation.images.top"] == [3, 8, 8]
+
+
+def test_action_cell_round_trip_through_collect_and_report(tmp_path):
+    from harness import compare, report, results
+    from harness.collect import collect
+
+    path = write_config(tmp_path, cadence_s=0.1, frames=16)
+    path.write_text(
+        path.read_text().replace("cadence_s = 0.1", "control = {hz=50, chunk=8, refill=4, dim=7}")
+    )
+    cfg = config_module.load(path)
+    assert cfg.cell("c").deadline_after_s is None
+    directory = controller.run_cell(
+        cfg, cfg.cell("c"), serving.select(cfg, "dummy"), stop_at=None, model_hash=None
+    )
+    records = read_records(directory / "records.jsonl")
+    assert records[0].deadline is None
+    assert records[1].control_tick == 4
+    assert records[1].deadline - records[1].t_scheduled == pytest.approx(4 / 50)
+    raw = report.report(directory)
+    assert raw["complete"] and raw["control"]["ticks"] == 16
+    assert raw["n_requests"] == len(records) - 1
+    assert "miss_rate_at_cadence" not in raw
+    out = tmp_path / "collected"
+    collect([directory], out)
+    loaded = results.load(out)
+    assert loaded.records(directory.name) == records
+    assert len(loaded.manifest(directory.name)["control_ticks"]) == 16
+    assert compare.cell_summary(loaded, loaded.cells[0])["control"] == raw["control"]

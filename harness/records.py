@@ -20,9 +20,7 @@ OUTCOMES = ("ok", "overwritten", "error")
 class RequestRecord:
     req_id: int
 
-    # When the input arrived (the feeder's schedule) and when the request left.
-    # Latency is measured from arrival, so time spent waiting behind an earlier
-    # request counts against the deadline, as it would on the real system.
+    # Actual feeder wake and request handoff. The scheduled release is below.
     # t_send is None for a frame that was overwritten before it was sent.
     t_arrival: float
     t_send: float | None
@@ -33,7 +31,7 @@ class RequestRecord:
     t_first_token: float | None
     t_last_token: float | None
 
-    # Arrival of the next input. None in throughput mode, which has no deadline.
+    # Absolute cutoff. Throughput requests and control startup have no deadline.
     deadline: float | None
 
     n_prompt_tokens: int | None
@@ -70,7 +68,17 @@ class RequestRecord:
     # that only kept one of the two.
     t_scheduled: float | None = None
 
+    # None preserves the original arrival-to-token convention in historical logs.
+    timing: str | None = None
+    t_usable: float | None = None
+    control_tick: int | None = None
+    t_process_sample: float | None = None
+
     def __post_init__(self) -> None:
+        if self.timing not in (None, "scheduled"):
+            raise ValueError(f"unknown timing convention {self.timing!r}")
+        if self.timing == "scheduled" and self.t_scheduled is None:
+            raise ValueError("scheduled records require a release timestamp")
         if self.error is not None and self.outcome == "ok":
             self.outcome = "error"
         if self.outcome not in OUTCOMES:
@@ -118,11 +126,23 @@ class RequestRecord:
         return None
 
     @property
-    def latency_s(self) -> float | None:
-        """Arrival to last token, in seconds."""
-        if self.t_last_token is None:
+    def t_origin(self) -> float:
+        if self.timing == "scheduled" and self.t_scheduled is not None:
+            return self.t_scheduled
+        return self.t_arrival
+
+    @property
+    def t_done(self) -> float | None:
+        if self.outcome != "ok":
             return None
-        return self.t_last_token - self.t_arrival
+        return self.t_usable if self.timing == "scheduled" else self.t_last_token
+
+    @property
+    def latency_s(self) -> float | None:
+        """Release to usable result (arrival to last token for legacy data), in seconds."""
+        if self.t_done is None:
+            return None
+        return self.t_done - self.t_origin
 
     @property
     def feeder_late_s(self) -> float | None:
@@ -143,7 +163,7 @@ class RequestRecord:
         """True if the answer came after the deadline or never came."""
         if self.deadline is None:
             return None
-        return self.t_last_token is None or self.t_last_token > self.deadline
+        return self.t_done is None or self.t_done > self.deadline
 
 
 def write_records(path: Path, records: list[RequestRecord]) -> None:

@@ -39,13 +39,12 @@ from harness.report import (
     CAUSES,
     DeviceTrace,
     busy_intervals,
+    cell_metrics,
     interruption,
     load_between_requests,
-    miss_rate_at,
     miss_rate_curve,
     miss_rows,
     scored_records,
-    summarize,
     write_misses_csv,
 )
 
@@ -57,7 +56,10 @@ COLUMNS = [
     ("p50 ms", lambda s: s.get("latency_ms", {}).get("p50")),
     ("p99 ms", lambda s: s.get("latency_ms", {}).get("p99")),
     ("p99/p50", lambda s: s.get("latency_ms", {}).get("p99_over_p50")),
-    ("miss @ D=T", lambda s: s.get("miss_rate_at_cadence")),
+    ("timing", lambda s: s.get("timing")),
+    ("complete", lambda s: s.get("complete")),
+    ("miss @ D", lambda s: s.get("deadline_misses", {}).get("rate")),
+    ("empty ticks", lambda s: s.get("control", {}).get("empty_ticks")),
     ("overwritten", lambda s: s["outcomes"]["overwritten"]),
     ("misses by cause", lambda s: causes_cell(s)),
     (
@@ -128,10 +130,7 @@ def cell_summary(loaded: results.Results, cell: dict) -> dict:
     if interrupted is not None:
         summary["interrupted"] = interrupted
         cut = interrupted["cut_short_by_interrupt"]
-    scored = scored_records(records, cut)
-    summary |= summarize(records, DeviceTrace(loaded.power(cell["cell"])), cut)
-    if cell["cadence_s"] is not None and scored:
-        summary["miss_rate_at_cadence"] = round(miss_rate_at(scored, cell["cadence_s"]), 4)
+    summary |= cell_metrics(manifest, records, DeviceTrace(loaded.power(cell["cell"])), cut)
     summary["gpu_load_between_requests"] = load_between_requests(
         manifest, records, loaded.gpu_util(cell["cell"])
     )
@@ -141,7 +140,9 @@ def cell_summary(loaded: results.Results, cell: dict) -> dict:
 def write_cell_misses(loaded: results.Results, cell: str, path: Path) -> None:
     """One cell's per-miss table, with neighbour overlap from requests.csv's neighbour rows."""
     rows = miss_rows(
-        scored_records(loaded.records(cell), cut_short(loaded, cell)),
+        scored_records(
+            [r for r in loaded.records(cell) if r.control_tick != 0], cut_short(loaded, cell)
+        ),
         DeviceTrace(loaded.power(cell)),
         loaded.gpu_util(cell),
         busy_intervals(loaded.neighbour_requests(cell)),
@@ -168,7 +169,7 @@ def plot_miss_rate_curves(
     curves = []
     longest = 0.0
     for cell in loaded.cells:
-        records = loaded.records(cell["cell"])
+        records = [r for r in loaded.records(cell["cell"]) if r.control_tick != 0]
         if not records or cell["cell"] in leave_out:
             continue
         latencies = [r.latency_s for r in records if r.latency_s is not None]
@@ -194,7 +195,13 @@ def plot_miss_rate_curves(
             lw=1.1,
             label=cell["cell_id"] or cell["cell"],
         )
-    for period_s in sorted({cell["cadence_s"] for cell, _ in curves if cell["cadence_s"]}):
+    for period_s in sorted(
+        {
+            cell["cadence_s"]
+            for cell, _ in curves
+            if cell["cadence_s"] and not loaded.manifest(cell["cell"]).get("control")
+        }
+    ):
         ax.axvline(period_s, color=ps.INK, lw=ps.LW, ls=ps.DEADLINE_LS)
         ax.text(
             period_s,
@@ -269,7 +276,8 @@ def main() -> None:
             write_cell_misses(loaded, cell["cell"], args.misses / f"{cell['cell']}.csv")
     figures = args.folder / results.FIGURES
     figures.mkdir(exist_ok=True)
-    leave_out = interrupted | (frozenset() if args.keep_contaminated else contaminated)
+    incomplete = frozenset(s["run"] for s in summaries if s.get("complete") is False)
+    leave_out = incomplete | interrupted | (frozenset() if args.keep_contaminated else contaminated)
     plot_miss_rate_curves(loaded, figures / "miss_vs_deadline.png", leave_out)
     print(f"figure: {figures / 'miss_vs_deadline.png'}")
 

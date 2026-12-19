@@ -9,9 +9,9 @@ harness/paper_style.py) into DIR. With --misses, also writes the per-miss table
 (`miss_rows`: one row per missed frame, its cause and the evidence) to CSV.
 Nothing is written into the cell directory: it holds only what was measured.
 
-The deadline is applied here, not during the run: one log gives the miss rate
-at every deadline D, and the default reported D is the cadence T. A frame the
-mailbox overwrote, or one that got no answer, misses every deadline.
+Use each recorded deadline for scoring. Mailbox cells default to D = T.
+Control refills use the last covered dispatch. An overwritten frame or a
+request with no usable response misses every deadline.
 
 Besides latency percentiles, the summary says where the time goes. These use
 served frames only, since an overwritten frame was never sent:
@@ -166,9 +166,9 @@ def load_between_requests(
 
     sent = sorted((r for r in records if r.t_send is not None), key=lambda r: r.t_send)
     gaps = [
-        (before.t_last_token + GAP_GUARD_S, after.t_send)
+        (before.t_done + GAP_GUARD_S, after.t_send)
         for before, after in pairwise(sent)
-        if before.t_last_token is not None
+        if before.t_done is not None
     ]
     in_gaps = [load for t, load in gpu_util if any(start <= t < end for start, end in gaps)]
     if reason is None and not in_gaps:
@@ -220,8 +220,10 @@ def mean_max_ms(values_ms: list[float]) -> dict:
 
 
 def stages_ms(record: RequestRecord) -> dict[str, float]:
-    """Split one served frame's latency, arrival to answer, into consecutive stages.
+    """Split one served frame's latency, release to completion, into consecutive stages.
 
+    feeder          scheduled release to actual wake (new records)
+    publication     reply to usable result (new records)
     wait            arrival to send: waiting in the mailbox behind an earlier frame,
                     plus the feeder handing the frame over
     engine stages   as the engine reports them: prompt and decode for llama-server
@@ -237,6 +239,9 @@ def stages_ms(record: RequestRecord) -> dict[str, float]:
     elif record.engine_total_ms is not None:
         stages |= {"prompt": record.engine_prompt_ms, "decode": record.engine_decode_ms}
     engine_ms = record.engine_total_ms or 0.0
+    if record.timing == "scheduled":
+        stages["feeder"] = (record.t_arrival - record.t_origin) * 1000
+        stages["publication"] = (record.t_done - record.t_last_token) * 1000
     stages["outside_engine"] = (record.t_last_token - record.t_send) * 1000 - engine_ms
     return stages
 
@@ -251,7 +256,7 @@ def request_clocks_mhz(record: RequestRecord, device: DeviceTrace) -> dict[str, 
     clocks = {}
     for clock in device.clocks_mhz:
         clocks[f"{clock}_at_send"] = device.clock_at(clock, record.t_send)
-        clocks[f"{clock}_during"] = device.median_clock(clock, record.t_send, record.t_last_token)
+        clocks[f"{clock}_during"] = device.median_clock(clock, record.t_send, record.t_done)
     return clocks
 
 
@@ -364,13 +369,9 @@ def deadline_misses(records: list[RequestRecord]) -> dict | None:
 
 # Why each missed frame missed: one cause per frame, then the evidence for it.
 #
-# A served frame's latency is its wait in the mailbox (arrival to send) plus its
-# service (send to answer), and its budget is its deadline minus its arrival
-# (D = T). The cause rule asks, for each of the two parts, whether that part
-# alone would have sunk the frame. "Normal" service is the cell's median, so the
-# rule has no tuned threshold. Feeder lateness is evidence only: the deadline is
-# set from the actual arrival, so a late tick does not shorten the budget.
-#
+# A scheduled frame spends its budget on feeder delay, mailbox wait and
+# service through publication. Preserve the legacy cause labels. A miss
+# explained by wake-up delay alone is not attributed to the mailbox.
 # The cause says which part sank a frame, not whether that part was unusual: a
 # cell whose median service is over the budget misses on every frame with no
 # frame slower than usual. `deadline_misses.median_service_exceeds_budget` and
@@ -381,9 +382,9 @@ CAUSES = ("overwritten", "queued", "slow_service", "unknown")
 
 def service_time_s(record: RequestRecord) -> float | None:
     """Send to answer, in seconds; None for a frame with no answer."""
-    if record.t_send is None or record.t_last_token is None:
+    if record.t_send is None or record.t_done is None:
         return None
-    return record.t_last_token - record.t_send
+    return record.t_done - record.t_send
 
 
 def cell_median_service_s(records: list[RequestRecord]) -> float | None:
@@ -438,11 +439,17 @@ def miss_cause(
 
 def cause_of(record: RequestRecord, median_s: float | None) -> str:
     """`miss_cause` of one missed record."""
+    if (
+        record.timing == "scheduled"
+        and record.t_done is not None
+        and record.t_done - record.t_arrival <= record.deadline - record.t_origin
+    ):
+        return "unknown"
     return miss_cause(
         record.outcome,
         record.waiting_s,
         service_time_s(record),
-        record.deadline - record.t_arrival,
+        record.deadline - record.t_origin,
         median_s,
     )
 
@@ -463,7 +470,7 @@ def median_service_exceeds_budget(records: list[RequestRecord]) -> bool | None:
     """True if the cell's median service is over its budget D = T: the deadline
     cannot be met even by a typical frame with no wait. None with no served frame."""
     median_s = cell_median_service_s(records)
-    budgets = [r.deadline - r.t_arrival for r in records if r.deadline is not None]
+    budgets = [r.deadline - r.t_origin for r in records if r.deadline is not None]
     if median_s is None or not budgets:
         return None
     return median_s > float(np.median(budgets))
@@ -588,7 +595,7 @@ class InService:
 
     def at(self, t: float) -> int | None:
         index = np.searchsorted(self.t_send, t, side="right") - 1
-        if index < 0 or t >= self.served[index].t_last_token:
+        if index < 0 or t >= self.served[index].t_done:
             return None
         return self.served[index].req_id
 
@@ -617,21 +624,24 @@ def miss_rows(
 
     rows = []
     for record in missed_records(records):
-        answered = record.t_last_token is not None
+        answered = record.t_done is not None
         service_s = service_time_s(record)
         row = {
             "req_id": record.req_id,
             "tile_id": record.tile_id,
             "outcome": record.outcome,
             "cause": cause_of(record, median_s),
-            "budget_ms": ms(record.deadline - record.t_arrival),
-            "late_by_ms": ms(record.t_last_token - record.deadline) if answered else None,
+            "budget_ms": ms(record.deadline - record.t_origin),
+            "late_by_ms": ms(record.t_done - record.deadline) if answered else None,
             "wait_ms": ms(record.waiting_s),
             "service_ms": ms(service_s),
             "median_service_ms": ms(median_s),
             "service_minus_median_ms": ms(service_s - median_s) if answered else None,
             "feeder_late_ms": ms(record.feeder_late_s),
-            "n_co_tenants": len(record.co_tenants) if record.t_send is not None else None,
+            "n_co_tenants": len(record.co_tenants)
+            if record.t_send is not None
+            and (record.timing is None or record.t_process_sample is not None)
+            else None,
             "co_tenants": ";".join(f"{t['pid']}:{t['name']}" for t in record.co_tenants),
             "in_service_req_id": in_service.at(record.t_arrival),
             "error": record.error,
@@ -644,13 +654,13 @@ def miss_rows(
             row["most_extra_ms"] = round(extra[row["most_extra_stage"]], 1)
             for name, value in request_clocks_mhz(record, device).items():
                 row[f"{name}_mhz"] = rounded(value)
-            load = [u for t, u in gpu_util if record.t_send <= t <= record.t_last_token]
+            load = [u for t, u in gpu_util if record.t_send <= t <= record.t_done]
             if load:
                 row["gpu_load_max_pct"] = max(load)
                 row["gpu_load_mean_pct"] = round(float(np.mean(load)), 1)
             if neighbours:
                 by_tenant = {
-                    tenant: round(overlap_s(record.t_send, record.t_last_token, intervals), 2)
+                    tenant: round(overlap_s(record.t_send, record.t_done, intervals), 2)
                     for tenant, intervals in sorted(neighbours.items())
                 }
                 row["neighbour_overlap_s"] = round(sum(by_tenant.values()), 2)
@@ -696,7 +706,7 @@ def summarize(
         return summary
 
     first_send = min(r.t_send for r in answered)
-    last_answer = max(r.t_last_token for r in answered)
+    last_answer = max(r.t_done for r in answered)
     summary |= {
         "latency_ms": percentiles_ms([r.latency_s for r in answered]),
         "waiting_ms": mean_max_ms([r.waiting_s * 1000 for r in answered]),
@@ -705,7 +715,7 @@ def summarize(
         "throughput_rps": round(len(answered) / (last_answer - first_send), 4),
         "energy_per_request_j": {
             rail: round(
-                float(np.mean([device.energy_j(rail, r.t_send, r.t_last_token) for r in answered])),
+                float(np.mean([device.energy_j(rail, r.t_send, r.t_done) for r in answered])),
                 2,
             )
             for rail in ("gpu", "board")
@@ -717,7 +727,7 @@ def summarize(
         summary["gpu_mhz"] = {"mean": round(float(clocks.mean()), 0), "min": float(clocks.min())}
 
     # Only streaming engines have a first token separate from the last.
-    first_token_s = [r.t_first_token - r.t_arrival for r in answered if r.t_first_token is not None]
+    first_token_s = [r.t_first_token - r.t_origin for r in answered if r.t_first_token is not None]
     if first_token_s:
         summary["time_to_first_token_ms"] = percentiles_ms(first_token_s)
 
@@ -749,7 +759,7 @@ def mark_deadline(ax, period_s: float | None, vertical: bool = True) -> None:
         ax.text(
             period_s,
             1.0,
-            f" $D$ = $T$ = {period_s:g} s",
+            f" $D$ = {period_s:g} s",
             transform=ax.get_xaxis_transform(),
             ha="left",
             va="top",
@@ -761,7 +771,7 @@ def mark_deadline(ax, period_s: float | None, vertical: bool = True) -> None:
         ax.text(
             0.0,
             period_s,
-            f" $D$ = $T$ = {period_s:g} s",
+            f" $D$ = {period_s:g} s",
             transform=ax.get_yaxis_transform(),
             ha="left",
             va="bottom",
@@ -833,7 +843,7 @@ def plot_timeline(
     later than D = T are orange; overwritten or failed frames are marked at the
     bottom of panel (a).
     """
-    t0 = min(r.t_arrival for r in records)
+    t0 = min(r.t_origin for r in records)
     notes = definitions(period_s)
     fig, (ax_lat, ax_clock, ax_load) = plt.subplots(
         3,
@@ -844,10 +854,10 @@ def plot_timeline(
     )
 
     ok = answered_records(records)
-    late = [r for r in ok if period_s is not None and r.latency_s > period_s]
+    late = [r for r in ok if r.missed]
     on_time = [r for r in ok if r not in late]
     ax_lat.scatter(
-        [r.t_arrival - t0 for r in on_time],
+        [r.t_origin - t0 for r in on_time],
         [r.latency_s for r in on_time],
         s=7,
         color=ps.BLUE,
@@ -857,7 +867,7 @@ def plot_timeline(
     )
     if late:
         ax_lat.scatter(
-            [r.t_arrival - t0 for r in late],
+            [r.t_origin - t0 for r in late],
             [r.latency_s for r in late],
             s=7,
             color=ps.ORANGE,
@@ -868,7 +878,7 @@ def plot_timeline(
     dropped = [r for r in records if r.outcome != "ok"]
     if dropped:
         ax_lat.scatter(
-            [r.t_arrival - t0 for r in dropped],
+            [r.t_origin - t0 for r in dropped],
             [0] * len(dropped),
             s=12,
             marker="x",
@@ -947,6 +957,47 @@ def neighbour_requests_of(run_dir: Path) -> dict[int, list[dict]]:
     return by_tenant
 
 
+def cell_metrics(
+    manifest: dict, records: list[RequestRecord], device: DeviceTrace, cut: list[int]
+) -> dict:
+    """Report startup separately and score refills against individual queue cutoffs."""
+    measured = [r for r in records if r.control_tick != 0]
+    summary = summarize(measured, device, cut)
+    summary["timing"] = manifest.get("timing", "arrival")
+    if "process_monitor" in manifest:
+        samples = manifest["process_monitor"]["samples"]
+        summary["process_monitor"] = {
+            "samples": len(samples),
+            "errors": sum("error" in s for s in samples),
+            "sends_without_sample": sum(
+                r.t_send is not None and r.t_process_sample is None for r in measured
+            ),
+        }
+    if "complete" in manifest:
+        summary["complete"] = manifest["complete"]
+    if "control" in manifest:
+        ticks = manifest["control_ticks"]
+        empty = sum(t["request"] is None for t in ticks)
+        ages = [t["dispatch"] - t["source_time"] for t in ticks if t["request"] is not None]
+        summary["control"] = {
+            "ticks": len(ticks),
+            "ticks_requested": manifest["ticks_requested"],
+            "empty_ticks": empty,
+            "stall_ms": 1000 * empty / manifest["control"]["hz"],
+            "observation_age_ms": percentiles_ms(ages) if ages else None,
+            "dispatch_late_ms": percentiles_ms([t["dispatch"] - t["scheduled"] for t in ticks])
+            if ticks
+            else None,
+            "startup_ms": ms(records[0].latency_s) if records else None,
+        }
+    else:
+        cadence = manifest.get("period_s", manifest.get("cadence_s"))
+        scored = scored_records(records, cut)
+        if cadence is not None and scored:
+            summary["miss_rate_at_cadence"] = round(miss_rate_at(scored, cadence), 4)
+    return summary
+
+
 def report(run_dir: Path, figures_dir: Path | None = None, misses_csv: Path | None = None) -> dict:
     """Summarize a directory and return the summary.
 
@@ -964,10 +1015,10 @@ def report(run_dir: Path, figures_dir: Path | None = None, misses_csv: Path | No
     if interrupted is not None:
         summary["interrupted"] = interrupted
         cut_short = interrupted["cut_short_by_interrupt"]
+    summary |= cell_metrics(manifest, records, device, cut_short)
+    records = [r for r in records if r.control_tick != 0]
     scored = scored_records(records, cut_short)
-    summary |= summarize(records, device, cut_short)
-    if period_s is not None and scored:
-        summary["miss_rate_at_cadence"] = round(miss_rate_at(scored, period_s), 4)
+    period_s = None if "control" in manifest else manifest.get("deadline_s") or period_s
     gpu_util = read_gpu_utilization_csv(run_dir / "gpu_util.csv")
     summary["gpu_load_between_requests"] = load_between_requests(manifest, records, gpu_util)
     if misses_csv is not None:

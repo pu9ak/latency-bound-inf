@@ -9,14 +9,13 @@ The summary is printed, not saved.
 """
 
 import argparse
-import asyncio
 import time
 from pathlib import Path
 
 import httpx
 
 from harness import runner
-from harness.device import gpu_co_tenants, power_mode
+from harness.device import power_mode
 from harness.engines import llama_server, openai_chat
 from harness.engines.base import NO_REPLY
 from harness.records import RequestRecord
@@ -44,19 +43,17 @@ async def measure(
         openai_chat.encode_request(png, PROMPT, N_OUTPUT_TOKENS)
         for png in image_pool(IMAGE_POOL_SIZE)
     ]
-    our_pids = {server.process.pid}
 
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_S) as client:
         for body in bodies[:N_WARMUP]:
             await openai_chat.send(client, SERVER.url, body)
 
         async def send_one(req_id: int, t_arrival: float, deadline: float | None):
-            co_tenants = asyncio.create_task(gpu_co_tenants(exclude_pids=our_pids))
             t_send = time.monotonic()
             try:
                 reply = await openai_chat.send(client, SERVER.url, bodies[req_id % IMAGE_POOL_SIZE])
                 error = None
-            except httpx.HTTPError as exc:
+            except (httpx.HTTPError, ValueError) as exc:
                 reply, error = NO_REPLY, repr(exc)
 
             return RequestRecord(
@@ -75,7 +72,6 @@ async def measure(
                 model="gemma-3-4b-it",
                 quant="QAT Q4_0",
                 power_mode=mode,
-                co_tenants=await co_tenants,
                 error=error,
             )
 
@@ -90,6 +86,7 @@ def main() -> None:
     with llama_server.LlamaServer(SERVER, logfile=run_dir / "llama-server.log") as server:
         config = vars(args) | {
             "stack": "A1",
+            "co_tenants_excluded_pids": [server.process.pid],
             "engine_commit": server.commit(),
             "model": str(SERVER.model),
             "mmproj": str(SERVER.mmproj),

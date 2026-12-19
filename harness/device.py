@@ -14,13 +14,13 @@ On a machine without these sensors (a laptop running the dummy engine) the
 sampler still runs and still timestamps its rows; the values are NaN or None.
 """
 
-import asyncio
 import csv
 import math
 import shutil
 import subprocess
 import threading
 import time
+from bisect import bisect_right
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -301,28 +301,69 @@ def read_gpu_utilization_csv(path: Path) -> list[tuple[float, float]]:
     return rows
 
 
-async def gpu_co_tenants(exclude_pids: set[int]) -> list[dict]:
-    """Other processes holding GPU memory right now, from nvidia-smi.
-
-    Runs as an async subprocess so it never delays a request being sent.
-    Empty on a machine without nvidia-smi.
-    """
-    if not shutil.which("nvidia-smi"):
-        return []
-    process = await asyncio.create_subprocess_exec(
-        "nvidia-smi",
-        "--query-compute-apps=pid,process_name,used_memory",
-        "--format=csv,noheader,nounits",
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.DEVNULL,
+def gpu_co_tenants(exclude_pids: set[int]) -> list[dict]:
+    """Run on the sampler thread only. A failed query is distinct from an empty result."""
+    result = subprocess.run(
+        [
+            "nvidia-smi",
+            "--query-compute-apps=pid,process_name,used_memory",
+            "--format=csv,noheader,nounits",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=2,
+        check=True,
     )
-    stdout, _ = await process.communicate()
     tenants = []
-    for line in stdout.decode().splitlines():
+    for line in result.stdout.splitlines():
         pid, name, used_mib = (part.strip() for part in line.split(","))
         if int(pid) not in exclude_pids:
-            tenants.append({"pid": int(pid), "name": name, "used_mib": used_mib})
+            tenants.append(dict(pid=int(pid), name=name, used_mib=used_mib))
     return tenants
+
+
+class ProcessSampler:
+    """Sample GPU memory holders independently. Join by time after measurement."""
+
+    def __init__(self, exclude_pids: set[int], interval_s: float = 1.0):
+        self.exclude_pids = exclude_pids
+        self.interval_s = interval_s
+        self.samples = []
+        self.stop = threading.Event()
+        self.thread = threading.Thread(target=self._sample)
+
+    def _sample(self):
+        while not self.stop.is_set():
+            row = {"start": time.monotonic()}
+            try:
+                row["processes"] = gpu_co_tenants(self.exclude_pids)
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                row["error"] = str(exc)
+            row["end"] = time.monotonic()
+            self.samples.append(row)
+            self.stop.wait(self.interval_s)
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self.stop.set()
+        self.thread.join()
+
+    def attach(self, records, manifest):
+        manifest["process_monitor"] = dict(interval_s=self.interval_s, samples=self.samples)
+        ends = [s["end"] for s in self.samples]
+        for record in records:
+            if record.t_send is None:
+                continue
+            index = bisect_right(ends, record.t_send) - 1
+            if index < 0:
+                continue
+            sample = self.samples[index]
+            if "processes" in sample and record.t_send - sample["start"] <= 2 * self.interval_s:
+                record.t_process_sample = sample["end"]
+                record.co_tenants = sample["processes"]
 
 
 def _command_output(command: list[str]) -> str | None:

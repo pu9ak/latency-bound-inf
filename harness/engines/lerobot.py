@@ -136,6 +136,7 @@ class LeRobotClient:
                 engine_prompt_ms=None,
                 engine_decode_ms=None,
                 n_actions=chunk.n_actions,
+                actions=getattr(chunk, "actions", None),
                 engine_stages_ms=chunk.stages_ms,
             )
 

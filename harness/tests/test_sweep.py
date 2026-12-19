@@ -88,7 +88,21 @@ def test_the_controller_runs_every_cell_into_the_sweep_directory(tmp_path):
     ]
 
 
-def test_a_dummy_sweep_gives_one_result_per_period(tmp_path, monkeypatch):
+@pytest.fixture
+def quiet_gpu(tmp_path, monkeypatch):
+    # The sweep runs its dummy controller in a subprocess. Keep GPU load
+    # independent of the physical machine. test_preflight covers busy GPUs.
+    import os
+
+    tool = tmp_path / "nvidia-smi"
+    tool.write_text(
+        '#!/bin/sh\ncase "$*" in *-lms=*) while true; do echo 0; sleep 0.05; done;; esac\n'
+    )
+    tool.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=os.pathsep)
+
+
+def test_a_dummy_sweep_gives_one_result_per_period(tmp_path, monkeypatch, quiet_gpu):
     monkeypatch.chdir(REPO)  # the controller runs as `python -m harness.controller`
     sweep_dir = run_sweep(sweep_config(tmp_path, TWO_PERIODS), "dummy", None)
     summaries, skipped = sweep_summaries(sweep_dir)
@@ -103,7 +117,7 @@ def test_a_dummy_sweep_gives_one_result_per_period(tmp_path, monkeypatch):
     assert "stages_ms" in slow and "tail_ms" in slow
 
 
-def test_the_first_frame_waits_one_period_after_warm_up(tmp_path, monkeypatch):
+def test_the_first_frame_waits_one_period_after_warm_up(tmp_path, monkeypatch, quiet_gpu):
     monkeypatch.chdir(REPO)
     sweep_dir = run_sweep(sweep_config(tmp_path, TWO_PERIODS), "dummy", None)
     for cell_dir in sorted(sweep_dir.iterdir()):

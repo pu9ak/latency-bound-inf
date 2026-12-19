@@ -81,6 +81,7 @@ class MailboxRun:
     records: list[RequestRecord] = field(default_factory=list)
     emitter_faults: list[EmitterFault] = field(default_factory=list)
     frames_emitted: int = 0
+    control_ticks: list[dict] = field(default_factory=list)
 
     def frame_counts(self) -> dict[str, int]:
         """What became of the emitted frames. Only `frames_served` reached the model.
@@ -116,7 +117,7 @@ async def run_mailbox(
     that never reach the model. `stop_at` (monotonic) ends emission early.
     Pass a `run` to have it filled in place, so an interrupted cell keeps the
     records it already has. A frame's deadline is `deadline_s` after its
-    release; None means one period, i.e. when the next frame is released.
+    scheduled release; None means one period, i.e. when the next frame is released.
     """
     mailbox = Mailbox()
     if run is None:
@@ -134,7 +135,7 @@ async def run_mailbox(
             if t_obs - t_arrival > max_late_fraction * period_s:
                 run.emitter_faults.append(EmitterFault(frame_id, t_obs - t_arrival))
             tile_id = tile_ids[frame_id % len(tile_ids)]
-            frame = Frame(frame_id, tile_id, t_obs, t_obs + deadline_s, t_scheduled=t_arrival)
+            frame = Frame(frame_id, tile_id, t_obs, t_arrival + deadline_s, t_scheduled=t_arrival)
             run.frames_emitted += 1
             replaced = mailbox.put(frame)
             if replaced is not None:
@@ -145,6 +146,7 @@ async def run_mailbox(
                         replaced.deadline,
                         replaced.tile_id,
                         t_scheduled=replaced.t_scheduled,
+                        timing="scheduled",
                         **overwritten_fields,
                     )
                 )

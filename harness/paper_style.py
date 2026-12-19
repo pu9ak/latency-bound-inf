@@ -41,10 +41,7 @@ DASHES = [  # line patterns, in this order; then they repeat
 TO, TS, TE = r"$t_{\mathrm{obs}}$", r"$t_{\mathrm{start}}$", r"$t_{\mathrm{end}}$"
 
 # Say what the symbols mean in every figure that uses them.
-D_MEANS = (
-    r"$D$ = deadline: the most time a frame may take, from when it is observed ($t_{\mathrm{obs}}$)"
-    r" to when its answer arrives ($t_{\mathrm{end}}$)"
-)
+D_MEANS = r"$D$ = time allowed from release to completion under the recorded timing convention"
 T_MEANS = r"$T$ = frame period: the time between two frames"
 
 

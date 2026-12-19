@@ -62,9 +62,13 @@ images / sim obs --> feeder --(every T s)--> client adapter --> engine on GPU
 
 ## Per-request record
 
-`req_id, t_arrival, t_send, t_first_token, t_last_token, deadline, missed, outcome, tile_id, n_prompt_tokens, n_output_tokens, engine, model, quant, power_mode, co_tenants`
+`req_id, timing, t_scheduled, t_arrival, t_send, t_first_token, t_last_token, t_usable, deadline, outcome, tile_id, n_prompt_tokens, n_output_tokens, engine, model, quant, power_mode, co_tenants`
 (`outcome` is `ok`, `overwritten` or `error`; an overwritten frame has no `t_send` and counts as a miss)
 plus engine-side timings where the engine reports them: prompt and decode ms for LLM engines,
 named stages (`engine_stages_ms`: preprocess, inference, postprocess) for robot policies, and
 `n_actions` for the chunk length. A policy's chunk arrives at once, so `t_first_token` is None
-and `t_last_token` is when the chunk was ready.
+and `t_last_token` is when the chunk reached the client. New controller records
+use the scheduled release through `t_usable` for latency. In action replay,
+`control_tick` links each request to its source observation. The manifest stores
+the dispatch history and independent GPU process samples. See the
+[timing rules](README.md#timing-semantics) for matching and legacy records.

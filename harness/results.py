@@ -10,7 +10,7 @@ directories; `load` reads one back.
       README.md        the question, the answer, figures, caveats, how to rebuild
       cells.csv        one row per cell: what was run (settings and provenance)
       requests.csv     one row per request, the measured tenant and its neighbours
-      co_tenants.csv   one row per other GPU process seen at a measured request's send
+      co_tenants.csv   one row per GPU memory holder in the matched process sample
       power.csv        one row per device sample (GPU and board watts, GPU and memory clock)
       gpu_util.csv     one row per GPU load sample
       preflight.csv    one row per GPU load sample taken before a cell started
@@ -88,6 +88,10 @@ REQUEST_COLUMNS = [
     "tile_id",
     "outcome",
     "error",
+    "timing",
+    "t_usable",
+    "control_tick",
+    "t_process_sample",
     "t_scheduled",
     "t_arrival",
     "t_send",
@@ -108,8 +112,8 @@ POWER_COLUMNS = ["cell", *device.POWER_COLUMNS]
 GPU_UTIL_COLUMNS = ["cell", "t", "gpu_util_pct"]
 PREFLIGHT_COLUMNS = ["cell", "attempt", "t", "gpu_util_pct"]
 
-INT_FIELDS = {"tenant", "req_id", "n_prompt_tokens", "n_output_tokens", "n_actions"}
-STR_FIELDS = {"cell", "tile_id", "outcome", "error", "output_text"}
+INT_FIELDS = {"control_tick", "tenant", "req_id", "n_prompt_tokens", "n_output_tokens", "n_actions"}
+STR_FIELDS = {"timing", "cell", "tile_id", "outcome", "error", "output_text"}
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
