@@ -1,0 +1,128 @@
+{
+  "cell_id": "T0.3",
+  "timing": "scheduled",
+  "stack": "A",
+  "config_path": "/tmp/thor-commit-verification/test_a_dummy_sweep_gives_one_r0/sweep.toml",
+  "config_sha256": "7c6157ef4c75655a17c17c67b74f6bf04822c577ee1f55cb4aab03e0018081d8",
+  "config_text": "\n[harness]\nruns_dir = \"/tmp/thor-commit-verification/test_a_dummy_sweep_gives_one_r0/runs\"\nwarmup_frames = 1\nstart_delay_s = 0.1\nsampler_interval_s = 0.01\npreflight_window_s = 0.1\n\n[model]\nname = \"dummy\"\nquant = \"n/a\"\nprompt = \"unused\"\nmax_tokens = 1\nlabels = [\"keep\"]\n\n[dummy]\nkind = \"constant\"\nlow_s = 0.1\nhigh_s = 0.1\nseed = 0\n\n[tiles]\nsynthetic_count = 2\nimage_size = 8\n\n[[cells]]\nid = \"T0.05\"\ncadence_s = 0.05\nframes = 6\n\n[[cells]]\nid = \"T0.3\"\ncadence_s = 0.3\nframes = 4\n\n",
+  "harness_commit": "e26b952-dirty",
+  "engine_kind": "dummy",
+  "serving": {
+    "engine": "dummy",
+    "client": "dummy",
+    "protocol": "in-process-sleep"
+  },
+  "client": {
+    "name": "dummy",
+    "protocol": "in-process-sleep"
+  },
+  "model": "dummy",
+  "quant": "n/a",
+  "model_file_sha256": null,
+  "prompt": "unused",
+  "max_tokens": 1,
+  "labels": [
+    "keep"
+  ],
+  "tiles": "synthetic",
+  "n_tiles": 2,
+  "cadence_s": 0.3,
+  "deadline_s": 0.3,
+  "co_runner": "none",
+  "power_mode_requested": "current",
+  "power_mode_before": "120W",
+  "power_mode_during": "120W",
+  "warmup_frames": 1,
+  "frames_requested": 4,
+  "wall_start": "2026-12-18T21:00:06-05:00",
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "dummy": {
+    "kind": "constant",
+    "low_s": 0.1,
+    "high_s": 0.1,
+    "seed": 0
+  },
+  "start_wait_s": 0.3,
+  "sensors": {
+    "gpu_power": true,
+    "board_power": true,
+    "gpu_clock": true,
+    "memory_clock": false,
+    "memory_clock_interval_s": 0.0
+  },
+  "preflight": {
+    "gpu_load_limit_pct": 10.0,
+    "window_s": 0.1,
+    "wait_s": 0.0,
+    "stopped_waiting": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "verdict": "pass"
+      }
+    ]
+  },
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": null,
+    "burst_size": null,
+    "placement": "host",
+    "image": null,
+    "sharing": "timeslice",
+    "sms_per_tenant": null,
+    "sms_requested": null,
+    "sms_planned": null,
+    "sms_verified": null,
+    "gpu_sms": null,
+    "sms_per_chunk": null,
+    "partitions": [],
+    "lspart": null,
+    "other_mps_at_start": null
+  },
+  "engine": {
+    "name": "dummy",
+    "version": "sleep",
+    "protocol": "in-process-sleep",
+    "label": "keep"
+  },
+  "co_tenants_excluded_pids": [
+    1041212
+  ],
+  "wall_end": "2026-12-18T21:00:08-05:00",
+  "complete": true,
+  "process_monitor": {
+    "interval_s": 1.0,
+    "samples": [
+      {
+        "start": 95528.778144264,
+        "processes": [],
+        "end": 95528.780145948
+      },
+      {
+        "start": 95529.780257667,
+        "processes": [],
+        "end": 95529.782074427
+      }
+    ]
+  },
+  "frames_emitted": 4,
+  "frames_served": 4,
+  "frames_overwritten": 0,
+  "frames_error": 0,
+  "emitter_faults": [],
+  "power_mode_after": "120W",
+  "sensor_read_failures": {
+    "gpu_power": 0,
+    "board_power": 0,
+    "gpu_clock": 0,
+    "memory_clock": 0
+  }
+}
