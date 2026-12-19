@@ -640,6 +640,42 @@ def read_cuda_memory(db: sqlite3.Connection, frames: list[dict], ends: list[int]
     }  # fmt: skip
 
 
+def read_os_scheduler(db: sqlite3.Connection, frames: list[dict], ends: list[int]) -> dict | None:
+    """OS thread scheduling of the traced process (nsys --cpuctxsw, #17 scheduler records):
+    per frame, each thread's on-CPU intervals. Kept apart from GPU context switches."""
+    tables = {r[0] for r in db.execute("select name from sqlite_master where type = 'table'")}
+    if "SCHED_EVENTS" not in tables:
+        return None
+    rows = db.execute(
+        "select start, cpu, isSchedIn, globalTid from SCHED_EVENTS order by start"
+    ).fetchall()
+    if not rows:
+        return None
+    running: dict[int, tuple[int, int]] = {}
+    intervals = []  # (start, end, tid, cpu)
+    for start, cpu, sched_in, gtid in rows:
+        if sched_in:
+            running[gtid] = (start, cpu)
+        elif gtid in running:
+            a, c = running.pop(gtid)
+            intervals.append((a, start, gtid & 0xFFFFFF, c))
+    intervals.sort()  # by start (they close in switch-out order)
+    tids = sorted({tid for _, _, tid, _ in intervals})
+    index = {tid: i for i, tid in enumerate(tids)}
+    per_frame = {}
+    for f, end in zip(frames, ends, strict=True):
+        per_frame[str(f["index"])] = [
+            [round((max(a, f["t0_ns"]) - f["t0_ns"]) / 1e3, 1),
+             round((min(b, end) - max(a, f["t0_ns"])) / 1e3, 1), index[tid], c]
+            for a, b, tid, c in intervals if b > f["t0_ns"] and a < end
+        ]  # fmt: skip
+    return {
+        "source": "nsys --cpuctxsw=process-tree (SCHED_EVENTS): OS thread switches, not GPU",
+        "threads": tids, "switches": len(rows), "columns": ["t_us", "dur_us", "thread", "cpu"],
+        "frames": per_frame,
+    }  # fmt: skip
+
+
 CLOCK_ALIGNMENT = (
     "gpu_clock.csv (capture, CLOCK_MONOTONIC, every 20 ms) aligned to the trace by nsys's "
     "session start in the target system clock (TARGET_INFO_SESSION_START_TIME.systemClockNs); "
@@ -783,7 +819,9 @@ def build(bundle_dir: Path) -> dict:
             memcpy_rows.append([index, round((start - frame_t0[index]) / 1e3, 2),
                                 round((end - start) / 1e3, 2), size, kind, stream])  # fmt: skip
 
-    cuda_memory = read_cuda_memory(db, frames_out, [max(k[1] for k in f) for f in frames])
+    ends = [max(k[1] for k in f) for f in frames]
+    cuda_memory = read_cuda_memory(db, frames_out, ends)
+    os_scheduler = read_os_scheduler(db, frames_out, ends)
     clocks = kernel_clocks(db, bundle_dir / "gpu_clock.csv", launch_ns)
     gpu_clock = None
     if clocks is not None:
@@ -861,6 +899,7 @@ def build(bundle_dir: Path) -> dict:
         "gpu_clock": gpu_clock,
         "frame_match": frame_match,
         "cuda_memory": cuda_memory,
+        "os_scheduler": os_scheduler,
         "memcpy": memcpy_rows,
         "gpu_slices": None if slices is None else {"owners": owners, "rows": slice_rows},
         "deadline": deadline,

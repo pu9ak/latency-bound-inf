@@ -402,3 +402,20 @@ def test_frames_match_by_time_window_and_count_leftovers():
     frames, outside = match_frames(kernels, {1: (500, 600), 0: (100, 200)})
     assert [len(f) for f in frames] == [2, 2] and outside == 2  # 90 and 300 start outside
     assert frames[1][-1][0] == 590  # a kernel that starts inside belongs, even if it ends later
+
+
+def test_os_scheduler_gives_each_threads_on_cpu_intervals_per_frame():
+    import sqlite3
+
+    from visualizer.bundle import read_os_scheduler
+
+    db = sqlite3.connect(":memory:")
+    db.execute("create table SCHED_EVENTS (start, cpu, isSchedIn, globalTid)")
+    tid_a, tid_b = (7 << 24) | 101, (7 << 24) | 102
+    db.executemany("insert into SCHED_EVENTS values (?, ?, ?, ?)",
+                   [(900, 0, 1, tid_a), (1500, 0, 0, tid_a),   # starts before the frame
+                    (1200, 3, 1, tid_b), (1300, 3, 0, tid_b),
+                    (5000, 1, 1, tid_a), (6000, 1, 0, tid_a)])  # fmt: skip
+    out = read_os_scheduler(db, [{"index": 0, "t0_ns": 1000}], [2000])
+    assert out["threads"] == [101, 102] and out["switches"] == 6
+    assert out["frames"]["0"] == [[0.0, 0.5, 0, 0], [0.2, 0.1, 1, 3]]  # clipped to the frame

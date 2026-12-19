@@ -143,7 +143,9 @@ def run_as_args(euid: int | None = None) -> list[str]:
     return ["--run-as=root"] if (os.geteuid() if euid is None else euid) == 0 else []
 
 
-def collection_args(gpu_metrics: bool, soc_metrics: bool = False) -> list[str]:
+def collection_args(
+    gpu_metrics: bool, soc_metrics: bool = False, os_scheduler: bool = False
+) -> list[str]:
     """Options for `nsys start`: `nsys launch` refuses these (they are collection options).
 
     GPU context switches need no root on the Thor; GPU and SoC metrics do
@@ -156,6 +158,8 @@ def collection_args(gpu_metrics: bool, soc_metrics: bool = False) -> list[str]:
         args.append("--gpu-metrics-devices=all")
     if soc_metrics:
         args += ["--soc-metrics=true", "--soc-metrics-set=t264"]
+    if os_scheduler:  # OS thread switches of the traced process tree (#17 scheduler records)
+        args.append("--cpuctxsw=process-tree")
     return args
 
 
@@ -290,7 +294,7 @@ def start_tracing(args, session: str, bundle_dir: Path, meta: dict) -> None:
     SAMPLERS[session].start()
     meta["gpu_clock_mhz_before"] = gpu_clock_mhz()
     meta["gpu_clock_limits_before"] = gpu_clock_limits()
-    collect = collection_args(args.gpu_metrics, args.soc_metrics)
+    collect = collection_args(args.gpu_metrics, args.soc_metrics, args.os_scheduler)
     nsys("start", f"--session={session}", *collect, f"--output={bundle_dir / 'profile'}")
     if args.soc_metrics:
         # nsys starts SoC sampling seconds after the trace (19 s on 2026-12-17): wait,
@@ -646,6 +650,7 @@ def capture(args: argparse.Namespace) -> Path:
         "soc_metrics": args.soc_metrics,
         "cuda_memory_usage": args.cuda_memory_usage,
         "memory_history": args.memory_history,
+        "os_scheduler": args.os_scheduler,
         "soc_settle_s": args.soc_settle if args.soc_metrics else None,
         "deadline_s": args.deadline,
         "deadline_origin": "request send" if args.deadline else None,
@@ -726,6 +731,10 @@ def main() -> None:
     parser.add_argument(
         "--memory-history", action="store_true",
         help="in-process (PyTorch) engines: record the caching allocator's history (#19 Step 4)",
+    )  # fmt: skip
+    parser.add_argument(
+        "--os-scheduler", action="store_true",
+        help="record OS thread scheduling of the traced process (nsys --cpuctxsw)",
     )  # fmt: skip
     parser.add_argument("--engine", help="replace the config's [serving] engine")
     parser.add_argument(

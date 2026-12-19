@@ -154,7 +154,10 @@ function makeTimeline(canvas, opts = {}) {
     const clockTop = dramTop + (dram ? dramH : 0), clockH = 34;
     const cmem = t.b.cuda_memory ? t.b.cuda_memory.frames[String(t.frame)] : null;
     const memTop = clockTop + (clock ? clockH : 0), memH = 34;
-    const hitTop = memTop + (cmem ? memH : 0);
+    const smTop = memTop + (cmem ? memH : 0), smH = 34;
+    const sched = t.b.os_scheduler ? t.b.os_scheduler.frames[String(t.frame)] : null;
+    const cpuTop = smTop + smH;
+    const hitTop = cpuTop + (sched ? laneH : 0);
     const h = hitTop + (rep ? laneH : 0) + 26;
     canvas.style.height = `${h}px`;
     canvas.width = w * dpr; canvas.height = h * dpr;
@@ -285,6 +288,46 @@ function makeTimeline(canvas, opts = {}) {
       });
     }
 
+    // SMs busy, an ESTIMATE: each running launch occupies min(blocks, SMs) SMs (blocks spread
+    // over the SMs first); the sum over overlapping launches is capped at the assigned SMs.
+    // Not a measurement: no per-SM counter is recorded.
+    const smsN = modelSms();
+    t.smTop = smTop; t.smH = smH;
+    {
+      const edges = [];
+      for (const r of t.rows) { const n = Math.min(r.blocks, smsN); edges.push([r.start, n], [r.start + r.dur, -n]); }
+      edges.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const base = smTop + smH - 4, yv = (n) => base - (Math.min(n, smsN) / smsN) * (smH - 10);
+      ctx.fillStyle = css("--ink"); ctx.fillText("SMs busy (estimate)", 6, smTop + 12);
+      ctx.fillStyle = css("--muted"); ctx.fillText(`0–${smsN}, occupancy model`, 6, smTop + 26);
+      ctx.strokeStyle = css("--grid"); ctx.beginPath(); ctx.moveTo(left, base); ctx.lineTo(w - right, base); ctx.stroke();
+      clipped(() => {
+        ctx.fillStyle = css("--muted"); ctx.globalAlpha = 0.55;
+        let n = 0, prev = 0;
+        for (const [tus, d] of edges) {
+          if (n > 0 && tus > prev) ctx.fillRect(x(prev), yv(n), Math.max(0.5, x(tus) - x(prev)), base - yv(n));
+          n += d; prev = tus;
+        }
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    // OS thread scheduling of tenant 0 (nsys --cpuctxsw): threads on a CPU, separate from GPU slices
+    t.sched = sched; t.cpuTop = cpuTop;
+    if (sched) {
+      const nThreads = t.b.os_scheduler.threads.length;
+      ctx.fillStyle = css("--ink"); ctx.fillText("tenant 0 CPU threads", 6, cpuTop + 10);
+      ctx.fillStyle = css("--muted"); ctx.fillText(`${nThreads} threads, OS scheduler`, 6, cpuTop + 24);
+      clipped(() => {
+        ctx.fillStyle = css("--slice-own");
+        for (const [tus, dur, th] of sched) {
+          if (tus + dur < t.t0 || tus > t.t1) continue;
+          const yy = cpuTop + 4 + (th % 6) * ((laneH - 8) / 6);
+          ctx.fillRect(x(tus), yy, Math.max(0.5, x(tus + dur) - x(tus)), (laneH - 8) / 6 - 0.5);
+        }
+      });
+    }
+
     // L2 hit rate per kernel group, from an Nsight Compute repeat (a separate run): each launch
     // of a profiled group takes its group's value; launches of unprofiled groups stay blank
     t.rep = rep; t.hitTop = hitTop;
@@ -339,6 +382,14 @@ function makeTimeline(canvas, opts = {}) {
     if (!html && t.clock && e.offsetY >= t.clockTop && e.offsetY < t.clockTop + t.clockH) {
       const v = timeAt(e.offsetX), sample = [...t.clock].reverse().find(([tus]) => tus <= v);
       if (sample) html = `GPU clock ${fmt(sample[1])} MHz at ${fmt(v / 1000, 0)} ms<br>${t.b.gpu_clock.source}`;
+    }
+    if (!html && e.offsetY >= t.smTop && e.offsetY < t.smTop + t.smH) {
+      const v = timeAt(e.offsetX), n = t.rows.filter((r) => r.start <= v && v <= r.start + r.dur).reduce((a, r) => a + Math.min(r.blocks, modelSms()), 0);
+      html = `SMs busy at ${fmt(v / 1000, 1)} ms: about ${fmt(Math.min(n, modelSms()))} of ${modelSms()} (estimate)<br>each running launch counted as min(blocks, SMs); no per-SM counter was recorded`;
+    }
+    if (!html && t.sched && e.offsetY >= t.cpuTop && e.offsetY < t.cpuTop + g.laneH) {
+      const v = timeAt(e.offsetX), on = t.sched.filter(([tus, dur]) => tus <= v && v <= tus + dur);
+      html = `${on.length} tenant 0 thread(s) on a CPU at ${fmt(v / 1000, 1)} ms${on.length ? ` (CPUs ${on.map((r) => r[3]).join(", ")})` : ""}<br>${t.b.os_scheduler.source}`;
     }
     if (!html && t.cmem && e.offsetY >= t.memTop && e.offsetY < t.memTop + t.memH) {
       const v = timeAt(e.offsetX), s = [...t.cmem].reverse().find(([tus]) => tus <= v);
