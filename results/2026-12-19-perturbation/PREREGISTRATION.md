@@ -19,3 +19,10 @@ Written and committed before round 3 runs. Rounds 1 and 2 already ran (02:20–0
   kernel-name sequence of frame 2 compared across runs).
 - **Budget:** 3 rounds. If the tolerance fails or the GPU is shared, report "inconclusive at the
   budget", not more rounds.
+
+## Amendment, 07:27 EST (before any round 3 run)
+
+Round 3 waits behind other GPU work and must stop at the 08:40 gate for the 08:55 handover to
+Codex. If the gate stops it partway, the test uses the runs that completed: modes with only two
+runs are judged on two, and the report says "round 3 incomplete at the budget". No run is added
+after the handover for this test.
