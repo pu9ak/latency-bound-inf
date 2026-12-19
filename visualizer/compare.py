@@ -221,6 +221,26 @@ def repeat_l2(bundle: dict, key: str) -> dict | None:
     }  # fmt: skip
 
 
+def group_clock(bundle: dict, group: dict) -> dict | None:
+    """GPU clock at the start of the group's launches in the used frames (gpu_clock.csv
+    aligned to the trace); None when the capture has no clock samples."""
+    k, names = bundle["kernels"], bundle["names"]
+    clocks = k.get("gpu_clock_mhz")
+    if not clocks:
+        return None
+    used = {f["index"] for f in used_frames(bundle)}
+    values = [
+        clocks[i] for i in range(len(k["frame"]))
+        if k["frame"][i] in used and clocks[i] is not None
+        and group_key(names[k["name"][i]]["short"], k["blocks"][i], k["threads"][i]) == group["key"]
+    ]  # fmt: skip
+    if not values:
+        return None
+    below = sum(v < 1386 for v in values)
+    return {"median_mhz": median(values), "min_mhz": min(values), "launches": len(values),
+            "below_1386": below, "source": bundle["gpu_clock"]["source"]}  # fmt: skip
+
+
 def memory(bundle: dict, group: dict) -> dict:
     """L2 hit rate (ncu, separate run) and device-wide DRAM traffic for one kernel group."""
     ncu = (bundle.get("ncu") or {}).get(group["name"])
@@ -438,6 +458,10 @@ def compare(a: dict, b: dict, deadline_ms: float | None = None) -> dict:
                 "memory": {
                     "a": memory(a, ka) if ka else None,
                     "b": memory(b, kb) if kb else None,
+                },
+                "clock": {
+                    "a": group_clock(a, ka) if ka else None,
+                    "b": group_clock(b, kb) if kb else None,
                 },
             }
         )  # fmt: skip

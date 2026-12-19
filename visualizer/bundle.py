@@ -535,6 +535,40 @@ def clock_warnings(meta: dict, during_frames: list[float] | None = None) -> list
     return out
 
 
+CLOCK_ALIGNMENT = (
+    "gpu_clock.csv (capture, CLOCK_MONOTONIC, every 20 ms) aligned to the trace by nsys's "
+    "session start in the target system clock (TARGET_INFO_SESSION_START_TIME.systemClockNs); "
+    "the value at a launch is the last sample at or before its start"
+)
+
+
+def kernel_clocks(db: sqlite3.Connection, clock_csv: Path, launch_ns: list) -> tuple | None:
+    """GPU clock (MHz) at each launch's start, and the trace-time samples; None if unknown.
+
+    2026-12-19: with idle neighbours the governor held 315 MHz for the first ~150 ms of each
+    frame, which doubled the language model's first mul_mat_vec_q launches. The per-launch
+    clock shows such a cause next to the kernel."""
+    if not clock_csv.exists():
+        return None
+    try:
+        (base_ns,) = db.execute(
+            "select systemClockNs from TARGET_INFO_SESSION_START_TIME"
+        ).fetchone()
+    except (sqlite3.Error, TypeError):
+        return None
+    rows = [line.split(",") for line in clock_csv.read_text().splitlines()[1:]]
+    samples = [(float(t), float(m)) for t, m in rows if m]
+    if not samples or not launch_ns:
+        return None
+    ts = np.array([t for t, _ in samples])
+    mhz = [m for _, m in samples]
+    starts = base_ns / 1e9 + np.array([a for a, _ in launch_ns], dtype=np.float64) / 1e9
+    at = np.searchsorted(ts, starts, side="right") - 1
+    per_launch = [mhz[i] if i >= 0 and starts[j] - ts[i] <= 0.1 else None for j, i in enumerate(at)]
+    trace_ns = [int((t - base_ns / 1e9) * 1e9) for t in ts]  # sample times in trace time
+    return per_launch, list(zip(trace_ns, mhz, strict=True))
+
+
 def build(bundle_dir: Path) -> dict:
     if not (bundle_dir / "profile.sqlite").exists():
         # sqlite3.connect would create an empty file and fail later on a missing table
@@ -625,6 +659,19 @@ def build(bundle_dir: Path) -> dict:
             memcpy_rows.append([index, round((start - frame_t0[index]) / 1e3, 2),
                                 round((end - start) / 1e3, 2), size, kind, stream])  # fmt: skip
 
+    clocks = kernel_clocks(db, bundle_dir / "gpu_clock.csv", launch_ns)
+    gpu_clock = None
+    if clocks is not None:
+        columns["gpu_clock_mhz"] = clocks[0]
+        per_frame = {}
+        for f, frame in zip(frames_out, frames, strict=True):
+            t_end = max(k[1] for k in frame)
+            per_frame[str(f["index"])] = [
+                [round((t - f["t0_ns"]) / 1e3, 1), m] for t, m in clocks[1]
+                if f["t0_ns"] - 20e6 <= t <= t_end
+            ]  # fmt: skip
+        gpu_clock = {"source": CLOCK_ALIGNMENT, "frames": per_frame}
+
     warnings = []
     during = frame_clock(bundle_dir / "gpu_clock.csv", client)
     warnings += clock_warnings(meta, during)
@@ -681,6 +728,7 @@ def build(bundle_dir: Path) -> dict:
         "names": name_rows,
         "frames": frames_out,
         "kernels": columns,
+        "gpu_clock": gpu_clock,
         "memcpy": memcpy_rows,
         "gpu_slices": None if slices is None else {"owners": owners, "rows": slice_rows},
         "deadline": deadline,

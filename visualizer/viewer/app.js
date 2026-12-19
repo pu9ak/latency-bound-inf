@@ -100,7 +100,7 @@ function frameKernels(b, frame) {
   const k = b.kernels, rows = [];
   for (let i = 0; i < k.frame.length; i++) {
     if (k.frame[i] !== frame) continue;
-    rows.push({ start: k.start_us[i], dur: k.dur_us[i], name: b.names[k.name[i]], stream: k.stream[i], blocks: k.blocks[i], threads: k.threads[i], bps: k.blocks_per_sm[i], corr: k.corr ? k.corr[i] : null });
+    rows.push({ start: k.start_us[i], dur: k.dur_us[i], name: b.names[k.name[i]], stream: k.stream[i], blocks: k.blocks[i], threads: k.threads[i], bps: k.blocks_per_sm[i], corr: k.corr ? k.corr[i] : null, clock: k.gpu_clock_mhz ? k.gpu_clock_mhz[i] : null });
   }
   return rows;
 }
@@ -150,7 +150,9 @@ function makeTimeline(canvas, opts = {}) {
     const lanes = streams.length + (recorded ? 2 : 1);
     const dramTop = top + lanes * laneH;
     const rep = ncuRepeat(t.b);
-    const hitTop = dramTop + (dram ? dramH : 0);
+    const clock = t.b.gpu_clock ? t.b.gpu_clock.frames[String(t.frame)] : null;
+    const clockTop = dramTop + (dram ? dramH : 0), clockH = 34;
+    const hitTop = clockTop + (clock ? clockH : 0);
     const h = hitTop + (rep ? laneH : 0) + 26;
     canvas.style.height = `${h}px`;
     canvas.width = w * dpr; canvas.height = h * dpr;
@@ -239,6 +241,27 @@ function makeTimeline(canvas, opts = {}) {
     }
     t.dram = dram; t.dramTop = dramTop; t.dramH = dramH;
 
+    // GPU clock (capture's 20 ms samples, aligned by nsys session start): a step line on a
+    // fixed 0-1,386 MHz scale, so a governor drop at the start of a frame is visible
+    t.clock = clock; t.clockTop = clockTop; t.clockH = clockH;
+    if (clock) {
+      const top = 1386, base = clockTop + clockH - 4, yv = (m) => base - (Math.min(m, top) / top) * (clockH - 10);
+      ctx.fillStyle = css("--ink");
+      ctx.fillText("GPU clock, MHz", 6, clockTop + 12);
+      ctx.fillStyle = css("--muted");
+      ctx.fillText(`(0–${fmt(top)})`, 6, clockTop + 26);
+      ctx.strokeStyle = css("--grid"); ctx.beginPath(); ctx.moveTo(left, base); ctx.lineTo(w - right, base); ctx.stroke();
+      clipped(() => {
+        ctx.strokeStyle = css("--ink"); ctx.lineWidth = 2; ctx.beginPath();
+        clock.forEach(([tus, m], i) => {
+          const next = i + 1 < clock.length ? clock[i + 1][0] : t.end;
+          if (i === 0) ctx.moveTo(x(tus), yv(m)); else ctx.lineTo(x(tus), yv(m));
+          ctx.lineTo(x(next), yv(m));
+        });
+        ctx.stroke(); ctx.lineWidth = 1;
+      });
+    }
+
     // L2 hit rate per kernel group, from an Nsight Compute repeat (a separate run): each launch
     // of a profiled group takes its group's value; launches of unprofiled groups stay blank
     t.rep = rep; t.hitTop = hitTop;
@@ -283,12 +306,16 @@ function makeTimeline(canvas, opts = {}) {
       const hit = t.rows.find((r) => r.stream === g.streams[lane] && v >= r.start - slack && v <= r.start + r.dur + slack);
       if (hit) {
         const waves = hit.blocks / (modelSms() * hit.bps);
-        html = `<b>${hit.name.short}</b> · ${hit.name.family}<br>${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms<br>grid ${hit.blocks} × block ${hit.threads}, ${fmt(waves, 2)} waves on ${modelSms()} SMs (estimate)${hit.corr != null ? `<br>CUDA correlation ${hit.corr} (profile.sqlite)` : ""}`;
+        html = `<b>${hit.name.short}</b> · ${hit.name.family}<br>${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms${hit.clock != null ? `, GPU clock ${fmt(hit.clock)} MHz` : ""}<br>grid ${hit.blocks} × block ${hit.threads}, ${fmt(waves, 2)} waves on ${modelSms()} SMs (estimate)${hit.corr != null ? `<br>CUDA correlation ${hit.corr} (profile.sqlite)` : ""}`;
       }
     } else if (lane === g.streams.length || lane === g.streams.length + 1) {
       const own = lane === g.streams.length;
       const hit = t.slices.find((s) => s.owner.tenant0 === own && v >= s.start - slack && v <= s.start + s.dur + slack);
       if (hit) html = `time slice of ${own ? "tenant 0" : "another process"}: ${hit.owner.name} (pid ${hit.owner.pid})<br>${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms<br>nsys --gpuctxsw: context restore to save`;
+    }
+    if (!html && t.clock && e.offsetY >= t.clockTop && e.offsetY < t.clockTop + t.clockH) {
+      const v = timeAt(e.offsetX), sample = [...t.clock].reverse().find(([tus]) => tus <= v);
+      if (sample) html = `GPU clock ${fmt(sample[1])} MHz at ${fmt(v / 1000, 0)} ms<br>${t.b.gpu_clock.source}`;
     }
     if (!html && t.rep && e.offsetY >= t.hitTop && e.offsetY < t.hitTop + g.laneH) {
       const hit = t.rows.find((r) => t.rep.groups[groupKey(r)] && t.rep.groups[groupKey(r)].l2_hit_pct != null && v >= r.start - slack && v <= r.start + r.dur + slack);
@@ -765,6 +792,11 @@ function memoryText(m) {
   return [l2, dram];
 }
 
+function clockText(c) {
+  if (!c) return "unknown: no clock samples in this capture (gpu_clock.csv, from 2026-12-19)";
+  return `median ${fmt(c.median_mhz)} MHz, lowest ${fmt(c.min_mhz)} MHz; ${c.below_1386} of ${c.launches} launches below 1,386 MHz (${c.source})`;
+}
+
 function selectKernel(key, updateHash) {
   cmp.kernel = key;
   const r = cmp.result.kernels.find((x) => x.key === key);
@@ -779,6 +811,7 @@ function selectKernel(key, updateHash) {
     ["of which tenant 0 held the GPU (ms per frame)", r.a ? onGpu(r.a) : "absent", r.b ? onGpu(r.b) : "absent"],
     ["mean launch (ms)", r.a ? fmt(r.a.mean_launch_ms, 4) : "absent", r.b ? fmt(r.b.mean_launch_ms, 4) : "absent"],
     ["launches per frame", r.a ? fmt(r.a.launches_per_frame, 2) : "absent", r.b ? fmt(r.b.launches_per_frame, 2) : "absent"],
+    ["GPU clock at launch", clockText(r.clock && r.clock.a), clockText(r.clock && r.clock.b)],
     ["L2 (Nsight Compute)", Array.isArray(ma) ? ma[0] : ma, Array.isArray(mb) ? mb[0] : mb],
     ["DRAM (SoC metrics)", Array.isArray(ma) ? ma[1] : ma, Array.isArray(mb) ? mb[1] : mb],
     ["evidence row", ev(r.a, cmp.a), ev(r.b, cmp.b)],
