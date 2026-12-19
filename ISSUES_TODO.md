@@ -20,4 +20,6 @@ The user intends to complete #19 through the active memory work. Do not add its 
 
 #16 remains open as the harness umbrella tracker. The user approved updating its status to reflect implemented work and outstanding verification. Link #8 results, refresh stale gate descriptions, retain fixed-D deadline accounting and independent-repeat checks, and leave Frameglass verification with its active effort.
 
-Next review #20. Do not close a roadmap merely because one milestone is complete.
+#20 remains open as the active experiment tracker. The user approved refreshing its status while preserving hypotheses and historical evidence. Link existing S1, S2 and S4 results as historical measurements. Qualify baselines by model build, SM count and run conditions. Add the approved SmolVLA queue workload and satellite cadence assumptions. Distinguish historical 60-frame pilots from the proposed 1,000-request campaigns.
+
+All currently open issues have been reviewed or explicitly excluded. No issue was approved for closure. Do not close a roadmap merely because one milestone is complete.
