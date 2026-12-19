@@ -298,3 +298,28 @@ def test_a_capped_or_moving_gpu_clock_is_a_warning():
          "gpu_clock_limits_before": usual, "gpu_clock_limits_after": capped}
     )  # fmt: skip
     assert len(found) == 3 and "capped at 315 MHz" in found[2]
+
+
+def test_the_clock_check_uses_only_samples_taken_while_frames_ran(tmp_path):
+    from visualizer.bundle import clock_warnings, frame_clock
+
+    usual = {"governor": "nvhost_podgov", "min_freq": 315.0, "max_freq": 1386.0, "cur_freq": 1386.0}
+    idle_after = usual | {"cur_freq": 315.0}  # the governor drops the clock once the GPU idles
+    csv = tmp_path / "gpu_clock.csv"
+    csv.write_text("t_monotonic_s,gpu_clock_mhz\n1.0,315\n2.0,1386\n3.0,1386\n4.0,315\n")
+    frames = [{"t_send_monotonic_s": 1.5, "t_done_monotonic_s": 3.5}]
+    during = frame_clock(csv, frames)
+    assert during == [1386.0, 1386.0]
+    meta = {
+        "gpu_clock_mhz_before": 1386.0,
+        "gpu_clock_mhz_after": 315.0,
+        "gpu_clock_limits_before": usual,
+        "gpu_clock_limits_after": idle_after,
+    }
+    assert clock_warnings(meta, during) == []
+    slow = clock_warnings(
+        meta, frame_clock(csv, [{"t_send_monotonic_s": 0.5, "t_done_monotonic_s": 2.5}])
+    )
+    assert len(slow) == 1 and "fell to 315 MHz" in slow[0]
+    assert frame_clock(tmp_path / "missing.csv", frames) is None
+    assert frame_clock(csv, [{"i": 0}]) is None  # frames from before the monotonic times

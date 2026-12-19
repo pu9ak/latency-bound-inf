@@ -479,14 +479,47 @@ def soc_columns(soc, launch_ns, columns, frames, meta, slices, others) -> dict:
 USUAL_CLOCK_MHZ = 1386.0  # the GPU clock of every kept capture so far (120W mode, not pinned)
 
 
-def clock_warnings(meta: dict) -> list[str]:
-    """The GPU clock moved during the capture, or someone capped it below the usual clock."""
+LIMIT_KEYS = ("governor", "min_freq", "max_freq")
+
+
+def frame_clock(clock_csv: Path, client: list[dict]) -> list[float] | None:
+    """GPU clock samples (MHz) taken while a traced frame was in flight, or None when the
+    capture has no gpu_clock.csv or its frames have no monotonic times (older captures)."""
+    spans = [
+        (f["t_send_monotonic_s"], f["t_done_monotonic_s"])
+        for f in client
+        if f.get("t_send_monotonic_s") is not None and f.get("t_done_monotonic_s") is not None
+    ]
+    if not clock_csv.exists() or not spans:
+        return None
     out = []
-    before, after = meta.get("gpu_clock_mhz_before"), meta.get("gpu_clock_mhz_after")
-    if before is not None and after is not None and before != after:
-        out.append(f"the GPU clock changed during the capture: {before:g} -> {after:g} MHz")
+    for line in clock_csv.read_text().splitlines()[1:]:
+        t, mhz = line.split(",")
+        if mhz and any(a <= float(t) <= b for a, b in spans):
+            out.append(float(mhz))
+    return out
+
+
+def clock_warnings(meta: dict, during_frames: list[float] | None = None) -> list[str]:
+    """The GPU clock dropped while frames ran, or someone changed or capped the limits.
+
+    With samples from the frames, only those count: the governor drops the clock as soon
+    as the GPU goes idle, so the reading after the trace can be low on a good capture."""
+    out = []
+    if during_frames is not None:
+        if not during_frames:
+            out.append("no GPU clock samples fall inside the traced frames")
+        elif min(during_frames) < USUAL_CLOCK_MHZ:
+            out.append(
+                f"the GPU clock fell to {min(during_frames):g} MHz while frames ran "
+                f"(usual {USUAL_CLOCK_MHZ:g}; {len(during_frames)} samples)"
+            )
+    else:
+        before, after = meta.get("gpu_clock_mhz_before"), meta.get("gpu_clock_mhz_after")
+        if before is not None and after is not None and before != after:
+            out.append(f"the GPU clock changed during the capture: {before:g} -> {after:g} MHz")
     limits = [meta.get("gpu_clock_limits_before"), meta.get("gpu_clock_limits_after")]
-    limits = [x for x in limits if x]
+    limits = [{k: x.get(k) for k in LIMIT_KEYS} for x in limits if x]
     if len(limits) == 2 and limits[0] != limits[1]:
         out.append(f"the GPU clock limits changed during the capture: {limits[0]} -> {limits[1]}")
     capped = [
@@ -591,7 +624,8 @@ def build(bundle_dir: Path) -> dict:
                                 round((end - start) / 1e3, 2), size, kind, stream])  # fmt: skip
 
     warnings = []
-    warnings += clock_warnings(meta)
+    during = frame_clock(bundle_dir / "gpu_clock.csv", client)
+    warnings += clock_warnings(meta, during)
     if meta.get("valid_for_timing") is False:
         warnings.append(
             "captured on a busy GPU (--allow-busy-gpu, preflight "

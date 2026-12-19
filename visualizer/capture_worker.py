@@ -37,6 +37,8 @@ def frame_row(i: int, input_id: str, t_send: float, reply) -> dict:
     return {
         "i": i,
         "input": input_id,
+        "t_send_monotonic_s": t_send,
+        "t_done_monotonic_s": reply.t_last_token,
         "latency_ms": None if reply.t_last_token is None else (reply.t_last_token - t_send) * 1e3,
         "prompt_ms": reply.engine_prompt_ms,
         "n_prompt_tokens": reply.n_prompt_tokens,

@@ -46,6 +46,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
@@ -186,6 +187,8 @@ async def send_frames(url: str, body: bytes, n: int, period_s: float) -> list[di
             rows.append(
                 {
                     "i": i,
+                    "t_send_monotonic_s": t_send,
+                    "t_done_monotonic_s": reply.t_last_token,
                     "latency_ms": (reply.t_last_token - t_send) * 1e3,
                     "prompt_ms": reply.engine_prompt_ms,
                     "n_prompt_tokens": reply.n_prompt_tokens,
@@ -216,7 +219,40 @@ def gpu_clock_mhz() -> float | None:
         return None
 
 
+class ClockSampler:
+    """Reads the GPU clock every interval_s while the trace runs and writes gpu_clock.csv
+    (CLOCK_MONOTONIC seconds, MHz). The governor can lower the clock the moment the GPU
+    goes idle, so one reading before and after does not show the clock during the frames;
+    the frames carry the same monotonic times."""
+
+    def __init__(self, path: Path, interval_s: float = 0.02):
+        self.path, self.interval_s = path, interval_s
+        self.rows: list[tuple[float, float | None]] = []
+        self.done = threading.Event()
+        self.thread = threading.Thread(target=self.loop, daemon=True)
+
+    def loop(self) -> None:
+        while not self.done.is_set():
+            self.rows.append((time.monotonic(), gpu_clock_mhz()))
+            self.done.wait(self.interval_s)
+
+    def start(self) -> None:
+        self.thread.start()
+
+    def stop(self) -> None:
+        self.done.set()
+        self.thread.join()
+        lines = ["t_monotonic_s,gpu_clock_mhz\n"]
+        lines += [f"{t:.6f},{'' if mhz is None else f'{mhz:g}'}\n" for t, mhz in self.rows]
+        self.path.write_text("".join(lines))
+
+
+SAMPLERS: dict[str, ClockSampler] = {}
+
+
 def start_tracing(args, session: str, bundle_dir: Path, meta: dict) -> None:
+    SAMPLERS[session] = ClockSampler(bundle_dir / "gpu_clock.csv")
+    SAMPLERS[session].start()
     meta["gpu_clock_mhz_before"] = gpu_clock_mhz()
     meta["gpu_clock_limits_before"] = gpu_clock_limits()
     collect = collection_args(args.gpu_metrics, args.soc_metrics)
@@ -229,6 +265,7 @@ def start_tracing(args, session: str, bundle_dir: Path, meta: dict) -> None:
 
 def stop_tracing(session: str, meta: dict) -> None:
     nsys("stop", f"--session={session}")
+    SAMPLERS.pop(session).stop()
     meta["gpu_clock_mhz_after"] = gpu_clock_mhz()
     meta["gpu_clock_limits_after"] = gpu_clock_limits()
 
