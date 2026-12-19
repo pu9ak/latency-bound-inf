@@ -1,8 +1,8 @@
-# Nsight Compute on tenant 0's top kernel groups (#19 Step 3: E1, E2, E4; checks), round 1
+# Nsight Compute on tenant 0's top kernel groups (#19 Step 3: E1, E2, E4; checks)
 
-**Status: round 1 of 2.** Each condition ran once so far. The second repeat of each condition is
-queued behind Codex's GPU work (`GPU_COORDINATION.md`). This folder gets the second round and the
-spread between the two.
+**Status: two rounds.** Each condition ran twice: round 1 at 04:13–04:30 (shared with yihan's GPU
+job), round 2 at 06:48–07:01 (nothing else on the GPU). Side by side, with half the range:
+[`command-output/spread.txt`](command-output/spread.txt).
 
 **Question (#19 Step 3):** For tenant 0's top 10 kernel groups (Gemma 3 4B, one Sentinel-2 tile):
 how much do they wait for memory, how far is each from its memory-only time, and do busy MPS
@@ -20,9 +20,9 @@ counts every client, so those numbers are not tenant 0's own.
 
 | Prediction | Observation (round 1) | Evidence |
 |---|---|---|
-| **E1** Alone, the vision encoder runs close to its expected time; memory adds less than 10%. | Yes for the kernel that is the encoder's time: `flash_attn_tile` 4.0% memory stalls (an upper bound on memory's share), 46.586 ms measured against 2.297 ms expected from its bytes. The encoder as a whole, time-weighted: 8.5%. Its element-wise groups are memory-bound (58.6–82.1% stalls) but run 0.2–0.9 ms per launch. | [`ncu-memory.txt`](command-output/ncu-memory.txt) lines 4–13 and 36 |
-| **E2** The language model and copy/convert kernels wait more for memory than the encoder. | Yes, time-weighted: language model 19.0%, encoder 8.5% (cold, alone). Copy `cpy_scalar` 14.5%. Per kernel group the opposite holds for the encoder's element-wise kernels (up to 82.1%). `mul_mat_vec_q` misses L2 95.7% and reads 127.2 GB/s from DRAM (half of the 256 GB/s Step 1 peak). | same, lines 4–13, 36–37 |
-| **E4** Busy MPS neighbours lower the L2 hit rate; memory-bound kernels slow more. | Direction yes, scope device-wide: warm L2 hit, idle → busy neighbours: `mul_mat_vec_q` 99.8 → 60.9%, `k_bin_bcast` 20480×128 99.6 → 77.8%, `flash_attn_tile` 97.2 → 81.1%; `norm_f32` 49.9 → 65.8% (up: the neighbours' kernels are in the count). One busy value was impossible (215.2% hits) and shows as unknown. Kernel times from the 2026-12-19 captures: [E4 row in 2026-12-18-memory-first-look](../2026-12-18-memory-first-look/README.md). | `ncu-memory.txt` lines 14–33 |
+| **E1** Alone, the vision encoder runs close to its expected time; memory adds less than 10%. | Yes for the kernel that is the encoder's time: `flash_attn_tile` 4.0% memory stalls in both rounds (an upper bound on memory's share), 46.6 and 47.8 ms measured against 2.3 ms expected from its bytes. The encoder as a whole, time-weighted: 8.5% and 8.6%. Its element-wise groups are memory-bound (58.6–82.2% stalls) but run 0.2–0.9 ms per launch. | [`ncu-memory.txt`](command-output/ncu-memory.txt) lines 4–13, 24, 66 and 72; [`spread.txt`](command-output/spread.txt) lines 1–12 |
+| **E2** The language model and copy/convert kernels wait more for memory than the encoder. | Yes, time-weighted: language model 19.0% and 18.9%, encoder 8.5% and 8.6% (cold, alone, two rounds). Copy `cpy_scalar` 14.5% and 14.2%. Per kernel group the encoder's element-wise kernels wait the most (up to 82.2%). `mul_mat_vec_q` misses L2 95.7% and reads 127 GB/s from DRAM. | same, lines 66–67, 72–73 |
+| **E4** Busy MPS neighbours lower the L2 hit rate; memory-bound kernels slow more. | **L2 half: not measurable with Nsight Compute under MPS.** With busy neighbours the two rounds disagree by up to ±36 points (`cpy_scalar` L2 hit 17.7% and 90.3%; `mul_mat_vec_q` memory stalls 17.3% and 53.8%), and two values were impossible (shown unknown). Under MPS ncu counts every client, and the neighbours run different work in each replay pass. Alone and with idle neighbours the rounds agree within ±0–1.6 points. **Time half:** yes, from the captures: [E4 row of 2026-12-18-memory-first-look](../2026-12-18-memory-first-look/README.md) (busy neighbours: small memory-bound groups +7–13%, attention +0.6%). Time-sliced neighbours, measured from inside tenant 0's own slices, do raise its DRAM traffic 4.1×: [2026-12-19-memory-e5-e6-overhead](../2026-12-19-memory-e5-e6-overhead/README.md). | [`spread.txt`](command-output/spread.txt) lines 13–36 |
 
 **Checks (#19):**
 
@@ -50,10 +50,12 @@ counts every client, so those numbers are not tenant 0's own.
   baseline, and every counter is device-wide (all MPS clients).
 - Clocks not locked by ncu (`--clock-control none`, a shared GPU): each launch's own clock is in
   the table (972–1,386 MHz), and expected times use it.
-- **Expected memory time** (a lower bound): L2 bytes at the Step 1 L2 read bandwidth (1,418.7 GB/s
-  at 20 SMs, 1,386 MHz), scaled linearly to the launch's SMs and clock, or L2-miss bytes at the
-  Step 1 DRAM read bandwidth (256 GB/s), whichever is longer. The linear scaling is an assumption;
-  a Step 1 run on a 6-SM partition is queued to test it. Miss bytes count reads only.
+- **Expected memory time** (a lower bound): L2 bytes at the Step 1 L2 read bandwidth, or L2-miss
+  bytes at the Step 1 DRAM read bandwidth, whichever is longer, both measured for the launch's SM count
+  (20 SMs: 1,418.7 and 256.0 GB/s; 6 SMs: 594.7 and 194.7 GB/s) and the L2 one scaled to the
+  launch's clock. A first version scaled the 20-SM L2 figure linearly to 6 SMs; the 6-SM Step 1 run
+  showed that wrong (42% of the bandwidth with 30% of the SMs), and the tables here use the
+  measured points. Miss bytes count reads only.
 - **Memory stall share** (an upper bound on memory's share of time): warps in long scoreboard,
   LG throttle, TEX throttle or drain, as a share of all warp states per issue cycle.
 - Code: `visualizer/capture.py`, `visualizer/ncu.py`, `visualizer/scripts/ncu_memory.py`,
@@ -66,16 +68,16 @@ counts every client, so those numbers are not tenant 0's own.
 | [`ncu-groups.csv`](ncu-groups.csv) | one row per repeat and kernel group: the raw ncu values used (time, clock, SMs, hit rates, sectors, stall ratios) |
 | [`plan.json`](plan.json) | the launch plan: group, kernel name, launch number, part (encoder or language model) |
 | [`repeats/`](repeats/) | per repeat: `repeat.json` (settings, targets, device), one `<group>.raw.csv` per group (ncu `--page raw --csv`), SHA-256 of the `.ncu-rep` files (on the Thor) |
-| [`command-output/`](command-output/) | `ncu-memory.txt`, `bytes-check.txt` |
+| [`command-output/`](command-output/) | `ncu-memory.txt`, `bytes-check.txt`, `spread.txt` |
 
 The `.ncu-rep` files stay on the Thor under
 `/data/projects/rohan/profiles/<bundle>/ncu/<repeat>/`.
 
 ## Caveats
 
-- One repeat per condition (round 1). No spread yet.
-- All three repeats ran while yihan's GPU job was on the GPU (time-sliced with tenant 0). Its time
-  slices can fall inside a long profiled kernel; round 2 shows whether the values move.
+- Two repeats per condition: a range, not an interval.
+- Round 1 ran while yihan's GPU job was on the GPU. Alone and idle, round 2 matches it within
+  ±1.6 points, so that job did not move those values.
 - Under MPS every counter, including stalls and bytes, covers all clients: the E4 numbers are not
   tenant 0's own. The cold, no-MPS repeat covers only tenant 0's context, apart from the time-slice
   case above.
