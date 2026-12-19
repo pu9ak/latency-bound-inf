@@ -32,6 +32,7 @@ PLACEMENTS = ("host", "container")
 STACKS = ("A", "B")
 SCHEDULES = ("mailbox", "closed-loop")
 OBSERVATION_SOURCES = ("synthetic", "so100")  # recorded LIBERO observations are a later extension
+MONITORS = ("device", "tegrastats", "gpu_util", "processes")
 
 
 def partition_sms(raw: int | list[int], tenants: int) -> tuple[int, ...]:
@@ -65,6 +66,9 @@ class HarnessConfig:
     gpu_load_limit_pct: float = 10.0
     preflight_window_s: float = 10.0
     preflight_wait_s: float = 0.0
+    # Independent observer controls for matched overhead experiments. An empty
+    # tuple disables observers, not request outcomes or deadline accounting.
+    monitors: tuple[str, ...] = MONITORS
 
 
 @dataclass(frozen=True)
@@ -386,6 +390,13 @@ def load(path: Path) -> Config:
     limit = float(harness.get("gpu_load_limit_pct", 10.0))
     window = float(harness.get("preflight_window_s", 10.0))
     wait = float(harness.get("preflight_wait_s", 0.0))
+    monitors = harness.get("monitors", list(MONITORS))
+    if (
+        not isinstance(monitors, list)
+        or any(not isinstance(name, str) or name not in MONITORS for name in monitors)
+        or len(set(monitors)) != len(monitors)
+    ):
+        raise ValueError(f"{path}: monitors must be a unique list drawn from {MONITORS}")
     if not 0 <= limit <= 100 or window <= 0 or wait < 0:
         raise ValueError(
             f"{path}: need 0 <= gpu_load_limit_pct <= 100, preflight_window_s > 0 "
@@ -406,6 +417,7 @@ def load(path: Path) -> Config:
             gpu_load_limit_pct=limit,
             preflight_window_s=window,
             preflight_wait_s=wait,
+            monitors=tuple(monitors),
         ),
         model=(
             ModelConfig(

@@ -39,6 +39,20 @@ def test_minimal_config_gets_defaults(tmp_path):
         loaded.cell("missing")
 
 
+@pytest.mark.parametrize("setting", ['"device"', '["missing"]', '["device", "device"]', '[1]'])
+def test_invalid_observer_selection_is_refused(tmp_path, setting):
+    path = tmp_path / "bad.toml"
+    path.write_text(MINIMAL.replace("[harness]", f"[harness]\nmonitors = {setting}"))
+    with pytest.raises(ValueError, match="monitors"):
+        config.load(path)
+
+
+def test_empty_observer_selection_is_preserved(tmp_path):
+    path = tmp_path / "off.toml"
+    path.write_text(MINIMAL.replace("[harness]", "[harness]\nmonitors = []"))
+    assert config.load(path).harness.monitors == ()
+
+
 @pytest.mark.parametrize("field,value", [("co_runner", "light"), ("power_mode", "70W")])
 def test_unimplemented_axes_are_refused_up_front(tmp_path, field, value):
     path = tmp_path / "c.toml"

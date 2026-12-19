@@ -20,7 +20,7 @@ The initial GPU validation runs are functional only. They may execute while Thor
 
 Run the smallest useful functional sequence first. Load the approved policy, verify two real camera views and six joint inputs, require finite 50 × 6 output, then run the actual queue. Exercise invalid output and a delayed refill with controlled injected events. Verify continued tick progression, expired-slot removal, source ordering and error records. Compare collector output with the original records. Do the equivalent label and missing-result checks for A. Independent tests must cover interrupt and truncated input cases before freezing.
 
-After exclusive access is available, run the following paired experiments with fixed model build, precision, SM count, power setting, task and input sequence. Retain monitoring metadata for the full interval. Flag unexpected activity and exclude the affected pair from isolated comparisons.
+Use coordinated access for the following paired experiments. Correctness and delay recovery can run under contention. Randomized matched observer trials can estimate overhead conditional on recorded background activity. An uncontended reference remains necessary to estimate the effect of adding contention. Do not mix active profiler captures or clock changes into a reference. Run with fixed model build, precision, SM count, power setting, task and input sequence. Retain monitoring metadata for the full interval. Flag unexpected activity and exclude the affected pair from isolated comparisons.
 
 | Experiment | Main check | Evidence required |
 | --- | --- | --- |
@@ -44,15 +44,17 @@ An exact binomial order-statistic calculation illustrates the limitation even be
 | --- | --- | --- |
 | Known deadline outcomes | Regression coverage exists | Every tested release, invalid response, overwrite, expired action and boundary matches the independent expected result |
 | Input provenance and quality | Pinned robot dataset and real-observation preparation verified | Reproducible input order, model revision, camera mapping and label/action validity checks |
-| Real GPU path | Bounded real GPU attempts did not complete | Approved real inputs traverse the actual model and consumer with complete valid records |
+| Real GPU path | Both approved adapters completed real inference on e2a37d4; the new engine hooks remain unvalidated on GPU. See [phase 4 progress](phase4-validation-20261219.md) | Approved real inputs traverse the actual model and consumer with complete valid records |
 | Delay recovery accuracy | Logical examples exist | Empirical calibration establishes uncertainty and identifies residual bias |
 | CPU attribution | Earlier traces supply hypotheses | Accepted traces explain consequential tails and separate application work from apparatus |
 | Instrumentation effects | Functional dependency test exists | Paired evidence establishes whether monitoring changes conclusions |
 | Repeatability | Unverified for the modified harness | Independent starts support the same effect direction and stated uncertainty |
 | Error budget | Approved soft targets, unmeasured | Report actual deviations and demonstrate that remaining uncertainty does not undermine the claimed effect |
 | Run completeness | Explicit flags and regression coverage exist | Missing requests or ticks never disappear from denominators. Incomplete cells cannot enter headline comparisons |
-| Reproduction | Changes currently local | Review and commit the final implementation, pin dependencies and configurations, retain raw data and exact commands |
+| Reproduction | Prior functional artifacts are local; new timing work is in an isolated worktree | Review and commit the final implementation, pin dependencies and configurations, retain raw data and exact commands |
 
-Freeze when correctness checks pass, real GPU integration succeeds, and the isolated evidence supports the intended effect with stated uncertainty. If a soft target is exceeded but the conclusion survives independent repeats and sensitivity analysis, document the deviation and its justification. Reopen engineering only for a demonstrated validity failure or a changed workload requirement. Do not require a language rewrite, kernel change or additional optimization to satisfy a numerical target mechanically.
+Freeze when correctness checks pass, real GPU integration and the selected inference boundary succeed, and accepted evidence supports the intended effect with stated uncertainty. Identify which evidence establishes isolated behavior and which estimates are conditional on observed contention. If a soft target is exceeded but the conclusion survives independent repeats and sensitivity analysis, document the deviation and its justification. Reopen engineering only for a demonstrated validity failure or a changed workload requirement. Do not require a language rewrite, kernel change or additional optimization to satisfy a numerical target mechanically.
 
 The priority order is real GPU functionality, independent outcome checks, isolated observer controls, representative repeated inference, intentional paired load, then the final intervention decision and version freeze. Long campaigns and further engineering depend on what those checks reveal.
+
+The current implementation and coordinated validation status are in [phase4-validation-20261219.md](phase4-validation-20261219.md). The selected engine interval and retained application deadline score are separate; neither may silently stand in for the other.

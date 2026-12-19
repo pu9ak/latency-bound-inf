@@ -8,6 +8,7 @@ are properties computed on load, so they are never stored and never go stale.
 """
 
 import json
+import math
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -73,6 +74,11 @@ class RequestRecord:
     t_usable: float | None = None
     control_tick: int | None = None
     t_process_sample: float | None = None
+    # Separate from scheduled-release/application deadline scoring. None for
+    # adapters without verified engine hooks (including unmodified HTTP servers).
+    t_engine_submit: float | None = None
+    t_engine_start: float | None = None
+    t_engine_ready: float | None = None
 
     def __post_init__(self) -> None:
         if self.timing not in (None, "scheduled"):
@@ -83,6 +89,12 @@ class RequestRecord:
             self.outcome = "error"
         if self.outcome not in OUTCOMES:
             raise ValueError(f"outcome must be one of {OUTCOMES}, not {self.outcome!r}")
+        engine_times = (self.t_engine_submit, self.t_engine_start, self.t_engine_ready)
+        if any(t is not None for t in engine_times):
+            if any(t is None or not math.isfinite(t) for t in engine_times):
+                raise ValueError("engine timestamps require three finite host-clock events")
+            if not self.t_engine_submit <= self.t_engine_start <= self.t_engine_ready:
+                raise ValueError("engine timestamps must follow submission, start, ready order")
 
     @classmethod
     def overwritten(
@@ -124,6 +136,17 @@ class RequestRecord:
         if self.engine_prompt_ms is not None and self.engine_decode_ms is not None:
             return self.engine_prompt_ms + self.engine_decode_ms
         return None
+
+    @property
+    def inference_latency_s(self) -> float | None:
+        """Decoded submission to completed host output, including engine queueing.
+
+        Invalid replies have no successful latency. This does not replace the
+        absolute application deadline or its missing-answer accounting.
+        """
+        if self.outcome != "ok" or self.t_engine_submit is None or self.t_engine_ready is None:
+            return None
+        return self.t_engine_ready - self.t_engine_submit
 
     @property
     def t_origin(self) -> float:

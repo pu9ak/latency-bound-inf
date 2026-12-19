@@ -135,9 +135,18 @@ class LeRobotClient:
         worker = ThreadPoolExecutor(max_workers=1)
         loop = asyncio.get_running_loop()
 
+        def act(observation, task):
+            started = time.monotonic()
+            chunk = endpoint.act(observation, task)
+            # act() returns a postprocessed CPU array, after GPU completion.
+            # Capture this on the worker, before event-loop scheduling delay.
+            ready = time.monotonic()
+            return chunk, started, ready
+
         async def send(body: tuple[dict, str]) -> Reply:
             observation, task = body
-            chunk = await loop.run_in_executor(worker, endpoint.act, observation, task)
+            submitted = time.monotonic()
+            chunk, started, ready = await loop.run_in_executor(worker, act, observation, task)
             t = time.monotonic()  # client-observed: back on the event loop
             return Reply(
                 t_first_token=None,  # the chunk arrives all at once
@@ -150,6 +159,9 @@ class LeRobotClient:
                 n_actions=chunk.n_actions,
                 actions=getattr(chunk, "actions", None),
                 engine_stages_ms=chunk.stages_ms,
+                t_engine_submit=submitted,
+                t_engine_start=started,
+                t_engine_ready=ready,
             )
 
         try:
@@ -158,4 +170,9 @@ class LeRobotClient:
             worker.shutdown()
 
     def describe(self) -> dict:
-        return {"name": self.name, "protocol": self.protocol, "workers": 1}
+        return {
+            "name": self.name,
+            "protocol": self.protocol,
+            "workers": 1,
+            "engine_timing": "decoded submission to CPU output; time.monotonic",
+        }

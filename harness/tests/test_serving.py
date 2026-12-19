@@ -131,6 +131,57 @@ def test_the_dummy_client_times_the_answer_and_keeps_the_engines_sleep():
     assert reply.t_last_token - t0 >= 0.02  # client-observed, on return
 
 
+@pytest.mark.usefixtures("no_nvidia_smi", "events")
+@pytest.mark.parametrize("enabled", [[], ["device"], ["processes"], ["gpu_util"], ["tegrastats"]])
+def test_observer_controls_leave_request_and_deadline_records_intact(
+    tmp_path, monkeypatch, enabled
+):
+    path = write_config(tmp_path)
+    path.write_text(
+        path.read_text().replace("[harness]", f"[harness]\nmonitors = {json.dumps(enabled)}")
+    )
+    loaded = config_module.load(path)
+    entered = []
+
+    def observer(name):
+        class Observer:
+            sensors = {}
+            read_failures = {}
+
+            def __init__(self, *args):
+                pass
+
+            def __enter__(self):
+                entered.append(name)
+                return self
+
+            def __exit__(self, *args):
+                pass
+
+            def attach(self, records, manifest):
+                pass
+
+            def write_csv(self, path):
+                path.write_text("t,gpu_w,board_w,gpu_mhz,memory_mhz\n")
+
+        return Observer
+
+    for name, cls in [
+        ("device", "DeviceSampler"),
+        ("processes", "ProcessSampler"),
+        ("gpu_util", "GpuUtilization"),
+        ("tegrastats", "Tegrastats"),
+    ]:
+        monkeypatch.setattr(controller, cls, observer(name))
+    result = controller.run_cell(loaded, loaded.cell("c"), select(loaded, "dummy"), None, None)
+    manifest = json.loads((result / "manifest.json").read_text())
+    records = [json.loads(line) for line in (result / "records.jsonl").read_text().splitlines()]
+    assert entered == enabled
+    assert manifest["monitors"] == enabled and manifest["complete"]
+    assert len(records) == 3 and all(r["t_scheduled"] is not None for r in records)
+    assert all(r["deadline"] == r["t_scheduled"] + 0.1 for r in records)
+
+
 SSE = (
     'data: {"choices": [{"delta": {"content": "Keep"}}]}\n\n'
     'data: {"choices": [], "usage": {"prompt_tokens": 260, "completion_tokens": 1}, '

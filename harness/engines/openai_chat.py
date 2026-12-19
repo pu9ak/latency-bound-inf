@@ -97,6 +97,8 @@ async def send(client: httpx.AsyncClient, url: str, body: bytes) -> Reply:
     text_parts = []
     usage = {}
     timings = {}
+    boundary = None
+    request_start = time.monotonic()
 
     async with client.stream(
         "POST",
@@ -118,6 +120,9 @@ async def send(client: httpx.AsyncClient, url: str, body: bytes) -> Reply:
                     text_parts.append(content)
             usage = chunk.get("usage", usage)
             timings = chunk.get("timings", timings)
+            boundary = chunk.get("engine_boundary", boundary)
+
+    received = time.monotonic()
 
     if t_last_token is None or not "".join(text_parts).strip():
         raise ValueError("empty model response")
@@ -130,4 +135,34 @@ async def send(client: httpx.AsyncClient, url: str, body: bytes) -> Reply:
         n_output_tokens=usage.get("completion_tokens"),
         engine_prompt_ms=timings.get("prompt_ms"),
         engine_decode_ms=timings.get("predicted_ms"),
+        **engine_events(boundary, request_start, received),
+    )
+
+
+def engine_events(boundary: dict | None, sent: float, received: float) -> dict:
+    """Read the private single-PNG server hook; never derive it from compute time.
+
+    The engine must share the host's CLOCK_MONOTONIC. The containing client
+    interval is a sanity check, not a clock calibration or a remote clock map.
+    """
+    if boundary is None:
+        return {}
+    if (
+        not isinstance(boundary, dict)
+        or boundary.get("version") != "decoded-rgb-v1"
+        or boundary.get("clock") != "CLOCK_MONOTONIC"
+    ):
+        raise ValueError("unsupported engine boundary or clock")
+    times = [boundary.get(name) for name in ("submit_ns", "start_ns", "ready_ns")]
+    if any(type(t) is not int or t < 0 for t in times):
+        raise ValueError("engine boundary requires integer nanosecond timestamps")
+    submit, start, ready = (t / 1e9 for t in times)
+    if not sent <= submit <= start <= ready <= received:
+        raise ValueError("engine boundary lies outside the local client interval or is unordered")
+    return dict(
+        zip(
+            ("t_engine_submit", "t_engine_start", "t_engine_ready"),
+            (submit, start, ready),
+            strict=True,
+        )
     )

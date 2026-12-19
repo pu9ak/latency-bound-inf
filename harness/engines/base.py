@@ -43,6 +43,12 @@ class Reply:
     n_actions: int | None = None
     engine_stages_ms: dict[str, float] | None = None
     actions: object | None = None  # CPU array, never serialized into request records
+    # Optional engine boundary, on this host's time.monotonic clock. Missing means
+    # unavailable, never an estimate from prompt/decode durations. Submission is
+    # before worker queueing; ready means a complete CPU-visible output.
+    t_engine_submit: float | None = None
+    t_engine_start: float | None = None
+    t_engine_ready: float | None = None
 
 
 # What a failed request records: no tokens, no times.

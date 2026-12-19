@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/ggml-org/llama.cpp",
+  "commit": "bee23322f1baa3d2dd16b8339bed6aff4a8eb663",
+  "patch": "decoded-rgb-v1.patch",
+  "platform": "Linux; shared host CLOCK_MONOTONIC",
+  "scope": "single eager PNG, OpenAI streaming chat completion",
+  "build_validated": false,
+  "gpu_validated": false
+}

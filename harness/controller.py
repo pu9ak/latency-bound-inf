@@ -74,6 +74,7 @@ import json
 import subprocess
 import sys
 import time
+from contextlib import nullcontext
 from dataclasses import asdict, replace
 from datetime import datetime
 from pathlib import Path
@@ -187,6 +188,9 @@ async def measure(
                 error=error,
                 n_actions=reply.n_actions,
                 engine_stages_ms=reply.engine_stages_ms,
+                t_engine_submit=reply.t_engine_submit,
+                t_engine_start=reply.t_engine_start,
+                t_engine_ready=reply.t_engine_ready,
                 tile_id=frame.tile_id,
                 t_scheduled=frame.t_scheduled,
                 **static,
@@ -280,6 +284,7 @@ def run_cell(
         "engine_kind": engine_kind,
         "serving": serving.describe(),
         "client": client.describe(),
+        "monitors": list(config.harness.monitors),
     }
     if config.stack == "A":
         tiles, tile_source = load_tiles(config.tiles)
@@ -344,8 +349,12 @@ def run_cell(
             manifest["preflight"] = preflight.manifest()
             preflight.write_csv(cell_dir / "preflight.csv")
             require(preflight)
-        with Tegrastats(cell_dir / "tegrastats.log"), GpuUtilization(cell_dir / "gpu_util.csv"):
-            with sampler, tenants:
+        monitors = config.harness.monitors
+        with (
+            Tegrastats(cell_dir / "tegrastats.log") if "tegrastats" in monitors else nullcontext(),
+            GpuUtilization(cell_dir / "gpu_util.csv") if "gpu_util" in monitors else nullcontext(),
+        ):
+            with sampler if "device" in monitors else nullcontext(), tenants:
                 manifest["tenancy"] = tenants.describe()
                 engine = make_engine(
                     serving, config, cell_dir, tenant0_container, tenants.tenant0_env(), cell
@@ -360,7 +369,9 @@ def run_cell(
                     else:
                         inputs = stack_b_inputs(engine, client, config, cell)
                         manifest |= {"quant": inputs.quant, "inputs": inputs.manifest}
-                    with ProcessSampler(engine.pids()) as processes:
+                    with (
+                        ProcessSampler(engine.pids()) if "processes" in monitors else nullcontext()
+                    ) as processes:
                         asyncio.run(measure(engine, client, config, cell, inputs, run, stop_at))
     except GpuBusy:
         manifest["skipped"] = "gpu_busy"  # no tenant started, no frame sent
