@@ -409,6 +409,17 @@ def _file_text(path: Path) -> str | None:
         return None
 
 
+def harness_commit() -> str:
+    """This repo's commit, with '-dirty' if there are uncommitted changes."""
+    result = subprocess.run(
+        ["git", "describe", "--always", "--dirty"],
+        capture_output=True,
+        text=True,
+        cwd=Path(__file__).parent,
+    )
+    return result.stdout.strip()
+
+
 def device_snapshot() -> dict[str, str | None]:
     """Raw text of the device-describing commands and files, for a cell's manifest.
 

@@ -79,9 +79,11 @@ been validated by isolated performance runs.
 
 The [readiness review](control-folder/notes/harness-readiness.md) records the
 remaining validation, intervention decisions and stopping rule. Shared-host
-real-policy checks use `python -m harness.functional --out DIR`, with the
-policy and dataset dependencies described below. These checks bypass the
-idle-only preflight and always record `performance_eligible = false`.
+real-policy checks run the controller with `--functional`, for example
+`uv run python -m harness.controller configs/stack_b_replay.toml --functional --runs-dir DIR`,
+with the policy and dataset dependencies described below. They bypass the
+idle-only preflight, always record `performance_eligible = false`, and must pass
+their checks (`functional_checks` in the manifest) or the run exits 1.
 
 For new controller runs, latency is `t_usable - t_scheduled`. A result at the
 deadline is on time. Later results, overwritten frames, invalid replies and

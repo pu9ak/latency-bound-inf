@@ -30,6 +30,7 @@ SHARING = ("timeslice", "mps", "mps-partitioned")
 PLACEMENTS = ("host", "container")
 
 STACKS = ("A", "B")
+SCHEDULES = ("mailbox", "closed-loop")
 OBSERVATION_SOURCES = ("synthetic", "so100")  # recorded LIBERO observations are a later extension
 
 
@@ -157,8 +158,10 @@ class ControlConfig:
 @dataclass(frozen=True)
 class CellConfig:
     id: str
-    cadence_s: float
-    frames: int
+    cadence_s: float | None
+    frames: int | None
+    schedule: str = "mailbox"  # "mailbox" (fixed-rate, depth-1) or "closed-loop" (back-to-back)
+    duration_s: float | None = None  # closed-loop: stop emitting after this many seconds
     co_runner: str = "none"
     power_mode: str = "current"
     tenants: int = 1  # VLM servers on the GPU, the measured one included
@@ -176,8 +179,8 @@ class CellConfig:
 
     @property
     def deadline_after_s(self) -> float | None:
-        if self.control:
-            return None  # each refill has its own absolute cutoff
+        if self.control or self.schedule == "closed-loop":
+            return None  # control has per-refill cutoffs; closed-loop has no deadline
         return self.cadence_s if self.deadline_s is None else self.deadline_s
 
 
@@ -207,14 +210,41 @@ class Config:
 
 
 def _cell(raw: dict) -> CellConfig:
+    schedule = raw.get("schedule", "mailbox")
+    if schedule not in SCHEDULES:
+        raise ValueError(f"cell {raw['id']}: schedule must be one of {SCHEDULES}, not {schedule!r}")
     control = ControlConfig(**raw["control"]) if "control" in raw else None
-    if control and ("cadence_s" in raw or "deadline_s" in raw):
-        raise ValueError("control cells derive cadence and deadlines from the action queue")
+    if schedule == "closed-loop":
+        if control is not None:
+            raise ValueError(f"cell {raw['id']}: closed-loop cells cannot also set control")
+        if "cadence_s" in raw or "deadline_s" in raw:
+            raise ValueError(f"cell {raw['id']}: closed-loop cells have no cadence_s or deadline_s")
+        duration_s = float(raw["duration_s"]) if "duration_s" in raw else None
+        frames = int(raw["frames"]) if "frames" in raw else None
+        if duration_s is None and frames is None:
+            raise ValueError(f"cell {raw['id']}: closed-loop needs duration_s or frames")
+        if duration_s is not None and duration_s <= 0:
+            raise ValueError(f"cell {raw['id']}: duration_s must be positive")
+        if frames is not None and frames <= 0:
+            raise ValueError(f"cell {raw['id']}: frames must be positive")
+        cadence_s = None
+    else:
+        if "duration_s" in raw:
+            raise ValueError(f"cell {raw['id']}: duration_s is only for schedule = 'closed-loop'")
+        if control and ("cadence_s" in raw or "deadline_s" in raw):
+            raise ValueError("control cells derive cadence and deadlines from the action queue")
+        duration_s = None
+        cadence_s = 1 / control.hz if control else float(raw["cadence_s"])
+        frames = int(raw["frames"])
+        if cadence_s <= 0 or frames <= 0:
+            raise ValueError(f"cell {raw['id']}: cadence_s and frames must be positive")
     cell = CellConfig(
         control=control,
         id=raw["id"],
-        cadence_s=1 / control.hz if control else float(raw["cadence_s"]),
-        frames=int(raw["frames"]),
+        schedule=schedule,
+        duration_s=duration_s,
+        cadence_s=cadence_s,
+        frames=frames,
         co_runner=raw.get("co_runner", "none"),
         power_mode=raw.get("power_mode", "current"),
         tenants=int(raw.get("tenants", 1)),
@@ -229,8 +259,6 @@ def _cell(raw: dict) -> CellConfig:
         deadline_s=float(raw["deadline_s"]) if "deadline_s" in raw else None,
         policy=raw.get("policy"),
     )
-    if cell.cadence_s <= 0 or cell.frames <= 0:
-        raise ValueError(f"cell {cell.id}: cadence_s and frames must be positive")
     if cell.deadline_s is not None and cell.deadline_s <= 0:
         raise ValueError(f"cell {cell.id}: deadline_s must be positive")
     for name, value, allowed in [

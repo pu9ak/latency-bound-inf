@@ -354,3 +354,92 @@ def test_action_cell_round_trip_through_collect_and_report(tmp_path):
     assert loaded.records(directory.name) == records
     assert len(loaded.manifest(directory.name)["control_ticks"]) == 16
     assert compare.cell_summary(loaded, loaded.cells[0])["control"] == raw["control"]
+
+
+def test_the_lerobot_engine_reports_what_the_loaded_policy_takes():
+    policy = FakePolicy(0.0)
+    with LeRobotEngine(policy_settings(), load=lambda _: (policy, "v9")) as engine:
+        inputs = engine.policy_inputs(policy_settings())
+    assert inputs.cameras == CAMERAS and inputs.state_dim == 7
+    assert inputs.quant == "bfloat16" and inputs.manifest == {"lerobot_version": "v9"}
+
+
+# --- functional runs --------------------------------------------------------------------
+
+
+def replay_like(tmp_path: Path, frames: int) -> config_module.Config:
+    """A dummy-served control cell: the functional checks need a chunk of actions per request."""
+    path = write_config(tmp_path, cadence_s=0.1, frames=frames)
+    path.write_text(
+        path.read_text().replace("cadence_s = 0.1", "control = {hz=50, chunk=8, refill=4, dim=7}")
+    )
+    return config_module.load(path)
+
+
+def test_a_functional_run_is_stamped_and_its_checks_pass(tmp_path):
+    cfg = replay_like(tmp_path, frames=16)
+    cell_dir = controller.run_cell(
+        cfg, cfg.cell("c"), serving.select(cfg, "dummy"), None, None, functional=True
+    )
+    manifest = json.loads((cell_dir / "manifest.json").read_text())
+    assert manifest["performance_eligible"] is False
+    assert manifest["functional_checks"] == {"passed": True, "problems": []}
+    assert "preflight" not in manifest  # no idle-GPU gate on a functional run
+    assert (cell_dir / "working-tree.patch").exists()
+
+
+def test_a_performance_run_says_it_is_eligible_and_keeps_its_preflight(tmp_path):
+    cfg = replay_like(tmp_path, frames=16)
+    cell_dir = controller.run_cell(cfg, cfg.cell("c"), serving.select(cfg, "dummy"), None, None)
+    manifest = json.loads((cell_dir / "manifest.json").read_text())
+    assert manifest["performance_eligible"] is True and "functional_checks" not in manifest
+    assert "preflight" in manifest and not (cell_dir / "working-tree.patch").exists()
+
+
+def test_a_failed_functional_check_keeps_the_directory_and_raises(tmp_path, monkeypatch):
+    # Every measured request fails (the two warm-up calls succeed), so the checks cannot hold.
+    use_fake_policy(monkeypatch, FakePolicy(0.01, fail_on=tuple(range(2, 50))))
+    loaded = config_module.load(write_config(tmp_path, cadence_s=0.05, frames=4))
+    with pytest.raises(controller.FunctionalChecksFailed, match="no request succeeded"):
+        controller.run_cell(
+            loaded,
+            loaded.cell("c"),
+            serving.select(loaded, "lerobot"),
+            None,
+            None,
+            functional=True,
+        )
+    (cell_dir,) = (tmp_path / "runs").iterdir()
+    manifest = json.loads((cell_dir / "manifest.json").read_text())
+    assert manifest["functional_checks"]["passed"] is False
+    assert "the first request did not succeed" in manifest["functional_checks"]["problems"]
+
+
+def test_closed_loop_cell_runs_back_to_back_and_round_trips(tmp_path):
+    from harness import compare, report, results
+    from harness.collect import collect
+
+    path = write_config(tmp_path, cadence_s=0.1, frames=5)
+    text = path.read_text().replace(
+        "cadence_s = 0.1\nframes = 5", 'schedule = "closed-loop"\nduration_s = 0.08'
+    )
+    path.write_text(text)
+    cfg = config_module.load(path)
+    cell_dir = controller.run_cell(
+        cfg, cfg.cell("c"), serving.select(cfg, "dummy"), stop_at=None, model_hash=None
+    )
+    manifest = json.loads((cell_dir / "manifest.json").read_text())
+    records = read_records(cell_dir / "records.jsonl")
+    assert manifest["schedule"] == "closed-loop" and manifest["complete"] is True
+    assert manifest["stop_reason"] == "completed" and manifest["cadence_s"] is None
+    assert len(records) >= 3 and all(r.deadline is None and r.outcome == "ok" for r in records)
+    summary = report.report(cell_dir)
+    assert summary["throughput_rps"] > 0 and "deadline_misses" not in summary
+    assert "miss_rate_at_cadence" not in summary
+    out = tmp_path / "collected"
+    collect([cell_dir], out)
+    loaded = results.load(out)
+    assert loaded.records(cell_dir.name) == records
+    assert (
+        compare.cell_summary(loaded, loaded.cells[0])["throughput_rps"] == summary["throughput_rps"]
+    )

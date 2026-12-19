@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from harness.engines.base import Reply
+from harness.engines.base import PolicyInputs, Reply
 
 
 @dataclass(frozen=True)
@@ -86,6 +86,17 @@ class DummyEngine:
 
     def prepare_actions(self, chunk: int, dim: int):
         self.actions = np.zeros((chunk, dim), dtype=np.float32)
+
+    def prepare_cell(self, cell) -> None:
+        """A control cell's replies carry a fixed action chunk of the cell's shape."""
+        if cell.control:
+            self.prepare_actions(cell.control.chunk, cell.control.dim)
+
+    def policy_inputs(self, settings) -> PolicyInputs:
+        """No policy is loaded: the config's declared shapes (none, if it declares none)."""
+        return PolicyInputs(
+            cameras=settings.cameras or {}, state_dim=settings.state_dim or 0, quant="n/a"
+        )
 
     async def serve(self) -> tuple[str, float]:
         """Answer one request: sleep the next draw. Returns the label and the sleep in seconds."""

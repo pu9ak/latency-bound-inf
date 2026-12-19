@@ -52,3 +52,38 @@ def test_duplicate_cell_ids_are_refused(tmp_path):
     path.write_text(MINIMAL + '[[cells]]\nid = "c"\ncadence_s = 1\nframes = 1\n')
     with pytest.raises(ValueError, match="duplicate"):
         config.load(path)
+
+
+def test_closed_loop_cell_loads_with_duration_or_frames(tmp_path):
+    base = MINIMAL.split("[[cells]]")[0]
+    path = tmp_path / "cl.toml"
+    path.write_text(
+        base
+        + '[[cells]]\nid = "by-time"\nschedule = "closed-loop"\nduration_s = 30.0\n'
+        + '[[cells]]\nid = "by-count"\nschedule = "closed-loop"\nframes = 10\n'
+    )
+    loaded = config.load(path)
+    by_time = loaded.cell("by-time")
+    assert by_time.schedule == "closed-loop" and by_time.duration_s == 30.0
+    assert by_time.cadence_s is None and by_time.frames is None and by_time.deadline_after_s is None
+    by_count = loaded.cell("by-count")
+    assert by_count.schedule == "closed-loop" and by_count.frames == 10
+    assert by_count.duration_s is None and by_count.cadence_s is None
+
+
+@pytest.mark.parametrize(
+    "cell_toml,match",
+    [
+        ('id = "x"\nschedule = "unknown"\ncadence_s = 1\nframes = 1\n', "schedule must"),
+        ('id = "x"\nschedule = "closed-loop"\n', "duration_s or frames"),
+        ('id = "x"\nschedule = "closed-loop"\nduration_s = 5\ncadence_s = 1\n', "no cadence_s"),
+        ('id = "x"\nschedule = "closed-loop"\nduration_s = 0\n', "duration_s must be positive"),
+        ('id = "x"\ncadence_s = 1\nframes = 5\nduration_s = 10\n', "only for schedule"),
+    ],
+)
+def test_bad_closed_loop_configs_are_refused(tmp_path, cell_toml, match):
+    base = MINIMAL.split("[[cells]]")[0]
+    path = tmp_path / "bad.toml"
+    path.write_text(base + "[[cells]]\n" + cell_toml)
+    with pytest.raises(ValueError, match=match):
+        config.load(path)

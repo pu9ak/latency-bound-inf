@@ -21,6 +21,7 @@ from harness import config as config_module
 from harness.config import TilesConfig
 from harness.serving import ENGINES, make_client, make_engine, select
 from harness.tiles import load_tiles
+from harness.workload import label_problem
 
 
 def expected_labels(tiles_dir: Path) -> dict[str, str]:
@@ -47,7 +48,7 @@ async def probe(args: argparse.Namespace) -> None:
     tiles_config = TilesConfig(args.tiles, config.tiles.synthetic_count, config.tiles.image_size)
     tiles, source = load_tiles(tiles_config)
     tiles = tiles[:: args.every][: args.n]
-    labels = set(config.model.labels)
+    labels = set(config.model.labels)  # for the SCL agreement check below
     expected = expected_labels(args.tiles) if args.tiles else {}
     print(f"tiles: {source}, {len(tiles)} used; prompt: {config.model.prompt!r}")
 
@@ -70,7 +71,8 @@ async def probe(args: argparse.Namespace) -> None:
                     {
                         "tile": tile.tile_id,
                         "one_token": one.text,
-                        "is_label": one.text.strip() in labels,
+                        # The same rule the controller applies to every cell's replies.
+                        "is_label": label_problem(one.text, config.model.labels) is None,
                         "expected": expected.get(tile.tile_id),
                         "latency_ms": round((one.t_last_token - t0) * 1000, 1),
                         "prompt_ms": one.engine_prompt_ms,

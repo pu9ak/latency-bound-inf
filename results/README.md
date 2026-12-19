@@ -47,7 +47,7 @@ uv run python -m harness.controller configs/<experiment>.toml
 uv run python -m harness.collect /data/projects/rohan/runs/<experiment>/<cells...> -o results/<date>-<question>
 # 3. compute and draw
 uv run python -m harness.compare results/<date>-<question>          # any cells: table + miss-rate curves
-uv run python -m harness.plot_tenancy results/<date>-<question>     # multi-tenant experiments
+# (harness.plot_tenancy was removed; compare prints the multi-tenant table too)
 # 4. write README.md: the question, the answer, the figures
 ```
 
@@ -97,7 +97,7 @@ PY
 
 No correction is made in `results/`, and the raw records stay as they are. No answer in a
 folder README uses `co_tenants`: the miss causes and `neighbour_overlap_s` come from the
-neighbours' request logs, and `compare` and `plot_tenancy` do not read it. Only the
+neighbours' request logs, and `compare` does not read it. Only the
 printed `n_co_tenants` and `co_tenants` columns (`harness.report`) count one process too
 many. When you read them for an affected cell, our own server is the only `llama-server`
 in an alone cell. In the saved three-tenant cells it is the `llama-server` with the

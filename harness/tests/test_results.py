@@ -155,6 +155,48 @@ def test_a_skipped_cell_is_kept_as_evidence_not_counted_as_empty(tmp_path):
     assert len(loaded.preflight_rows[measured.name]) == 1
 
 
+def test_a_functional_cell_is_left_out_entirely(tmp_path):
+    measured = tmp_path / "n2-bursty-20261119-120000"
+    make_cell(measured)
+    functional = tmp_path / "functional-20261219-090000"
+    make_cell(functional)
+    manifest = json.loads((functional / "manifest.json").read_text())
+    manifest["performance_eligible"] = False
+    (functional / "manifest.json").write_text(json.dumps(manifest))
+    out = tmp_path / "out"
+
+    assert collect([measured, functional], out) == {
+        functional: "functional check, not a performance cell"
+    }
+    loaded = results.load(out)
+    assert [c["cell"] for c in loaded.cells] == [measured.name]
+    assert functional.name not in loaded.requests
+    assert not (
+        out / results.MANIFESTS / f"{functional.name}.json"
+    ).exists()  # not even the manifest
+
+
+def test_manifests_without_the_field_are_performance_cells(tmp_path):
+    cell_dir = tmp_path / "old-20261119-120000"
+    make_cell(cell_dir)
+    assert "performance_eligible" not in json.loads((cell_dir / "manifest.json").read_text())
+    out = tmp_path / "out"
+    assert collect([cell_dir], out) == {}
+    assert [c["cell"] for c in results.load(out).cells] == [cell_dir.name]
+
+
+def test_collect_refuses_a_folder_with_nothing_performance_eligible(tmp_path):
+    cell_dir = tmp_path / "functional-20261219-090000"
+    make_cell(cell_dir)
+    manifest = json.loads((cell_dir / "manifest.json").read_text())
+    manifest["performance_eligible"] = False
+    (cell_dir / "manifest.json").write_text(json.dumps(manifest))
+    out = tmp_path / "out"
+    with pytest.raises(ValueError, match="nothing performance-eligible"):
+        collect([cell_dir], out)
+    assert not out.exists()  # checked before anything in out is touched
+
+
 def test_the_memory_clock_column_is_collected(tmp_path):
     cell_dir = tmp_path / "alone-20261203-120000"
     make_cell(cell_dir)

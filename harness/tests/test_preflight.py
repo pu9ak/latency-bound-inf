@@ -219,10 +219,10 @@ def test_busy_for_the_whole_wait_skips_the_cell_and_runs_the_next(
     gpu_load(60)
     real_run_cell = controller.run_cell
 
-    def labmate_job_ends_before_the_second_cell(config, cell, *args):
+    def labmate_job_ends_before_the_second_cell(config, cell, *args, **kwargs):
         if cell.id == "second":
             gpu_load(5)
-        return real_run_cell(config, cell, *args)
+        return real_run_cell(config, cell, *args, **kwargs)
 
     monkeypatch.setattr(controller, "run_cell", labmate_job_ends_before_the_second_cell)
     with pytest.raises(SystemExit) as exit_info:

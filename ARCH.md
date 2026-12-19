@@ -26,8 +26,8 @@ Current scope uses W (synthetic inputs) and M (both stacks). NM and D are held f
     `manifest.json`, `records.jsonl` and the telemetry files into the cell's own directory.
   - *Feeder* (`harness/feeder.py`) — three schedules. Mailbox (controller cells, both stacks): frame i fires at `t0 + i*T`
     into a depth-1 mailbox (`harness/mailbox.py`); the model takes the newest frame when free, and a frame
-    replaced before it is taken is recorded as `overwritten`. Fixed rate (`run_b1.py`, older Stack A runs): every
-    request is sent at its tick and queues in the engine. Closed loop: back to back, for throughput.
+    replaced before it is taken is recorded as `overwritten`. Control cells: the action-replay queue
+    (`harness/action_queue.py`). Closed loop (`schedule = "closed-loop"`): back to back, for saturation throughput.
   - *Client adapter* — one per engine; sends a request, returns client timestamps and engine-reported timings.
   - *Recorder* — appends one JSONL record per request (fields below).
   - *Device logger* (`harness/device.py`) — `tegrastats --interval 100`, GPU and board power plus GPU clock
@@ -37,10 +37,9 @@ Current scope uses W (synthetic inputs) and M (both stacks). NM and D are held f
     overwritten, error), latency CDF, throughput in requests/s, energy per request from rail power; the
     stages that add up to each served frame's latency, which stage grows in the slowest 1%, and the GPU
     clock at send and during each frame.
-  - *Runner* (`harness/runner.py`) — the older path, used by `run_b1.py` (Stack B, kept until the
-    controller repeats its saved SmolVLA run, #6) and by
-    `run_a1.py` for Stack A throughput runs: command line, run directory, power and tegrastats capture,
-    then the report. Its runs write `run.json` instead of `manifest.json`; the reporter reads both.
+  - *Workloads* (`harness/workload.py`) — what each stack sends, prepared before timing: Stack A's tile
+    bodies and label rule, Stack B's observations and action-chunk rule. `--functional` runs also check
+    their records (`functional_problems`). The controller asks the workload, not the engine's class.
   - *Engines and clients* (`harness/engines/`, chosen in `harness/serving.py`): `llama_server` with the
     `openai_chat` client (HTTP, streaming) for Stack A; `lerobot` for Stack B, an engine that loads the
     policy (`lerobot_policy`) in-process and a client that calls it on one worker thread, so one request

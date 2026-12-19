@@ -205,6 +205,9 @@ class LlamaServer:
         """The base URL a client sends to."""
         return self.config.url
 
+    def prepare_cell(self, cell) -> None:
+        """Nothing per cell: the server is configured once, from the config's [llama_server]."""
+
     def describe(self) -> dict:
         """Effective settings: the server command line (inside the container, if any),
         the environment it adds (MPS settings, for example), and where it runs."""

@@ -34,10 +34,9 @@ import httpx
 
 from harness import config as config_module
 from harness.config import CellConfig
-from harness.device import device_snapshot, stop_process
+from harness.device import device_snapshot, harness_commit, stop_process
 from harness.engines.llama_server import server_command
 from harness.engines.openai_chat import OpenAIChatClient
-from harness.runner import harness_commit
 from harness.tenancy import Tenants, server_config
 from harness.tiles import load_tiles
 from visualizer import bundle as bundle_module

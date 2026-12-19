@@ -19,7 +19,7 @@ one-token keep/drop answers, miss rate at deadline D applied to the log afterwar
 Build order and gates are in DESIGN.md section 4; gate and experiment results go in `results/`.
 Co-runners and power modes are later extensions; the config loader refuses cells that ask for them.
 Stack B runs through the same controller from `configs/stack_b.toml` (policy, inputs, release schedule, deadline).
-`run_b1.py`, the older fixed-rate runner, stays until the controller repeats its saved SmolVLA run on the Thor (#6).
+The older runners (`run_a1.py`, `run_b1.py`, `runner.py`) are gone: the controller runs both stacks (mailbox, control replay, and `schedule = "closed-loop"` throughput), and its SmolVLA repeat is `results/2026-12-10-stack-b-smolvla-20sm`.
 
 ## Layout
 

@@ -14,6 +14,11 @@ cells.csv or requests.csv, so it is never counted as a cell with no frames. Its
 manifest and preflight samples are still copied: they are the record of why it
 did not run.
 
+Functional cells (`performance_eligible` false in the manifest, from
+`controller --functional`) are not performance results: they are left out
+entirely, with no manifest copied and no rows, and the run says so. A folder
+with nothing performance-eligible in it is an error.
+
 Rewrites the folder's tables and manifests/ from the cells given, so pass every
 cell of the experiment each time. README.md and figures/ are left alone.
 Engine and server logs and tegrastats.log stay in the raw directory (`raw_dir`).
@@ -121,6 +126,18 @@ def sample_rows(cell: str, path: Path, columns: list[str]) -> list[dict]:
         return [{"cell": cell, **row} for row in reader]
 
 
+def functional_cells(cell_dirs: list[Path]) -> set[Path]:
+    """Cell directories run as functional checks (manifest: not performance-eligible).
+
+    A manifest without the field predates it and counts as performance-eligible.
+    """
+    return {
+        cell_dir
+        for cell_dir in cell_dirs
+        if json.loads((cell_dir / "manifest.json").read_text()).get("performance_eligible") is False
+    }
+
+
 def skipped_cells(cell_dirs: list[Path]) -> dict[Path, str]:
     """Cell directories whose manifest says the cell was skipped, and why."""
     skipped = {}
@@ -131,22 +148,35 @@ def skipped_cells(cell_dirs: list[Path]) -> dict[Path, str]:
     return skipped
 
 
+FUNCTIONAL = "functional check, not a performance cell"
+
+
 def collect(cell_dirs: list[Path], out: Path) -> dict[Path, str]:
-    """Write the results folder; return the cells that were skipped, and why."""
+    """Write the results folder; return the cells left out, and why.
+
+    Left out: functional cells (not copied at all) and skipped cells (their manifest
+    and preflight samples are kept, but they have no rows).
+    """
     names = [d.name for d in cell_dirs]
     if len(set(names)) != len(names):
         raise ValueError("two cell directories have the same name")
     not_cells = [str(d) for d in cell_dirs if not (d / "manifest.json").exists()]
     if not_cells:  # checked before anything in `out` is touched
         raise FileNotFoundError(f"not cell directories (no manifest.json): {not_cells}")
-    skipped = skipped_cells(cell_dirs)
+    functional = functional_cells(cell_dirs)
+    kept_dirs = [d for d in cell_dirs if d not in functional]
+    if not kept_dirs:  # checked before anything in `out` is touched
+        raise ValueError(
+            f"nothing performance-eligible to collect: all {len(cell_dirs)} are functional"
+        )
+    skipped = skipped_cells(kept_dirs)
     cells, requests, co_tenants, power, gpu_util, preflight = [], [], [], [], [], []
     manifests = out / results.MANIFESTS
     if manifests.exists():
         shutil.rmtree(manifests)
     manifests.mkdir(parents=True)
 
-    for cell_dir in cell_dirs:
+    for cell_dir in kept_dirs:
         cell = cell_dir.name
         manifest = json.loads((cell_dir / "manifest.json").read_text())
         shutil.copyfile(cell_dir / "manifest.json", manifests / f"{cell}.json")
@@ -169,7 +199,7 @@ def collect(cell_dirs: list[Path], out: Path) -> dict[Path, str]:
     results.write_csv(out / results.GPU_UTIL, results.GPU_UTIL_COLUMNS, gpu_util)
     results.write_csv(out / results.PREFLIGHT, results.PREFLIGHT_COLUMNS, preflight)
     (out / results.FIGURES).mkdir(exist_ok=True)
-    return skipped
+    return {**dict.fromkeys(sorted(functional), FUNCTIONAL), **skipped}
 
 
 def main() -> None:
@@ -177,10 +207,10 @@ def main() -> None:
     parser.add_argument("cell_dirs", nargs="+", type=Path)
     parser.add_argument("-o", "--out", type=Path, required=True, help="results folder")
     args = parser.parse_args()
-    skipped = collect(args.cell_dirs, args.out)
-    for cell_dir, reason in skipped.items():
-        print(f"{cell_dir.name}: skipped ({reason}), nothing measured; manifest kept")
-    print(f"wrote {len(args.cell_dirs) - len(skipped)} cells to {args.out}")
+    left_out = collect(args.cell_dirs, args.out)
+    for cell_dir, reason in left_out.items():
+        print(f"{cell_dir.name}: left out ({reason})")
+    print(f"wrote {len(args.cell_dirs) - len(left_out)} cells to {args.out}")
 
 
 if __name__ == "__main__":

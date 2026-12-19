@@ -65,7 +65,9 @@ def run_controller(monkeypatch, tmp_path):
         path.write_text(config_text(tmp_path, cells))
         ran = run.ran = []
 
-        def run_cell(config, cell, engine, stop_at, model_hash, does_not_fit=None):
+        def run_cell(
+            config, cell, engine, stop_at, model_hash, does_not_fit=None, functional=False
+        ):
             if does_not_fit is not None:  # as the real run_cell does, after its manifest
                 raise DoesNotFit(does_not_fit["why"])
             ran.append(cell.id)

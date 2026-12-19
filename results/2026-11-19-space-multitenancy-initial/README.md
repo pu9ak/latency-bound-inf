@@ -87,5 +87,5 @@ from them; none is stored.
 ```bash
 uv run python -m harness.collect /data/projects/rohan/runs/space-multitenancy-v1/now-n* \
     -o results/2026-11-19-space-multitenancy-initial        # raw cells -> tables
-uv run python -m harness.plot_tenancy results/2026-11-19-space-multitenancy-initial  # figures + table
+uv run python -m harness.compare results/2026-11-19-space-multitenancy-initial  # table + curves
 ```

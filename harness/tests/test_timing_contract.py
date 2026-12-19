@@ -11,7 +11,7 @@ import httpx
 import numpy as np
 import pytest
 
-from harness import action_queue, analysis, config, controller, device, feeder
+from harness import action_queue, analysis, config, controller, device, feeder, workload
 from harness.action_queue import ActionQueue
 from harness.engines.base import Reply
 from harness.engines.openai_chat import send
@@ -22,13 +22,25 @@ CONFIGS = Path(__file__).parents[2] / "configs"
 ENGINE = SimpleNamespace(name="mock", version="1", endpoint=None)
 
 
+def inputs_for(cfg, bodies):
+    """The inputs the config's stack would prepare, with the bodies given."""
+    ids = [str(i) for i in range(len(bodies))]
+    if cfg.stack == "A":
+        model = cfg.model
+        return workload.StackAInputs(
+            ids, bodies, "model", "q", {}, labels=model.labels, max_tokens=model.max_tokens
+        )
+    replay = cfg.observations is not None and cfg.observations.source == "so100"
+    return workload.StackBInputs(ids, bodies, "model", "q", {}, episode=replay)
+
+
 def measure(monkeypatch, cfg, cell, respond, bodies, clock):
     @asynccontextmanager
     async def session(endpoint):
         yield respond
 
     client = SimpleNamespace(session=session)
-    inputs = controller.Inputs([str(i) for i in range(len(bodies))], bodies, "model", "q", {})
+    inputs = inputs_for(cfg, bodies)
     run = feeder.MailboxRun()
     monkeypatch.setattr(controller, "power_mode", lambda: "test")
     monkeypatch.setattr(controller, "time", clock)

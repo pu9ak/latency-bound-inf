@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
 from harness.config import PolicyConfig
-from harness.engines.base import Reply
+from harness.engines.base import PolicyInputs, Reply
 
 PROTOCOL = "in-process-policy"
 
@@ -99,6 +99,18 @@ class LeRobotEngine:
     def quant(self) -> str:
         """The precision the weights were loaded in, e.g. 'bfloat16'."""
         return self.policy.weight_dtype()
+
+    def prepare_cell(self, cell) -> None:
+        """Nothing per cell: the policy is the same for every cell that names it."""
+
+    def policy_inputs(self, settings) -> PolicyInputs:
+        """What the loaded policy takes, which the config's declared shapes were checked against."""
+        return PolicyInputs(
+            cameras=self.camera_shapes(),
+            state_dim=self.state_dim(),
+            quant=self.quant(),
+            manifest={"lerobot_version": self.version},
+        )
 
     def camera_shapes(self) -> dict[str, tuple[int, int, int]]:
         return {key: tuple(shape) for key, shape in self.policy.camera_shapes().items()}

@@ -20,8 +20,11 @@ session for the warm-up and the measured frames.
 
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
-from dataclasses import dataclass
-from typing import Protocol
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Protocol
+
+if TYPE_CHECKING:  # config imports engines.dummy, so import these only for the type checker
+    from harness.config import CellConfig, PolicyConfig
 
 
 @dataclass
@@ -44,6 +47,17 @@ class Reply:
 
 # What a failed request records: no tokens, no times.
 NO_REPLY = Reply(None, None, "", None, None, None, None)
+
+
+@dataclass(frozen=True)
+class PolicyInputs:
+    """What a Stack B policy takes, as the engine knows it, and what the manifest records of it."""
+
+    cameras: dict[str, tuple[int, ...]]  # key -> (channels, height, width)
+    state_dim: int
+    quant: str  # the precision the weights run in, or "n/a"
+    manifest: dict = field(default_factory=dict)  # extra manifest entries, e.g. the LeRobot version
+
 
 Send = Callable[[object], Awaitable[Reply]]
 
@@ -68,6 +82,17 @@ class ServingEngine(Protocol):
 
     def __exit__(self, *exc) -> None:
         """Stop the engine and everything it started."""
+        ...
+
+    def prepare_cell(self, cell: "CellConfig") -> None:
+        """Per-cell setup that needs the cell's settings, called once the engine is ready.
+
+        Engines whose behaviour does not depend on the cell do nothing here.
+        """
+        ...
+
+    def policy_inputs(self, settings: "PolicyConfig") -> PolicyInputs:
+        """Stack B: the inputs the loaded policy takes. Engines that serve no policy lack it."""
         ...
 
     def pids(self) -> set[int]:

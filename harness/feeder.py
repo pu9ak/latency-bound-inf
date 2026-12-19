@@ -159,3 +159,43 @@ async def run_mailbox(
     await asyncio.gather(emit(), consume())
     run.records.sort(key=lambda r: r.req_id)
     return run
+
+
+async def run_closed_loop_frames(
+    send_frame: SendFrame,
+    tile_ids: list[str],
+    *,
+    duration_s: float | None = None,
+    n_frames: int | None = None,
+    start_delay_s: float = 1.0,
+    stop_at: float | None = None,
+    run: MailboxRun | None = None,
+) -> MailboxRun:
+    """Send frames back to back with one request in flight, for saturation throughput.
+
+    Stops once `n_frames` have been sent, `duration_s` has elapsed after the
+    start delay, or `stop_at` (--max-minutes) is reached — whichever comes first.
+    Frames have `deadline = None` and fill `run` in place.
+    """
+    if run is None:
+        run = MailboxRun()
+    start = time.monotonic() + start_delay_s
+    if stop_at is not None and start >= stop_at:
+        return run
+    await sleep_until(start)
+    end_at = None if duration_s is None else time.monotonic() + duration_s
+    if stop_at is not None:
+        end_at = stop_at if end_at is None else min(end_at, stop_at)
+    frame_id = 0
+    while True:
+        if n_frames is not None and frame_id >= n_frames:
+            break
+        now = time.monotonic()
+        if end_at is not None and now >= end_at:
+            break
+        tile_id = tile_ids[frame_id % len(tile_ids)]
+        frame = Frame(frame_id, tile_id, now, deadline=None, t_scheduled=now)
+        run.frames_emitted += 1
+        run.records.append(await send_frame(frame))
+        frame_id += 1
+    return run

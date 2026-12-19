@@ -37,8 +37,8 @@ Real data (Sentinel-2, LIBERO sim), co-located load and power-mode sweeps come l
   - [x] Report: stages per frame, slowest-1% delta by stage, GPU clock at send and during each frame
   - [x] `harness/sweep.py`: controller cells at several frame periods (`configs/period_sweep.toml`)
   - [ ] Stack A period sweep on the Thor, on a quiet GPU
-  - [ ] SmolVLA period sweep: the controller runs Stack A only (#6); `run_b1.py` records clocks too
-- [ ] Throughput run at saturation; report requests/s
+  - [ ] SmolVLA period sweep through the controller (#6); the old `run_b1.py` runner is removed (git history)
+- [ ] Throughput run at saturation (`schedule = "closed-loop"`); report requests/s
 
 ## Step 4: B1 LeRobot on synthetic observations
 - [x] Decide torch 2.10 vs 2.11: torch 2.10, no `dataset` extra, so no torchcodec
