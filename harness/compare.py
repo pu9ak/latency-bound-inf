@@ -4,15 +4,15 @@
 
 Prints a table with one row per cell and draws figures/miss_vs_deadline.png and
 .pdf (one curve per cell, in the paper style of harness/paper_style.py). Every
-number is computed here from the folder's raw tables (harness.report does the
-arithmetic); the table is printed, not saved.
+number is computed here from the folder's raw tables (harness.analysis does the
+arithmetic, the same as harness.report); the table is printed, not saved.
 
-The "misses by cause" column counts missed frames by harness.report's
+The "misses by cause" column counts missed frames by harness.analysis's
 miss_cause, in the order overwritten/queued/slow_service/unknown. With
 --misses DIR, each cell's per-miss table is written to DIR/<cell>.csv (never
 into the results folder's raw tables).
 
-The table's "GPU load" column is harness.report's check of the GPU load
+The table's "GPU load" column is harness.analysis's check of the GPU load
 between our requests: `clean`, `contaminated` (another job ran during the
 cell) or `n/a`. A contaminated cell stays in the table but is left out of the
 figure, and the leftover cells are printed; --keep-contaminated draws them too.
@@ -35,18 +35,9 @@ import matplotlib.pyplot as plt
 
 from harness import paper_style as ps
 from harness import results
-from harness.report import (
-    CAUSES,
-    DeviceTrace,
-    busy_intervals,
-    cell_metrics,
-    interruption,
-    load_between_requests,
-    miss_rate_curve,
-    miss_rows,
-    scored_records,
-    write_misses_csv,
-)
+from harness.analysis import CAUSES, CellData, analyze_cell, miss_rate_curve, miss_rows
+from harness.report import write_misses_csv
+from harness.tables import markdown_table
 
 LOAD_SHORT = {"clean": "clean", "contaminated": "contaminated", "not applicable": "n/a"}
 
@@ -107,48 +98,15 @@ def largest_tail_stage(summary: dict) -> str | None:
     return f"{name} +{by_stage[name]:g}"
 
 
-def summary_table(summaries: list[dict], columns: list = COLUMNS) -> str:
-    """A Markdown table, one row per summary; `columns` are (header, getter) pairs."""
-    header = "| " + " | ".join(name for name, _ in columns) + " |"
-    rule = "|" + "|".join("---" for _ in columns) + "|"
-    rows = ["| " + " | ".join(str(get(s)) for _, get in columns) + " |" for s in summaries]
-    return "\n".join([header, rule, *rows]) + "\n"
-
-
-def cut_short(loaded: results.Results, cell: str) -> list[int]:
-    """The frames an interrupt cut short in this cell; empty if it ran to the end."""
-    interrupted = interruption(loaded.manifest(cell), loaded.records(cell))
-    return interrupted["cut_short_by_interrupt"] if interrupted else []
-
-
 def cell_summary(loaded: results.Results, cell: dict) -> dict:
-    records = loaded.records(cell["cell"])
-    manifest = loaded.manifest(cell["cell"])
-    summary = {"run": cell["cell"], "cell_id": cell["cell_id"]}
-    interrupted = interruption(manifest, records)
-    cut = []
-    if interrupted is not None:
-        summary["interrupted"] = interrupted
-        cut = interrupted["cut_short_by_interrupt"]
-    summary |= cell_metrics(manifest, records, DeviceTrace(loaded.power(cell["cell"])), cut)
-    measured = [r for r in records if r.control_tick != 0]
-    summary["gpu_load_between_requests"] = load_between_requests(
-        manifest, measured, loaded.gpu_util(cell["cell"])
-    )
-    return summary
+    """The same summary `harness.report` gives the cell's raw directory (analysis.analyze_cell)."""
+    return analyze_cell(CellData.from_results(loaded, cell["cell"]))
 
 
 def write_cell_misses(loaded: results.Results, cell: str, path: Path) -> None:
     """One cell's per-miss table, with neighbour overlap from requests.csv's neighbour rows."""
-    rows = miss_rows(
-        scored_records(
-            [r for r in loaded.records(cell) if r.control_tick != 0], cut_short(loaded, cell)
-        ),
-        DeviceTrace(loaded.power(cell)),
-        loaded.gpu_util(cell),
-        busy_intervals(loaded.neighbour_requests(cell)),
-    )
-    write_misses_csv(rows, path)
+    data = CellData.from_results(loaded, cell)
+    write_misses_csv(miss_rows(data.scored, data.device, data.gpu_util, data.neighbours), path)
 
 
 def is_alone(cell: dict) -> bool:
@@ -170,7 +128,7 @@ def plot_miss_rate_curves(
     curves = []
     longest = 0.0
     for cell in loaded.cells:
-        records = [r for r in loaded.records(cell["cell"]) if r.control_tick != 0]
+        records = CellData.from_results(loaded, cell["cell"]).measured
         if not records or cell["cell"] in leave_out:
             continue
         latencies = [r.latency_s for r in records if r.latency_s is not None]
@@ -250,7 +208,7 @@ def main() -> None:
 
     loaded = results.load(args.folder)
     summaries = [cell_summary(loaded, c) for c in loaded.cells]
-    print(summary_table(summaries))
+    print(markdown_table(summaries, COLUMNS))
     for cell, reason in loaded.skipped().items():
         print(f"skipped before its first frame: {cell} ({reason})")
     contaminated = frozenset(
@@ -277,7 +235,7 @@ def main() -> None:
             write_cell_misses(loaded, cell["cell"], args.misses / f"{cell['cell']}.csv")
     figures = args.folder / results.FIGURES
     figures.mkdir(exist_ok=True)
-    incomplete = frozenset(s["run"] for s in summaries if s.get("complete") is False)
+    incomplete = frozenset(s["run"] for s in summaries if s.get("stop_reason") == "max_minutes")
     leave_out = incomplete | interrupted | (frozenset() if args.keep_contaminated else contaminated)
     plot_miss_rate_curves(loaded, figures / "miss_vs_deadline.png", leave_out)
     print(f"figure: {figures / 'miss_vs_deadline.png'}")

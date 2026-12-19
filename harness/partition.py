@@ -55,8 +55,17 @@ import numpy as np
 
 from harness import paper_style as ps
 from harness import results
+from harness.analysis import (
+    CellData,
+    DeviceTrace,
+    cut_short_by_interrupt,
+    miss_rate_curve,
+    rounded,
+    scheduled_frames,
+    stages_ms,
+)
 from harness.records import RequestRecord
-from harness.report import DeviceTrace, cut_short_by_interrupt, miss_rate_curve, stages_ms
+from harness.tables import markdown_table
 
 ASKED_SMS = (20, 10, 6, 4)  # #14 step 6
 
@@ -98,13 +107,6 @@ FRAME_COLUMNS = [
 ]
 
 
-def r1(value: float | None) -> float | None:
-    """One decimal; None for a missing or NaN value."""
-    if value is None or np.isnan(value):
-        return None
-    return round(float(value), 1)
-
-
 def frame_row(record: RequestRecord, device: DeviceTrace) -> dict:
     """One frame of tenant 0: its times (ms) and clocks (MHz). Blank where it had no answer."""
     row = {"req_id": record.req_id, "outcome": record.outcome}
@@ -114,32 +116,32 @@ def frame_row(record: RequestRecord, device: DeviceTrace) -> dict:
     stages = stages_ms(record)
     row |= {
         "frame_ms": record.latency_s * 1000,
-        "wait_ms": r1(stages["wait"]),
-        "service_ms": r1((t_done - t_send) * 1000),
-        "engine_ms": r1(record.engine_total_ms),
+        "wait_ms": rounded(stages["wait"]),
+        "service_ms": rounded((t_done - t_send) * 1000),
+        "engine_ms": rounded(record.engine_total_ms),
     }
     if record.engine_total_ms is not None:
-        row["outside_engine_ms"] = r1(stages["outside_engine"])
+        row["outside_engine_ms"] = rounded(stages["outside_engine"])
     if "gpu" in device.clocks_mhz:
         during = device.median_clock("gpu", t_send, t_done)
         in_service = device.clock_readings("gpu", t_send, t_done)
         row |= {
-            "gpu_at_send_mhz": r1(device.clock_at("gpu", t_send)),
-            "gpu_during_mhz": r1(during),
-            "gpu_min_during_mhz": r1(in_service.min()) if len(in_service) else None,
-            "gpu_ramp_ms": r1(device.time_to_reach("gpu", t_send, t_done, during) * 1000),
+            "gpu_at_send_mhz": rounded(device.clock_at("gpu", t_send)),
+            "gpu_during_mhz": rounded(during),
+            "gpu_min_during_mhz": rounded(in_service.min()) if len(in_service) else None,
+            "gpu_ramp_ms": rounded(device.time_to_reach("gpu", t_send, t_done, during) * 1000),
         }
     if "memory" in device.clocks_mhz:
         row |= {
-            "memory_at_send_mhz": r1(device.clock_at("memory", t_send)),
-            "memory_during_mhz": r1(device.median_clock("memory", t_send, t_done)),
+            "memory_at_send_mhz": rounded(device.clock_at("memory", t_send)),
+            "memory_during_mhz": rounded(device.median_clock("memory", t_send, t_done)),
         }
     return row
 
 
 def frame_rows(loaded: results.Results, cell: str) -> list[dict]:
-    device = DeviceTrace(loaded.power(cell))
-    return [frame_row(r, device) for r in loaded.records(cell)]
+    data = CellData.from_results(loaded, cell)
+    return [frame_row(r, data.device) for r in data.records]
 
 
 def values(rows: list[dict], key: str) -> list[float]:
@@ -149,7 +151,7 @@ def values(rows: list[dict], key: str) -> list[float]:
 def stat(rows: list[dict], key: str, name: str) -> float | None:
     """A statistic (STATISTICS) of one column over the frames that have it."""
     found = values(rows, key)
-    return r1(STATISTICS[name](found)) if found else None
+    return rounded(STATISTICS[name](found)) if found else None
 
 
 # ---- SM counts ----
@@ -237,7 +239,7 @@ def cell_rows(loaded: results.Results) -> tuple[list[dict], dict[str, list[dict]
                 "wall_start": cell["wall_start"],
                 "interrupted": bool(manifest.get("aborted")),
                 "cut_short": len(cut_short),
-                "scheduled": scheduled_count(cell, f, cut_short),
+                "scheduled": scheduled_frames(manifest, loaded.records(name), cut_short),
                 "answered": len(values(f, "frame_ms")),
                 "frame_p50": stat(f, "frame_ms", "p50"),
                 "frame_p99": stat(f, "frame_ms", "p99"),
@@ -265,20 +267,10 @@ def add_inverse_sm(rows: list[dict]) -> None:
         for key in ("frame_p50", "engine_p50"):
             known = reference and reference[key] is not None and r["sms"]
             r[f"inverse_sm_{key}"] = (
-                r1(inverse_sm_ms(reference[key], reference["sms"], r["sms"])) if known else None
+                rounded(inverse_sm_ms(reference[key], reference["sms"], r["sms"]))
+                if known
+                else None
             )
-
-
-def scheduled_count(cell: dict, frames: list[dict], cut_short: list[int]) -> int:
-    """Frames that count for deadlines.
-
-    In a cell that ran to the end: every frame it was set to send, so a frame
-    never emitted counts too. In an interrupted cell (as in harness.report): the
-    frames it sent, less those the interrupt cut short.
-    """
-    if cell.get("aborted"):
-        return len(frames) - len(cut_short)
-    return max(cell.get("frames_requested") or 0, len(frames))
 
 
 CELL_TABLE = [
@@ -300,19 +292,6 @@ CELL_TABLE = [
     ("clock ramp p50 (max) ms", lambda r: f"{r['ramp_p50']} ({r['ramp_max']})"),
     ("memory MHz during p50", "memory_during_p50"),
 ]
-
-
-def markdown(rows: list[dict], columns: list[tuple]) -> str:
-    """A Markdown table; each column is (header, key or getter). None prints as blank."""
-
-    def text(row, get):
-        value = get(row) if callable(get) else row.get(get)
-        return "" if value is None else str(value)
-
-    header = "| " + " | ".join(name for name, _ in columns) + " |"
-    rule = "|" + "|".join("---" for _ in columns) + "|"
-    body = ["| " + " | ".join(text(row, get) for _, get in columns) + " |" for row in rows]
-    return "\n".join([header, rule, *body]) + "\n"
 
 
 # ---- reference curve ----
@@ -470,8 +449,8 @@ def fit_rows(rows: list[dict]) -> tuple[dict, list[dict]]:
             if fit is not None and r[key] is not None:
                 fitted = fit["a_ms"] + fit["b_sm_ms"] / r["sms"]
                 row[key] = r[key]
-                row[f"{key}_fitted"] = r1(fitted)
-                row[f"{key}_residual"] = r1(r[key] - fitted)
+                row[f"{key}_fitted"] = rounded(fitted)
+                row[f"{key}_residual"] = rounded(r[key] - fitted)
         residuals.append(row)
     return fits, residuals
 
@@ -506,14 +485,18 @@ def admission_rows(fit: dict, deadlines_s: list[float], chunk: int) -> list[dict
     out = []
     for deadline_s in deadlines_s:
         n = admission_sms(fit["a_ms"], fit["b_sm_ms"], deadline_s * 1000)
-        row = {"deadline_s": deadline_s, "n": r1(n) if n else None, "chunks": round_up(n, chunk)}
+        row = {
+            "deadline_s": deadline_s,
+            "n": rounded(n) if n else None,
+            "chunks": round_up(n, chunk),
+        }
         if fit["se_a_ms"] is not None:
             slow = admission_sms(
                 fit["a_ms"] + 2 * fit["se_a_ms"],
                 fit["b_sm_ms"] + 2 * fit["se_b_sm_ms"],
                 deadline_s * 1000,
             )
-            row |= {"n_slow": r1(slow) if slow else None, "chunks_slow": round_up(slow, chunk)}
+            row |= {"n_slow": rounded(slow) if slow else None, "chunks_slow": round_up(slow, chunk)}
         out.append(row)
     return out
 
@@ -580,7 +563,7 @@ def read_predictions(path: Path) -> list[dict]:
 def error(measured: float | None, predicted: float | None) -> float | None:
     if measured is None or predicted is None:
         return None
-    return r1(measured - predicted)
+    return rounded(measured - predicted)
 
 
 def prediction_errors(
@@ -658,7 +641,7 @@ def repeat_spread(rows: list[dict], frames: dict[str, list[dict]]) -> list[dict]
         for key in ("frame_p50", "frame_p99", "engine_p50", "engine_p99"):
             found = [r[key] for r in repeats if r[key] is not None]
             row[key] = f"{min(found)} to {max(found)}" if found else None
-            row[f"{key}_range"] = r1(max(found) - min(found)) if found else None
+            row[f"{key}_range"] = rounded(max(found) - min(found)) if found else None
         out.append(row)
     return out
 
@@ -863,7 +846,7 @@ def main() -> None:
     predictions_path = args.predictions or args.folder / "predictions.csv"
 
     print("## Cells (tenant 0)\n")
-    print(markdown(rows, CELL_TABLE))
+    print(markdown_table(rows, CELL_TABLE))
     for cell, reason in loaded.skipped().items():
         print(f"skipped before its first frame: {cell} ({reason})")
     masks = {r["pg_mask"] for r in rows}
@@ -880,12 +863,12 @@ def main() -> None:
     fits, residuals = fit_rows(rows)
     print(describe_fit("frame time", fits["frame_p50"]))
     print(describe_fit("engine time", fits["engine_p50"]) + "\n")
-    print(markdown(residuals, FIT_RESIDUAL_TABLE))
+    print(markdown_table(residuals, FIT_RESIDUAL_TABLE))
     if fits["frame_p50"] is not None and args.admit:
         chunk = sms_per_chunk(loaded)
         print(f"Admission rule on frame time; MPS gives SMs in chunks of {chunk}.")
         print("Blank n: D <= a, no SM count meets D.\n")
-        print(markdown(admission_rows(fits["frame_p50"], args.admit, chunk), ADMISSION_TABLE))
+        print(markdown_table(admission_rows(fits["frame_p50"], args.admit, chunk), ADMISSION_TABLE))
 
     print("## Prediction error (measured − predicted; positive = slower than predicted)\n")
     if args.init_predictions:
@@ -896,18 +879,18 @@ def main() -> None:
             print(f"wrote an empty predictions file: {predictions_path}")
     predictions = read_predictions(predictions_path)
     if predictions:
-        print(markdown(prediction_errors(rows, frames, predictions), ERROR_TABLE))
+        print(markdown_table(prediction_errors(rows, frames, predictions), ERROR_TABLE))
     else:
         print(f"no predictions filled in yet ({predictions_path})\n")
     spread = repeat_spread(rows, frames)
     print("### Across repeats\n")
-    print(markdown(spread, SPREAD_TABLE) if spread else "one repeat of each cell so far\n")
+    print(markdown_table(spread, SPREAD_TABLE) if spread else "one repeat of each cell so far\n")
 
     print("## Deadline check\n")
     columns = DEADLINE_TABLE
     if not any(r["interrupted"] for r in rows):  # the column only for interrupted cells
         columns = [c for c in DEADLINE_TABLE if c[1] != "cut_short"]
-    print(markdown(deadline_rows(rows, frames, args.deadline), columns))
+    print(markdown_table(deadline_rows(rows, frames, args.deadline), columns))
 
     figures = args.folder / results.FIGURES
     figures.mkdir(exist_ok=True)

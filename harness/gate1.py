@@ -24,8 +24,8 @@ from pathlib import Path
 
 import numpy as np
 
+from harness.analysis import load_cell, miss_rate_at
 from harness.engines.dummy import SleepDistribution
-from harness.report import load_cell, miss_rate_at
 
 
 @dataclass

@@ -11,7 +11,7 @@ import httpx
 import numpy as np
 import pytest
 
-from harness import action_queue, config, controller, device, feeder, report
+from harness import action_queue, analysis, config, controller, device, feeder
 from harness.action_queue import ActionQueue
 from harness.engines.base import Reply
 from harness.engines.openai_chat import send
@@ -73,10 +73,10 @@ def test_scheduled_cutoff_and_label(monkeypatch, tmp_path, label, error):
     assert row.missed and row.t_last_token < row.t_arrival + 1.5
     assert (row.outcome == "error") == error
     assert (row.t_usable is None) == error
-    assert report.miss_rate_at([row], 1.5) == 1
+    assert analysis.miss_rate_at([row], 1.5) == 1
     if not error:
         assert row.latency_s == pytest.approx(1.502)
-        assert sum(report.stages_ms(row).values()) == pytest.approx(1502)
+        assert sum(analysis.stages_ms(row).values()) == pytest.approx(1502)
         legacy = replace(row, timing=None, t_usable=None, deadline=row.t_arrival + 1.5)
         assert not legacy.missed and legacy.latency_s == pytest.approx(1.498)
 
@@ -213,7 +213,7 @@ def test_single_flight_stall_and_recovery(monkeypatch):
         "ticks_requested": 70,
         "timing": "scheduled",
     }
-    summary = report.cell_metrics(manifest, run.records, device_trace(), [])
+    summary = analysis.cell_metrics(manifest, run.records, device_trace(), [])
     assert "miss_rate_at_cadence" not in summary
     assert summary["deadline_misses"]["missed"] == 1
     assert summary["control"]["empty_ticks"] == 1
@@ -222,7 +222,7 @@ def test_single_flight_stall_and_recovery(monkeypatch):
 
 
 def device_trace():
-    return report.DeviceTrace([])
+    return analysis.DeviceTrace([])
 
 
 def test_so100_frame_mapping_and_no_silent_wrap():

@@ -6,10 +6,10 @@ import sys
 import pytest
 
 from harness import partition, results
+from harness.analysis import DeviceTrace
 from harness.collect import collect
 from harness.device import DeviceSample
 from harness.records import RequestRecord, write_records
-from harness.report import DeviceTrace
 
 MASK = "17353\n"
 
@@ -170,7 +170,7 @@ def test_unanswered_frame_has_no_times():
 
 
 def test_frame_row_matches_report_stages_on_scheduled_records():
-    from harness.report import stages_ms
+    from harness.analysis import stages_ms
 
     rec = RequestRecord(
         req_id=0,
@@ -197,7 +197,7 @@ def test_frame_row_matches_report_stages_on_scheduled_records():
     stages = stages_ms(rec)
     assert row["wait_ms"] == pytest.approx(stages["wait"])
     assert row["outside_engine_ms"] == pytest.approx(stages["outside_engine"])
-    # publication (50 ms) is excluded from outside_engine_ms, matching report.stages_ms
+    # publication (50 ms) is excluded from outside_engine_ms, matching analysis.stages_ms
     assert row["outside_engine_ms"] == pytest.approx(85.0)
 
 

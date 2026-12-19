@@ -9,12 +9,7 @@ import time
 import pytest
 
 from harness import compare
-from harness.collect import collect
-from harness.device import DeviceSample
-from harness.feeder import run_mailbox
-from harness.mailbox import Frame
-from harness.records import RequestRecord, write_records
-from harness.report import (
+from harness.analysis import (
     CAUSES,
     MISS_COLUMNS,
     DeviceTrace,
@@ -22,9 +17,13 @@ from harness.report import (
     deadline_misses,
     miss_cause,
     miss_rows,
-    report,
-    write_misses_csv,
 )
+from harness.collect import collect
+from harness.device import DeviceSample
+from harness.feeder import run_mailbox
+from harness.mailbox import Frame
+from harness.records import RequestRecord, write_records
+from harness.report import report, write_misses_csv
 
 STATIC = {"engine": "test", "model": "m", "quant": "q", "power_mode": "p"}
 T = 1.0  # frame period and budget of the synthetic cells, in seconds

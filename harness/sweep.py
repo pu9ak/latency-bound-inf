@@ -42,6 +42,7 @@ from harness import config as config_module
 from harness import paper_style as ps
 from harness.report import report
 from harness.serving import ENGINES
+from harness.tables import markdown_table
 
 # The only cell settings that may differ between the cells of a sweep.
 VARIED = {"id", "cadence_s", "frames"}
@@ -166,7 +167,7 @@ def plot_sweep(summaries: list[dict], title: str, path: Path) -> None:
 
 def show(sweep_dir: Path, figures_dir: Path | None) -> None:
     summaries, skipped = sweep_summaries(sweep_dir)
-    print(compare.summary_table(summaries, COLUMNS))
+    print(markdown_table(summaries, COLUMNS))
     for cell, reason in skipped.items():
         print(f"skipped before its first frame: {cell} ({reason})")
     if figures_dir is not None and summaries:

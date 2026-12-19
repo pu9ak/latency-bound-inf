@@ -77,6 +77,7 @@ import numpy as np
 from harness import config as config_module
 from harness import mps
 from harness.action_queue import ActionQueue, run_control
+from harness.analysis import stop_reason
 from harness.config import CellConfig, Config
 from harness.device import (
     POWER_CSV,
@@ -444,6 +445,8 @@ def run_cell(
             and "aborted" not in manifest
             and len(run.records) == run.frames_emitted
         )
+        if "skipped" not in manifest:  # a skipped cell measured nothing, so it has no stop
+            manifest["stop_reason"] = stop_reason(manifest)
         if processes is not None:
             processes.attach(run.records, manifest)
         manifest |= run.frame_counts()

@@ -4,21 +4,21 @@ from pathlib import Path
 
 import pytest
 
-from harness.device import DeviceSample
-from harness.records import RequestRecord, read_records, write_records
-from harness.report import (
+from harness.analysis import (
     DeviceTrace,
     breakdown,
     cut_short_by_interrupt,
     interruption,
     load_cell,
     percentiles_ms,
-    report,
     stages_ms,
     summarize,
     tail_by_stage,
     wilson_interval,
 )
+from harness.device import DeviceSample
+from harness.records import RequestRecord, read_records, write_records
+from harness.report import report
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -124,7 +124,7 @@ def test_summarize_robot_records_without_tokens():
 
 
 def test_overwritten_frames_count_as_misses_at_every_deadline():
-    from harness.report import miss_rate_at, miss_rate_curve
+    from harness.analysis import miss_rate_at, miss_rate_curve
 
     records = [
         make_record(0, t_arrival=0.0, latency_s=0.5, deadline=1.0),

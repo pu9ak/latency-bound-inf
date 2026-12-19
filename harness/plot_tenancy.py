@@ -29,7 +29,7 @@ from matplotlib.legend_handler import HandlerTuple  # noqa: E402
 
 from harness import paper_style as ps  # noqa: E402
 from harness import results  # noqa: E402
-from harness.report import miss_rate_at  # noqa: E402
+from harness.analysis import miss_rate_at  # noqa: E402
 
 ps.apply()
 SHARING = [  # (key, label, line dash, bar hatch): both perturbed, so both orange
