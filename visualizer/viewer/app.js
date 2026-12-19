@@ -296,6 +296,7 @@ async function openBundle(id, frame) {
   single.set(bundle, Number($("#frame-select").value));
   legendItems($("#legend"));
   renderKernels();
+  renderMemoryPlan();
   $("#waves-note").textContent = `(waves = blocks / (SMs × blocks per SM) on the ${assigned(bundle).sms || bundle.gpu.sms} assigned SMs: an estimate from an occupancy model, not a measurement)`;
   const entry = library.find((b) => b.id === id);
   $("#notes").value = entry ? entry.notes : "";
@@ -304,6 +305,132 @@ async function openBundle(id, frame) {
   $("#notes-status").textContent = STATIC ? "read-only in an exported report" : "";
   setHash({ id, frame: $("#frame-select").value });
 }
+
+// #19 block map: the ggml allocator's plan of each graph (visualizer.memory_plan), from a
+// separate run of the same model, tile and prompt. x is plan order (graph nodes), not time.
+const MIB = 1024 * 1024;
+const memplan = { plan: null, buffer: null, geometry: null };
+
+function renderMemoryPlan() {
+  const mp = bundle.memory_plan;
+  $("#memplan").hidden = !mp;
+  if (!mp) return;
+  $("#memplan-source").textContent = `(from the allocator's own log, in a separate run of the same model, tile and prompt: ${mp.run}. x is ${mp.time_axis}, not time)`;
+  const plans = mp.plans;
+  const last = Math.max(...plans.map((p) => (p.task == null ? -1 : p.task)));
+  // default: the last request's largest language-model graph: the most it ever needs of the
+  // reservation (E7); else that request's largest graph
+  const peak0 = (p) => (p.buffers[0] ? p.buffers[0].peak : 0);
+  const mine = plans.filter((p) => p.task === last).sort((a, b) => peak0(b) - peak0(a));
+  const fallback = mine.find((p) => p.graph === "language model") || mine[0] || plans[0];
+  $("#memplan-plan").replaceChildren(...plans.map((p) => el("option", { value: p.id, textContent: `${p.id}: ${p.graph} · ${p.context}` })));
+  $("#memplan-plan").value = fallback.id;
+  const pick = () => {
+    memplan.plan = plans[Number($("#memplan-plan").value)];
+    const buffers = memplan.plan.buffers;
+    const keep = $("#memplan-buffer").value;
+    $("#memplan-buffer").replaceChildren(...buffers.map((b, i) => el("option", { value: i, textContent: `${b.type} (reserved ${fmt(b.reserved / MIB, 2)} MiB)` })));
+    $("#memplan-buffer").value = keep !== "" && Number(keep) < buffers.length ? keep : 0;
+    drawMemoryPlan();
+  };
+  $("#memplan-plan").onchange = () => { $("#memplan-buffer").value = ""; pick(); };
+  $("#memplan-buffer").onchange = drawMemoryPlan;
+  $("#memplan-buffer").value = "";
+  pick();
+}
+
+function heldCurve(blocks, steps) {
+  const delta = new Float64Array(steps + 2);
+  for (const [, , bytes, t0, t1] of blocks) { delta[t0] += bytes; delta[t1 == null ? steps + 1 : t1] -= bytes; }
+  const held = []; let cur = 0;
+  for (let t = 0; t <= steps; t++) { cur += delta[t]; held.push(cur); }
+  return held;
+}
+
+function drawMemoryPlan() {
+  const p = memplan.plan, b = p.buffers[Number($("#memplan-buffer").value)];
+  memplan.buffer = b;
+  const held = heldCurve(b.blocks, p.steps);
+  const most = Math.max(0, ...held);
+  const kept = b.blocks.filter((x) => x[4] == null);
+  const tiles = [
+    ["reserved for this buffer", b.reserved / MIB, "MiB", 2, "largest plan so far: what llama.cpp keeps allocated"],
+    ["this graph's plan needs", b.peak / MIB, `MiB (${fmt((100 * b.peak) / b.reserved, 0)}% of reserved)`, 2, "the allocator's high-water mark: highest address used"],
+    ["held at once, most", most / MIB, "MiB", 2, "sum of live blocks; the gap to the plan's need is fragmentation"],
+    ["blocks", b.blocks.length, "", 0, `${kept.length} kept to the end of the graph (inputs, outputs)`],
+  ];
+  $("#memplan-tiles").replaceChildren(...tiles.map(([label, value, unit, digits, source]) =>
+    el("div", { className: "tile", title: source || "" }, [el("div", { className: "label", textContent: label }), el("div", { className: "value", textContent: `${fmt(value, digits)} ${unit}` }), ...(source ? [el("div", { className: "line muted small", textContent: source })] : [])])));
+
+  const canvas = $("#memplan-map"), dpr = window.devicePixelRatio || 1, w = canvas.clientWidth;
+  const left = 70, right = 10, top = 8, mapH = 240, gap = 28, heldH = 80, bottom = 26;
+  const h = top + mapH + gap + heldH + bottom;
+  canvas.style.height = `${h}px`; canvas.width = w * dpr; canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d"); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+  ctx.font = "12px system-ui"; ctx.textBaseline = "middle";
+  const plotW = w - left - right, steps = Math.max(1, p.steps);
+  const x = (t) => left + (t / steps) * plotW;
+  const yMap = (bytes) => top + mapH - (bytes / b.reserved) * mapH;
+  const heldTop = top + mapH + gap;
+  const yHeld = (bytes) => heldTop + heldH - (bytes / b.reserved) * heldH;
+  // reserved but not used by this graph: everything above the plan's need
+  ctx.fillStyle = css("--mem-reserved"); ctx.fillRect(left, yMap(b.reserved), plotW, yMap(b.peak) - yMap(b.reserved));
+  // blocks: address range against their lifetime, 1 px surface gap between neighbours
+  for (const blk of b.blocks) {
+    const [, off, bytes, t0, t1] = blk;
+    const x0 = x(t0), x1 = x(t1 == null ? steps : t1);
+    const y0 = yMap(off + bytes), y1 = yMap(off);
+    ctx.fillStyle = css(t1 == null ? "--mem-kept" : "--mem-block");
+    ctx.fillRect(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0));
+    if (x1 - x0 > 3 && y1 - y0 > 3) { ctx.strokeStyle = css("--surface"); ctx.lineWidth = 1; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); }
+  }
+  // bytes held, with the plan's need and the reservation as reference lines
+  ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+  ctx.strokeRect(left, heldTop, plotW, heldH);
+  ctx.strokeStyle = css("--ink"); ctx.lineWidth = 2; ctx.beginPath();
+  held.forEach((v, t) => { const px = x(t), py = yHeld(v); if (t === 0) ctx.moveTo(px, py); else { ctx.lineTo(px, yHeld(held[t - 1])); ctx.lineTo(px, py); } });
+  ctx.stroke();
+  ctx.setLineDash([4, 3]); ctx.strokeStyle = css("--muted"); ctx.lineWidth = 1;
+  for (const yy of [yMap(b.peak), yHeld(b.peak)]) { ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(left + plotW, yy); ctx.stroke(); }
+  ctx.setLineDash([]);
+  ctx.fillStyle = css("--muted");
+  ctx.fillText(`${fmt(b.reserved / MIB, 1)} MiB`, 4, yMap(b.reserved) + 6);
+  ctx.fillText("0", left - 14, yMap(0));
+  if (yMap(b.peak) - yMap(b.reserved) > 14) ctx.fillText(`${fmt(b.peak / MIB, 1)} MiB`, 4, yMap(b.peak));
+  ctx.fillText("address", 4, top + mapH / 2);
+  ctx.fillText("held", 4, heldTop + heldH / 2);
+  ctx.fillText(`plan step (graph node order), 0 – ${p.steps}`, left, heldTop + heldH + 14);
+  memplan.geometry = { left, plotW, top, mapH, heldTop, heldH, steps, x, held };
+  $("#memplan-legend").replaceChildren(...[["--mem-block", "block freed during the graph"], ["--mem-kept", "block kept to the end (inputs, outputs)"], ["--mem-reserved", "reserved, not used by this graph"], ["--ink", "bytes held (lower panel)"]].map(([v, label]) => {
+    const item = el("span", { textContent: label }); item.style.setProperty("--swatch", css(v)); return item;
+  }));
+  const largest = [...b.blocks].sort((a, c) => c[2] - a[2]).slice(0, 12);
+  $("#memplan-blocks tbody").replaceChildren(...largest.map(([name, off, bytes, t0, t1]) => el("tr", {}, [
+    el("td", { textContent: name }), el("td", { className: "num", textContent: fmt(bytes / MIB, 2) }),
+    el("td", { className: "num", textContent: fmt(off / MIB, 2) }), el("td", { className: "num", textContent: t0 }),
+    el("td", { className: "num", textContent: t1 == null ? "kept" : t1 })])));
+}
+
+$("#memplan-map").addEventListener("mousemove", (e) => {
+  const g = memplan.geometry, b = memplan.buffer, tip = $("#memplan-map").parentElement.querySelector(".tooltip");
+  if (!g || !b) return;
+  const t = ((e.offsetX - g.left) / g.plotW) * g.steps;
+  let html = null;
+  if (e.offsetY >= g.top && e.offsetY <= g.top + g.mapH && t >= 0) {
+    const addr = ((g.top + g.mapH - e.offsetY) / g.mapH) * b.reserved;
+    const hit = b.blocks.find(([, off, bytes, t0, t1]) => addr >= off && addr <= off + bytes && t >= t0 - 0.5 && t <= (t1 == null ? g.steps : t1) + 0.5);
+    if (hit) html = `<b>${hit[0]}</b><br>${fmt(hit[2] / MIB, 3)} MiB at offset ${fmt(hit[1] / MIB, 2)} MiB<br>allocated at step ${hit[3]}, ${hit[4] == null ? "kept to the end of the graph" : `freed at step ${hit[4]}`}`;
+    else if (addr > b.peak) html = `reserved, not used by this graph: ${fmt((b.reserved - b.peak) / MIB, 2)} MiB`;
+  } else if (e.offsetY >= g.heldTop && e.offsetY <= g.heldTop + g.heldH && t >= 0) {
+    const v = g.held[Math.min(g.held.length - 1, Math.max(0, Math.round(t)))];
+    html = `step ${Math.round(t)}: ${fmt(v / MIB, 2)} MiB held (${fmt((100 * v) / b.reserved, 0)}% of reserved)`;
+  }
+  if (!html) { tip.hidden = true; return; }
+  tip.innerHTML = html; tip.hidden = false;
+  tip.style.left = `${Math.min(e.offsetX + 12, $("#memplan-map").clientWidth - 300)}px`;
+  tip.style.top = `${e.offsetY + 12}px`;
+});
+$("#memplan-map").addEventListener("mouseleave", () => { $("#memplan-map").parentElement.querySelector(".tooltip").hidden = true; });
 
 function renderHeader() {
   const m = bundle.meta;

@@ -651,6 +651,10 @@ def build(bundle_dir: Path) -> dict:
         "gpu_metrics": read_gpu_metrics(db),
         "soc_dram": soc_dram,
         "ncu": read_ncu(bundle_dir),
+        # #19 block map: the allocator's plans from a separate run (visualizer.memory_plan)
+        "memory_plan": json.loads((bundle_dir / "memory_plan.json").read_text())
+        if (bundle_dir / "memory_plan.json").exists()
+        else None,
         "warnings": warnings,
     }
     (bundle_dir / "bundle.json").write_text(json.dumps(bundle, separators=(",", ":")))

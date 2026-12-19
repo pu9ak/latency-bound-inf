@@ -60,6 +60,13 @@ uv run --with playwright python visualizer/scripts/browser_check.py <dir> <id A>
 uv run python visualizer/scripts/thor_memory_speeds.py --out /data/projects/rohan/runs
 uv run python visualizer/scripts/thor_memory_speeds.py --summary <run dir>/thor_memory_speeds.csv
 
+# #19 block map: the ggml allocator's plan of every graph (allocdebug llama.cpp copy, see
+# results/2026-12-18-memory-first-look), attached to a capture as memory_plan.json and
+# memory_events.csv; rebuild the bundle and the capture's page shows a Memory plan section
+GGML_ALLOC_REPLAN=1 uv run python visualizer/scripts/ggml_alloc_trace.py CONFIG \
+    --server-bin /data/projects/rohan/src/llama.cpp-allocdebug/build/bin/llama-server --out RUN_DIR
+uv run python -m visualizer.memory_plan RUN_DIR/server.log --out <bundle dir>
+
 # rebuild a bundle after changing bundle.py or adding ncu results
 uv run python -m visualizer.bundle /data/projects/rohan/profiles/<bundle id>
 
@@ -98,6 +105,7 @@ group selected. Both work in the served viewer and in a static report.
 | `export.py` | static report: viewer + data.js (bundles and every comparison) + sources.json (SHA-256 of the raw files) |
 | `viewer/` | the page: library, frame breakdown, kernel timeline with idle bubbles and context switches, top kernels, notes, compare view |
 | `scripts/browser_check.py` | opens a static report in headless Chromium and checks the shown numbers against its data |
+| `memory_plan.py` | allocdebug log → `memory_events.csv` (#19 format) and `memory_plan.json` (block map: every tensor's address and lifetime per graph, peak and reserved per buffer) |
 | `scripts/thor_memory_speeds.{cu,py}` | #19 Step 1: pointer-chase latency and read/copy bandwidth across sizes, raw repeats with the GPU clock |
 | `scripts/ncu_top_kernels.sh` | Nsight Compute on a bundle's top kernels (root) |
 
@@ -108,6 +116,9 @@ group selected. Both work in the served viewer and in a static report.
   `worker` (the engine's settings: policy, checkpoint, dtype). Kernel families follow llama.cpp and
   PyTorch kernel names; stream names ("vision encoder", "language model") are a llama.cpp rule, other
   engines show the stream number.
+- **Memory plan** (block map): the allocator's plan from its own log, in a separate run of the same
+  model, tile and prompt, joined to the capture by configuration, not by kernel. Its x axis is plan
+  order (graph nodes), not time; it shows where tensors live, not which bytes kernels touch.
 - **GPU clock**: `meta.json` records the clock and its governor and limits (`min_freq`, `max_freq`)
   before and after the trace. Anyone with root can pin the clock for the whole Thor (a labmate's
   DVFS sweep held it at 315 MHz on 2026-12-18), so the bundle warns when the clock or its limits
