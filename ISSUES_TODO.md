@@ -16,4 +16,6 @@ The user makes each closure decision. Review one issue at a time. Keep the curre
 
 The user intends to complete #19 through the active memory work. Do not add its remaining work to this deferred checklist or close it during this review. Frameglass issues #17 and #43 are excluded because they are already being worked on. Keep related visualizer work in that active effort.
 
-Next review #36, then the remaining harness and experiment roadmaps. Do not close a roadmap merely because one milestone is complete.
+#36 is active research work. Keep its CPU interference, scheduling and application-outcome experiments in the research plan rather than this deferred closure checklist.
+
+Next review #16, then #20. Do not close a roadmap merely because one milestone is complete.
