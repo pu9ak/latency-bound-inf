@@ -35,6 +35,9 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--port", type=int, default=18190)
     parser.add_argument("--warmup", type=int, default=1)
+    parser.add_argument(
+        "--health-timeout", type=float, default=300, help="s to wait for the server to load"
+    )
     args = parser.parse_args()
 
     config = config_module.load(args.config)
@@ -58,7 +61,7 @@ def main() -> None:
             command, stdout=log, stderr=subprocess.STDOUT, env=os.environ | server.env
         )
         try:
-            wait_until_healthy(server.url, process, timeout_s=300)
+            wait_until_healthy(server.url, process, timeout_s=args.health_timeout)
             asyncio.run(send_frames(server.url, body, args.warmup, 0))
             frames = asyncio.run(send_frames(server.url, body, 1, 0))
         finally:
