@@ -1,0 +1,178 @@
+pilot-b-03-on: preflight busy: GPU load peak 40% over 20 s (mean 2.0%, 15 of 200 samples above the limit); limit 10%
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  71%|███████▏  | 349/489 [00:00<00:00, 3489.32it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 3931.26it/s]
+Reducing the number of VLM layers to 16 ...
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1249.51it/s]
+{
+  "run": "pilot-b-03-on-20261219-050104",
+  "cell_id": "pilot-b-03-on",
+  "n_requests": 9,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 9,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.7,
+    "p99": 1.3,
+    "p99_over_p50": 1.836,
+    "max": 1.4
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 9,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.2992
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 294.9,
+    "p99": 302.5,
+    "p99_over_p50": 1.026,
+    "max": 303.0
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 1.2915,
+  "energy_per_request_j": {
+    "gpu": 1.62,
+    "board": 8.7
+  },
+  "gpu_mhz": {
+    "mean": 653.0,
+    "min": 315.0
+  },
+  "engine_ms": {
+    "p50": 293.5,
+    "p99": 300.9,
+    "p99_over_p50": 1.025,
+    "max": 301.3
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.237,
+      "max": 0.1
+    },
+    "preprocess": {
+      "p50": 6.2,
+      "p99": 7.8,
+      "p99_over_p50": 1.254,
+      "max": 7.9
+    },
+    "inference": {
+      "p50": 287.1,
+      "p99": 294.4,
+      "p99_over_p50": 1.025,
+      "max": 294.8
+    },
+    "postprocess": {
+      "p50": 0.1,
+      "p99": 0.2,
+      "p99_over_p50": 1.266,
+      "max": 0.2
+    },
+    "feeder": {
+      "p50": 0.7,
+      "p99": 1.3,
+      "p99_over_p50": 1.836,
+      "max": 1.4
+    },
+    "publication": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.13,
+      "max": 0.2
+    },
+    "outside_engine": {
+      "p50": 0.6,
+      "p99": 0.7,
+      "p99_over_p50": 1.156,
+      "max": 0.7
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 8.1,
+    "by_stage": {
+      "wait": 0.0,
+      "preprocess": 0.2,
+      "inference": 7.6,
+      "postprocess": 0.0,
+      "feeder": 0.0,
+      "publication": 0.0,
+      "outside_engine": 0.0
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 729.0,
+      "p99": 1055.9,
+      "p99_over_p50": 1.448,
+      "max": 1071.0,
+      "slowest_1pct_mean": 657.0
+    },
+    "gpu_during": {
+      "p50": 733.5,
+      "p99": 1310.9,
+      "p99_over_p50": 1.787,
+      "max": 1336.5,
+      "slowest_1pct_mean": 621.0
+    }
+  },
+  "timing": "scheduled",
+  "process_monitor": {
+    "samples": 12,
+    "errors": 0,
+    "sends_without_sample": 0
+  },
+  "complete": true,
+  "stop_reason": "completed",
+  "control": {
+    "ticks": 275,
+    "ticks_requested": 275,
+    "empty_ticks": 0,
+    "stall_ms": 0.0,
+    "observation_age_ms": {
+      "p50": 734.1,
+      "p99": 1576.1,
+      "p99_over_p50": 2.147,
+      "max": 1667.0
+    },
+    "dispatch_late_ms": {
+      "p50": 0.7,
+      "p99": 1.3,
+      "p99_over_p50": 1.986,
+      "max": 1.7
+    },
+    "startup_ms": 227.2
+  },
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 0,
+    "n_over_limit": 0,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no GPU load samples fell between requests"
+  }
+}
+cell directory: /home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/runs/pilot-b-03-on-20261219-050104

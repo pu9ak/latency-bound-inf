@@ -1,0 +1,17 @@
+{
+  "source_commit": "e2a37d4e3b7a13e130a6e0c80e200b44a5937475",
+  "source_dirty": false,
+  "purpose": "phase 4 functional validation",
+  "performance_eligible": false,
+  "initial_gpu_observation": {
+    "utilization_pct": 24,
+    "other_process_pid": 1272416
+  },
+  "initial_sample_range_pct": [
+    0,
+    98
+  ],
+  "final_gpu_processes_file": "gpu-processes-final.csv",
+  "cpu_activity_file": "cpu-activity.json",
+  "regression_subset_passed": 59
+}

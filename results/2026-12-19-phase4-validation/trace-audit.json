@@ -1,0 +1,65 @@
+{
+  "clock_offset_lower_ns": -123005964952441,
+  "clock_offset_upper_ns": -123005964932034,
+  "clock_mapping_width_us": 20.407,
+  "all_gpu_completion_checks_passed": true,
+  "requests": [
+    {
+      "request": 0,
+      "engine_ms": 780.4806099884445,
+      "gpu_active_union_ms": 132.09668,
+      "worker_cpu_counter_ms": 324.074117,
+      "worker_scheduled_ms": 328.367295,
+      "process_cpu_counter_ms": 402.908413,
+      "return_to_loop_ms": 0.32248100615106523,
+      "ready_after_gpu_lower_us": 139.789,
+      "gpu_events": 14345
+    },
+    {
+      "request": 1,
+      "engine_ms": 358.6427309928695,
+      "gpu_active_union_ms": 108.909699,
+      "worker_cpu_counter_ms": 312.633106,
+      "worker_scheduled_ms": 316.717115,
+      "process_cpu_counter_ms": 371.00977,
+      "return_to_loop_ms": 0.30268600676208735,
+      "ready_after_gpu_lower_us": 153.279,
+      "gpu_events": 14345
+    },
+    {
+      "request": 2,
+      "engine_ms": 322.56647100439295,
+      "gpu_active_union_ms": 97.724544,
+      "worker_cpu_counter_ms": 295.317538,
+      "worker_scheduled_ms": 298.825678,
+      "process_cpu_counter_ms": 357.370064,
+      "return_to_loop_ms": 0.576600999920629,
+      "ready_after_gpu_lower_us": 139.741,
+      "gpu_events": 14345
+    },
+    {
+      "request": 3,
+      "engine_ms": 341.661019003368,
+      "gpu_active_union_ms": 133.7252,
+      "worker_cpu_counter_ms": 314.917505,
+      "worker_scheduled_ms": 318.721299,
+      "process_cpu_counter_ms": 369.268135,
+      "return_to_loop_ms": 0.20358200708869845,
+      "ready_after_gpu_lower_us": 140.873,
+      "gpu_events": 14345
+    },
+    {
+      "request": 4,
+      "engine_ms": 344.59903500101063,
+      "gpu_active_union_ms": 97.678669,
+      "worker_cpu_counter_ms": 313.039219,
+      "worker_scheduled_ms": 316.869868,
+      "process_cpu_counter_ms": 560.746383,
+      "return_to_loop_ms": 0.21360999380704015,
+      "ready_after_gpu_lower_us": 142.415,
+      "gpu_events": 14345
+    }
+  ],
+  "scope": "Diagnostic trace under concurrent compile; no performance percentiles or CPU-tail inference.",
+  "attribution_limit": "Thread scheduling records distinguish on-CPU from off-CPU. Off-CPU runnable delay versus blocking is not resolved: scheduler state is Unknown. GPU API duration is not automatically pure blocking."
+}

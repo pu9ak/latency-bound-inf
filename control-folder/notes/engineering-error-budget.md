@@ -33,14 +33,16 @@ Keep observed deadline verdicts exact. Additionally rescore with the proposed 2 
 
 | Verification item | Evidence needed | Present status |
 | --- | --- | --- |
-| Injected delay recovery | Delay at release, preparation, response and publication recovered within 0.1 ms measured uncertainty | Logical boundary tests exist. Empirical recovery accuracy remains unverified |
+| Injected delay recovery | Delay at release, preparation, response and publication recovered within 0.1 ms measured uncertainty | 100 CPU delay references recorded; maximum call/return padding 13.814 microseconds. Full-path recovery uncertainty remains unresolved |
 | Feeder and dispatch | Isolated request and consumer timings under approved model loads | Unverified |
-| CPU tail attribution | Corresponding process scheduling and GPU trace for tail requests | Earlier traces motivate hypotheses. No accepted isolated budget result |
+| CPU tail attribution | Corresponding process scheduling and GPU trace for tail requests | Process CPU counters and partial sampled stacks recorded. No isolated budget result; runnable versus blocking remains unresolved |
 | Observer equivalence | Paired on/off bounds below 0.3 ms and total delay below 2 ms at p99 | Unverified |
-| Timestamp agreement | Calibrated mapping and residuals at or below 0.1 ms | Unverified |
-| Repeatability and effect resolution | Independent runs and interval half-width at or below 5 ms | Unverified |
+| Timestamp agreement | Calibrated mapping and residuals at or below 0.1 ms | Diagnostic host-to-trace brackets: 20.407 microseconds for B and 21.705 for A. Not total device-clock uncertainty |
+| Repeatability and effect resolution | Independent runs and interval half-width at or below 5 ms | Ten paired starts per condition recorded; corrected tests do not permit extension. The 5 ms precision target remains unresolved |
 | Deadline integrity | Correct missing-result accounting, stale-slot rejection, boundary and interruption checks | Regression tests cover several cases. Full independent consumer review remains |
 
 Continue functional GPU checks while Thor is shared, with explicit provenance and no timing conclusions. Use isolated execution to estimate apparatus effects and uncertainty. Stage 4 can now measure how close the harness comes to these targets. If an allocation is exceeded, first identify its cause and whether conclusions change. A native timer, another process or different language requires that evidence.
 
 The approved soft targets are a 20 ms effect of interest, 2 ms additional apparatus delay at p99, and a 5 ms confidence interval half-width. Retain measured values and explain deviations. The preparation boundaries remain those of the current implementation pending a more specific codec input requirement.
+
+The [100-request pilot](../../results/2026-12-19-phase4-validation/README.md) records actual CPU and elapsed-time tails, deadline sensitivity, exclusions and remaining checks. The ±2 ms calculation is sensitivity analysis, not proof of a bounded error.

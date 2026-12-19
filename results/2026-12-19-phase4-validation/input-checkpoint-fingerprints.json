@@ -1,0 +1,368 @@
+{
+  "recorded": "2026-12-19T11:23:34.500599-05:00",
+  "note": "Post-collection fingerprints. Original dataset revision and ordered input IDs are in each manifest. The robot checkpoint name was unversioned in configuration; offline cache has this single snapshot. These hashes were not recorded at every request.",
+  "satellite_inputs": {
+    "/data/projects/rohan/tiles/00000.png": {
+      "bytes": 1657539,
+      "sha256": "683be5532c84b4aa23c3861fd7aec5f569d073af969ee0f535ac1169b976ab69"
+    },
+    "/data/projects/rohan/tiles/00001.png": {
+      "bytes": 1688080,
+      "sha256": "dd3b97a31a4b7d50c95ac618f01300fcd0ec35f1c8fcd570f2395ea5836b1595"
+    },
+    "/data/projects/rohan/tiles/00002.png": {
+      "bytes": 1527808,
+      "sha256": "804a303b5666ad2e96b5248f84823c0fc1dc11d96ddc0ea2691befd523c03b0f"
+    },
+    "/data/projects/rohan/tiles/00003.png": {
+      "bytes": 1559296,
+      "sha256": "7af69b1b8e655a474083ce5fa3519f385088181bd3d0ac9950e3b0c8ffedcf97"
+    },
+    "/data/projects/rohan/tiles/00004.png": {
+      "bytes": 1442215,
+      "sha256": "1a478c7634333ffbe72655c42b6cbfed1ec6b893d2226ca9e0b43dbd93481723"
+    },
+    "/data/projects/rohan/tiles/00005.png": {
+      "bytes": 1545339,
+      "sha256": "b5da60db3b380fa6b56ba56ad31c79e8d5d6b732e0b8d464915b3d577f7f0f6e"
+    },
+    "/data/projects/rohan/tiles/00006.png": {
+      "bytes": 1651498,
+      "sha256": "9784cc84ab788d585f1f323513f73f16177cedf082a5a72d90e9560cc6061648"
+    },
+    "/data/projects/rohan/tiles/00007.png": {
+      "bytes": 1701745,
+      "sha256": "720519d67d683ea2575d8543d4f4d5d7124070a7108bf711c4ec44559036f5a9"
+    },
+    "/data/projects/rohan/tiles/00008.png": {
+      "bytes": 1655873,
+      "sha256": "c3428501e9d793499f74304f7377fded057f9eab56b15710784cf9f99e1c8629"
+    },
+    "/data/projects/rohan/tiles/00009.png": {
+      "bytes": 1675544,
+      "sha256": "45c03168fee609a6eb49102b7addd36402b2a59b987b2422da66c39c5aa4dae9"
+    },
+    "/data/projects/rohan/tiles/00010.png": {
+      "bytes": 1829570,
+      "sha256": "affa9e091dbabae33819c42c43affc5716e588913292b24cd3c6f3ab37319da6"
+    },
+    "/data/projects/rohan/tiles/00011.png": {
+      "bytes": 1657758,
+      "sha256": "e034f1ff650e440e89f2e81a8f9732215b213736361bb75203b2e00622e6f532"
+    },
+    "/data/projects/rohan/tiles/00012.png": {
+      "bytes": 1768249,
+      "sha256": "3adb164d83f1d22e3efafbd9dcb1ec319bc9d2c711c0364a4ef2be1bd8721cc7"
+    },
+    "/data/projects/rohan/tiles/00013.png": {
+      "bytes": 1808807,
+      "sha256": "ceaa200b7b7aaab7c88b61c06fa0e547cc1636c0948ef7d299475744240d30ad"
+    },
+    "/data/projects/rohan/tiles/00014.png": {
+      "bytes": 1717588,
+      "sha256": "22280667fa35f8316259edd9d5cccb447a6377b80708677b4fddd8d35fe47f76"
+    },
+    "/data/projects/rohan/tiles/00015.png": {
+      "bytes": 1717845,
+      "sha256": "c4e16649db9aaa5713eb98d81e9836552e24d034ef9428c64dd8106672327855"
+    },
+    "/data/projects/rohan/tiles/00016.png": {
+      "bytes": 1740248,
+      "sha256": "5ad8c6f43cfc3613df3d509173e778e7e5e12ada1550d2351c2a93df137b4ef1"
+    },
+    "/data/projects/rohan/tiles/00017.png": {
+      "bytes": 1604100,
+      "sha256": "3f89459b993879489dd8759904fff30d69ec7b38d55506188b60ce8c4a0a2485"
+    },
+    "/data/projects/rohan/tiles/00018.png": {
+      "bytes": 1711217,
+      "sha256": "b12d2afa9c0e26b63cbbdaf2c3f1d51272e8250f94308c25fd3aef868bf7ddfd"
+    },
+    "/data/projects/rohan/tiles/00019.png": {
+      "bytes": 1723065,
+      "sha256": "a19f9cb34450d9982e9daf647331502d0495786b6aa7497e62bf620c19c4048e"
+    },
+    "/data/projects/rohan/tiles/00020.png": {
+      "bytes": 1049597,
+      "sha256": "48b14c6aef1c69f3a43214b13ebe0dea8033076b10b35d800e82ef6df4361510"
+    },
+    "/data/projects/rohan/tiles/00021.png": {
+      "bytes": 1196792,
+      "sha256": "4053cb5456fc84089934240b02625a47f39624a30905a02f1ab69c37536fed09"
+    },
+    "/data/projects/rohan/tiles/00022.png": {
+      "bytes": 746249,
+      "sha256": "728b8f8406310ed6130b32ebdfffbcdec8f229971618fec0c09589bce821bac5"
+    },
+    "/data/projects/rohan/tiles/00023.png": {
+      "bytes": 1144796,
+      "sha256": "b9b75f9f73bc25de89dd6fd86ff32980ccc68f6dc969c80c8557182185dea194"
+    },
+    "/data/projects/rohan/tiles/00024.png": {
+      "bytes": 1018760,
+      "sha256": "0372edd4397d3443e10719763c2b50f505493f544a6872f86ecd23dafaf0e07f"
+    },
+    "/data/projects/rohan/tiles/00025.png": {
+      "bytes": 1253291,
+      "sha256": "9582e15d2cc753fd32c9dc86824449b1761659797590a23a57290475b6ea058a"
+    },
+    "/data/projects/rohan/tiles/00026.png": {
+      "bytes": 1323447,
+      "sha256": "9cbae1e77acedaa192e6e1eb35fbce60aee3927ac323e7dd3bcc3f7c74340e71"
+    },
+    "/data/projects/rohan/tiles/00027.png": {
+      "bytes": 1254251,
+      "sha256": "38edeeb69d81aa00060552a3f8609f58eaef6e0b26963a313bcb048bec04375b"
+    },
+    "/data/projects/rohan/tiles/00028.png": {
+      "bytes": 134185,
+      "sha256": "9bd7ed99d43cf3797ba3eac62a538a17a6cfaa7d1175639a21e5669e2c1842e3"
+    },
+    "/data/projects/rohan/tiles/00029.png": {
+      "bytes": 134973,
+      "sha256": "aee12afaac9ac1f89ddb73f26df099aac19f4918f9186a5d323feb1243bceed2"
+    },
+    "/data/projects/rohan/tiles/00030.png": {
+      "bytes": 4353,
+      "sha256": "c33c6cb649542e3d451749c961ba42571f4f6ace82db169cea3b8de85b32988a"
+    },
+    "/data/projects/rohan/tiles/00031.png": {
+      "bytes": 404517,
+      "sha256": "07eaff7f71694f8b76b556979f35d7d1e8e3e859f2ab1ba0abec7bfd1b330db5"
+    },
+    "/data/projects/rohan/tiles/00032.png": {
+      "bytes": 1328048,
+      "sha256": "1c38715b9b113f0a38c2800260359e3075193748fb86d18d94fa4a6ae0899259"
+    },
+    "/data/projects/rohan/tiles/00033.png": {
+      "bytes": 1219139,
+      "sha256": "a39a18b082fbc8667470f23c1f665d4f53e8edb536efe5d6226b60d0b530b4f2"
+    },
+    "/data/projects/rohan/tiles/00034.png": {
+      "bytes": 1380516,
+      "sha256": "68cb484cad0723bda6a62ce564af77606bcdd5cd40e8e69188c080ce2fed4ebd"
+    },
+    "/data/projects/rohan/tiles/00035.png": {
+      "bytes": 1391411,
+      "sha256": "026c21d7ce65da4cb6f4e0a42c1aa96302e99900fc178f4762068ebf5202891c"
+    },
+    "/data/projects/rohan/tiles/00036.png": {
+      "bytes": 1271625,
+      "sha256": "e2c1ddbf63067a17ee70092e5d3f2670de1b7692ac3c2ea1d0935b6d87de5b54"
+    },
+    "/data/projects/rohan/tiles/00037.png": {
+      "bytes": 1109488,
+      "sha256": "d87766308f8cee508c705c5278caa741a5ad4bd552e7b1785d5c5b255e6f9743"
+    },
+    "/data/projects/rohan/tiles/00038.png": {
+      "bytes": 1411050,
+      "sha256": "45729f839f9a0905a91226651b5e050607e0560e3fa8b5df760a92577a8aad7b"
+    },
+    "/data/projects/rohan/tiles/00039.png": {
+      "bytes": 1347367,
+      "sha256": "af1f0eaf57f1b6cf5a24fb83e0b37c621ccd3a0d49280010f354f52a3e0ce294"
+    },
+    "/data/projects/rohan/tiles/00040.png": {
+      "bytes": 1585239,
+      "sha256": "90c3d74adf3c9f53180fbec622506ba63e2756ab480d0ed068c78f1a599957fe"
+    },
+    "/data/projects/rohan/tiles/00041.png": {
+      "bytes": 1546950,
+      "sha256": "cad1d1ffad4d07ed60d1597171f7390321e6912a81684fa372cf470eb93f49b5"
+    },
+    "/data/projects/rohan/tiles/00042.png": {
+      "bytes": 1346107,
+      "sha256": "d5c4c4f310d1dbb880c50371d0efa57895422b2bcc88329eed3672e2d8b6a01a"
+    },
+    "/data/projects/rohan/tiles/00043.png": {
+      "bytes": 677495,
+      "sha256": "363f942a2cccc96ab8f5751b4cc01323c3e24c2c5c6a67927445b60cab18fcb5"
+    },
+    "/data/projects/rohan/tiles/00044.png": {
+      "bytes": 1635476,
+      "sha256": "7b8cc485de5759038f8fb1d2f35db3a8738920cd12dff2d73bec2c0f0cc8997e"
+    },
+    "/data/projects/rohan/tiles/00045.png": {
+      "bytes": 1595480,
+      "sha256": "9799d8457b56ab0bc561d6885d7bfee28281c8d660023e222905ae403c597ea8"
+    },
+    "/data/projects/rohan/tiles/00046.png": {
+      "bytes": 1549094,
+      "sha256": "4733d6d41e638b5ef36a484416ed48e8c62552615b3d67d09e70f406fabccd21"
+    },
+    "/data/projects/rohan/tiles/00047.png": {
+      "bytes": 942815,
+      "sha256": "e5250c3ba5f28c15dee53bd76652c1edf96d238bf24f70b6e66b024c64305139"
+    },
+    "/data/projects/rohan/tiles/00048.png": {
+      "bytes": 1171374,
+      "sha256": "ef1cf92c454ac5c7644ff72090b50ae19427fa606d50cd632b1df771698dbef0"
+    },
+    "/data/projects/rohan/tiles/00049.png": {
+      "bytes": 733181,
+      "sha256": "16ff55e34be0757e75c4c1a46aaf756861547b68ec834082f53a125f53fd4d7d"
+    },
+    "/data/projects/rohan/tiles/00050.png": {
+      "bytes": 1206279,
+      "sha256": "65371704dbbc31317edf3a399cae6d451ca2a779d8d55f7296fc379aaaa842f7"
+    },
+    "/data/projects/rohan/tiles/00051.png": {
+      "bytes": 1268610,
+      "sha256": "729b8cde7fb80dc6640c02069a083afbe6df3cc83633274d9c86fa614c220e05"
+    },
+    "/data/projects/rohan/tiles/00052.png": {
+      "bytes": 5666,
+      "sha256": "e2e2af0aa8674eb2093148e1b1b93472565271f6d29c5f882430761cf9de8279"
+    },
+    "/data/projects/rohan/tiles/00053.png": {
+      "bytes": 4341,
+      "sha256": "b989cda94aca44c1daf993ded02a42a901ec9a7335fec61a3f838045f2a27b9c"
+    },
+    "/data/projects/rohan/tiles/00054.png": {
+      "bytes": 4341,
+      "sha256": "b989cda94aca44c1daf993ded02a42a901ec9a7335fec61a3f838045f2a27b9c"
+    },
+    "/data/projects/rohan/tiles/00055.png": {
+      "bytes": 918017,
+      "sha256": "00790565c15be54c5a9169d20bf8d7765e2977e36fc07500fcdc4fcb8f1c8347"
+    },
+    "/data/projects/rohan/tiles/00056.png": {
+      "bytes": 1094648,
+      "sha256": "10799fb71e6e8b0228cdc85d3d8c5bc34298bf14edb84492654f566fde719aa1"
+    },
+    "/data/projects/rohan/tiles/00057.png": {
+      "bytes": 277168,
+      "sha256": "205ad02091becfb437aef370efb703f5d24b390b9c49ed6ad1dd325c19d4c71a"
+    },
+    "/data/projects/rohan/tiles/00058.png": {
+      "bytes": 850900,
+      "sha256": "6c956bf3f8a3ef1717839909540ab18170c809ad994fcd6bbe683ddc17917b0b"
+    },
+    "/data/projects/rohan/tiles/00059.png": {
+      "bytes": 32535,
+      "sha256": "e877333b8ebbe571dcf46df9fa5e60f45f45b4203e63e536e31cc2616eb295e5"
+    },
+    "/data/projects/rohan/tiles/00060.png": {
+      "bytes": 142207,
+      "sha256": "2edd7af1bbd9a84c061eff65b8b185d44658cca352ff960783a46ec2ff56a839"
+    },
+    "/data/projects/rohan/tiles/00061.png": {
+      "bytes": 427334,
+      "sha256": "fc165436860d8f2cedb807026e58ac89570adf5e66c7e225f5d8d17733492803"
+    },
+    "/data/projects/rohan/tiles/00062.png": {
+      "bytes": 54007,
+      "sha256": "6846d05a25cdf307234897838df951e24837757ceaa84cccc0dcb3af326eb35d"
+    },
+    "/data/projects/rohan/tiles/00063.png": {
+      "bytes": 499430,
+      "sha256": "c90a304894006afd49dfca82200da5d9d5c705a185b2fba72bc01cd5a35d653e"
+    },
+    "/data/projects/rohan/tiles/00064.png": {
+      "bytes": 947213,
+      "sha256": "daa2ac2653710ff110d827395800d917eddede798f926caabe8b30e1a98a2de7"
+    },
+    "/data/projects/rohan/tiles/00065.png": {
+      "bytes": 247789,
+      "sha256": "111d311a536775141a068cda0590fb59f8cda885b67351a06e65afd3bb0279a7"
+    },
+    "/data/projects/rohan/tiles/00066.png": {
+      "bytes": 60862,
+      "sha256": "948e4ca08ba2daa3a0d42895830a8c23fb4f472b0ec413510c57e86047942e0b"
+    },
+    "/data/projects/rohan/tiles/00067.png": {
+      "bytes": 4341,
+      "sha256": "b989cda94aca44c1daf993ded02a42a901ec9a7335fec61a3f838045f2a27b9c"
+    },
+    "/data/projects/rohan/tiles/00068.png": {
+      "bytes": 678510,
+      "sha256": "8afc35f0570d8c137b688ba0acda5f7978de892fd30c27b0bedc2eeb1d7b231c"
+    },
+    "/data/projects/rohan/tiles/00069.png": {
+      "bytes": 752170,
+      "sha256": "86df6e1786550ec71b208856150b34d809d6d3546003a9e6e1401b9f8cb923de"
+    },
+    "/data/projects/rohan/tiles/00070.png": {
+      "bytes": 739253,
+      "sha256": "c9154f38263c52ad7d317eceb26f2d2c8f8c38f67bc1ddc8b9fee97779ce5892"
+    },
+    "/data/projects/rohan/tiles/00071.png": {
+      "bytes": 396070,
+      "sha256": "d4392ab666fbc4aedb7858645f847d8f0ae32b45bdef271018d66873619826df"
+    },
+    "/data/projects/rohan/tiles/00072.png": {
+      "bytes": 5528,
+      "sha256": "459d48633445005c2f01420de392279af9e832030712988dd89c336ff1ddff56"
+    },
+    "/data/projects/rohan/tiles/00073.png": {
+      "bytes": 4341,
+      "sha256": "b989cda94aca44c1daf993ded02a42a901ec9a7335fec61a3f838045f2a27b9c"
+    },
+    "/data/projects/rohan/tiles/00074.png": {
+      "bytes": 394662,
+      "sha256": "6f3888bc3618c93c67e90fcc936b396f3f05d998862fe6ca5d7440d83f6981bd"
+    },
+    "/data/projects/rohan/tiles/00075.png": {
+      "bytes": 82172,
+      "sha256": "5034ea18287e8d567f5e4d13ea7ce902e64c247a6c33b0ba64f8210a806c7473"
+    },
+    "/data/projects/rohan/tiles/00076.png": {
+      "bytes": 1112295,
+      "sha256": "c047d2af6a77b1ca020dbab99421a4937ef5102c603657da4a14b7535e2403fe"
+    },
+    "/data/projects/rohan/tiles/00077.png": {
+      "bytes": 504973,
+      "sha256": "620fc6c4f2ca5c1fd7516595f4dfc438c8e784521501ec40e60ce446eade2c3f"
+    },
+    "/data/projects/rohan/tiles/00078.png": {
+      "bytes": 410492,
+      "sha256": "7ad5b8f947fb3718a17ae66c7d2db52875352e2e4204b042b2c12568f84caec9"
+    },
+    "/data/projects/rohan/tiles/00079.png": {
+      "bytes": 15262,
+      "sha256": "2ebe2d9a5af4bfff6eaea5b3392a80a229c5616a71325f810895e136412238b0"
+    },
+    "/data/projects/rohan/tiles/00080.png": {
+      "bytes": 241108,
+      "sha256": "f7431bc9b33c05256ae728ae11686d45cff0b74dc34868de3770fcdcf035411e"
+    },
+    "/data/projects/rohan/tiles/00081.png": {
+      "bytes": 949448,
+      "sha256": "a34dbafc59fdfbe7128f515dfa3a8154c259a0dac3f35cf9f16dcd32e187e6d1"
+    },
+    "/data/projects/rohan/tiles/00082.png": {
+      "bytes": 747940,
+      "sha256": "72fcc3e648f67198bf5af90bde1524a3c1fc1ca6d3a8fb5c25e613b02dd3850e"
+    }
+  },
+  "robot_checkpoint": {
+    "repository": "lerobot/smolvla_base",
+    "offline_cached_revision": "5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6",
+    "files": {
+      "config.json": {
+        "bytes": 2299,
+        "sha256": "650584b56c104720f7a3c91d1ec6bec9e8de8ac11e60c92ba2fa82d93eda147d"
+      },
+      "model.safetensors": {
+        "bytes": 906712520,
+        "sha256": "7cd549ac2351fb069c0ddb3c34ad2d09cfc92b56a15dccdfc2e41467aaca01eb"
+      },
+      "policy_postprocessor.json": {
+        "bytes": 660,
+        "sha256": "2b78bb742065288df2ec63b0ee35f97a1f6950171cf2272f7e34b1fe3873b17b"
+      },
+      "policy_postprocessor_step_0_unnormalizer_processor.safetensors": {
+        "bytes": 640,
+        "sha256": "490ab239d96e263687c0b2e386a0afbc235a2eceb9857c36ed32f2f162a3e7c8"
+      },
+      "policy_preprocessor.json": {
+        "bytes": 1872,
+        "sha256": "7683d648280a72f0d51e869fb8dd1596beed90b7f84849330cf1bc26634a4bd6"
+      },
+      "policy_preprocessor_step_5_normalizer_processor.safetensors": {
+        "bytes": 640,
+        "sha256": "490ab239d96e263687c0b2e386a0afbc235a2eceb9857c36ed32f2f162a3e7c8"
+      }
+    }
+  }
+}

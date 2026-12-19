@@ -1,0 +1,708 @@
+{
+  "n": 100,
+  "denominator": "one completed nvidia-smi process per query, not one inference request",
+  "method": "RUSAGE_CHILDREN delta around exactly one waited child in a single-purpose process; parent uses PROCESS_CPUTIME.",
+  "scope": "Diagnostic helper calibration under owned satellite trace. Does not measure persistent sampler CPU per inference.",
+  "rows": [
+    {
+      "query": 0,
+      "child_cpu_us": 17442.0,
+      "python_cpu_ns": 450054,
+      "elapsed_ns": 26002081,
+      "gpu_holders": 1
+    },
+    {
+      "query": 1,
+      "child_cpu_us": 16849.999999999996,
+      "python_cpu_ns": 425370,
+      "elapsed_ns": 23897731,
+      "gpu_holders": 1
+    },
+    {
+      "query": 2,
+      "child_cpu_us": 17874.000000000007,
+      "python_cpu_ns": 410861,
+      "elapsed_ns": 24798495,
+      "gpu_holders": 1
+    },
+    {
+      "query": 3,
+      "child_cpu_us": 16628.999999999996,
+      "python_cpu_ns": 337767,
+      "elapsed_ns": 23514113,
+      "gpu_holders": 1
+    },
+    {
+      "query": 4,
+      "child_cpu_us": 15874.0,
+      "python_cpu_ns": 347501,
+      "elapsed_ns": 31566206,
+      "gpu_holders": 1
+    },
+    {
+      "query": 5,
+      "child_cpu_us": 17375.0,
+      "python_cpu_ns": 322262,
+      "elapsed_ns": 25670877,
+      "gpu_holders": 1
+    },
+    {
+      "query": 6,
+      "child_cpu_us": 15376.0,
+      "python_cpu_ns": 335479,
+      "elapsed_ns": 23470308,
+      "gpu_holders": 1
+    },
+    {
+      "query": 7,
+      "child_cpu_us": 17425.999999999996,
+      "python_cpu_ns": 372974,
+      "elapsed_ns": 22767950,
+      "gpu_holders": 1
+    },
+    {
+      "query": 8,
+      "child_cpu_us": 17754.999999999993,
+      "python_cpu_ns": 316695,
+      "elapsed_ns": 25095493,
+      "gpu_holders": 1
+    },
+    {
+      "query": 9,
+      "child_cpu_us": 17036.999999999996,
+      "python_cpu_ns": 300563,
+      "elapsed_ns": 23857490,
+      "gpu_holders": 1
+    },
+    {
+      "query": 10,
+      "child_cpu_us": 17225.00000000002,
+      "python_cpu_ns": 267879,
+      "elapsed_ns": 22531942,
+      "gpu_holders": 1
+    },
+    {
+      "query": 11,
+      "child_cpu_us": 17599.999999999978,
+      "python_cpu_ns": 271351,
+      "elapsed_ns": 25768062,
+      "gpu_holders": 1
+    },
+    {
+      "query": 12,
+      "child_cpu_us": 17202.999999999996,
+      "python_cpu_ns": 292056,
+      "elapsed_ns": 27058945,
+      "gpu_holders": 1
+    },
+    {
+      "query": 13,
+      "child_cpu_us": 15317.000000000025,
+      "python_cpu_ns": 506064,
+      "elapsed_ns": 24058231,
+      "gpu_holders": 1
+    },
+    {
+      "query": 14,
+      "child_cpu_us": 18157.999999999978,
+      "python_cpu_ns": 588824,
+      "elapsed_ns": 23658706,
+      "gpu_holders": 1
+    },
+    {
+      "query": 15,
+      "child_cpu_us": 16822.000000000004,
+      "python_cpu_ns": 426269,
+      "elapsed_ns": 23730927,
+      "gpu_holders": 1
+    },
+    {
+      "query": 16,
+      "child_cpu_us": 15762.99999999997,
+      "python_cpu_ns": 384463,
+      "elapsed_ns": 23712761,
+      "gpu_holders": 1
+    },
+    {
+      "query": 17,
+      "child_cpu_us": 16062.999999999995,
+      "python_cpu_ns": 338945,
+      "elapsed_ns": 24076601,
+      "gpu_holders": 1
+    },
+    {
+      "query": 18,
+      "child_cpu_us": 16380.000000000005,
+      "python_cpu_ns": 345648,
+      "elapsed_ns": 24911930,
+      "gpu_holders": 1
+    },
+    {
+      "query": 19,
+      "child_cpu_us": 16419.99999999999,
+      "python_cpu_ns": 367129,
+      "elapsed_ns": 24796236,
+      "gpu_holders": 1
+    },
+    {
+      "query": 20,
+      "child_cpu_us": 16448.00000000002,
+      "python_cpu_ns": 437454,
+      "elapsed_ns": 23342708,
+      "gpu_holders": 1
+    },
+    {
+      "query": 21,
+      "child_cpu_us": 15506.00000000002,
+      "python_cpu_ns": 333268,
+      "elapsed_ns": 23806641,
+      "gpu_holders": 1
+    },
+    {
+      "query": 22,
+      "child_cpu_us": 16770.99999999998,
+      "python_cpu_ns": 288723,
+      "elapsed_ns": 24807819,
+      "gpu_holders": 1
+    },
+    {
+      "query": 23,
+      "child_cpu_us": 17409.000000000007,
+      "python_cpu_ns": 258378,
+      "elapsed_ns": 32769875,
+      "gpu_holders": 1
+    },
+    {
+      "query": 24,
+      "child_cpu_us": 16645.999999999993,
+      "python_cpu_ns": 262168,
+      "elapsed_ns": 23313966,
+      "gpu_holders": 1
+    },
+    {
+      "query": 25,
+      "child_cpu_us": 16969.00000000001,
+      "python_cpu_ns": 246391,
+      "elapsed_ns": 26070127,
+      "gpu_holders": 1
+    },
+    {
+      "query": 26,
+      "child_cpu_us": 15336.000000000016,
+      "python_cpu_ns": 247343,
+      "elapsed_ns": 24950198,
+      "gpu_holders": 1
+    },
+    {
+      "query": 27,
+      "child_cpu_us": 16621.99999999997,
+      "python_cpu_ns": 200184,
+      "elapsed_ns": 23511622,
+      "gpu_holders": 1
+    },
+    {
+      "query": 28,
+      "child_cpu_us": 15677.999999999969,
+      "python_cpu_ns": 250758,
+      "elapsed_ns": 21764615,
+      "gpu_holders": 1
+    },
+    {
+      "query": 29,
+      "child_cpu_us": 15384.00000000001,
+      "python_cpu_ns": 550213,
+      "elapsed_ns": 22254212,
+      "gpu_holders": 1
+    },
+    {
+      "query": 30,
+      "child_cpu_us": 15988.000000000002,
+      "python_cpu_ns": 316990,
+      "elapsed_ns": 21431735,
+      "gpu_holders": 1
+    },
+    {
+      "query": 31,
+      "child_cpu_us": 15666.00000000007,
+      "python_cpu_ns": 246111,
+      "elapsed_ns": 22464193,
+      "gpu_holders": 1
+    },
+    {
+      "query": 32,
+      "child_cpu_us": 15386.999999999929,
+      "python_cpu_ns": 261741,
+      "elapsed_ns": 23371465,
+      "gpu_holders": 1
+    },
+    {
+      "query": 33,
+      "child_cpu_us": 16005.999999999965,
+      "python_cpu_ns": 293371,
+      "elapsed_ns": 22753867,
+      "gpu_holders": 1
+    },
+    {
+      "query": 34,
+      "child_cpu_us": 15221.00000000004,
+      "python_cpu_ns": 277352,
+      "elapsed_ns": 22043113,
+      "gpu_holders": 1
+    },
+    {
+      "query": 35,
+      "child_cpu_us": 15923.999999999938,
+      "python_cpu_ns": 356656,
+      "elapsed_ns": 24648245,
+      "gpu_holders": 1
+    },
+    {
+      "query": 36,
+      "child_cpu_us": 17531.999999999993,
+      "python_cpu_ns": 449102,
+      "elapsed_ns": 25771979,
+      "gpu_holders": 1
+    },
+    {
+      "query": 37,
+      "child_cpu_us": 15165.000000000095,
+      "python_cpu_ns": 408786,
+      "elapsed_ns": 20499557,
+      "gpu_holders": 1
+    },
+    {
+      "query": 38,
+      "child_cpu_us": 15858.000000000038,
+      "python_cpu_ns": 337887,
+      "elapsed_ns": 22126510,
+      "gpu_holders": 1
+    },
+    {
+      "query": 39,
+      "child_cpu_us": 16219.999999999902,
+      "python_cpu_ns": 302527,
+      "elapsed_ns": 21607847,
+      "gpu_holders": 1
+    },
+    {
+      "query": 40,
+      "child_cpu_us": 17287.99999999997,
+      "python_cpu_ns": 290370,
+      "elapsed_ns": 25928849,
+      "gpu_holders": 1
+    },
+    {
+      "query": 41,
+      "child_cpu_us": 14716.000000000062,
+      "python_cpu_ns": 291767,
+      "elapsed_ns": 20679278,
+      "gpu_holders": 1
+    },
+    {
+      "query": 42,
+      "child_cpu_us": 15808.999999999962,
+      "python_cpu_ns": 329323,
+      "elapsed_ns": 22888913,
+      "gpu_holders": 1
+    },
+    {
+      "query": 43,
+      "child_cpu_us": 14658.00000000006,
+      "python_cpu_ns": 283167,
+      "elapsed_ns": 21379543,
+      "gpu_holders": 1
+    },
+    {
+      "query": 44,
+      "child_cpu_us": 15494.999999999925,
+      "python_cpu_ns": 263713,
+      "elapsed_ns": 22248899,
+      "gpu_holders": 1
+    },
+    {
+      "query": 45,
+      "child_cpu_us": 16708.000000000055,
+      "python_cpu_ns": 269973,
+      "elapsed_ns": 24860902,
+      "gpu_holders": 1
+    },
+    {
+      "query": 46,
+      "child_cpu_us": 15132.999999999953,
+      "python_cpu_ns": 442751,
+      "elapsed_ns": 22305677,
+      "gpu_holders": 1
+    },
+    {
+      "query": 47,
+      "child_cpu_us": 16413.00000000001,
+      "python_cpu_ns": 505029,
+      "elapsed_ns": 25622804,
+      "gpu_holders": 1
+    },
+    {
+      "query": 48,
+      "child_cpu_us": 17037.999999999996,
+      "python_cpu_ns": 400389,
+      "elapsed_ns": 24387767,
+      "gpu_holders": 1
+    },
+    {
+      "query": 49,
+      "child_cpu_us": 15942.000000000011,
+      "python_cpu_ns": 327121,
+      "elapsed_ns": 22958265,
+      "gpu_holders": 1
+    },
+    {
+      "query": 50,
+      "child_cpu_us": 16079.000000000065,
+      "python_cpu_ns": 331750,
+      "elapsed_ns": 22895154,
+      "gpu_holders": 1
+    },
+    {
+      "query": 51,
+      "child_cpu_us": 18622.00000000003,
+      "python_cpu_ns": 284601,
+      "elapsed_ns": 25499805,
+      "gpu_holders": 1
+    },
+    {
+      "query": 52,
+      "child_cpu_us": 15816.999999999969,
+      "python_cpu_ns": 271372,
+      "elapsed_ns": 22587341,
+      "gpu_holders": 1
+    },
+    {
+      "query": 53,
+      "child_cpu_us": 16896.999999999938,
+      "python_cpu_ns": 260750,
+      "elapsed_ns": 25051316,
+      "gpu_holders": 1
+    },
+    {
+      "query": 54,
+      "child_cpu_us": 15761.000000000025,
+      "python_cpu_ns": 280352,
+      "elapsed_ns": 24412293,
+      "gpu_holders": 1
+    },
+    {
+      "query": 55,
+      "child_cpu_us": 17008.000000000022,
+      "python_cpu_ns": 292150,
+      "elapsed_ns": 22308971,
+      "gpu_holders": 1
+    },
+    {
+      "query": 56,
+      "child_cpu_us": 16202.999999999967,
+      "python_cpu_ns": 255297,
+      "elapsed_ns": 24714439,
+      "gpu_holders": 1
+    },
+    {
+      "query": 57,
+      "child_cpu_us": 14777.00000000004,
+      "python_cpu_ns": 279816,
+      "elapsed_ns": 21752012,
+      "gpu_holders": 1
+    },
+    {
+      "query": 58,
+      "child_cpu_us": 16789.000000000055,
+      "python_cpu_ns": 286908,
+      "elapsed_ns": 24147841,
+      "gpu_holders": 1
+    },
+    {
+      "query": 59,
+      "child_cpu_us": 16762.99999999997,
+      "python_cpu_ns": 297148,
+      "elapsed_ns": 23592511,
+      "gpu_holders": 1
+    },
+    {
+      "query": 60,
+      "child_cpu_us": 17958.999999999945,
+      "python_cpu_ns": 283232,
+      "elapsed_ns": 26085497,
+      "gpu_holders": 1
+    },
+    {
+      "query": 61,
+      "child_cpu_us": 15948.000000000073,
+      "python_cpu_ns": 242742,
+      "elapsed_ns": 22825608,
+      "gpu_holders": 1
+    },
+    {
+      "query": 62,
+      "child_cpu_us": 16029.999999999989,
+      "python_cpu_ns": 276796,
+      "elapsed_ns": 22953885,
+      "gpu_holders": 1
+    },
+    {
+      "query": 63,
+      "child_cpu_us": 16094.99999999997,
+      "python_cpu_ns": 295935,
+      "elapsed_ns": 25238225,
+      "gpu_holders": 1
+    },
+    {
+      "query": 64,
+      "child_cpu_us": 15989.000000000031,
+      "python_cpu_ns": 304657,
+      "elapsed_ns": 24982688,
+      "gpu_holders": 1
+    },
+    {
+      "query": 65,
+      "child_cpu_us": 16437.999999999953,
+      "python_cpu_ns": 333490,
+      "elapsed_ns": 24794338,
+      "gpu_holders": 1
+    },
+    {
+      "query": 66,
+      "child_cpu_us": 17428.0,
+      "python_cpu_ns": 297677,
+      "elapsed_ns": 25992609,
+      "gpu_holders": 1
+    },
+    {
+      "query": 67,
+      "child_cpu_us": 15530.000000000044,
+      "python_cpu_ns": 308334,
+      "elapsed_ns": 22579879,
+      "gpu_holders": 1
+    },
+    {
+      "query": 68,
+      "child_cpu_us": 17201.999999999938,
+      "python_cpu_ns": 288279,
+      "elapsed_ns": 25208437,
+      "gpu_holders": 1
+    },
+    {
+      "query": 69,
+      "child_cpu_us": 16183.999999999976,
+      "python_cpu_ns": 293741,
+      "elapsed_ns": 21923734,
+      "gpu_holders": 1
+    },
+    {
+      "query": 70,
+      "child_cpu_us": 15553.00000000015,
+      "python_cpu_ns": 396335,
+      "elapsed_ns": 22532100,
+      "gpu_holders": 1
+    },
+    {
+      "query": 71,
+      "child_cpu_us": 15884.999999999705,
+      "python_cpu_ns": 523278,
+      "elapsed_ns": 24941189,
+      "gpu_holders": 1
+    },
+    {
+      "query": 72,
+      "child_cpu_us": 16031.00000000013,
+      "python_cpu_ns": 473067,
+      "elapsed_ns": 24269572,
+      "gpu_holders": 1
+    },
+    {
+      "query": 73,
+      "child_cpu_us": 16100.000000000004,
+      "python_cpu_ns": 382889,
+      "elapsed_ns": 23668891,
+      "gpu_holders": 1
+    },
+    {
+      "query": 74,
+      "child_cpu_us": 15878.000000000058,
+      "python_cpu_ns": 373648,
+      "elapsed_ns": 23758372,
+      "gpu_holders": 1
+    },
+    {
+      "query": 75,
+      "child_cpu_us": 15781.000000000045,
+      "python_cpu_ns": 352314,
+      "elapsed_ns": 22510222,
+      "gpu_holders": 1
+    },
+    {
+      "query": 76,
+      "child_cpu_us": 17940.999999999985,
+      "python_cpu_ns": 309183,
+      "elapsed_ns": 26480392,
+      "gpu_holders": 1
+    },
+    {
+      "query": 77,
+      "child_cpu_us": 17476.999999999964,
+      "python_cpu_ns": 269307,
+      "elapsed_ns": 24248395,
+      "gpu_holders": 1
+    },
+    {
+      "query": 78,
+      "child_cpu_us": 16140.999999999962,
+      "python_cpu_ns": 248332,
+      "elapsed_ns": 22940468,
+      "gpu_holders": 1
+    },
+    {
+      "query": 79,
+      "child_cpu_us": 17025.00000000007,
+      "python_cpu_ns": 240119,
+      "elapsed_ns": 23882676,
+      "gpu_holders": 1
+    },
+    {
+      "query": 80,
+      "child_cpu_us": 14210.999999999975,
+      "python_cpu_ns": 243093,
+      "elapsed_ns": 21752058,
+      "gpu_holders": 1
+    },
+    {
+      "query": 81,
+      "child_cpu_us": 15350.000000000196,
+      "python_cpu_ns": 244075,
+      "elapsed_ns": 22096094,
+      "gpu_holders": 1
+    },
+    {
+      "query": 82,
+      "child_cpu_us": 16659.999999999898,
+      "python_cpu_ns": 248501,
+      "elapsed_ns": 24531495,
+      "gpu_holders": 1
+    },
+    {
+      "query": 83,
+      "child_cpu_us": 17798.999999999898,
+      "python_cpu_ns": 231612,
+      "elapsed_ns": 25997432,
+      "gpu_holders": 1
+    },
+    {
+      "query": 84,
+      "child_cpu_us": 15941.9999999999,
+      "python_cpu_ns": 218871,
+      "elapsed_ns": 25005873,
+      "gpu_holders": 1
+    },
+    {
+      "query": 85,
+      "child_cpu_us": 16703.000000000135,
+      "python_cpu_ns": 185500,
+      "elapsed_ns": 24748252,
+      "gpu_holders": 1
+    },
+    {
+      "query": 86,
+      "child_cpu_us": 16134.000000000093,
+      "python_cpu_ns": 228896,
+      "elapsed_ns": 22876109,
+      "gpu_holders": 1
+    },
+    {
+      "query": 87,
+      "child_cpu_us": 16699.999999999938,
+      "python_cpu_ns": 221594,
+      "elapsed_ns": 22075223,
+      "gpu_holders": 1
+    },
+    {
+      "query": 88,
+      "child_cpu_us": 16094.99999999997,
+      "python_cpu_ns": 223556,
+      "elapsed_ns": 24925097,
+      "gpu_holders": 1
+    },
+    {
+      "query": 89,
+      "child_cpu_us": 15889.99999999996,
+      "python_cpu_ns": 290908,
+      "elapsed_ns": 24021203,
+      "gpu_holders": 1
+    },
+    {
+      "query": 90,
+      "child_cpu_us": 17850.000000000142,
+      "python_cpu_ns": 325712,
+      "elapsed_ns": 33458287,
+      "gpu_holders": 1
+    },
+    {
+      "query": 91,
+      "child_cpu_us": 16194.99999999996,
+      "python_cpu_ns": 260787,
+      "elapsed_ns": 23549873,
+      "gpu_holders": 1
+    },
+    {
+      "query": 92,
+      "child_cpu_us": 16723.000000000044,
+      "python_cpu_ns": 228628,
+      "elapsed_ns": 24974698,
+      "gpu_holders": 1
+    },
+    {
+      "query": 93,
+      "child_cpu_us": 17517.999999999924,
+      "python_cpu_ns": 258788,
+      "elapsed_ns": 24922550,
+      "gpu_holders": 1
+    },
+    {
+      "query": 94,
+      "child_cpu_us": 16100.000000000004,
+      "python_cpu_ns": 239964,
+      "elapsed_ns": 22871201,
+      "gpu_holders": 1
+    },
+    {
+      "query": 95,
+      "child_cpu_us": 16567.0,
+      "python_cpu_ns": 247693,
+      "elapsed_ns": 24465349,
+      "gpu_holders": 1
+    },
+    {
+      "query": 96,
+      "child_cpu_us": 16351.000000000004,
+      "python_cpu_ns": 263370,
+      "elapsed_ns": 23151347,
+      "gpu_holders": 1
+    },
+    {
+      "query": 97,
+      "child_cpu_us": 16337.000000000045,
+      "python_cpu_ns": 235733,
+      "elapsed_ns": 24724431,
+      "gpu_holders": 1
+    },
+    {
+      "query": 98,
+      "child_cpu_us": 17219.000000000095,
+      "python_cpu_ns": 232908,
+      "elapsed_ns": 22518711,
+      "gpu_holders": 1
+    },
+    {
+      "query": 99,
+      "child_cpu_us": 15470.99999999979,
+      "python_cpu_ns": 234501,
+      "elapsed_ns": 20772509,
+      "gpu_holders": 1
+    }
+  ]
+}

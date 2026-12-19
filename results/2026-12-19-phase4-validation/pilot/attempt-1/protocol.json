@@ -1,0 +1,303 @@
+{
+  "seed": 20261219,
+  "initial_requests_per_condition": 100,
+  "requests_per_start": 10,
+  "paired_starts": 10,
+  "conditions": {
+    "on": [
+      "device",
+      "tegrastats",
+      "gpu_util",
+      "processes"
+    ],
+    "off": []
+  },
+  "primary_statistic": "p99 engine interval, on minus off; numpy linear quantile",
+  "test": "exact two-sided paired-run label randomization; all 1024 swaps; Holm correction across two workloads at family alpha 0.05",
+  "advance_rule": "Only a significant first-stage comparison permits 100 additional requests per condition, total 200. Additional data are a confirmation set, not an unadjusted repeated pooled test.",
+  "invalidity_rule": "Do not test latency after silently discarding failed, overwritten or missing requests. Stop and report an unevaluable comparison if required outcomes or engine hooks are missing.",
+  "uncertainty": "Non-significance does not prove equivalence. At n=100 or 200, a distribution-free two-sided 95% population p99 interval has an unbounded upper end. Do not claim p99 precision from a visually stable curve.",
+  "scope": "Observed-contention timing study, with fixed external reference monitoring in both conditions. No isolated claim without whole-interval process and clock evidence.",
+  "jobs": [
+    {
+      "stack": "B",
+      "pair": 0,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-00-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 0,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-00-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 1,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-01-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 1,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-01-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 2,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-02-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 2,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-02-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 3,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-03-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 3,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-03-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 4,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-04-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 4,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-04-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 5,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-05-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 5,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-05-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 6,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-06-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 6,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-06-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 7,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-07-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 7,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-07-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 8,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-08-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 8,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-08-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 9,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-09-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "B",
+      "pair": 9,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-09-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 0,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-00-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 0,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-00-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 1,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-01-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 1,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-01-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 2,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-02-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 2,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-02-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 3,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-03-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 3,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-03-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 4,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-04-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 4,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-04-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 5,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-05-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 5,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-05-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 6,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-06-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 6,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-06-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 7,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-07-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 7,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-07-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 8,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-08-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 8,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-08-on.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 9,
+      "arm": "off",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-09-off.toml",
+      "target_inferences": 10
+    },
+    {
+      "stack": "A",
+      "pair": 9,
+      "arm": "on",
+      "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-09-on.toml",
+      "target_inferences": 10
+    }
+  ]
+}

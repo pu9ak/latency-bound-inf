@@ -1,0 +1,157 @@
+{
+  "run": "satellite-engine-functional-20261219-044657",
+  "cell_id": "satellite-engine-functional",
+  "n_requests": 4,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 4,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.4,
+    "p99": 0.4,
+    "p99_over_p50": 1.114,
+    "max": 0.4
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 4,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.4899
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 1569.2,
+    "p99": 1575.4,
+    "p99_over_p50": 1.004,
+    "max": 1575.5
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 0.065,
+  "energy_per_request_j": {
+    "gpu": 32.83,
+    "board": 82.07
+  },
+  "gpu_mhz": {
+    "mean": 533.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 1567.7,
+    "p99": 1573.9,
+    "p99_over_p50": 1.004,
+    "max": 1574.0
+  },
+  "prefill_ms": {
+    "mean": 1405.0,
+    "max": 1408.9
+  },
+  "engine_ms": {
+    "p50": 1404.5,
+    "p99": 1408.8,
+    "p99_over_p50": 1.003,
+    "max": 1408.9
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.209,
+      "max": 0.1
+    },
+    "prompt": {
+      "p50": 1404.5,
+      "p99": 1408.8,
+      "p99_over_p50": 1.003,
+      "max": 1408.9
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "feeder": {
+      "p50": 0.4,
+      "p99": 0.4,
+      "p99_over_p50": 1.114,
+      "max": 0.4
+    },
+    "publication": {
+      "p50": 1.4,
+      "p99": 1.6,
+      "p99_over_p50": 1.135,
+      "max": 1.6
+    },
+    "outside_engine": {
+      "p50": 161.1,
+      "p99": 167.7,
+      "p99_over_p50": 1.041,
+      "max": 167.9
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 6.3,
+    "by_stage": {
+      "wait": 0.0,
+      "prompt": 1.2,
+      "decode": 0.0,
+      "feeder": 0.0,
+      "publication": -0.0,
+      "outside_engine": 6.7
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 315.0,
+      "p99": 315.0,
+      "p99_over_p50": 1.0,
+      "max": 315.0,
+      "slowest_1pct_mean": 315.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    }
+  },
+  "timing": "scheduled",
+  "process_monitor": {
+    "samples": 87,
+    "errors": 0,
+    "sends_without_sample": 0
+  },
+  "complete": true,
+  "stop_reason": "completed",
+  "miss_rate_at_cadence": 0.0,
+  "gpu_load_between_requests": {
+    "limit_pct": null,
+    "n_gap_samples": 522,
+    "n_over_limit": null,
+    "peak_pct": 2.0,
+    "verdict": "not applicable",
+    "reason": "no preflight limit in the manifest"
+  }
+}
+cell directory: /home/pulak/Desktop/phase4-20261219-engine-boundary/satellite/satellite-engine-functional-20261219-044657

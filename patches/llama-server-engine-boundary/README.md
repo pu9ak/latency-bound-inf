@@ -1,7 +1,6 @@
 # Candidate single-PNG engine timing hook
 
-Status: private native build and four real satellite requests passed. Clock containment and process CPU counters passed; calibrated timing accuracy and observer effects remain pending.
-Do not use this candidate as accepted phase 4 timing evidence.
+Status: private native build and real satellite requests passed. Two diagnostic CUDA traces verify completion and boundary coverage. The 100-request pilot records the explicit engine interval. Full timing uncertainty and individual-source observer effects remain unresolved. See [Phase 4 results](../../results/2026-12-19-phase4-validation/README.md).
 
 Apply `decoded-rgb-v1.patch` to the llama.cpp revision in `source.json`.
 The source checkout, build directory and executable must be private. Do not
@@ -11,7 +10,7 @@ The approved input is one RGB PNG. In `process_mtmd_prompt`, the start event
 follows eager PNG decoding into `mtmd_bitmap` and precedes `mtmd_tokenize`.
 Thus model image processing, vision encoding, server queue residence,
 prefill, generation and synchronization remain inside the interval. HTTP,
-JSON, base64 decoding and PNG decoding precede it. Other media paths do not
+JSON, base64 decoding and PNG decoding precede it. Earlier chat templating also precedes the hook. Other media paths do not
 produce this hook. This patch does not change the input transport.
 
 The end event is entry to `send_final_response`, after output generation.

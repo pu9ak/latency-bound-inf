@@ -154,3 +154,32 @@ These are decisions, not tasks. Ask, do not guess.
 4. Whether the Thor can reach the internet for Sentinel-2 downloads, or tiles are prepared elsewhere.
 5. Whether a 4K-input DenseNet is the right heavy co-runner on this device, or whether its iteration time needs capping so it stays periodic rather than saturating.
 6. Whether to add a bandwidth-only co-runner (a device-to-device memcpy loop) as a fourth setting after the first results, to separate memory contention from compute contention.
+
+
+## Phase 4 timing validation settings (19 December 2026)
+
+The [measurement contract](control-folder/notes/measurement-contract.md)
+records the approved engine interval separately from application deadlines.
+The [pilot bundle](results/2026-12-19-phase4-validation/README.md) preserves the
+exact configurations, commands, excluded attempts and per-request metrics.
+These settings describe validation; they do not replace the experiment matrix.
+
+The pilot enables all four optional sources in one condition and none in the
+other. The device sampler runs every 10 ms; memory-clock requests use the
+recorded zero-interval default. Tegrastats runs every 100 ms. GPU utilization
+streams every 100 ms. GPU memory-holder discovery runs on a background thread
+every 1 s. The consumer does not await that discovery. Request and dispatch
+records remain buffered until cell completion. Sampler streams can write
+during the run; their effects remain part of the observer comparison.
+
+Fixed external reference streams run in both conditions: GPU utilization and
+clocks every 100 ms, and GPU memory holders every 1 s. CPU reference meters
+also remain enabled in both. Therefore this comparison estimates the extra
+optional-monitor effect, not absolute observation-free overhead. Record
+actual readings and default governors; no pinned-clock baseline is claimed.
+
+Keep Nsight Systems and Nsight Compute replay out of unprofiled measurements.
+The retained process-local Nsight Systems captures verify completion and
+supply sampled CPU stacks. Their timings are diagnostic. Individual-source
+controls and profiler-overhead bounds remain required before selecting a
+validated minimal set of sources for formal timed experiments.

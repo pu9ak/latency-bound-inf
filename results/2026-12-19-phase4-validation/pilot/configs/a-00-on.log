@@ -1,0 +1,157 @@
+pilot-a-00-on: preflight busy: GPU load peak 28% over 20 s (mean 1.5%, 10 of 200 samples above the limit); limit 10%
+{
+  "run": "pilot-a-00-on-20261219-051520",
+  "cell_id": "pilot-a-00-on",
+  "n_requests": 10,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 10,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.6,
+    "p99": 1.0,
+    "p99_over_p50": 1.525,
+    "max": 1.0
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 10,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.2775
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 1561.7,
+    "p99": 1569.4,
+    "p99_over_p50": 1.005,
+    "max": 1569.7
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 0.0551,
+  "energy_per_request_j": {
+    "gpu": 32.59,
+    "board": 81.91
+  },
+  "gpu_mhz": {
+    "mean": 585.0,
+    "min": 315.0
+  },
+  "time_to_first_token_ms": {
+    "p50": 1560.3,
+    "p99": 1567.9,
+    "p99_over_p50": 1.005,
+    "max": 1568.3
+  },
+  "prefill_ms": {
+    "mean": 1400.2,
+    "max": 1406.5
+  },
+  "engine_ms": {
+    "p50": 1399.7,
+    "p99": 1406.3,
+    "p99_over_p50": 1.005,
+    "max": 1406.5
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.406,
+      "max": 0.1
+    },
+    "prompt": {
+      "p50": 1399.7,
+      "p99": 1406.3,
+      "p99_over_p50": 1.005,
+      "max": 1406.5
+    },
+    "decode": {
+      "p50": 0.0,
+      "p99": 0.0,
+      "p99_over_p50": 1.0,
+      "max": 0.0
+    },
+    "feeder": {
+      "p50": 0.6,
+      "p99": 1.0,
+      "p99_over_p50": 1.525,
+      "max": 1.0
+    },
+    "publication": {
+      "p50": 1.4,
+      "p99": 1.6,
+      "p99_over_p50": 1.163,
+      "max": 1.6
+    },
+    "outside_engine": {
+      "p50": 160.3,
+      "p99": 164.2,
+      "p99_over_p50": 1.024,
+      "max": 164.3
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 8.0,
+    "by_stage": {
+      "wait": 0.0,
+      "prompt": 4.0,
+      "decode": 0.0,
+      "feeder": -0.5,
+      "publication": 0.0,
+      "outside_engine": 4.0
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 315.0,
+      "p99": 315.0,
+      "p99_over_p50": 1.0,
+      "max": 315.0,
+      "slowest_1pct_mean": 315.0
+    },
+    "gpu_during": {
+      "p50": 1386.0,
+      "p99": 1386.0,
+      "p99_over_p50": 1.0,
+      "max": 1386.0,
+      "slowest_1pct_mean": 1386.0
+    }
+  },
+  "timing": "scheduled",
+  "process_monitor": {
+    "samples": 233,
+    "errors": 0,
+    "sends_without_sample": 0
+  },
+  "complete": true,
+  "stop_reason": "completed",
+  "miss_rate_at_cadence": 0.0,
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 1568,
+    "n_over_limit": 0,
+    "peak_pct": 4.0,
+    "verdict": "clean"
+  }
+}
+cell directory: /home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/runs/pilot-a-00-on-20261219-051520

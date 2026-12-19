@@ -1,0 +1,1957 @@
+{
+  "cell_id": "pilot-a-01-on",
+  "timing": "scheduled",
+  "stack": "A",
+  "config_path": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-01-on.toml",
+  "config_sha256": "24ef9a9adc43a2385e944d45cdfb744bbed7ba67cb7aa830708405d9ce664840",
+  "config_text": "# Stack A deadline-miss cells on the Thor. Every tunable lives here.\n# Run one cell:   uv run python -m harness.controller configs/stack_a.toml --cells alone-T20\n# Dry run (sleeps instead of a model):  ... --engine dummy\n\n[harness]\nmonitors = [\"device\", \"tegrastats\", \"gpu_util\", \"processes\"]\nruns_dir = \"/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/runs\"\nwarmup_frames = 20          # sent before the emitter starts; not recorded\nstart_delay_s = 1.0\nemitter_max_late_fraction = 0.10   # a tick later than this fraction of T is an emitter fault\nsampler_interval_s = 0.01\n# Preflight (harness/preflight.py): before anything starts, sample total GPU load\n# for preflight_window_s; any sample above gpu_load_limit_pct means the GPU is busy.\n# The window must be longer than the period of the longest known periodic labmate\n# job: run_formal_robotwin.py bursts ~1 s every ~14 s, which a 10 s window catches\n# only ~79% of the time. Both the window and the 10% limit still need calibrating\n# on the Thor (idle nvidia-smi samples on a quiet GPU).\ngpu_load_limit_pct = 10.0\npreflight_window_s = 20.0\n# While the GPU is busy, check again (a fresh window, a short pause between) for up\n# to preflight_wait_s, then skip the cell and go on to the next one, so one labmate\n# job does not stop an overnight run. 10 minutes rides out a short job; the wait\n# counts against --max-minutes. 0 (the default) checks once and skips at once.\npreflight_wait_s = 600.0\n\n[model]\nname = \"gemma-3-4b-it\"\nquant = \"QAT Q4_0\"\n# One-token answer, so each request is pure prefill. The label words must be\n# checked on the device (DESIGN.md section 2, task 3) before the real cells run.\nprompt = \"Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.\"\nmax_tokens = 1\nlabels = [\"keep\", \"drop\"]\n\n[llama_server]\nserver_bin = \"/home/pulak/Desktop/phase4-llama-source/build-phase4/bin/llama-server\"\nmodel = \"/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf\"\nmmproj = \"/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf\"\nport = 18340\nrequest_timeout_s = 300\n\n[dummy]                     # only used with --engine dummy\nkind = \"uniform\"\nlow_s = 0.2\nhigh_s = 2.0\nseed = 0\n\n[tiles]\ndir = \"/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/tiles/pair-01\"   # PNGs + index.csv; if absent, synthetic noise is used\nsynthetic_count = 64\nimage_size = 896\n\n# DESIGN.md section 4: 500 frames at 1.5 s and 5 s, 200 at 20 s.\n# 2 s is added because the model alone takes about 1.66 s per frame, so 1.5 s\n# misses everything and 5 s misses nothing; 2 s sits where the tail matters.\n\n[[cells]]\nid = \"pilot-a-01-on\"\ncadence_s = 20.0\ndeadline_s = 20.0\nframes = 10\n",
+  "harness_commit": "dd0bb9f",
+  "performance_eligible": true,
+  "measurement_scope": "observed-contention",
+  "engine_kind": "llama",
+  "serving": {
+    "engine": "llama",
+    "client": "openai-chat",
+    "protocol": "openai-chat-sse"
+  },
+  "client": {
+    "name": "openai-chat",
+    "protocol": "openai-chat-sse",
+    "request_timeout_s": 300.0,
+    "stream": true,
+    "temperature": 0,
+    "ignore_eos": true,
+    "cache_prompt": false
+  },
+  "monitors": [
+    "device",
+    "tegrastats",
+    "gpu_util",
+    "processes"
+  ],
+  "model": "gemma-3-4b-it",
+  "quant": "QAT Q4_0",
+  "model_file_sha256": "76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2",
+  "prompt": "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.",
+  "max_tokens": 1,
+  "labels": [
+    "keep",
+    "drop"
+  ],
+  "tiles": "sentinel2:/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/tiles/pair-01",
+  "n_tiles": 10,
+  "schedule": "mailbox",
+  "cadence_s": 20.0,
+  "deadline_s": 20.0,
+  "duration_s": null,
+  "co_runner": "none",
+  "power_mode_requested": "current",
+  "power_mode_before": "120W",
+  "power_mode_during": "120W",
+  "warmup_frames": 20,
+  "frames_requested": 10,
+  "wall_start": "2026-12-19T05:24:17-05:00",
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Sat Dec 19 05:24:17 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    Off |   00000000:01:00.0 Off |                  N/A |\n| N/A   44C  N/A               8W /  N/A  | Not Supported          |      1%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2335      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2413      G   /usr/bin/gnome-shell                      5MiB |\n|    0   N/A  N/A         1700579      C   python                                 5466MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "start_wait_s": 20.0,
+  "sensors": {
+    "gpu_power": true,
+    "board_power": true,
+    "gpu_clock": true,
+    "memory_clock": false,
+    "memory_clock_interval_s": 0.0
+  },
+  "preflight": {
+    "gpu_load_limit_pct": 10.0,
+    "window_s": 20.0,
+    "wait_s": 0.0,
+    "stopped_waiting": "wait_s",
+    "attempts": [
+      {
+        "attempt": 1,
+        "verdict": "busy"
+      }
+    ]
+  },
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": null,
+    "burst_size": null,
+    "placement": "host",
+    "image": null,
+    "sharing": "timeslice",
+    "sms_per_tenant": null,
+    "sms_requested": null,
+    "sms_planned": null,
+    "sms_verified": null,
+    "gpu_sms": null,
+    "sms_per_chunk": null,
+    "partitions": [],
+    "lspart": null,
+    "other_mps_at_start": null
+  },
+  "engine": {
+    "name": "llama.cpp",
+    "version": "bee23322f1baa3d2dd16b8339bed6aff4a8eb663+phase4-f03ea20ff5a9",
+    "protocol": "openai-chat-sse",
+    "endpoint": "http://127.0.0.1:18340",
+    "command": [
+      "/home/pulak/Desktop/phase4-llama-source/build-phase4/bin/llama-server",
+      "--model",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+      "--mmproj",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf",
+      "--n-gpu-layers",
+      "99",
+      "--port",
+      "18340",
+      "--parallel",
+      "1",
+      "--no-cont-batching"
+    ],
+    "env": {},
+    "container": null
+  },
+  "co_tenants_excluded_pids": [
+    1702153
+  ],
+  "wall_end": "2026-12-19T05:28:40-05:00",
+  "complete": true,
+  "stop_reason": "completed",
+  "process_monitor": {
+    "interval_s": 1.0,
+    "samples": [
+      {
+        "start": 125802.522694948,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125802.545060932
+      },
+      {
+        "start": 125803.523059336,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125803.541083695
+      },
+      {
+        "start": 125804.522960205,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125804.539807604
+      },
+      {
+        "start": 125805.522808293,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125805.543439937
+      },
+      {
+        "start": 125806.522780482,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125806.54043225
+      },
+      {
+        "start": 125807.522785769,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125807.5443433
+      },
+      {
+        "start": 125808.522807851,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125808.539787231
+      },
+      {
+        "start": 125809.522795147,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125809.544142495
+      },
+      {
+        "start": 125810.522782596,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125810.544591451
+      },
+      {
+        "start": 125811.52279048,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "3534"
+          }
+        ],
+        "end": 125811.543055337
+      },
+      {
+        "start": 125812.522797053,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5456"
+          }
+        ],
+        "end": 125812.543614096
+      },
+      {
+        "start": 125813.522804174,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5456"
+          }
+        ],
+        "end": 125813.540385348
+      },
+      {
+        "start": 125814.522793224,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5456"
+          }
+        ],
+        "end": 125814.543499878
+      },
+      {
+        "start": 125815.522797553,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5456"
+          }
+        ],
+        "end": 125815.54071996
+      },
+      {
+        "start": 125816.522903729,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5456"
+          }
+        ],
+        "end": 125816.545100982
+      },
+      {
+        "start": 125817.52307758,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125817.542358281
+      },
+      {
+        "start": 125818.522942456,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125818.543479637
+      },
+      {
+        "start": 125819.522774201,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125819.542349439
+      },
+      {
+        "start": 125820.522800849,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125820.5414212
+      },
+      {
+        "start": 125821.52279947,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125821.540128571
+      },
+      {
+        "start": 125822.522802609,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125822.542690041
+      },
+      {
+        "start": 125823.522803762,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125823.5402714
+      },
+      {
+        "start": 125824.522794683,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125824.544285642
+      },
+      {
+        "start": 125825.522769841,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125825.54122759
+      },
+      {
+        "start": 125826.522761185,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125826.542028191
+      },
+      {
+        "start": 125827.522798561,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125827.543137325
+      },
+      {
+        "start": 125828.522809014,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125828.542641604
+      },
+      {
+        "start": 125829.5228005,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125829.540391389
+      },
+      {
+        "start": 125830.522799466,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125830.542584109
+      },
+      {
+        "start": 125831.522808495,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125831.541924865
+      },
+      {
+        "start": 125832.522967581,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125832.544632771
+      },
+      {
+        "start": 125833.522797648,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125833.540630239
+      },
+      {
+        "start": 125834.522803074,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5468"
+          }
+        ],
+        "end": 125834.54150447
+      },
+      {
+        "start": 125835.522801063,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5456"
+          }
+        ],
+        "end": 125835.54062596
+      },
+      {
+        "start": 125836.522805993,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5456"
+          }
+        ],
+        "end": 125836.54503884
+      },
+      {
+        "start": 125837.522797471,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5456"
+          }
+        ],
+        "end": 125837.543876318
+      },
+      {
+        "start": 125838.522803653,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5456"
+          }
+        ],
+        "end": 125838.540789123
+      },
+      {
+        "start": 125839.522799227,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5456"
+          }
+        ],
+        "end": 125839.543820714
+      },
+      {
+        "start": 125840.522799154,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5456"
+          }
+        ],
+        "end": 125840.541488513
+      },
+      {
+        "start": 125841.522823748,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125841.552744836
+      },
+      {
+        "start": 125842.522803926,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125842.541649219
+      },
+      {
+        "start": 125843.522957426,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125843.54148598
+      },
+      {
+        "start": 125844.522959557,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125844.541579732
+      },
+      {
+        "start": 125845.522780123,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125845.551178417
+      },
+      {
+        "start": 125846.522767731,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125846.541322146
+      },
+      {
+        "start": 125847.522766321,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125847.551951187
+      },
+      {
+        "start": 125848.522767063,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125848.54144708
+      },
+      {
+        "start": 125849.522765593,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125849.541607702
+      },
+      {
+        "start": 125850.522770155,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5470"
+          }
+        ],
+        "end": 125850.541290403
+      },
+      {
+        "start": 125851.522767124,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "3538"
+          }
+        ],
+        "end": 125851.543347675
+      },
+      {
+        "start": 125852.522767005,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5458"
+          }
+        ],
+        "end": 125852.546351517
+      },
+      {
+        "start": 125853.522764887,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125853.539671516
+      },
+      {
+        "start": 125854.522769439,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125854.539430421
+      },
+      {
+        "start": 125855.522766465,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125855.55094274
+      },
+      {
+        "start": 125856.5227698,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125856.540981827
+      },
+      {
+        "start": 125857.522769607,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125857.544170131
+      },
+      {
+        "start": 125858.522762239,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125858.540261035
+      },
+      {
+        "start": 125859.52276419,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125859.540910735
+      },
+      {
+        "start": 125860.522765261,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125860.540930381
+      },
+      {
+        "start": 125861.522785884,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125861.544436093
+      },
+      {
+        "start": 125862.522796035,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125862.540938598
+      },
+      {
+        "start": 125863.522795672,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125863.550458419
+      },
+      {
+        "start": 125864.522795577,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5458"
+          }
+        ],
+        "end": 125864.54279136
+      },
+      {
+        "start": 125865.522805995,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5458"
+          }
+        ],
+        "end": 125865.540795134
+      },
+      {
+        "start": 125866.52279547,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125866.541027024
+      },
+      {
+        "start": 125867.522804865,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125867.541471947
+      },
+      {
+        "start": 125868.522800673,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125868.541013329
+      },
+      {
+        "start": 125869.522771171,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125869.551257176
+      },
+      {
+        "start": 125870.522765188,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125870.541955241
+      },
+      {
+        "start": 125871.522785144,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125871.542020606
+      },
+      {
+        "start": 125872.522790628,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125872.540131295
+      },
+      {
+        "start": 125873.522808284,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125873.542770753
+      },
+      {
+        "start": 125874.522803292,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125874.546673913
+      },
+      {
+        "start": 125875.5228101,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125875.544500447
+      },
+      {
+        "start": 125876.522980343,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125876.540675805
+      },
+      {
+        "start": 125877.52295667,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5460"
+          }
+        ],
+        "end": 125877.541047548
+      },
+      {
+        "start": 125878.522775484,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5460"
+          }
+        ],
+        "end": 125878.551468804
+      },
+      {
+        "start": 125879.522776547,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125879.541306851
+      },
+      {
+        "start": 125880.522766143,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125880.54062829
+      },
+      {
+        "start": 125881.522794183,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125881.545528991
+      },
+      {
+        "start": 125882.522801719,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125882.539132478
+      },
+      {
+        "start": 125883.52280168,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125883.540867484
+      },
+      {
+        "start": 125884.522799109,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125884.544182799
+      },
+      {
+        "start": 125885.522799121,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125885.541401259
+      },
+      {
+        "start": 125886.522798824,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125886.53989538
+      },
+      {
+        "start": 125887.522791796,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125887.539780564
+      },
+      {
+        "start": 125888.522794938,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125888.539656262
+      },
+      {
+        "start": 125889.523075135,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5472"
+          }
+        ],
+        "end": 125889.541225245
+      },
+      {
+        "start": 125890.52280176,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5462"
+          }
+        ],
+        "end": 125890.54142248
+      },
+      {
+        "start": 125891.522810434,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5462"
+          }
+        ],
+        "end": 125891.542676931
+      },
+      {
+        "start": 125892.522799489,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5476"
+          }
+        ],
+        "end": 125892.54208646
+      },
+      {
+        "start": 125893.522803891,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5476"
+          }
+        ],
+        "end": 125893.545224913
+      },
+      {
+        "start": 125894.522793321,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5476"
+          }
+        ],
+        "end": 125894.541608634
+      },
+      {
+        "start": 125895.522781431,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5476"
+          }
+        ],
+        "end": 125895.540639337
+      },
+      {
+        "start": 125896.522798051,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5476"
+          }
+        ],
+        "end": 125896.54333039
+      },
+      {
+        "start": 125897.522791943,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5476"
+          }
+        ],
+        "end": 125897.540897655
+      },
+      {
+        "start": 125898.522788048,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5476"
+          }
+        ],
+        "end": 125898.540180151
+      },
+      {
+        "start": 125899.522787493,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5476"
+          }
+        ],
+        "end": 125899.540670196
+      },
+      {
+        "start": 125900.522795474,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5476"
+          }
+        ],
+        "end": 125900.544576719
+      },
+      {
+        "start": 125901.522799783,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5476"
+          }
+        ],
+        "end": 125901.542210272
+      },
+      {
+        "start": 125902.522798445,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5476"
+          }
+        ],
+        "end": 125902.540403204
+      },
+      {
+        "start": 125903.522795519,
+        "processes": [
+          {
+            "pid": 1700579,
+            "name": "python",
+            "used_mib": "5464"
+          }
+        ],
+        "end": 125903.541468091
+      },
+      {
+        "start": 125904.522808917,
+        "processes": [],
+        "end": 125904.543851578
+      },
+      {
+        "start": 125905.522803726,
+        "processes": [],
+        "end": 125905.545941664
+      },
+      {
+        "start": 125906.522945628,
+        "processes": [],
+        "end": 125906.547849685
+      },
+      {
+        "start": 125907.522790642,
+        "processes": [],
+        "end": 125907.547732419
+      },
+      {
+        "start": 125908.52281189,
+        "processes": [],
+        "end": 125908.546553569
+      },
+      {
+        "start": 125909.522775521,
+        "processes": [],
+        "end": 125909.548326585
+      },
+      {
+        "start": 125910.523777066,
+        "processes": [],
+        "end": 125910.547534234
+      },
+      {
+        "start": 125911.522829848,
+        "processes": [],
+        "end": 125911.547643693
+      },
+      {
+        "start": 125912.522975389,
+        "processes": [],
+        "end": 125912.547998697
+      },
+      {
+        "start": 125913.522822274,
+        "processes": [],
+        "end": 125913.548507959
+      },
+      {
+        "start": 125914.522786126,
+        "processes": [],
+        "end": 125914.545891221
+      },
+      {
+        "start": 125915.522806608,
+        "processes": [],
+        "end": 125915.547198961
+      },
+      {
+        "start": 125916.522801649,
+        "processes": [],
+        "end": 125916.547203679
+      },
+      {
+        "start": 125917.522799969,
+        "processes": [],
+        "end": 125917.545343899
+      },
+      {
+        "start": 125918.522803164,
+        "processes": [],
+        "end": 125918.546220054
+      },
+      {
+        "start": 125919.522803108,
+        "processes": [],
+        "end": 125919.548596571
+      },
+      {
+        "start": 125920.522800946,
+        "processes": [],
+        "end": 125920.547461522
+      },
+      {
+        "start": 125921.522798591,
+        "processes": [],
+        "end": 125921.542031042
+      },
+      {
+        "start": 125922.522806303,
+        "processes": [],
+        "end": 125922.54115594
+      },
+      {
+        "start": 125923.522804534,
+        "processes": [],
+        "end": 125923.542170374
+      },
+      {
+        "start": 125924.522805817,
+        "processes": [],
+        "end": 125924.547742846
+      },
+      {
+        "start": 125925.522805989,
+        "processes": [],
+        "end": 125925.548650396
+      },
+      {
+        "start": 125926.522779929,
+        "processes": [],
+        "end": 125926.549637419
+      },
+      {
+        "start": 125927.52279505,
+        "processes": [],
+        "end": 125927.548334041
+      },
+      {
+        "start": 125928.522801968,
+        "processes": [],
+        "end": 125928.549070032
+      },
+      {
+        "start": 125929.522798102,
+        "processes": [],
+        "end": 125929.546821845
+      },
+      {
+        "start": 125930.522802728,
+        "processes": [],
+        "end": 125930.549614802
+      },
+      {
+        "start": 125931.522804813,
+        "processes": [],
+        "end": 125931.549703569
+      },
+      {
+        "start": 125932.522784582,
+        "processes": [],
+        "end": 125932.547443694
+      },
+      {
+        "start": 125933.522801374,
+        "processes": [],
+        "end": 125933.549093087
+      },
+      {
+        "start": 125934.522820648,
+        "processes": [],
+        "end": 125934.550065221
+      },
+      {
+        "start": 125935.52279551,
+        "processes": [],
+        "end": 125935.548393917
+      },
+      {
+        "start": 125936.522794372,
+        "processes": [],
+        "end": 125936.549759584
+      },
+      {
+        "start": 125937.522800016,
+        "processes": [],
+        "end": 125937.548123647
+      },
+      {
+        "start": 125938.522782957,
+        "processes": [],
+        "end": 125938.547307468
+      },
+      {
+        "start": 125939.522798083,
+        "processes": [],
+        "end": 125939.545408003
+      },
+      {
+        "start": 125940.522801612,
+        "processes": [],
+        "end": 125940.545691031
+      },
+      {
+        "start": 125941.522805262,
+        "processes": [],
+        "end": 125941.542729471
+      },
+      {
+        "start": 125942.522801304,
+        "processes": [],
+        "end": 125942.540275286
+      },
+      {
+        "start": 125943.522799718,
+        "processes": [],
+        "end": 125943.542862066
+      },
+      {
+        "start": 125944.522799553,
+        "processes": [],
+        "end": 125944.546374304
+      },
+      {
+        "start": 125945.522803582,
+        "processes": [],
+        "end": 125945.547550296
+      },
+      {
+        "start": 125946.522793902,
+        "processes": [],
+        "end": 125946.547992875
+      },
+      {
+        "start": 125947.522833501,
+        "processes": [],
+        "end": 125947.549454
+      },
+      {
+        "start": 125948.522794984,
+        "processes": [],
+        "end": 125948.547131356
+      },
+      {
+        "start": 125949.522793494,
+        "processes": [],
+        "end": 125949.550634463
+      },
+      {
+        "start": 125950.522793555,
+        "processes": [],
+        "end": 125950.547375464
+      },
+      {
+        "start": 125951.522813673,
+        "processes": [],
+        "end": 125951.547458674
+      },
+      {
+        "start": 125952.522815008,
+        "processes": [],
+        "end": 125952.545558667
+      },
+      {
+        "start": 125953.522799667,
+        "processes": [],
+        "end": 125953.548035825
+      },
+      {
+        "start": 125954.522805126,
+        "processes": [],
+        "end": 125954.546251426
+      },
+      {
+        "start": 125955.522795318,
+        "processes": [],
+        "end": 125955.546346923
+      },
+      {
+        "start": 125956.52279719,
+        "processes": [],
+        "end": 125956.547525228
+      },
+      {
+        "start": 125957.522798683,
+        "processes": [],
+        "end": 125957.547242036
+      },
+      {
+        "start": 125958.522800041,
+        "processes": [],
+        "end": 125958.547728042
+      },
+      {
+        "start": 125959.522806974,
+        "processes": [],
+        "end": 125959.548715158
+      },
+      {
+        "start": 125960.522802776,
+        "processes": [],
+        "end": 125960.545845631
+      },
+      {
+        "start": 125961.522841297,
+        "processes": [],
+        "end": 125961.542328775
+      },
+      {
+        "start": 125962.522800882,
+        "processes": [],
+        "end": 125962.541942232
+      },
+      {
+        "start": 125963.522803815,
+        "processes": [],
+        "end": 125963.542414766
+      },
+      {
+        "start": 125964.522801636,
+        "processes": [],
+        "end": 125964.544875593
+      },
+      {
+        "start": 125965.522964212,
+        "processes": [],
+        "end": 125965.549315155
+      },
+      {
+        "start": 125966.522800371,
+        "processes": [],
+        "end": 125966.545705208
+      },
+      {
+        "start": 125967.522802999,
+        "processes": [],
+        "end": 125967.547426844
+      },
+      {
+        "start": 125968.522803034,
+        "processes": [],
+        "end": 125968.547927859
+      },
+      {
+        "start": 125969.5229646,
+        "processes": [],
+        "end": 125969.548496175
+      },
+      {
+        "start": 125970.522800973,
+        "processes": [],
+        "end": 125970.547871687
+      },
+      {
+        "start": 125971.522801193,
+        "processes": [],
+        "end": 125971.546830473
+      },
+      {
+        "start": 125972.52280306,
+        "processes": [],
+        "end": 125972.547090016
+      },
+      {
+        "start": 125973.52280093,
+        "processes": [],
+        "end": 125973.548295985
+      },
+      {
+        "start": 125974.522800422,
+        "processes": [],
+        "end": 125974.548801486
+      },
+      {
+        "start": 125975.522809786,
+        "processes": [],
+        "end": 125975.550099053
+      },
+      {
+        "start": 125976.522800877,
+        "processes": [],
+        "end": 125976.545609103
+      },
+      {
+        "start": 125977.5228013,
+        "processes": [],
+        "end": 125977.547073904
+      },
+      {
+        "start": 125978.522803432,
+        "processes": [],
+        "end": 125978.548114766
+      },
+      {
+        "start": 125979.52279788,
+        "processes": [],
+        "end": 125979.547350853
+      },
+      {
+        "start": 125980.522798499,
+        "processes": [],
+        "end": 125980.548861702
+      },
+      {
+        "start": 125981.522800302,
+        "processes": [],
+        "end": 125981.543668771
+      },
+      {
+        "start": 125982.522802481,
+        "processes": [],
+        "end": 125982.5421572
+      },
+      {
+        "start": 125983.52279965,
+        "processes": [],
+        "end": 125983.542021935
+      },
+      {
+        "start": 125984.522808612,
+        "processes": [],
+        "end": 125984.544974681
+      },
+      {
+        "start": 125985.522806313,
+        "processes": [],
+        "end": 125985.547741666
+      },
+      {
+        "start": 125986.522804201,
+        "processes": [],
+        "end": 125986.548839784
+      },
+      {
+        "start": 125987.522803366,
+        "processes": [],
+        "end": 125987.547704089
+      },
+      {
+        "start": 125988.522808873,
+        "processes": [],
+        "end": 125988.549462345
+      },
+      {
+        "start": 125989.522764298,
+        "processes": [],
+        "end": 125989.54670267
+      },
+      {
+        "start": 125990.522800363,
+        "processes": [],
+        "end": 125990.552525498
+      },
+      {
+        "start": 125991.522803789,
+        "processes": [],
+        "end": 125991.546538143
+      },
+      {
+        "start": 125992.522796825,
+        "processes": [],
+        "end": 125992.544869199
+      },
+      {
+        "start": 125993.52279124,
+        "processes": [],
+        "end": 125993.547979379
+      },
+      {
+        "start": 125994.522797137,
+        "processes": [],
+        "end": 125994.547605675
+      },
+      {
+        "start": 125995.522792921,
+        "processes": [],
+        "end": 125995.546694638
+      },
+      {
+        "start": 125996.522798069,
+        "processes": [],
+        "end": 125996.555437526
+      },
+      {
+        "start": 125997.522798498,
+        "processes": [],
+        "end": 125997.545640039
+      },
+      {
+        "start": 125998.522775057,
+        "processes": [],
+        "end": 125998.54795503
+      },
+      {
+        "start": 125999.52279651,
+        "processes": [],
+        "end": 125999.546640058
+      },
+      {
+        "start": 126000.522799953,
+        "processes": [],
+        "end": 126000.545985039
+      },
+      {
+        "start": 126001.522807411,
+        "processes": [],
+        "end": 126001.542779768
+      },
+      {
+        "start": 126002.522800386,
+        "processes": [],
+        "end": 126002.540086627
+      },
+      {
+        "start": 126003.522807542,
+        "processes": [],
+        "end": 126003.542012364
+      },
+      {
+        "start": 126004.522973189,
+        "processes": [],
+        "end": 126004.547127468
+      },
+      {
+        "start": 126005.522797508,
+        "processes": [],
+        "end": 126005.546563334
+      },
+      {
+        "start": 126006.522802466,
+        "processes": [],
+        "end": 126006.548042429
+      },
+      {
+        "start": 126007.522807372,
+        "processes": [],
+        "end": 126007.547322781
+      },
+      {
+        "start": 126008.522795112,
+        "processes": [],
+        "end": 126008.549235409
+      },
+      {
+        "start": 126009.522806842,
+        "processes": [],
+        "end": 126009.54614104
+      },
+      {
+        "start": 126010.522799291,
+        "processes": [],
+        "end": 126010.545568016
+      },
+      {
+        "start": 126011.522964805,
+        "processes": [],
+        "end": 126011.548966017
+      },
+      {
+        "start": 126012.522802285,
+        "processes": [],
+        "end": 126012.548802183
+      },
+      {
+        "start": 126013.52279984,
+        "processes": [],
+        "end": 126013.54579138
+      },
+      {
+        "start": 126014.522964121,
+        "processes": [],
+        "end": 126014.546739021
+      },
+      {
+        "start": 126015.522971514,
+        "processes": [],
+        "end": 126015.547399488
+      },
+      {
+        "start": 126016.522970097,
+        "processes": [],
+        "end": 126016.548513774
+      },
+      {
+        "start": 126017.522807994,
+        "processes": [],
+        "end": 126017.548115199
+      },
+      {
+        "start": 126018.522971017,
+        "processes": [],
+        "end": 126018.548401425
+      },
+      {
+        "start": 126019.522804345,
+        "processes": [],
+        "end": 126019.547505125
+      },
+      {
+        "start": 126020.522803623,
+        "processes": [],
+        "end": 126020.547258894
+      },
+      {
+        "start": 126021.52300328,
+        "processes": [],
+        "end": 126021.540689122
+      },
+      {
+        "start": 126022.522961205,
+        "processes": [],
+        "end": 126022.541330315
+      },
+      {
+        "start": 126023.522965478,
+        "processes": [],
+        "end": 126023.544623427
+      },
+      {
+        "start": 126024.522973612,
+        "processes": [],
+        "end": 126024.547647557
+      },
+      {
+        "start": 126025.522977657,
+        "processes": [],
+        "end": 126025.547733521
+      },
+      {
+        "start": 126026.522969408,
+        "processes": [],
+        "end": 126026.547266076
+      },
+      {
+        "start": 126027.522967134,
+        "processes": [],
+        "end": 126027.548554135
+      },
+      {
+        "start": 126028.522967065,
+        "processes": [],
+        "end": 126028.54912524
+      },
+      {
+        "start": 126029.522971861,
+        "processes": [],
+        "end": 126029.549058361
+      },
+      {
+        "start": 126030.522967065,
+        "processes": [],
+        "end": 126030.547447918
+      },
+      {
+        "start": 126031.522970059,
+        "processes": [],
+        "end": 126031.547464236
+      },
+      {
+        "start": 126032.522962082,
+        "processes": [],
+        "end": 126032.547347584
+      },
+      {
+        "start": 126033.522957785,
+        "processes": [],
+        "end": 126033.547552195
+      },
+      {
+        "start": 126034.522800018,
+        "processes": [],
+        "end": 126034.548610333
+      },
+      {
+        "start": 126035.522802745,
+        "processes": [],
+        "end": 126035.54722207
+      },
+      {
+        "start": 126036.522797074,
+        "processes": [],
+        "end": 126036.545976872
+      },
+      {
+        "start": 126037.522973666,
+        "processes": [],
+        "end": 126037.549283611
+      },
+      {
+        "start": 126038.522959074,
+        "processes": [],
+        "end": 126038.548896713
+      },
+      {
+        "start": 126039.522810524,
+        "processes": [],
+        "end": 126039.545529601
+      },
+      {
+        "start": 126040.522965316,
+        "processes": [],
+        "end": 126040.547235132
+      },
+      {
+        "start": 126041.522819056,
+        "processes": [],
+        "end": 126041.540878519
+      }
+    ]
+  },
+  "frames_emitted": 10,
+  "frames_served": 10,
+  "frames_overwritten": 0,
+  "frames_error": 0,
+  "emitter_faults": [],
+  "power_mode_after": "120W",
+  "sensor_read_failures": {
+    "gpu_power": 0,
+    "board_power": 0,
+    "gpu_clock": 0,
+    "memory_clock": 0
+  }
+}

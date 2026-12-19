@@ -5,8 +5,10 @@
   "platform": "Linux; shared host CLOCK_MONOTONIC",
   "scope": "single eager PNG, OpenAI streaming chat completion",
   "build_validated": true,
-  "gpu_validated": "functional-only; four valid real labels, ordered engine events and CPU counters",
+  "gpu_validated": "functional labels, clock containment and CPU counters; two diagnostic requests verified against linked CUDA activity",
   "timing_accuracy_validated": false,
   "executable_sha256": "5df87a1887a58b31dfbf2a5e10c7e539d91d3632bce0aa9a376da2a4d890367b",
-  "patch_sha256": "f03ea20ff5a9d40bc033c846084539bf9fd83c54e13d877035b3294415c357c6"
+  "patch_sha256": "f03ea20ff5a9d40bc033c846084539bf9fd83c54e13d877035b3294415c357c6",
+  "completion_evidence": "../../results/2026-12-19-phase4-validation/satellite-trace-audit.json",
+  "timing_accuracy_note": "Host-to-trace mapping width 21.705 us; not a bound on all device timestamp error. Full uncertainty remains unresolved."
 }

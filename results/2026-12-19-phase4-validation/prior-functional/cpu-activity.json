@@ -1,0 +1,1108 @@
+{
+  "start": 120589.268910466,
+  "end": 120592.2810659,
+  "ticks_per_second": 100,
+  "before": {
+    "2039": {
+      "uid": 1007,
+      "name": "systemd",
+      "cpu_ticks": 42
+    },
+    "2085": {
+      "uid": 1007,
+      "name": "(sd-pam)",
+      "cpu_ticks": 0
+    },
+    "2248": {
+      "uid": 1007,
+      "name": "pipewire",
+      "cpu_ticks": 3
+    },
+    "2249": {
+      "uid": 1007,
+      "name": "pipewire",
+      "cpu_ticks": 0
+    },
+    "2250": {
+      "uid": 1007,
+      "name": "wireplumber",
+      "cpu_ticks": 188
+    },
+    "2251": {
+      "uid": 1007,
+      "name": "pipewire-pulse",
+      "cpu_ticks": 1
+    },
+    "2253": {
+      "uid": 1007,
+      "name": "dbus-daemon",
+      "cpu_ticks": 0
+    },
+    "3424": {
+      "uid": 1013,
+      "name": "systemd",
+      "cpu_ticks": 41
+    },
+    "3433": {
+      "uid": 1013,
+      "name": "(sd-pam)",
+      "cpu_ticks": 0
+    },
+    "3445": {
+      "uid": 1013,
+      "name": "pipewire",
+      "cpu_ticks": 3
+    },
+    "3446": {
+      "uid": 1013,
+      "name": "pipewire",
+      "cpu_ticks": 0
+    },
+    "3447": {
+      "uid": 1013,
+      "name": "wireplumber",
+      "cpu_ticks": 180
+    },
+    "3449": {
+      "uid": 1013,
+      "name": "pipewire-pulse",
+      "cpu_ticks": 1
+    },
+    "3456": {
+      "uid": 1013,
+      "name": "dbus-daemon",
+      "cpu_ticks": 0
+    },
+    "3680": {
+      "uid": 1013,
+      "name": "codex",
+      "cpu_ticks": 3310
+    },
+    "4071": {
+      "uid": 1008,
+      "name": "systemd",
+      "cpu_ticks": 58
+    },
+    "4077": {
+      "uid": 1008,
+      "name": "(sd-pam)",
+      "cpu_ticks": 0
+    },
+    "4089": {
+      "uid": 1008,
+      "name": "pipewire",
+      "cpu_ticks": 3
+    },
+    "4090": {
+      "uid": 1008,
+      "name": "pipewire",
+      "cpu_ticks": 1
+    },
+    "4092": {
+      "uid": 1008,
+      "name": "wireplumber",
+      "cpu_ticks": 159
+    },
+    "4093": {
+      "uid": 1008,
+      "name": "pipewire-pulse",
+      "cpu_ticks": 2
+    },
+    "4099": {
+      "uid": 1008,
+      "name": "dbus-daemon",
+      "cpu_ticks": 2
+    },
+    "4361": {
+      "uid": 1008,
+      "name": "xdg-document-po",
+      "cpu_ticks": 1
+    },
+    "4365": {
+      "uid": 1008,
+      "name": "xdg-permission-",
+      "cpu_ticks": 0
+    },
+    "4516": {
+      "uid": 1008,
+      "name": "codex",
+      "cpu_ticks": 2545
+    },
+    "7697": {
+      "uid": 1008,
+      "name": "codex",
+      "cpu_ticks": 43891
+    },
+    "13935": {
+      "uid": 1000,
+      "name": "systemd",
+      "cpu_ticks": 39
+    },
+    "13942": {
+      "uid": 1000,
+      "name": "(sd-pam)",
+      "cpu_ticks": 0
+    },
+    "13956": {
+      "uid": 1000,
+      "name": "pipewire",
+      "cpu_ticks": 3
+    },
+    "13957": {
+      "uid": 1000,
+      "name": "pipewire",
+      "cpu_ticks": 0
+    },
+    "13958": {
+      "uid": 1000,
+      "name": "wireplumber",
+      "cpu_ticks": 108
+    },
+    "13960": {
+      "uid": 1000,
+      "name": "pipewire-pulse",
+      "cpu_ticks": 1
+    },
+    "13969": {
+      "uid": 1000,
+      "name": "dbus-daemon",
+      "cpu_ticks": 1
+    },
+    "14053": {
+      "uid": 1000,
+      "name": "litellm",
+      "cpu_ticks": 130324
+    },
+    "14097": {
+      "uid": 1000,
+      "name": "python3",
+      "cpu_ticks": 4871
+    },
+    "727804": {
+      "uid": 1008,
+      "name": "sshd",
+      "cpu_ticks": 4694
+    },
+    "727805": {
+      "uid": 1008,
+      "name": "bash",
+      "cpu_ticks": 4
+    },
+    "727893": {
+      "uid": 1008,
+      "name": "codex",
+      "cpu_ticks": 97982
+    },
+    "728836": {
+      "uid": 1008,
+      "name": "sshd",
+      "cpu_ticks": 582
+    },
+    "728837": {
+      "uid": 1008,
+      "name": "sh",
+      "cpu_ticks": 7
+    },
+    "728857": {
+      "uid": 1008,
+      "name": "code-f1a4fb1014",
+      "cpu_ticks": 3035
+    },
+    "728892": {
+      "uid": 1008,
+      "name": "sh",
+      "cpu_ticks": 0
+    },
+    "728896": {
+      "uid": 1008,
+      "name": "node",
+      "cpu_ticks": 5614
+    },
+    "728998": {
+      "uid": 1008,
+      "name": "node",
+      "cpu_ticks": 464
+    },
+    "729009": {
+      "uid": 1008,
+      "name": "node",
+      "cpu_ticks": 6324
+    },
+    "729022": {
+      "uid": 1008,
+      "name": "node",
+      "cpu_ticks": 7663
+    },
+    "729057": {
+      "uid": 1008,
+      "name": "bash",
+      "cpu_ticks": 4
+    },
+    "991965": {
+      "uid": 1013,
+      "name": "sshd",
+      "cpu_ticks": 88
+    },
+    "991966": {
+      "uid": 1013,
+      "name": "codex",
+      "cpu_ticks": 271
+    },
+    "1020871": {
+      "uid": 1001,
+      "name": "systemd",
+      "cpu_ticks": 115
+    },
+    "1020877": {
+      "uid": 1001,
+      "name": "(sd-pam)",
+      "cpu_ticks": 0
+    },
+    "1020890": {
+      "uid": 1001,
+      "name": "pipewire",
+      "cpu_ticks": 8
+    },
+    "1020891": {
+      "uid": 1001,
+      "name": "pipewire",
+      "cpu_ticks": 1
+    },
+    "1020892": {
+      "uid": 1001,
+      "name": "wireplumber",
+      "cpu_ticks": 48
+    },
+    "1020893": {
+      "uid": 1001,
+      "name": "pipewire-pulse",
+      "cpu_ticks": 3
+    },
+    "1020902": {
+      "uid": 1001,
+      "name": "dbus-daemon",
+      "cpu_ticks": 17
+    },
+    "1020975": {
+      "uid": 1001,
+      "name": "sshd",
+      "cpu_ticks": 1542
+    },
+    "1020991": {
+      "uid": 1001,
+      "name": "bash",
+      "cpu_ticks": 222
+    },
+    "1021227": {
+      "uid": 1001,
+      "name": "sh",
+      "cpu_ticks": 0
+    },
+    "1021235": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 15349
+    },
+    "1021292": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 159994
+    },
+    "1021303": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 562
+    },
+    "1021342": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 2494
+    },
+    "1021465": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 18227
+    },
+    "1021541": {
+      "uid": 1001,
+      "name": "claude",
+      "cpu_ticks": 11752
+    },
+    "1021634": {
+      "uid": 1001,
+      "name": "codex",
+      "cpu_ticks": 10145
+    },
+    "1022195": {
+      "uid": 1001,
+      "name": "xdg-document-po",
+      "cpu_ticks": 8
+    },
+    "1022225": {
+      "uid": 1001,
+      "name": "xdg-permission-",
+      "cpu_ticks": 2
+    },
+    "1023446": {
+      "uid": 1001,
+      "name": "codex-code-mode",
+      "cpu_ticks": 212
+    },
+    "1025145": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 172
+    },
+    "1025716": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 156
+    },
+    "1038072": {
+      "uid": 1001,
+      "name": "bash",
+      "cpu_ticks": 5
+    },
+    "1103976": {
+      "uid": 1001,
+      "name": "claude",
+      "cpu_ticks": 4442
+    },
+    "1109519": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 183
+    },
+    "1109525": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 137
+    },
+    "1127879": {
+      "uid": 1000,
+      "name": "sshd",
+      "cpu_ticks": 81
+    },
+    "1127897": {
+      "uid": 1000,
+      "name": "bash",
+      "cpu_ticks": 2
+    },
+    "1127963": {
+      "uid": 1000,
+      "name": "watch",
+      "cpu_ticks": 1492
+    },
+    "1179063": {
+      "uid": 1008,
+      "name": "sshd",
+      "cpu_ticks": 49
+    },
+    "1179067": {
+      "uid": 1008,
+      "name": "sh",
+      "cpu_ticks": 1
+    },
+    "1179087": {
+      "uid": 1008,
+      "name": "code-f1a4fb1014",
+      "cpu_ticks": 239
+    },
+    "1179137": {
+      "uid": 1008,
+      "name": "node",
+      "cpu_ticks": 928
+    },
+    "1179148": {
+      "uid": 1008,
+      "name": "node",
+      "cpu_ticks": 97
+    },
+    "1179189": {
+      "uid": 1008,
+      "name": "bash",
+      "cpu_ticks": 6
+    },
+    "1181671": {
+      "uid": 1008,
+      "name": "codex-code-mode",
+      "cpu_ticks": 34
+    },
+    "1185932": {
+      "uid": 1000,
+      "name": "python3",
+      "cpu_ticks": 217
+    },
+    "1281069": {
+      "uid": 1000,
+      "name": "sshd",
+      "cpu_ticks": 0
+    },
+    "1282055": {
+      "uid": 1001,
+      "name": "bash",
+      "cpu_ticks": 0
+    },
+    "1282057": {
+      "uid": 1001,
+      "name": "yihan-watch.sh",
+      "cpu_ticks": 2
+    },
+    "1282845": {
+      "uid": 1001,
+      "name": "bash",
+      "cpu_ticks": 0
+    },
+    "1282847": {
+      "uid": 1001,
+      "name": "gpu-load-sample",
+      "cpu_ticks": 28
+    },
+    "1282848": {
+      "uid": 1001,
+      "name": "timeout",
+      "cpu_ticks": 0
+    },
+    "1282851": {
+      "uid": 1001,
+      "name": "nvidia-smi",
+      "cpu_ticks": 18
+    },
+    "1283316": {
+      "uid": 1001,
+      "name": "bash",
+      "cpu_ticks": 0
+    },
+    "1283318": {
+      "uid": 1001,
+      "name": "sleep",
+      "cpu_ticks": 0
+    },
+    "1295449": {
+      "uid": 1008,
+      "name": "sleep",
+      "cpu_ticks": 0
+    },
+    "1295861": {
+      "uid": 1008,
+      "name": "sleep",
+      "cpu_ticks": 0
+    },
+    "1300902": {
+      "uid": 1001,
+      "name": "xdg-desktop-por",
+      "cpu_ticks": 2
+    },
+    "1305389": {
+      "uid": 1000,
+      "name": "bash",
+      "cpu_ticks": 14
+    },
+    "1305400": {
+      "uid": 1000,
+      "name": "bash",
+      "cpu_ticks": 4
+    },
+    "1305407": {
+      "uid": 1000,
+      "name": "python",
+      "cpu_ticks": 36
+    },
+    "1305409": {
+      "uid": 1000,
+      "name": "python",
+      "cpu_ticks": 3473
+    },
+    "1305586": {
+      "uid": 1001,
+      "name": "sleep",
+      "cpu_ticks": 0
+    },
+    "1305749": {
+      "uid": 1001,
+      "name": "sleep",
+      "cpu_ticks": 0
+    },
+    "1305849": {
+      "uid": 1001,
+      "name": "sh",
+      "cpu_ticks": 0
+    },
+    "1305850": {
+      "uid": 1001,
+      "name": "cpuUsage.sh",
+      "cpu_ticks": 0
+    },
+    "1305853": {
+      "uid": 1001,
+      "name": "sleep",
+      "cpu_ticks": 0
+    },
+    "1305865": {
+      "uid": 1001,
+      "name": "sleep",
+      "cpu_ticks": 0
+    },
+    "1305871": {
+      "uid": 1001,
+      "name": "bash",
+      "cpu_ticks": 0
+    },
+    "1305875": {
+      "uid": 1001,
+      "name": "python3",
+      "cpu_ticks": 2
+    }
+  },
+  "after": {
+    "2039": {
+      "uid": 1007,
+      "name": "systemd",
+      "cpu_ticks": 42
+    },
+    "2085": {
+      "uid": 1007,
+      "name": "(sd-pam)",
+      "cpu_ticks": 0
+    },
+    "2248": {
+      "uid": 1007,
+      "name": "pipewire",
+      "cpu_ticks": 3
+    },
+    "2249": {
+      "uid": 1007,
+      "name": "pipewire",
+      "cpu_ticks": 0
+    },
+    "2250": {
+      "uid": 1007,
+      "name": "wireplumber",
+      "cpu_ticks": 188
+    },
+    "2251": {
+      "uid": 1007,
+      "name": "pipewire-pulse",
+      "cpu_ticks": 1
+    },
+    "2253": {
+      "uid": 1007,
+      "name": "dbus-daemon",
+      "cpu_ticks": 0
+    },
+    "3424": {
+      "uid": 1013,
+      "name": "systemd",
+      "cpu_ticks": 41
+    },
+    "3433": {
+      "uid": 1013,
+      "name": "(sd-pam)",
+      "cpu_ticks": 0
+    },
+    "3445": {
+      "uid": 1013,
+      "name": "pipewire",
+      "cpu_ticks": 3
+    },
+    "3446": {
+      "uid": 1013,
+      "name": "pipewire",
+      "cpu_ticks": 0
+    },
+    "3447": {
+      "uid": 1013,
+      "name": "wireplumber",
+      "cpu_ticks": 180
+    },
+    "3449": {
+      "uid": 1013,
+      "name": "pipewire-pulse",
+      "cpu_ticks": 1
+    },
+    "3456": {
+      "uid": 1013,
+      "name": "dbus-daemon",
+      "cpu_ticks": 0
+    },
+    "3680": {
+      "uid": 1013,
+      "name": "codex",
+      "cpu_ticks": 3310
+    },
+    "4071": {
+      "uid": 1008,
+      "name": "systemd",
+      "cpu_ticks": 58
+    },
+    "4077": {
+      "uid": 1008,
+      "name": "(sd-pam)",
+      "cpu_ticks": 0
+    },
+    "4089": {
+      "uid": 1008,
+      "name": "pipewire",
+      "cpu_ticks": 3
+    },
+    "4090": {
+      "uid": 1008,
+      "name": "pipewire",
+      "cpu_ticks": 1
+    },
+    "4092": {
+      "uid": 1008,
+      "name": "wireplumber",
+      "cpu_ticks": 159
+    },
+    "4093": {
+      "uid": 1008,
+      "name": "pipewire-pulse",
+      "cpu_ticks": 2
+    },
+    "4099": {
+      "uid": 1008,
+      "name": "dbus-daemon",
+      "cpu_ticks": 2
+    },
+    "4361": {
+      "uid": 1008,
+      "name": "xdg-document-po",
+      "cpu_ticks": 1
+    },
+    "4365": {
+      "uid": 1008,
+      "name": "xdg-permission-",
+      "cpu_ticks": 0
+    },
+    "4516": {
+      "uid": 1008,
+      "name": "codex",
+      "cpu_ticks": 2545
+    },
+    "7697": {
+      "uid": 1008,
+      "name": "codex",
+      "cpu_ticks": 43892
+    },
+    "13935": {
+      "uid": 1000,
+      "name": "systemd",
+      "cpu_ticks": 39
+    },
+    "13942": {
+      "uid": 1000,
+      "name": "(sd-pam)",
+      "cpu_ticks": 0
+    },
+    "13956": {
+      "uid": 1000,
+      "name": "pipewire",
+      "cpu_ticks": 3
+    },
+    "13957": {
+      "uid": 1000,
+      "name": "pipewire",
+      "cpu_ticks": 0
+    },
+    "13958": {
+      "uid": 1000,
+      "name": "wireplumber",
+      "cpu_ticks": 108
+    },
+    "13960": {
+      "uid": 1000,
+      "name": "pipewire-pulse",
+      "cpu_ticks": 1
+    },
+    "13969": {
+      "uid": 1000,
+      "name": "dbus-daemon",
+      "cpu_ticks": 1
+    },
+    "14053": {
+      "uid": 1000,
+      "name": "litellm",
+      "cpu_ticks": 130325
+    },
+    "14097": {
+      "uid": 1000,
+      "name": "python3",
+      "cpu_ticks": 4871
+    },
+    "727804": {
+      "uid": 1008,
+      "name": "sshd",
+      "cpu_ticks": 4694
+    },
+    "727805": {
+      "uid": 1008,
+      "name": "bash",
+      "cpu_ticks": 4
+    },
+    "727893": {
+      "uid": 1008,
+      "name": "codex",
+      "cpu_ticks": 97993
+    },
+    "728836": {
+      "uid": 1008,
+      "name": "sshd",
+      "cpu_ticks": 582
+    },
+    "728837": {
+      "uid": 1008,
+      "name": "sh",
+      "cpu_ticks": 7
+    },
+    "728857": {
+      "uid": 1008,
+      "name": "code-f1a4fb1014",
+      "cpu_ticks": 3035
+    },
+    "728892": {
+      "uid": 1008,
+      "name": "sh",
+      "cpu_ticks": 0
+    },
+    "728896": {
+      "uid": 1008,
+      "name": "node",
+      "cpu_ticks": 5614
+    },
+    "728998": {
+      "uid": 1008,
+      "name": "node",
+      "cpu_ticks": 464
+    },
+    "729009": {
+      "uid": 1008,
+      "name": "node",
+      "cpu_ticks": 6324
+    },
+    "729022": {
+      "uid": 1008,
+      "name": "node",
+      "cpu_ticks": 7663
+    },
+    "729057": {
+      "uid": 1008,
+      "name": "bash",
+      "cpu_ticks": 4
+    },
+    "991965": {
+      "uid": 1013,
+      "name": "sshd",
+      "cpu_ticks": 88
+    },
+    "991966": {
+      "uid": 1013,
+      "name": "codex",
+      "cpu_ticks": 271
+    },
+    "1020871": {
+      "uid": 1001,
+      "name": "systemd",
+      "cpu_ticks": 115
+    },
+    "1020877": {
+      "uid": 1001,
+      "name": "(sd-pam)",
+      "cpu_ticks": 0
+    },
+    "1020890": {
+      "uid": 1001,
+      "name": "pipewire",
+      "cpu_ticks": 8
+    },
+    "1020891": {
+      "uid": 1001,
+      "name": "pipewire",
+      "cpu_ticks": 1
+    },
+    "1020892": {
+      "uid": 1001,
+      "name": "wireplumber",
+      "cpu_ticks": 48
+    },
+    "1020893": {
+      "uid": 1001,
+      "name": "pipewire-pulse",
+      "cpu_ticks": 3
+    },
+    "1020902": {
+      "uid": 1001,
+      "name": "dbus-daemon",
+      "cpu_ticks": 17
+    },
+    "1020975": {
+      "uid": 1001,
+      "name": "sshd",
+      "cpu_ticks": 1542
+    },
+    "1020991": {
+      "uid": 1001,
+      "name": "bash",
+      "cpu_ticks": 222
+    },
+    "1021227": {
+      "uid": 1001,
+      "name": "sh",
+      "cpu_ticks": 0
+    },
+    "1021235": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 15351
+    },
+    "1021292": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 160004
+    },
+    "1021303": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 562
+    },
+    "1021342": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 2496
+    },
+    "1021465": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 18227
+    },
+    "1021541": {
+      "uid": 1001,
+      "name": "claude",
+      "cpu_ticks": 11753
+    },
+    "1021634": {
+      "uid": 1001,
+      "name": "codex",
+      "cpu_ticks": 10152
+    },
+    "1022195": {
+      "uid": 1001,
+      "name": "xdg-document-po",
+      "cpu_ticks": 8
+    },
+    "1022225": {
+      "uid": 1001,
+      "name": "xdg-permission-",
+      "cpu_ticks": 2
+    },
+    "1023446": {
+      "uid": 1001,
+      "name": "codex-code-mode",
+      "cpu_ticks": 212
+    },
+    "1025145": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 172
+    },
+    "1025716": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 156
+    },
+    "1038072": {
+      "uid": 1001,
+      "name": "bash",
+      "cpu_ticks": 6
+    },
+    "1103976": {
+      "uid": 1001,
+      "name": "claude",
+      "cpu_ticks": 4446
+    },
+    "1109519": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 183
+    },
+    "1109525": {
+      "uid": 1001,
+      "name": "MainThread",
+      "cpu_ticks": 137
+    },
+    "1127879": {
+      "uid": 1000,
+      "name": "sshd",
+      "cpu_ticks": 81
+    },
+    "1127897": {
+      "uid": 1000,
+      "name": "bash",
+      "cpu_ticks": 2
+    },
+    "1127963": {
+      "uid": 1000,
+      "name": "watch",
+      "cpu_ticks": 1492
+    },
+    "1179063": {
+      "uid": 1008,
+      "name": "sshd",
+      "cpu_ticks": 49
+    },
+    "1179067": {
+      "uid": 1008,
+      "name": "sh",
+      "cpu_ticks": 1
+    },
+    "1179087": {
+      "uid": 1008,
+      "name": "code-f1a4fb1014",
+      "cpu_ticks": 239
+    },
+    "1179137": {
+      "uid": 1008,
+      "name": "node",
+      "cpu_ticks": 928
+    },
+    "1179148": {
+      "uid": 1008,
+      "name": "node",
+      "cpu_ticks": 97
+    },
+    "1179189": {
+      "uid": 1008,
+      "name": "bash",
+      "cpu_ticks": 6
+    },
+    "1181671": {
+      "uid": 1008,
+      "name": "codex-code-mode",
+      "cpu_ticks": 34
+    },
+    "1185932": {
+      "uid": 1000,
+      "name": "python3",
+      "cpu_ticks": 217
+    },
+    "1281069": {
+      "uid": 1000,
+      "name": "sshd",
+      "cpu_ticks": 0
+    },
+    "1282055": {
+      "uid": 1001,
+      "name": "bash",
+      "cpu_ticks": 0
+    },
+    "1282057": {
+      "uid": 1001,
+      "name": "yihan-watch.sh",
+      "cpu_ticks": 2
+    },
+    "1282845": {
+      "uid": 1001,
+      "name": "bash",
+      "cpu_ticks": 0
+    },
+    "1282847": {
+      "uid": 1001,
+      "name": "gpu-load-sample",
+      "cpu_ticks": 29
+    },
+    "1282848": {
+      "uid": 1001,
+      "name": "timeout",
+      "cpu_ticks": 0
+    },
+    "1282851": {
+      "uid": 1001,
+      "name": "nvidia-smi",
+      "cpu_ticks": 18
+    },
+    "1283316": {
+      "uid": 1001,
+      "name": "bash",
+      "cpu_ticks": 0
+    },
+    "1283318": {
+      "uid": 1001,
+      "name": "sleep",
+      "cpu_ticks": 0
+    },
+    "1295449": {
+      "uid": 1008,
+      "name": "sleep",
+      "cpu_ticks": 0
+    },
+    "1295861": {
+      "uid": 1008,
+      "name": "sleep",
+      "cpu_ticks": 0
+    },
+    "1300902": {
+      "uid": 1001,
+      "name": "xdg-desktop-por",
+      "cpu_ticks": 2
+    },
+    "1305389": {
+      "uid": 1000,
+      "name": "bash",
+      "cpu_ticks": 14
+    },
+    "1305400": {
+      "uid": 1000,
+      "name": "bash",
+      "cpu_ticks": 4
+    },
+    "1305407": {
+      "uid": 1000,
+      "name": "python",
+      "cpu_ticks": 37
+    },
+    "1305409": {
+      "uid": 1000,
+      "name": "python",
+      "cpu_ticks": 3772
+    },
+    "1305586": {
+      "uid": 1001,
+      "name": "sleep",
+      "cpu_ticks": 0
+    },
+    "1305871": {
+      "uid": 1001,
+      "name": "bash",
+      "cpu_ticks": 0
+    },
+    "1305875": {
+      "uid": 1001,
+      "name": "python3",
+      "cpu_ticks": 3
+    },
+    "1305887": {
+      "uid": 1001,
+      "name": "sleep",
+      "cpu_ticks": 0
+    },
+    "1305899": {
+      "uid": 1001,
+      "name": "sleep",
+      "cpu_ticks": 0
+    }
+  },
+  "other_user_active": [
+    {
+      "pid": 727893,
+      "uid": 1008,
+      "name": "codex",
+      "cpu_s": 0.11
+    },
+    {
+      "pid": 1305409,
+      "uid": 1000,
+      "name": "python",
+      "cpu_s": 2.99
+    }
+  ]
+}

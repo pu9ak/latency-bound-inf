@@ -1,0 +1,2537 @@
+{
+  "cell_id": "smolvla-so100-0",
+  "timing": "scheduled",
+  "stack": "B",
+  "config_path": "configs/stack_b_replay.toml",
+  "config_sha256": "a9ebb17a646dc3f18755b57aeac4009061a49511143f0af536df6e536fe64079",
+  "config_text": "# Each cell replays the start of one SO-100 episode in recorded order.\n# Observation zero primes the queue. frames counts subsequent dispatch ticks.\nstack = \"B\"\n\n[serving]\nengine = \"lerobot\"\n\n[harness]\nruns_dir = \"/data/projects/rohan/runs\"\nwarmup_frames = 3\nstart_delay_s = 1.0\npreflight_window_s = 20\npreflight_wait_s = 600\ngpu_load_limit_pct = 10\n\n[policies.smolvla]\ntype = \"smolvla\"\ncheckpoint = \"lerobot/smolvla_base\"\nstate_dim = 6\n# Checkpoint declarations. Replay supplies only the two physical camera views.\n[policies.smolvla.cameras]\n\"observation.images.camera1\" = [3, 256, 256]\n\"observation.images.camera2\" = [3, 256, 256]\n\"observation.images.camera3\" = [3, 256, 256]\n\n[observations]\nsource = \"so100\"\n\n[dummy]\nkind = \"constant\"\nlow_s = 0.285\nhigh_s = 0.285\n\n[[cells]]\nid = \"smolvla-so100-0\"\npolicy = \"smolvla\"\nframes = 150\ncontrol = { hz = 30, chunk = 50, refill = 25, dim = 6, episode = 0 }\n",
+  "harness_commit": "e2a37d4",
+  "performance_eligible": false,
+  "engine_kind": "lerobot",
+  "serving": {
+    "engine": "lerobot",
+    "client": "lerobot",
+    "protocol": "in-process-policy"
+  },
+  "client": {
+    "name": "lerobot",
+    "protocol": "in-process-policy",
+    "workers": 1
+  },
+  "policy": {
+    "name": "smolvla",
+    "type": "smolvla",
+    "checkpoint": "lerobot/smolvla_base",
+    "device": "cuda",
+    "cameras": {
+      "observation.images.camera1": [
+        3,
+        256,
+        256
+      ],
+      "observation.images.camera2": [
+        3,
+        256,
+        256
+      ],
+      "observation.images.camera3": [
+        3,
+        256,
+        256
+      ]
+    },
+    "state_dim": 6
+  },
+  "model": "lerobot/smolvla_base",
+  "observations": {
+    "task": "",
+    "source": "so100",
+    "pool_size": 64,
+    "first_seed": 0
+  },
+  "task": "",
+  "schedule": "mailbox",
+  "cadence_s": 0.03333333333333333,
+  "deadline_s": null,
+  "duration_s": null,
+  "co_runner": "none",
+  "power_mode_requested": "current",
+  "power_mode_before": "120W",
+  "power_mode_during": "120W",
+  "warmup_frames": 3,
+  "frames_requested": 5,
+  "wall_start": "2026-12-19T03:56:26-05:00",
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Sat Dec 19 03:56:26 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    Off |   00000000:01:00.0 Off |                  N/A |\n| N/A   40C  N/A               4W /  N/A  | Not Supported          |      1%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2335      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2413      G   /usr/bin/gnome-shell                      5MiB |\n|    0   N/A  N/A         1295757      C   python                                 2602MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "start_wait_s": 1.0,
+  "sensors": {
+    "gpu_power": true,
+    "board_power": true,
+    "gpu_clock": true,
+    "memory_clock": false,
+    "memory_clock_interval_s": 0.0
+  },
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": null,
+    "burst_size": null,
+    "placement": "host",
+    "image": null,
+    "sharing": "timeslice",
+    "sms_per_tenant": null,
+    "sms_requested": null,
+    "sms_planned": null,
+    "sms_verified": null,
+    "gpu_sms": null,
+    "sms_per_chunk": null,
+    "partitions": [],
+    "lspart": null,
+    "other_mps_at_start": null
+  },
+  "engine": {
+    "name": "lerobot",
+    "version": "0.6.1",
+    "protocol": "in-process-policy",
+    "policy": "smolvla",
+    "type": "smolvla",
+    "checkpoint": "lerobot/smolvla_base",
+    "device": "cuda",
+    "quant": "bfloat16"
+  },
+  "co_tenants_excluded_pids": [
+    1296069
+  ],
+  "quant": "bfloat16",
+  "inputs": {
+    "lerobot_version": "0.6.1",
+    "dataset": "lerobot/svla_so100_pickplace",
+    "revision": "728583b5eaf9e739a7f119e2def466fa1d552402",
+    "episode": 0,
+    "views": {
+      "observation.images.camera1": "observation.images.top",
+      "observation.images.camera2": "observation.images.wrist"
+    },
+    "timestamps": [
+      0.0,
+      0.03333333507180214,
+      0.06666667014360428,
+      0.10000000149011612,
+      0.13333334028720856,
+      0.1666666716337204,
+      0.20000000298023224,
+      0.23333333432674408,
+      0.2666666805744171,
+      0.30000001192092896,
+      0.3333333432674408,
+      0.36666667461395264,
+      0.4000000059604645,
+      0.4333333373069763,
+      0.46666666865348816,
+      0.5,
+      0.5333333611488342,
+      0.5666666626930237,
+      0.6000000238418579,
+      0.6333333253860474,
+      0.6666666865348816,
+      0.699999988079071,
+      0.7333333492279053,
+      0.7666666507720947,
+      0.800000011920929,
+      0.8333333134651184,
+      0.8666666746139526,
+      0.8999999761581421,
+      0.9333333373069763,
+      0.9666666388511658,
+      1.0,
+      1.0333333015441895,
+      1.0666667222976685,
+      1.100000023841858,
+      1.1333333253860474,
+      1.1666666269302368,
+      1.2000000476837158,
+      1.2333333492279053,
+      1.2666666507720947,
+      1.2999999523162842,
+      1.3333333730697632,
+      1.3666666746139526,
+      1.399999976158142,
+      1.4333332777023315,
+      1.4666666984558105,
+      1.5,
+      1.5333333015441895,
+      1.5666667222976685,
+      1.600000023841858,
+      1.6333333253860474,
+      1.6666666269302368,
+      1.7000000476837158,
+      1.7333333492279053,
+      1.7666666507720947,
+      1.7999999523162842,
+      1.8333333730697632,
+      1.8666666746139526,
+      1.899999976158142,
+      1.9333332777023315,
+      1.9666666984558105,
+      2.0,
+      2.0333333015441895,
+      2.066666603088379,
+      2.0999999046325684,
+      2.133333444595337,
+      2.1666667461395264,
+      2.200000047683716,
+      2.2333333492279053,
+      2.2666666507720947,
+      2.299999952316284,
+      2.3333332538604736,
+      2.366666555404663,
+      2.4000000953674316,
+      2.433333396911621,
+      2.4666666984558105,
+      2.5,
+      2.5333333015441895,
+      2.566666603088379,
+      2.5999999046325684,
+      2.633333444595337,
+      2.6666667461395264,
+      2.700000047683716,
+      2.7333333492279053,
+      2.7666666507720947,
+      2.799999952316284,
+      2.8333332538604736,
+      2.866666555404663,
+      2.9000000953674316,
+      2.933333396911621,
+      2.9666666984558105,
+      3.0,
+      3.0333333015441895,
+      3.066666603088379,
+      3.0999999046325684,
+      3.133333444595337,
+      3.1666667461395264,
+      3.200000047683716,
+      3.2333333492279053,
+      3.2666666507720947,
+      3.299999952316284,
+      3.3333332538604736,
+      3.366666555404663,
+      3.4000000953674316,
+      3.433333396911621,
+      3.4666666984558105,
+      3.5,
+      3.5333333015441895,
+      3.566666603088379,
+      3.5999999046325684,
+      3.633333444595337,
+      3.6666667461395264,
+      3.700000047683716,
+      3.7333333492279053,
+      3.7666666507720947,
+      3.799999952316284,
+      3.8333332538604736,
+      3.866666555404663,
+      3.9000000953674316,
+      3.933333396911621,
+      3.9666666984558105,
+      4.0,
+      4.0333333015441895,
+      4.066666603088379,
+      4.099999904632568,
+      4.133333206176758,
+      4.166666507720947,
+      4.199999809265137,
+      4.233333110809326,
+      4.266666889190674,
+      4.300000190734863,
+      4.333333492279053,
+      4.366666793823242,
+      4.400000095367432,
+      4.433333396911621,
+      4.4666666984558105,
+      4.5,
+      4.5333333015441895,
+      4.566666603088379,
+      4.599999904632568,
+      4.633333206176758,
+      4.666666507720947,
+      4.699999809265137,
+      4.733333110809326,
+      4.766666889190674,
+      4.800000190734863,
+      4.833333492279053,
+      4.866666793823242,
+      4.900000095367432,
+      4.933333396911621,
+      4.9666666984558105
+    ],
+    "tasks": [
+      "Pick up the cube and place it in the box."
+    ]
+  },
+  "wall_end": "2026-12-19T03:56:54-05:00",
+  "control": {
+    "hz": 30,
+    "chunk": 50,
+    "refill": 25,
+    "dim": 6,
+    "episode": 0
+  },
+  "control_ticks": [
+    {
+      "tick": 1,
+      "scheduled": 120531.76405433434,
+      "dispatch": 120531.764857611,
+      "remaining": 49,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.29453226923942566,
+        -0.35221004486083984,
+        -0.14911800622940063,
+        0.44796451926231384,
+        1.4202097654342651,
+        0.45556122064590454
+      ]
+    },
+    {
+      "tick": 2,
+      "scheduled": 120531.79738766767,
+      "dispatch": 120531.797980686,
+      "remaining": 48,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.10431453585624695,
+        -0.28186583518981934,
+        -0.002455763518810272,
+        0.3192058205604553,
+        1.5612828731536865,
+        1.223289966583252
+      ]
+    },
+    {
+      "tick": 3,
+      "scheduled": 120531.83072100101,
+      "dispatch": 120531.831083067,
+      "remaining": 47,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.31958097219467163,
+        -0.2118489295244217,
+        0.04647175967693329,
+        0.3591877520084381,
+        1.5660773515701294,
+        1.001266598701477
+      ]
+    },
+    {
+      "tick": 4,
+      "scheduled": 120531.86405433434,
+      "dispatch": 120531.864445134,
+      "remaining": 46,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.30647575855255127,
+        -0.21813862025737762,
+        -0.03034631907939911,
+        0.34296223521232605,
+        1.543082356452942,
+        0.9029951691627502
+      ]
+    },
+    {
+      "tick": 5,
+      "scheduled": 120531.89738766768,
+      "dispatch": 120531.897866626,
+      "remaining": 45,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.33442315459251404,
+        -0.10385569930076599,
+        -0.0064645614475011826,
+        0.3121018409729004,
+        1.5236456394195557,
+        0.7232033610343933
+      ]
+    },
+    {
+      "tick": 6,
+      "scheduled": 120531.930721001,
+      "dispatch": 120531.931270276,
+      "remaining": 44,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.038621872663497925,
+        -0.046787895262241364,
+        -0.07088372111320496,
+        0.3547184467315674,
+        1.5527585744857788,
+        0.8349013328552246
+      ]
+    },
+    {
+      "tick": 7,
+      "scheduled": 120531.96405433434,
+      "dispatch": 120531.964687796,
+      "remaining": 43,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.0785054862499237,
+        -0.0051450058817863464,
+        -0.06128896027803421,
+        0.38258296251296997,
+        1.5883491039276123,
+        0.6496243476867676
+      ]
+    },
+    {
+      "tick": 8,
+      "scheduled": 120531.99738766767,
+      "dispatch": 120531.998112566,
+      "remaining": 42,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.03286769241094589,
+        0.11192020773887634,
+        0.009699858725070953,
+        0.4133041799068451,
+        1.6815928220748901,
+        0.5358226299285889
+      ]
+    },
+    {
+      "tick": 9,
+      "scheduled": 120532.030721001,
+      "dispatch": 120532.031333919,
+      "remaining": 41,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.14701630175113678,
+        0.265383780002594,
+        -0.05559738725423813,
+        0.45163920521736145,
+        1.7600281238555908,
+        0.5214918851852417
+      ]
+    },
+    {
+      "tick": 10,
+      "scheduled": 120532.06405433433,
+      "dispatch": 120532.064509559,
+      "remaining": 40,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.1257980465888977,
+        0.24500015377998352,
+        -0.06154962629079819,
+        0.43010085821151733,
+        1.789860725402832,
+        0.4889450967311859
+      ]
+    },
+    {
+      "tick": 11,
+      "scheduled": 120532.09738766767,
+      "dispatch": 120532.097636225,
+      "remaining": 39,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.19792333245277405,
+        0.23493264615535736,
+        -0.12778222560882568,
+        0.4389265775680542,
+        1.8299576044082642,
+        0.49779683351516724
+      ]
+    },
+    {
+      "tick": 12,
+      "scheduled": 120532.130721001,
+      "dispatch": 120532.131994844,
+      "remaining": 38,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.11473821103572845,
+        0.15435737371444702,
+        -0.21155454218387604,
+        0.4088502526283264,
+        1.7991312742233276,
+        0.5182153582572937
+      ]
+    },
+    {
+      "tick": 13,
+      "scheduled": 120532.16405433434,
+      "dispatch": 120532.164426698,
+      "remaining": 37,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.04028038680553436,
+        0.08635921776294708,
+        -0.2977423369884491,
+        0.37117332220077515,
+        1.7813140153884888,
+        0.5360576510429382
+      ]
+    },
+    {
+      "tick": 14,
+      "scheduled": 120532.19738766766,
+      "dispatch": 120532.197847828,
+      "remaining": 36,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.09255503118038177,
+        0.02501119114458561,
+        -0.45400628447532654,
+        0.4845707416534424,
+        1.7733116149902344,
+        0.501284122467041
+      ]
+    },
+    {
+      "tick": 15,
+      "scheduled": 120532.230721001,
+      "dispatch": 120532.23101105,
+      "remaining": 35,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.1350386142730713,
+        -0.04155118763446808,
+        -0.6068128347396851,
+        0.5599344372749329,
+        1.7700705528259277,
+        0.496737539768219
+      ]
+    },
+    {
+      "tick": 16,
+      "scheduled": 120532.26405433434,
+      "dispatch": 120532.265363151,
+      "remaining": 34,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.10296641290187836,
+        -0.10536874830722809,
+        -0.6477999687194824,
+        0.5847725868225098,
+        1.8023194074630737,
+        0.4636842608451843
+      ]
+    },
+    {
+      "tick": 17,
+      "scheduled": 120532.29738766767,
+      "dispatch": 120532.297786987,
+      "remaining": 33,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.026784420013427734,
+        -0.1408793330192566,
+        -0.7360483407974243,
+        0.6158035397529602,
+        1.8380770683288574,
+        0.49077358841896057
+      ]
+    },
+    {
+      "tick": 18,
+      "scheduled": 120532.33072100101,
+      "dispatch": 120532.331202599,
+      "remaining": 32,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.07500673085451126,
+        -0.13764698803424835,
+        -0.6824140548706055,
+        0.49935007095336914,
+        1.8316981792449951,
+        0.47415485978126526
+      ]
+    },
+    {
+      "tick": 19,
+      "scheduled": 120532.36405433434,
+      "dispatch": 120532.364596082,
+      "remaining": 31,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.17644476890563965,
+        -0.09981019794940948,
+        -0.5765866041183472,
+        0.44798848032951355,
+        1.8793679475784302,
+        0.44759610295295715
+      ]
+    },
+    {
+      "tick": 20,
+      "scheduled": 120532.39738766768,
+      "dispatch": 120532.397989038,
+      "remaining": 30,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.3752726912498474,
+        -0.12438684701919556,
+        -0.5006288290023804,
+        0.42792534828186035,
+        1.8933371305465698,
+        0.45310869812965393
+      ]
+    },
+    {
+      "tick": 21,
+      "scheduled": 120532.430721001,
+      "dispatch": 120532.431407511,
+      "remaining": 29,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.4393385648727417,
+        -0.15402065217494965,
+        -0.39736199378967285,
+        0.4030100405216217,
+        1.909530520439148,
+        0.4586891531944275
+      ]
+    },
+    {
+      "tick": 22,
+      "scheduled": 120532.46405433434,
+      "dispatch": 120532.46481704,
+      "remaining": 28,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.5394635796546936,
+        -0.16373682022094727,
+        -0.38949593901634216,
+        0.4158991873264313,
+        1.9789096117019653,
+        0.4362029433250427
+      ]
+    },
+    {
+      "tick": 23,
+      "scheduled": 120532.49738766767,
+      "dispatch": 120532.498229301,
+      "remaining": 27,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.4772689640522003,
+        -0.14422166347503662,
+        -0.3166782259941101,
+        0.3756115436553955,
+        2.0484509468078613,
+        0.384347140789032
+      ]
+    },
+    {
+      "tick": 24,
+      "scheduled": 120532.530721001,
+      "dispatch": 120532.531636923,
+      "remaining": 26,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.5363540053367615,
+        -0.03840649127960205,
+        -0.09747828543186188,
+        0.3502938747406006,
+        2.1161141395568848,
+        0.2767972946166992
+      ]
+    },
+    {
+      "tick": 25,
+      "scheduled": 120532.56405433433,
+      "dispatch": 120532.565059267,
+      "remaining": 25,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.6275902390480042,
+        -0.04009193181991577,
+        -0.06622523069381714,
+        0.44343650341033936,
+        2.13120174407959,
+        0.24748355150222778
+      ]
+    },
+    {
+      "tick": 26,
+      "scheduled": 120532.59738766767,
+      "dispatch": 120532.598461138,
+      "remaining": 24,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.7313706278800964,
+        0.03633853793144226,
+        -0.012683779001235962,
+        0.4638769328594208,
+        2.2286529541015625,
+        0.260578453540802
+      ]
+    },
+    {
+      "tick": 27,
+      "scheduled": 120532.630721001,
+      "dispatch": 120532.632610185,
+      "remaining": 23,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.6278209090232849,
+        -0.0009572729468345642,
+        -0.10667659342288971,
+        0.44238847494125366,
+        2.286019802093506,
+        0.25775083899497986
+      ]
+    },
+    {
+      "tick": 28,
+      "scheduled": 120532.66405433434,
+      "dispatch": 120532.664810513,
+      "remaining": 22,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.5119413733482361,
+        -0.00014222972095012665,
+        -0.03855975717306137,
+        0.35921385884284973,
+        2.2858991622924805,
+        0.27089983224868774
+      ]
+    },
+    {
+      "tick": 29,
+      "scheduled": 120532.69738766766,
+      "dispatch": 120532.697938532,
+      "remaining": 21,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.40282368659973145,
+        0.07787058502435684,
+        0.14723090827465057,
+        0.29603543877601624,
+        2.325359344482422,
+        0.27614274621009827
+      ]
+    },
+    {
+      "tick": 30,
+      "scheduled": 120532.730721001,
+      "dispatch": 120532.731049791,
+      "remaining": 20,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.38948649168014526,
+        0.0819924920797348,
+        0.18887761235237122,
+        0.23155483603477478,
+        2.355483055114746,
+        0.6716038584709167
+      ]
+    },
+    {
+      "tick": 31,
+      "scheduled": 120532.76405433434,
+      "dispatch": 120532.76424769,
+      "remaining": 19,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.3665566146373749,
+        0.030187569558620453,
+        0.11445757746696472,
+        0.20199787616729736,
+        2.3614821434020996,
+        0.5291130542755127
+      ]
+    },
+    {
+      "tick": 32,
+      "scheduled": 120532.79738766767,
+      "dispatch": 120532.798412133,
+      "remaining": 18,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.1892264187335968,
+        0.01179417222738266,
+        -0.011552512645721436,
+        0.2965380549430847,
+        2.410884380340576,
+        0.9544451832771301
+      ]
+    },
+    {
+      "tick": 33,
+      "scheduled": 120532.83072100101,
+      "dispatch": 120532.831538134,
+      "remaining": 17,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        -0.03477805107831955,
+        0.02936840057373047,
+        -0.1241670772433281,
+        0.3708842992782593,
+        2.407766580581665,
+        1.4825711250305176
+      ]
+    },
+    {
+      "tick": 34,
+      "scheduled": 120532.86405433434,
+      "dispatch": 120532.864741218,
+      "remaining": 16,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.00915108434855938,
+        0.047981441020965576,
+        -0.1379360407590866,
+        0.41888317465782166,
+        2.4541783332824707,
+        1.5495506525039673
+      ]
+    },
+    {
+      "tick": 35,
+      "scheduled": 120532.89738766768,
+      "dispatch": 120532.897855838,
+      "remaining": 15,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.03235134482383728,
+        0.04065156355500221,
+        -0.19095216691493988,
+        0.44577428698539734,
+        2.4914913177490234,
+        1.7777204513549805
+      ]
+    },
+    {
+      "tick": 36,
+      "scheduled": 120532.930721001,
+      "dispatch": 120532.930976284,
+      "remaining": 14,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.07132314145565033,
+        -0.02395939826965332,
+        -0.27941209077835083,
+        0.5501478910446167,
+        2.565054416656494,
+        2.3989202976226807
+      ]
+    },
+    {
+      "tick": 37,
+      "scheduled": 120532.96405433434,
+      "dispatch": 120532.965086007,
+      "remaining": 13,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.017797425389289856,
+        -0.08168201148509979,
+        -0.3493264317512512,
+        0.5977404117584229,
+        2.6530885696411133,
+        4.110536098480225
+      ]
+    },
+    {
+      "tick": 38,
+      "scheduled": 120532.99738766767,
+      "dispatch": 120532.998207074,
+      "remaining": 12,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.007537961006164551,
+        -0.08382292091846466,
+        -0.36255940794944763,
+        0.568769633769989,
+        2.6417243480682373,
+        3.898806571960449
+      ]
+    },
+    {
+      "tick": 39,
+      "scheduled": 120533.030721001,
+      "dispatch": 120533.031315743,
+      "remaining": 11,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.022468408569693565,
+        -0.11168359965085983,
+        -0.4529784917831421,
+        0.5725007653236389,
+        2.7504942417144775,
+        4.065808296203613
+      ]
+    },
+    {
+      "tick": 40,
+      "scheduled": 120533.06405433433,
+      "dispatch": 120533.064407086,
+      "remaining": 10,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.06238386780023575,
+        -0.10363657772541046,
+        -0.4777778089046478,
+        0.6006172299385071,
+        2.8223915100097656,
+        4.3549017906188965
+      ]
+    },
+    {
+      "tick": 41,
+      "scheduled": 120533.09738766767,
+      "dispatch": 120533.097495459,
+      "remaining": 9,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.041912950575351715,
+        -0.14712905883789062,
+        -0.5386496782302856,
+        0.6312001943588257,
+        2.93988037109375,
+        4.33568000793457
+      ]
+    },
+    {
+      "tick": 42,
+      "scheduled": 120533.130721001,
+      "dispatch": 120533.13159044,
+      "remaining": 8,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.05874307453632355,
+        -0.20676809549331665,
+        -0.5547237396240234,
+        0.607580304145813,
+        3.031832695007324,
+        4.410521030426025
+      ]
+    },
+    {
+      "tick": 43,
+      "scheduled": 120533.16405433434,
+      "dispatch": 120533.164692072,
+      "remaining": 7,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.04291475564241409,
+        -0.24756576120853424,
+        -0.5744737386703491,
+        0.5896110534667969,
+        3.0309886932373047,
+        4.613797187805176
+      ]
+    },
+    {
+      "tick": 44,
+      "scheduled": 120533.19738766766,
+      "dispatch": 120533.197788415,
+      "remaining": 6,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.09926214814186096,
+        -0.2938569188117981,
+        -0.7386777997016907,
+        0.5094724893569946,
+        3.073150157928467,
+        4.619412422180176
+      ]
+    },
+    {
+      "tick": 45,
+      "scheduled": 120533.230721001,
+      "dispatch": 120533.230878787,
+      "remaining": 5,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.09743636846542358,
+        -0.30468252301216125,
+        -0.7076607346534729,
+        0.4854874908924103,
+        3.1754813194274902,
+        4.5724663734436035
+      ]
+    },
+    {
+      "tick": 46,
+      "scheduled": 120533.26405433434,
+      "dispatch": 120533.26500748,
+      "remaining": 4,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.11407137662172318,
+        -0.3558090925216675,
+        -0.6872736811637878,
+        0.38786327838897705,
+        3.2694735527038574,
+        4.246764183044434
+      ]
+    },
+    {
+      "tick": 47,
+      "scheduled": 120533.29738766767,
+      "dispatch": 120533.298097064,
+      "remaining": 3,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.06729164719581604,
+        -0.39551493525505066,
+        -0.6589341163635254,
+        0.3188938498497009,
+        3.36979341506958,
+        4.303711414337158
+      ]
+    },
+    {
+      "tick": 48,
+      "scheduled": 120533.33072100101,
+      "dispatch": 120533.331186815,
+      "remaining": 2,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.06208211928606033,
+        -0.45110219717025757,
+        -0.7047730684280396,
+        0.2536410987377167,
+        3.411043643951416,
+        4.343341827392578
+      ]
+    },
+    {
+      "tick": 49,
+      "scheduled": 120533.36405433434,
+      "dispatch": 120533.364459222,
+      "remaining": 1,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.04324757680296898,
+        -0.4741760194301605,
+        -0.7285219430923462,
+        0.23796024918556213,
+        3.3928475379943848,
+        4.532984256744385
+      ]
+    },
+    {
+      "tick": 50,
+      "scheduled": 120533.39738766768,
+      "dispatch": 120533.39764101,
+      "remaining": 0,
+      "request": 0,
+      "source_time": 120531.461433464,
+      "observation": 0,
+      "command": [
+        0.04212811961770058,
+        -0.5523291230201721,
+        -0.7705395817756653,
+        0.1811750829219818,
+        3.425391912460327,
+        4.499170780181885
+      ]
+    },
+    {
+      "tick": 51,
+      "scheduled": 120533.430721001,
+      "dispatch": 120533.431781084,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 52,
+      "scheduled": 120533.46405433434,
+      "dispatch": 120533.464990882,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 53,
+      "scheduled": 120533.49738766767,
+      "dispatch": 120533.498212383,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 54,
+      "scheduled": 120533.530721001,
+      "dispatch": 120533.531415367,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 55,
+      "scheduled": 120533.56405433433,
+      "dispatch": 120533.564696897,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 56,
+      "scheduled": 120533.59738766767,
+      "dispatch": 120533.597914426,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 57,
+      "scheduled": 120533.630721001,
+      "dispatch": 120533.631131391,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 58,
+      "scheduled": 120533.66405433434,
+      "dispatch": 120533.664312328,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 59,
+      "scheduled": 120533.69738766766,
+      "dispatch": 120533.698501189,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 60,
+      "scheduled": 120533.730721001,
+      "dispatch": 120533.731693404,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 61,
+      "scheduled": 120533.76405433434,
+      "dispatch": 120533.764881859,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 62,
+      "scheduled": 120533.79738766767,
+      "dispatch": 120533.7980495,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 63,
+      "scheduled": 120533.83072100101,
+      "dispatch": 120533.831198575,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 64,
+      "scheduled": 120533.86405433434,
+      "dispatch": 120533.864340806,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 65,
+      "scheduled": 120533.89738766768,
+      "dispatch": 120533.898441445,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 66,
+      "scheduled": 120533.930721001,
+      "dispatch": 120533.931568362,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 67,
+      "scheduled": 120533.96405433434,
+      "dispatch": 120533.964729464,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 68,
+      "scheduled": 120533.99738766767,
+      "dispatch": 120533.997910224,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 69,
+      "scheduled": 120534.030721001,
+      "dispatch": 120534.031052215,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 70,
+      "scheduled": 120534.06405433433,
+      "dispatch": 120534.064211559,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 71,
+      "scheduled": 120534.09738766767,
+      "dispatch": 120534.098359079,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 72,
+      "scheduled": 120534.130721001,
+      "dispatch": 120534.131648848,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 73,
+      "scheduled": 120534.16405433434,
+      "dispatch": 120534.16478911,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 74,
+      "scheduled": 120534.19738766766,
+      "dispatch": 120534.197888305,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 75,
+      "scheduled": 120534.230721001,
+      "dispatch": 120534.230981253,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 76,
+      "scheduled": 120534.26405433434,
+      "dispatch": 120534.265085624,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 77,
+      "scheduled": 120534.29738766767,
+      "dispatch": 120534.298184773,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 78,
+      "scheduled": 120534.33072100101,
+      "dispatch": 120534.331281459,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 79,
+      "scheduled": 120534.36405433434,
+      "dispatch": 120534.364374237,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 80,
+      "scheduled": 120534.39738766768,
+      "dispatch": 120534.398469653,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 81,
+      "scheduled": 120534.430721001,
+      "dispatch": 120534.431568801,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 82,
+      "scheduled": 120534.46405433434,
+      "dispatch": 120534.464666802,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 83,
+      "scheduled": 120534.49738766767,
+      "dispatch": 120534.497762145,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 84,
+      "scheduled": 120534.530721001,
+      "dispatch": 120534.53086385,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 85,
+      "scheduled": 120534.56405433433,
+      "dispatch": 120534.565012693,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 86,
+      "scheduled": 120534.59738766767,
+      "dispatch": 120534.598133584,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 87,
+      "scheduled": 120534.630721001,
+      "dispatch": 120534.631246521,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 88,
+      "scheduled": 120534.66405433434,
+      "dispatch": 120534.664813615,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 89,
+      "scheduled": 120534.69738766766,
+      "dispatch": 120534.698131858,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 90,
+      "scheduled": 120534.730721001,
+      "dispatch": 120534.731273238,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 91,
+      "scheduled": 120534.76405433434,
+      "dispatch": 120534.764427778,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 92,
+      "scheduled": 120534.79738766767,
+      "dispatch": 120534.797562761,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 93,
+      "scheduled": 120534.83072100101,
+      "dispatch": 120534.831718187,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 94,
+      "scheduled": 120534.86405433434,
+      "dispatch": 120534.864932014,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 95,
+      "scheduled": 120534.89738766768,
+      "dispatch": 120534.898122099,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 96,
+      "scheduled": 120534.930721001,
+      "dispatch": 120534.931279535,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 97,
+      "scheduled": 120534.96405433434,
+      "dispatch": 120534.964906516,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 98,
+      "scheduled": 120534.99738766767,
+      "dispatch": 120534.998238924,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 99,
+      "scheduled": 120535.030721001,
+      "dispatch": 120535.03139897,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 100,
+      "scheduled": 120535.06405433433,
+      "dispatch": 120535.064546481,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 101,
+      "scheduled": 120535.09738766767,
+      "dispatch": 120535.097698398,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 102,
+      "scheduled": 120535.130721001,
+      "dispatch": 120535.131826434,
+      "remaining": 0,
+      "request": null,
+      "source_time": null,
+      "observation": null,
+      "command": null
+    },
+    {
+      "tick": 103,
+      "scheduled": 120535.16405433434,
+      "dispatch": 120535.164378908,
+      "remaining": 44,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        0.24485954642295837,
+        -0.05055810511112213,
+        -0.08860738575458527,
+        0.3806478679180145,
+        1.1144689321517944,
+        -0.17778615653514862
+      ]
+    },
+    {
+      "tick": 104,
+      "scheduled": 120535.19738766766,
+      "dispatch": 120535.19753591,
+      "remaining": 43,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        0.22061605751514435,
+        -0.026663601398468018,
+        -0.29701167345046997,
+        0.5619571208953857,
+        1.179229974746704,
+        0.08498838543891907
+      ]
+    },
+    {
+      "tick": 105,
+      "scheduled": 120535.230721001,
+      "dispatch": 120535.231686854,
+      "remaining": 42,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        0.20380820333957672,
+        -0.08971293270587921,
+        -0.282939612865448,
+        0.7224587202072144,
+        1.1025855541229248,
+        1.2592620849609375
+      ]
+    },
+    {
+      "tick": 106,
+      "scheduled": 120535.26405433434,
+      "dispatch": 120535.264835032,
+      "remaining": 41,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        0.10499841719865799,
+        -0.09553428739309311,
+        -0.36527764797210693,
+        0.86673903465271,
+        1.124986171722412,
+        1.4291194677352905
+      ]
+    },
+    {
+      "tick": 107,
+      "scheduled": 120535.29738766767,
+      "dispatch": 120535.297980868,
+      "remaining": 40,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        0.08783579617738724,
+        -0.08352412283420563,
+        -0.43461140990257263,
+        0.7426667213439941,
+        1.1139256954193115,
+        4.181670188903809
+      ]
+    },
+    {
+      "tick": 108,
+      "scheduled": 120535.33072100101,
+      "dispatch": 120535.331114092,
+      "remaining": 39,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        0.04809654876589775,
+        -0.12474009394645691,
+        -0.44369399547576904,
+        0.7913029193878174,
+        1.1649200916290283,
+        4.375371932983398
+      ]
+    },
+    {
+      "tick": 109,
+      "scheduled": 120535.36405433434,
+      "dispatch": 120535.364266501,
+      "remaining": 38,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.23100072145462036,
+        -0.16848091781139374,
+        -0.3823261559009552,
+        0.6355031728744507,
+        1.3055204153060913,
+        5.600831985473633
+      ]
+    },
+    {
+      "tick": 110,
+      "scheduled": 120535.39738766768,
+      "dispatch": 120535.398419317,
+      "remaining": 37,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.45121660828590393,
+        -0.15850092470645905,
+        -0.40523970127105713,
+        0.5246056318283081,
+        1.3701786994934082,
+        6.075429439544678
+      ]
+    },
+    {
+      "tick": 111,
+      "scheduled": 120535.430721001,
+      "dispatch": 120535.431574698,
+      "remaining": 36,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.6461091041564941,
+        -0.11058328300714493,
+        -0.3393705487251282,
+        0.4365120828151703,
+        1.439512014389038,
+        6.245866775512695
+      ]
+    },
+    {
+      "tick": 112,
+      "scheduled": 120535.46405433434,
+      "dispatch": 120535.464727098,
+      "remaining": 35,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.7945034503936768,
+        -0.16753517091274261,
+        -0.39722713828086853,
+        0.36780789494514465,
+        1.5003716945648193,
+        6.545138835906982
+      ]
+    },
+    {
+      "tick": 113,
+      "scheduled": 120535.49738766767,
+      "dispatch": 120535.497876276,
+      "remaining": 34,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.9424405097961426,
+        -0.1968826949596405,
+        -0.42843374609947205,
+        0.34133458137512207,
+        1.5909314155578613,
+        7.389217376708984
+      ]
+    },
+    {
+      "tick": 114,
+      "scheduled": 120535.530721001,
+      "dispatch": 120535.531005741,
+      "remaining": 33,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -1.003130555152893,
+        -0.19051355123519897,
+        -0.46319228410720825,
+        0.3509773015975952,
+        1.5524675846099854,
+        7.648318767547607
+      ]
+    },
+    {
+      "tick": 115,
+      "scheduled": 120535.56405433433,
+      "dispatch": 120535.565129573,
+      "remaining": 32,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -1.0095174312591553,
+        -0.19691309332847595,
+        -0.5326245427131653,
+        0.37105393409729004,
+        1.5594556331634521,
+        7.903550624847412
+      ]
+    },
+    {
+      "tick": 116,
+      "scheduled": 120535.59738766767,
+      "dispatch": 120535.598249028,
+      "remaining": 31,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.9470242261886597,
+        -0.281034380197525,
+        -0.6025048494338989,
+        0.4193154275417328,
+        1.6000679731369019,
+        8.002593040466309
+      ]
+    },
+    {
+      "tick": 117,
+      "scheduled": 120535.630721001,
+      "dispatch": 120535.631370519,
+      "remaining": 30,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.9693413972854614,
+        -0.3268636465072632,
+        -0.5138324499130249,
+        0.27887624502182007,
+        1.6526662111282349,
+        8.000138282775879
+      ]
+    },
+    {
+      "tick": 118,
+      "scheduled": 120535.66405433434,
+      "dispatch": 120535.664488881,
+      "remaining": 29,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.9966576099395752,
+        -0.4081233739852905,
+        -0.4915514886379242,
+        0.21452537178993225,
+        1.722724437713623,
+        8.143970489501953
+      ]
+    },
+    {
+      "tick": 119,
+      "scheduled": 120535.69738766766,
+      "dispatch": 120535.697599308,
+      "remaining": 28,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -1.07173752784729,
+        -0.48761993646621704,
+        -0.5679856538772583,
+        0.08831501007080078,
+        1.738595962524414,
+        8.13095474243164
+      ]
+    },
+    {
+      "tick": 120,
+      "scheduled": 120535.730721001,
+      "dispatch": 120535.731702418,
+      "remaining": 27,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -1.0683317184448242,
+        -0.520746111869812,
+        -0.6057164669036865,
+        0.027033478021621704,
+        1.8090078830718994,
+        7.842164039611816
+      ]
+    },
+    {
+      "tick": 121,
+      "scheduled": 120535.76405433434,
+      "dispatch": 120535.764829558,
+      "remaining": 26,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.9981130957603455,
+        -0.5683624744415283,
+        -0.5760482549667358,
+        -0.0034463591873645782,
+        1.7931835651397705,
+        7.9297027587890625
+      ]
+    },
+    {
+      "tick": 122,
+      "scheduled": 120535.79738766767,
+      "dispatch": 120535.79793692,
+      "remaining": 25,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.9515589475631714,
+        -0.6737889051437378,
+        -0.6064893007278442,
+        -0.08514060825109482,
+        1.8071526288986206,
+        7.939544200897217
+      ]
+    },
+    {
+      "tick": 123,
+      "scheduled": 120535.83072100101,
+      "dispatch": 120535.831217135,
+      "remaining": 24,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.855821967124939,
+        -0.7138943076133728,
+        -0.6394030451774597,
+        -0.03688737750053406,
+        1.8071449995040894,
+        7.789414405822754
+      ]
+    },
+    {
+      "tick": 124,
+      "scheduled": 120535.86405433434,
+      "dispatch": 120535.86434134,
+      "remaining": 23,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.8190226554870605,
+        -0.7453292608261108,
+        -0.6715117692947388,
+        -0.061054378747940063,
+        1.9083223342895508,
+        5.830008029937744
+      ]
+    },
+    {
+      "tick": 125,
+      "scheduled": 120535.89738766768,
+      "dispatch": 120535.898448971,
+      "remaining": 22,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.8153846263885498,
+        -0.7386605143547058,
+        -0.7008464336395264,
+        -0.09826037287712097,
+        1.8841826915740967,
+        6.438848972320557
+      ]
+    },
+    {
+      "tick": 126,
+      "scheduled": 120535.930721001,
+      "dispatch": 120535.931543075,
+      "remaining": 21,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.8031601905822754,
+        -0.7374441623687744,
+        -0.7346458435058594,
+        -0.0965672954916954,
+        1.8857896327972412,
+        7.471625328063965
+      ]
+    },
+    {
+      "tick": 127,
+      "scheduled": 120535.96405433434,
+      "dispatch": 120535.964636946,
+      "remaining": 20,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.710357666015625,
+        -0.7182947397232056,
+        -0.7363868951797485,
+        -0.08623889833688736,
+        1.9416028261184692,
+        7.2479472160339355
+      ]
+    },
+    {
+      "tick": 128,
+      "scheduled": 120535.99738766767,
+      "dispatch": 120535.997992986,
+      "remaining": 19,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.7144724726676941,
+        -0.6716782450675964,
+        -0.7213065028190613,
+        -0.07017308473587036,
+        1.9764009714126587,
+        7.8004961013793945
+      ]
+    },
+    {
+      "tick": 129,
+      "scheduled": 120536.030721001,
+      "dispatch": 120536.031169645,
+      "remaining": 18,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.7408584356307983,
+        -0.6752481460571289,
+        -0.7161656022071838,
+        -0.1059490293264389,
+        2.0051543712615967,
+        7.8005242347717285
+      ]
+    },
+    {
+      "tick": 130,
+      "scheduled": 120536.06405433433,
+      "dispatch": 120536.06429672,
+      "remaining": 17,
+      "request": 3,
+      "source_time": 120534.96405433434,
+      "observation": 97,
+      "command": [
+        -0.6706690788269043,
+        -0.6680911779403687,
+        -0.7104601263999939,
+        -0.07605759799480438,
+        1.9593472480773926,
+        7.676721572875977
+      ]
+    },
+    {
+      "tick": 131,
+      "scheduled": 120536.09738766767,
+      "dispatch": 120536.099484004,
+      "remaining": 41,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        -0.05733194947242737,
+        0.86756831407547,
+        1.0820752382278442,
+        0.7919914722442627,
+        2.9829494953155518,
+        -0.6963299512863159
+      ]
+    },
+    {
+      "tick": 132,
+      "scheduled": 120536.130721001,
+      "dispatch": 120536.131674674,
+      "remaining": 40,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        -0.04792432487010956,
+        0.7920126914978027,
+        0.9620950222015381,
+        0.7793129086494446,
+        2.9319958686828613,
+        -0.6699875593185425
+      ]
+    },
+    {
+      "tick": 133,
+      "scheduled": 120536.16405433434,
+      "dispatch": 120536.164789275,
+      "remaining": 39,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.04979867488145828,
+        0.7872436046600342,
+        0.9587242007255554,
+        0.884028971195221,
+        2.9565234184265137,
+        -0.6742299199104309
+      ]
+    },
+    {
+      "tick": 134,
+      "scheduled": 120536.19738766766,
+      "dispatch": 120536.197888239,
+      "remaining": 38,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        -0.00819636881351471,
+        0.8269553184509277,
+        1.0173612833023071,
+        0.9132747054100037,
+        3.0164573192596436,
+        -0.6806259751319885
+      ]
+    },
+    {
+      "tick": 135,
+      "scheduled": 120536.230721001,
+      "dispatch": 120536.231240619,
+      "remaining": 37,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.10124365240335464,
+        0.8243456482887268,
+        0.9675207734107971,
+        0.9987797141075134,
+        3.0754404067993164,
+        -0.6660889387130737
+      ]
+    },
+    {
+      "tick": 136,
+      "scheduled": 120536.26405433434,
+      "dispatch": 120536.264414722,
+      "remaining": 36,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.1619940847158432,
+        0.799048125743866,
+        0.9200414419174194,
+        1.0360455513000488,
+        3.1131975650787354,
+        -0.6816170811653137
+      ]
+    },
+    {
+      "tick": 137,
+      "scheduled": 120536.29738766767,
+      "dispatch": 120536.297626696,
+      "remaining": 35,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.47616046667099,
+        0.6720390319824219,
+        0.747193455696106,
+        1.0399447679519653,
+        3.0800395011901855,
+        -0.6941137313842773
+      ]
+    },
+    {
+      "tick": 138,
+      "scheduled": 120536.33072100101,
+      "dispatch": 120536.33179539,
+      "remaining": 34,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.6054280996322632,
+        0.6399708390235901,
+        0.7076008915901184,
+        1.0845948457717896,
+        3.1333460807800293,
+        -0.6755250692367554
+      ]
+    },
+    {
+      "tick": 139,
+      "scheduled": 120536.36405433434,
+      "dispatch": 120536.364947789,
+      "remaining": 33,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.767985463142395,
+        0.5815999507904053,
+        0.736814558506012,
+        0.9611578583717346,
+        3.103231906890869,
+        -0.6589480638504028
+      ]
+    },
+    {
+      "tick": 140,
+      "scheduled": 120536.39738766768,
+      "dispatch": 120536.398105495,
+      "remaining": 32,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.8812471032142639,
+        0.6067342162132263,
+        0.6834465265274048,
+        0.8563998341560364,
+        3.1262366771698,
+        -0.5829798579216003
+      ]
+    },
+    {
+      "tick": 141,
+      "scheduled": 120536.430721001,
+      "dispatch": 120536.431225164,
+      "remaining": 31,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.7803777456283569,
+        0.6137591004371643,
+        0.7382590770721436,
+        0.8573495745658875,
+        3.348238229751587,
+        -0.6014451384544373
+      ]
+    },
+    {
+      "tick": 142,
+      "scheduled": 120536.46405433434,
+      "dispatch": 120536.464350185,
+      "remaining": 30,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.6407941579818726,
+        0.6097840070724487,
+        0.7607608437538147,
+        0.819085419178009,
+        3.4973714351654053,
+        -0.5656709671020508
+      ]
+    },
+    {
+      "tick": 143,
+      "scheduled": 120536.49738766767,
+      "dispatch": 120536.498449241,
+      "remaining": 29,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.6653221845626831,
+        0.6630799770355225,
+        0.7759369015693665,
+        0.8174424171447754,
+        3.6362900733947754,
+        -0.5907127261161804
+      ]
+    },
+    {
+      "tick": 144,
+      "scheduled": 120536.530721001,
+      "dispatch": 120536.531545002,
+      "remaining": 28,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.678013801574707,
+        0.6586199402809143,
+        0.8201904296875,
+        0.8207048773765564,
+        3.6579160690307617,
+        -0.5965730547904968
+      ]
+    },
+    {
+      "tick": 145,
+      "scheduled": 120536.56405433433,
+      "dispatch": 120536.564647402,
+      "remaining": 27,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.6204918622970581,
+        0.8382389545440674,
+        0.8902395367622375,
+        0.914641261100769,
+        3.818182945251465,
+        -0.6249537467956543
+      ]
+    },
+    {
+      "tick": 146,
+      "scheduled": 120536.59738766767,
+      "dispatch": 120536.598002793,
+      "remaining": 26,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.7100012302398682,
+        0.8698508739471436,
+        0.8792504072189331,
+        0.9634756445884705,
+        3.7693662643432617,
+        -0.6255526542663574
+      ]
+    },
+    {
+      "tick": 147,
+      "scheduled": 120536.630721001,
+      "dispatch": 120536.631412554,
+      "remaining": 25,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.8053041100502014,
+        0.869922399520874,
+        0.8548272848129272,
+        0.9470657706260681,
+        3.8035550117492676,
+        -0.6206290125846863
+      ]
+    },
+    {
+      "tick": 148,
+      "scheduled": 120536.66405433434,
+      "dispatch": 120536.664586426,
+      "remaining": 24,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.9739235639572144,
+        0.9277212023735046,
+        0.9065977931022644,
+        0.8956562876701355,
+        3.8677875995635986,
+        -0.6208254098892212
+      ]
+    },
+    {
+      "tick": 149,
+      "scheduled": 120536.69738766766,
+      "dispatch": 120536.697954639,
+      "remaining": 23,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        0.9827577471733093,
+        0.9578856229782104,
+        0.8460989594459534,
+        0.91431725025177,
+        3.8143577575683594,
+        -0.6388903260231018
+      ]
+    },
+    {
+      "tick": 150,
+      "scheduled": 120536.730721001,
+      "dispatch": 120536.731542416,
+      "remaining": 22,
+      "request": 4,
+      "source_time": 120535.79738766767,
+      "observation": 122,
+      "command": [
+        1.1544054746627808,
+        1.021891474723816,
+        0.9528156518936157,
+        0.9556449055671692,
+        3.7959282398223877,
+        -0.6367690563201904
+      ]
+    }
+  ],
+  "ticks_requested": 150,
+  "complete": true,
+  "stop_reason": "completed",
+  "process_monitor": {
+    "interval_s": 1.0,
+    "samples": [
+      {
+        "start": 120529.345077926,
+        "processes": [],
+        "end": 120529.39691496
+      },
+      {
+        "start": 120530.345192211,
+        "processes": [],
+        "end": 120530.365118012
+      },
+      {
+        "start": 120531.345165337,
+        "processes": [],
+        "end": 120531.364964889
+      },
+      {
+        "start": 120532.345343289,
+        "processes": [],
+        "end": 120532.367507615
+      },
+      {
+        "start": 120533.345159254,
+        "processes": [],
+        "end": 120533.364679537
+      },
+      {
+        "start": 120534.345155862,
+        "processes": [],
+        "end": 120534.366642529
+      },
+      {
+        "start": 120535.345152088,
+        "processes": [],
+        "end": 120535.363008799
+      },
+      {
+        "start": 120536.345161285,
+        "processes": [],
+        "end": 120536.36564215
+      }
+    ]
+  },
+  "functional_checks": {
+    "passed": true,
+    "problems": []
+  },
+  "frames_emitted": 5,
+  "frames_served": 3,
+  "frames_overwritten": 0,
+  "frames_error": 2,
+  "emitter_faults": [],
+  "power_mode_after": "120W",
+  "sensor_read_failures": {
+    "gpu_power": 0,
+    "board_power": 0,
+    "gpu_clock": 0,
+    "memory_clock": 0
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "clock_mapping_lower_ns": -143959436103786,
+  "clock_mapping_upper_ns": -143959436082081,
+  "clock_mapping_width_us": 21.705,
+  "all_checks_passed": true,
+  "requests": [
+    {
+      "request": 0,
+      "server_pid": 1818356,
+      "gpu_events": 3887,
+      "engine_ms": 1405.08206,
+      "first_gpu_after_submit_lower_us": 16558.67,
+      "ready_after_last_gpu_lower_us": 1324.316,
+      "engine_process_cpu_ms": 95.649042
+    },
+    {
+      "request": 1,
+      "server_pid": 1818356,
+      "gpu_events": 3887,
+      "engine_ms": 1432.178846,
+      "first_gpu_after_submit_lower_us": 18343.908,
+      "ready_after_last_gpu_lower_us": 1269.739,
+      "engine_process_cpu_ms": 92.456513
+    }
+  ],
+  "scope": "Functional diagnostic only; software tracing changes performance. Clock bound describes host-to-trace mapping, not total device timestamp error."
+}

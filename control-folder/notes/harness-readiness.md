@@ -44,14 +44,14 @@ An exact binomial order-statistic calculation illustrates the limitation even be
 | --- | --- | --- |
 | Known deadline outcomes | Regression coverage exists | Every tested release, invalid response, overwrite, expired action and boundary matches the independent expected result |
 | Input provenance and quality | Pinned robot dataset and real-observation preparation verified | Reproducible input order, model revision, camera mapping and label/action validity checks |
-| Real GPU path | Both approved adapters completed real inference on e2a37d4; the new engine hooks remain unvalidated on GPU. See [phase 4 progress](phase4-validation-20261219.md) | Approved real inputs traverse the actual model and consumer with complete valid records |
-| Delay recovery accuracy | Logical examples exist | Empirical calibration establishes uncertainty and identifies residual bias |
-| CPU attribution | Earlier traces supply hypotheses | Accepted traces explain consequential tails and separate application work from apparatus |
-| Instrumentation effects | Functional dependency test exists | Paired evidence establishes whether monitoring changes conclusions |
-| Repeatability | Unverified for the modified harness | Independent starts support the same effect direction and stated uncertainty |
+| Real GPU path | Both engine hooks passed real inference and diagnostic CUDA-completion checks; the 100-request pilot records conditional monitor comparisons. See [phase 4 progress](phase4-validation-20261219.md) | Approved real inputs traverse the actual model and consumer with complete valid records |
+| Delay recovery accuracy | 100 CPU delay references and two host-to-trace mappings recorded | Empirical calibration establishes uncertainty and identifies residual bias |
+| CPU attribution | Diagnostic CUDA completion and sampled CPU stacks recorded; runnable versus blocking unresolved | Accepted traces explain consequential tails and separate application work from apparatus |
+| Instrumentation effects | Combined-source 100-request on/off pilot recorded; individual sources remain untested | Paired evidence establishes whether monitoring changes conclusions |
+| Repeatability | Ten paired fresh starts per condition recorded; tail precision remains unresolved | Independent starts support the same effect direction and stated uncertainty |
 | Error budget | Approved soft targets, unmeasured | Report actual deviations and demonstrate that remaining uncertainty does not undermine the claimed effect |
 | Run completeness | Explicit flags and regression coverage exist | Missing requests or ticks never disappear from denominators. Incomplete cells cannot enter headline comparisons |
-| Reproduction | Prior functional artifacts are local; new timing work is in an isolated worktree | Review and commit the final implementation, pin dependencies and configurations, retain raw data and exact commands |
+| Reproduction | Raw functional checks, pilot, figures, protocols and exact commands are retained in the Phase 4 results bundle | Review and commit the final implementation, pin dependencies and configurations, retain raw data and exact commands |
 
 Freeze when correctness checks pass, real GPU integration and the selected inference boundary succeed, and accepted evidence supports the intended effect with stated uncertainty. Identify which evidence establishes isolated behavior and which estimates are conditional on observed contention. If a soft target is exceeded but the conclusion survives independent repeats and sensitivity analysis, document the deviation and its justification. Reopen engineering only for a demonstrated validity failure or a changed workload requirement. Do not require a language rewrite, kernel change or additional optimization to satisfy a numerical target mechanically.
 

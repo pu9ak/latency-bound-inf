@@ -1,116 +1,103 @@
-# Phase 4 progress, 19 December 2026
+# Phase 4 validation, 19 December 2026
 
-Phase 4 remains open. Real-model integration has succeeded on the earlier
-commit. The new engine completion hooks still require real GPU validation.
-No shared-host functional run is used here to estimate performance.
+Both corrected significance tests stop at 100: satellite p = 1.0, robot p = 0.09375. No confirmation extension was launched.
 
-## Completed evidence
+The 100-request pilot and completion checks are recorded in
+[the results bundle](../../results/2026-12-19-phase4-validation/README.md).
+This is a completed pilot, not a full harness freeze. The remaining acceptance
+checks below prevent a stronger claim.
 
-The functional artifact is at `/home/pulak/Desktop/phase4-20261219/README.md`.
-It identifies clean source commit `e2a37d4e3b7a13e130a6e0c80e200b44a5937475`
-and preserves raw records, configurations, logs, an independent oracle and
-the action-delivery figure. These local artifacts have not been published
-as permanent results links.
+## Measurement boundary
 
-| Check | Observation | Scope |
+The measured runtime is harness commit `dd0bb9f`, with the private native
+server source and executable hashes recorded in the bundle. Python test and
+reporting corrections made afterwards do not change the measured runtime.
+
+The engine interval runs from decoded input submission through complete
+host-visible model output. A includes model preprocessing, vision encoding,
+server queue residence and generation. HTTP, JSON, base64 and PNG decoding
+precede A's hook. Earlier chat templating also precedes it. B includes worker
+queueing, policy preprocessing, prediction and CPU action conversion.
+
+The application interval and absolute deadline remain separate. They run
+from scheduled release through validation and usable installation. A short
+engine interval cannot erase a late release or installation. An unmodified
+HTTP server has no native engine interval; it remains unknown.
+
+## Independent checks
+
+| Check | Result | Evidence |
 | --- | --- | --- |
-| Real SmolVLA baseline | Five valid 50-action chunks; commands on all 150 ticks | Functional integration |
-| Delayed and invalid replies | Expired refill and non-finite refill rejected; 52 empty ticks retained; later recovery | Fault handling |
-| Independent reconstruction | All 300 dispatch ticks match the action horizon and installation history | Command selection and expiration |
-| Real satellite adapter | Four valid labels | Existing HTTP integration, not the selected engine boundary |
-| Python regression subset after observer controls | 96 passed in 17.55 s | CPU-only clients, records, config, collection and controller tests |
-| Final engine-boundary tests | Eight passed in 0.16 s | Worker queueing, delayed event-loop delivery, stream transport, clock/order checks and retained deadline scoring |
+| Earlier real robot integration | Five valid 50-action chunks and 150 commands | Functional bundle and independent dispatch oracle |
+| Earlier fault injection | Delayed and non-finite chunks rejected; 52 empty ticks retained; recovery observed | Original functional records |
+| New real satellite hook | Four valid labels, ordered native events and process CPU counters | `satellite-qualification.json` |
+| Known CPU delay reference | 100 injected-delay trials; maximum call/return padding 13.814 microseconds | `delay-reference.json` |
+| Robot output completion | Five diagnostic predictions; linked GPU work completes before CPU-ready | `trace-audit.json` |
+| Satellite output completion | Two diagnostic predictions; 3,887 linked GPU events per prediction within the engine boundary | `satellite-trace-audit.json` |
+| Host-to-trace clock mapping | Bracket widths 20.407 microseconds for B and 21.705 microseconds for A | Both trace audits |
+| Pilot command selection | All 5,500 dispatch decisions match nominal cutoffs, source order and action horizon | `pilot-outcome-audit.json` |
+| Regression tests before reporting changes | 336 passed | `full-harness-tests-fixed.txt` |
+| Reporting and collector regressions afterwards | 47 passed; counts overlap the full suite | `reporting-regression.txt` |
 
-The two test rows overlap. Do not add their counts. Neither row measures
-GPU performance or calibrated hardware timing accuracy.
+Call/return padding includes real code and scheduling; it is not pure clock
+error. Trace mapping bounds do not establish total device timestamp accuracy.
+Profiled timings never enter the unprofiled performance percentiles.
 
-## Changes ready for review
+The first robot diagnostic incorrectly stopped the profiler inside a live
+prediction. It introduced a large artificial stall. Its raw capture remains
+available but is excluded from performance. The corrected capture buffers
+records and stops profiling after the consumer finishes.
 
-LeRobot now timestamps decoded input submission, worker start and complete
-CPU output on the host monotonic clock. The existing receipt and usable
-installation timestamps remain separate. Worker queueing is included in
-`inference_latency_s`; delayed event-loop delivery is excluded from that
-engine interval and remains visible in application latency.
+## Pilot and exclusions
 
-The record and collected CSV preserve all three events. Missing hooks remain
-missing. Invalid output has no successful inference latency. The application
-deadline still uses scheduled release and usable installation. A short model
-interval cannot erase a late wake or a late installation.
+The original target remains 100 inference requests per workload and condition,
+across ten paired fresh-process starts. All optional monitors are enabled in
+one arm and disabled in the other. Fixed CPU meters and external reference
+monitoring run in both. The primary engine p99 comparison uses whole-run label
+randomization and Holm correction across the two workloads. The next 100
+requests are permitted only after the agreed significance gate; they would
+form a separate confirmation set.
 
-The optional `harness.monitors` list selects `device`, `tegrastats`, `gpu_util`
-and `processes` independently. Defaults retain all four. An empty list disables
-these observers while preserving request records, absolute deadlines, errors,
-overwrites and control ticks. Each manifest records the selection. A disabled
-observer is not evidence that the host was uncontended. Use a fixed reference
-monitor in all comparison arms.
+B includes ten priming predictions and ninety refills per condition. Only the
+refills have scored queue deadlines. Each condition has 2,750 control ticks.
+The diffusion RNG was not explicitly fixed. Paired observations match, but
+identical policy trajectories are not guaranteed.
 
-The [private satellite server patch](../../patches/llama-server-engine-boundary/README.md)
-adds an explicit decoded single-PNG boundary. It is pinned to its own source
-revision. Its native build and real GPU checks are pending. The HTTP client
-accepts only the named boundary and host clock, ordered inside the client
-interval. An unmodified server produces no engine interval.
+A contains five paired starts from the initial observed-background window and
+five after the renewed handoff. Inputs and background conditions differ between
+windows. Their difference cannot establish a causal contention effect.
 
-Reproduce the CPU checks from the worktree root:
+The original runner continued after GPU ownership changed. Three complete
+cells, containing 30 observations, and an incomplete warmup were quarantined
+by ownership and clock provenance before effects were inspected. The raw data
+remain in the bundle. Replacement cells complete the initial sample target;
+they do not constitute the optional extension to 200.
 
-```sh
-uv run pytest -q harness/tests/test_engine_boundary.py \
-  harness/tests/test_stack_b.py harness/tests/test_results.py \
-  harness/tests/test_serving.py harness/tests/test_records.py \
-  harness/tests/test_config.py harness/tests/test_preflight.py
-```
+The resumed runner checks the shared coordination file every second. A changed
+file or expired lease stops its own process group and preserves partial data.
+It releases the GPU after collection. It never stops another user's workload.
 
-## GPU coordination
+## Engineering decision and remaining checks
 
-The existing Claude session is `Visualizer/frameglass wrap-up`. Its live
-handoff document is `/home/pulak/Desktop/GPU_COORDINATION.md`; status is
-`/home/pulak/Desktop/GPU_STATUS_FRAMEGLASS.md`. Estimates changed from 05:15
-to 06:15 EST during preparation. An estimated finish is not a handoff.
+Retain Python provisionally. Process CPU includes model runtime and active
+polling. Its p99 cannot identify an independent harness tail by itself. B's
+policy and harness share a process, and their counter intervals overlap.
+Do not add their percentiles or compare these stacks as a language benchmark.
 
-Claude acknowledged the reservation and will record completion in the shared
-file. Codex requested a ten-minute gap at a clean experiment boundary. No new
-Codex GPU job has started. Its private two-job native build was stopped when
-Claude announced timing-sensitive captures; the partial build is preserved.
-No existing workload, clock setting or MPS configuration was changed by Codex.
+The pilot does not resolve every original Phase 4 acceptance criterion:
 
-## Next checks, in order
+1. Isolate individual telemetry and logging sources. This pilot switches all
+   four optional monitors together and retains fixed reference monitoring.
+2. Collect a dedicated uncontended reference and controlled contention with
+   comparable inputs and clocks. Observed background activity is not that test.
+3. Resolve consequential runnable delay versus blocking if it changes the
+   conclusion. Current scheduler samples label those states as unknown.
+4. Establish the uncertainty needed for the claimed effect. Non-significance
+   is not equivalence. At 100 or 200 independent samples, a distribution-free
+   two-sided 95% population p99 interval has an unbounded upper endpoint.
+5. Review every deadline-sensitive outcome and retain missing-result counts.
+   Continue the independent consumer and interruption checks when scope changes.
 
-1. Obtain the explicit handoff. Check live profilers, GPU holders and actual
-   clocks. Record the environment before, during and after each check.
-2. Complete the private native build. Record source, patch and executable
-   hashes. Validate unchanged inputs and a complete synchronized output.
-3. Rerun the short real-model functional checks with the new engine events.
-   Verify ordering, host clock containment and complete raw records. Keep
-   these checks outside performance tables.
-4. Inject delays before submission, inside engine processing and after engine
-   readiness. Verify which interval contains each delay. Record actual delay
-   and residual against a reference; requested sleep duration is insufficient.
-5. Use short randomized matched observer on/off blocks under recorded periodic
-   background activity. Keep inputs, model build, release policy and reference
-   monitor fixed. Match background phase and clock state; retain unmatched
-   blocks as diagnostic data. Preserve time dependence in uncertainty estimates.
-6. Trace selected requests to separate CPU execution, runnable delay, blocking,
-   GPU execution and synchronization. Use profiling controls, not profiled
-   request times as an unprofiled baseline.
-7. Start the approved larger campaign only after those checks. Start with 100
-   measured requests per workload and condition across paired independent starts.
-   Robot dispatch ticks are a separate denominator. Assess p99 uncertainty and
-   correlation before deciding whether more samples are needed.
-
-A free GPU is not required to test correctness or recover injected delays.
-Recorded contention can also support a conditional observer-effect estimate
-with randomization and comparable blocks. An uncontended reference is required
-to quantify the effect of adding contention. The current profiling queue,
-with changing tenants, clocks and serialization, supplies neither reference.
-Do not use it as an opportunistic baseline.
-
-Retain the approved soft targets: 20 ms effect of interest, 2 ms apparatus p99
-and 5 ms confidence-interval half-width. Report deviations and uncertainty.
-Keep phase 4 and the issues open until the required evidence is available.
-
-## Approved pilot update
-
-The GPU was explicitly handed to Codex at 04:31 EST. Both new adapters have now passed real functional checks: five robot chunks with 150 commands, and four satellite labels with ordered engine events and valid native CPU counters. The corrected process-local robot trace preserved all 150 commands; its data are diagnostic, not performance evidence.
-
-Pulak changed the campaign to 100 requests per workload/condition, then a total of 200 only after a statistically significant paired condition difference. The pilot compares all optional monitors on versus off across ten paired fresh-process starts. Its primary statistic is the p99 engine interval difference. Whole-run label randomization preserves within-run dependence; Holm correction covers both workloads. Any additional 100 requests are confirmation data. Invalid or missing results must not be silently excluded to make the comparison evaluable.
-
-The external protocol is saved before collection at `/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/protocol.json`. The optional `--observed-contention` mode retains actual busy preflight readings, permits the recorded shared-host study without waiting, and tags that scope. It still rejects unreadable GPU measurements. It never declares the host isolated.
+The 20 ms effect, 2 ms apparatus p99 and 5 ms confidence half-width remain soft
+research targets. They do not justify automatic language or kernel changes.
+Keep issues #8 and #16 open. The user decides issue closure after review.

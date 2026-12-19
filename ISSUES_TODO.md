@@ -20,6 +20,19 @@ The user intends to complete #19 through the active memory work. Do not add its 
 
 #16 remains open as the harness umbrella tracker. The user approved updating its status to reflect implemented work and outstanding verification. Link #8 results, refresh stale gate descriptions, retain fixed-D deadline accounting and independent-repeat checks, and leave Frameglass verification with its active effort.
 
-#20 remains open as the active experiment tracker. The user approved refreshing its status while preserving hypotheses and historical evidence. Link existing S1, S2 and S4 results as historical measurements. Qualify baselines by model build, SM count and run conditions. Add the approved SmolVLA queue workload and satellite cadence assumptions. Distinguish historical 60-frame pilots from the proposed 1,000-request campaigns.
+#20 remains open as the active experiment tracker. The user approved refreshing its status while preserving hypotheses and historical evidence. Link existing S1, S2 and S4 results as historical measurements. Qualify baselines by model build, SM count and run conditions. Add the approved SmolVLA queue workload and satellite cadence assumptions. Distinguish historical 60-frame pilots from the approved 100-request pilot. A significant paired comparison alone permits a separate 100-request confirmation set.
 
 All currently open issues have been reviewed or explicitly excluded. No issue was approved for closure. Do not close a roadmap merely because one milestone is complete.
+
+
+## Phase 4 pilot update
+
+[Results, plots, raw records and reproduction](results/2026-12-19-phase4-validation/README.md)
+record 100 requests per workload and monitor condition. The paired comparison
+switches all four optional monitors together. It does not close the
+individual-source requirement in #8 or establish an isolated baseline.
+
+Keep #7, #8, #9, #15 and #16 open for review. The next checks are individual
+source controls, dedicated baseline/controlled contention, and consequential
+scheduler attribution. Preserve unresolved p99 precision. No issue closure is
+authorized by this update. Frameglass remains with its existing owner.

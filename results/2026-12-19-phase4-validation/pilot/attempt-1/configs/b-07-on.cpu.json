@@ -1,0 +1,206 @@
+{
+  "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/b-07-on.toml",
+  "warmup_calls": 3,
+  "reference_scope": "CPU meters fixed in both monitor arms; no per-call writes",
+  "client_calls": [
+    {
+      "call": 0,
+      "pid": 1618446,
+      "start_ns": 124984344349202,
+      "end_ns": 124985034564616,
+      "process_cpu_ns": 692580550
+    },
+    {
+      "call": 1,
+      "pid": 1618446,
+      "start_ns": 124985034585477,
+      "end_ns": 124985222957400,
+      "process_cpu_ns": 219021446
+    },
+    {
+      "call": 2,
+      "pid": 1618446,
+      "start_ns": 124985222987113,
+      "end_ns": 124985409681199,
+      "process_cpu_ns": 228570499
+    },
+    {
+      "call": 3,
+      "pid": 1618446,
+      "start_ns": 124986410144903,
+      "end_ns": 124986647485440,
+      "process_cpu_ns": 275617883
+    },
+    {
+      "call": 4,
+      "pid": 1618446,
+      "start_ns": 124987481645544,
+      "end_ns": 124987775828846,
+      "process_cpu_ns": 324024528
+    },
+    {
+      "call": 5,
+      "pid": 1618446,
+      "start_ns": 124988315348990,
+      "end_ns": 124988584332185,
+      "process_cpu_ns": 310270310
+    },
+    {
+      "call": 6,
+      "pid": 1618446,
+      "start_ns": 124989148096280,
+      "end_ns": 124989437910505,
+      "process_cpu_ns": 324172652
+    },
+    {
+      "call": 7,
+      "pid": 1618446,
+      "start_ns": 124989981558580,
+      "end_ns": 124990263320231,
+      "process_cpu_ns": 313677751
+    },
+    {
+      "call": 8,
+      "pid": 1618446,
+      "start_ns": 124990814770698,
+      "end_ns": 124991080861336,
+      "process_cpu_ns": 293403910
+    },
+    {
+      "call": 9,
+      "pid": 1618446,
+      "start_ns": 124991648171402,
+      "end_ns": 124991916832738,
+      "process_cpu_ns": 308388368
+    },
+    {
+      "call": 10,
+      "pid": 1618446,
+      "start_ns": 124992482132860,
+      "end_ns": 124992772769666,
+      "process_cpu_ns": 323680533
+    },
+    {
+      "call": 11,
+      "pid": 1618446,
+      "start_ns": 124993315551409,
+      "end_ns": 124993594039472,
+      "process_cpu_ns": 312698315
+    },
+    {
+      "call": 12,
+      "pid": 1618446,
+      "start_ns": 124994148745557,
+      "end_ns": 124994456095793,
+      "process_cpu_ns": 339416982
+    }
+  ],
+  "policy_calls": [
+    {
+      "call": 0,
+      "pid": 1618446,
+      "start_ns": 124984344614627,
+      "end_ns": 124985033733599,
+      "process_cpu_ns": 691456189,
+      "worker_cpu_ns": 630919932
+    },
+    {
+      "call": 1,
+      "pid": 1618446,
+      "start_ns": 124985034661089,
+      "end_ns": 124985222611030,
+      "process_cpu_ns": 218557353,
+      "worker_cpu_ns": 172893305
+    },
+    {
+      "call": 2,
+      "pid": 1618446,
+      "start_ns": 124985223088223,
+      "end_ns": 124985409396708,
+      "process_cpu_ns": 228159714,
+      "worker_cpu_ns": 172162444
+    },
+    {
+      "call": 3,
+      "pid": 1618446,
+      "start_ns": 124986410422884,
+      "end_ns": 124986647209532,
+      "process_cpu_ns": 275173366,
+      "worker_cpu_ns": 219932276
+    },
+    {
+      "call": 4,
+      "pid": 1618446,
+      "start_ns": 124987481938229,
+      "end_ns": 124987775570560,
+      "process_cpu_ns": 323578703,
+      "worker_cpu_ns": 266381965
+    },
+    {
+      "call": 5,
+      "pid": 1618446,
+      "start_ns": 124988315628573,
+      "end_ns": 124988584039584,
+      "process_cpu_ns": 309813763,
+      "worker_cpu_ns": 254594427
+    },
+    {
+      "call": 6,
+      "pid": 1618446,
+      "start_ns": 124989148389076,
+      "end_ns": 124989437645830,
+      "process_cpu_ns": 323715782,
+      "worker_cpu_ns": 267881052
+    },
+    {
+      "call": 7,
+      "pid": 1618446,
+      "start_ns": 124989981841728,
+      "end_ns": 124990263055101,
+      "process_cpu_ns": 313248953,
+      "worker_cpu_ns": 262950642
+    },
+    {
+      "call": 8,
+      "pid": 1618446,
+      "start_ns": 124990815044068,
+      "end_ns": 124991080599336,
+      "process_cpu_ns": 292975883,
+      "worker_cpu_ns": 240874668
+    },
+    {
+      "call": 9,
+      "pid": 1618446,
+      "start_ns": 124991648440198,
+      "end_ns": 124991916592739,
+      "process_cpu_ns": 307991859,
+      "worker_cpu_ns": 251743680
+    },
+    {
+      "call": 10,
+      "pid": 1618446,
+      "start_ns": 124992482255916,
+      "end_ns": 124992772445491,
+      "process_cpu_ns": 323123061,
+      "worker_cpu_ns": 265350249
+    },
+    {
+      "call": 11,
+      "pid": 1618446,
+      "start_ns": 124993315817315,
+      "end_ns": 124993593785899,
+      "process_cpu_ns": 312311556,
+      "worker_cpu_ns": 263324983
+    },
+    {
+      "call": 12,
+      "pid": 1618446,
+      "start_ns": 124994149024945,
+      "end_ns": 124994455851507,
+      "process_cpu_ns": 339024230,
+      "worker_cpu_ns": 278691196
+    }
+  ],
+  "server_calls": [],
+  "cell_directory": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/runs/pilot-b-07-on-20261219-051013"
+}

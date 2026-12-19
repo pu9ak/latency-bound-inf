@@ -1,0 +1,4812 @@
+{
+  "process_pid": 1818301,
+  "diagnostic_calls": 2,
+  "on_cpu_samples": 49,
+  "stacks_with_unresolved_frames": 49,
+  "scope": "Profiled diagnostic, not unprofiled p99 attribution",
+  "stacks": {
+    "8": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x6d603c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5dc154",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_CallMethodObjArgs",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c3a84",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "9": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "10": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x6d6010",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc474",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d7798",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x503ac8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d53d8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "NSYS_OSRT_fstat64_1",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": false
+      },
+      {
+        "symbol": "__fstat64",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffd02d28321574",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297ad4a8",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297acfc8",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d28338808",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d283387cc",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d28338610",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d2869eb30",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d29780180",
+        "module": "[kernel.kallsyms]",
+        "unresolved": true
+      }
+    ],
+    "11": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x56fe04",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x586f84",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      }
+    ],
+    "12": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x6d603c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5dc154",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_CallMethodObjArgs",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c3a84",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x42152c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      }
+    ],
+    "13": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x6d6010",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc474",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d7798",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x503ac8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d5444",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_Py_read",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "NSYS_OSRT_read_0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1eca608",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "__memcpy_sve",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      }
+    ],
+    "14": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d33dc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_CallFunction_SizeT",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d4ad4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "NSYS_OSRT_open64_0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": false
+      },
+      {
+        "symbol": "__GI___libc_open",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffd02d28321574",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297ad4a8",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297acfc0",
+        "module": "[kernel.kallsyms]",
+        "unresolved": true
+      }
+    ],
+    "15": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x6d6010",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc474",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d7750",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_LookupAttr",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_GenericGetAttrWithDict",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "16": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d33dc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_CallFunction_SizeT",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d4ad4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "NSYS_OSRT_open64_0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1eca734",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa2097b8c",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      }
+    ],
+    "17": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d33dc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_CallFunction_SizeT",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d499c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyLong_AsInt",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyNumber_Index",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyErr_Format",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyUnicode_FromFormatV",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyObject_Realloc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "18": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d33dc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_CallFunction_SizeT",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d4b7c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyEval_RestoreThread",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x58c1a8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "NSYS_OSRT_pthread_cond_signal_1",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1eca0f4",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      }
+    ],
+    "19": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d3794",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_CallFunction_SizeT",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6d4ca4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_Py_GetLocaleEncodingObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_Py_GetLocaleEncoding",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "__nl_langinfo_l",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      }
+    ],
+    "20": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x6d603c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5dc154",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_CallMethodObjArgs",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c3a84",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "31": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff5c0060e4",
+        "module": "/opt/nvidia/l4t-gpu-libs/openrm/libcuda.so.1.1",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff5c146818",
+        "module": "/opt/nvidia/l4t-gpu-libs/openrm/libcuda.so.1.1",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff5c004b70",
+        "module": "/opt/nvidia/l4t-gpu-libs/openrm/libcuda.so.1.1",
+        "unresolved": true
+      },
+      {
+        "symbol": "NSYS_OSRT_poll_1",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa2a6accc",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/InjectionDependencies/libToolsInjectionMemoryAllocator.so",
+        "unresolved": true
+      }
+    ],
+    "385": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa25285ac",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20c2098",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20488d4",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20accd8",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa209ac18",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa209a3f0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20ae208",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20ad9a8",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "__memcpy_sve",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      }
+    ],
+    "386": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa25285ac",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20c2098",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20488d4",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20accd8",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa209ac18",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa209a540",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa2099f18",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20993e8",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa2098c78",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa1e38bb8",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      }
+    ],
+    "387": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa25285ac",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20c2098",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20488d4",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20accd8",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa209ac18",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa209a3f0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20ae244",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20adf28",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "__memcpy_sve",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      }
+    ],
+    "499": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "500": [
+      {
+        "symbol": "_start",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_main@@GLIBC_2",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_call_main",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_BytesMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_RunMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_AnyFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_SimpleFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x680274",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x59b884",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyEval_EvalCode",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x503dac",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x668780",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffff9adc6ce4",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff9adc7090",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x614268",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x560a14",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d0a30",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x560a14",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d0a30",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x522ec4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_Call_Prepend",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyObject_SetAttr",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyMember_SetOne",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "501": [
+      {
+        "symbol": "_start",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_main@@GLIBC_2",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_call_main",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_BytesMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_RunMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_AnyFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_SimpleFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x680274",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x59b884",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyEval_EvalCode",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x503dac",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x668780",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffff9adc6ce4",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff9adc7090",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x614268",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "502": [
+      {
+        "symbol": "_start",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_main@@GLIBC_2",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_call_main",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_BytesMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_RunMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_AnyFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_SimpleFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x680274",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x59b884",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyEval_EvalCode",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x503dac",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x668724",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x503e84",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff9adc967c",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff9adc7090",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x614268",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x560a14",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d0a30",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x560a14",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d0a30",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "574": [
+      {
+        "symbol": "_start",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_main@@GLIBC_2",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_call_main",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_BytesMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_RunMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_AnyFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_SimpleFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x680274",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x59b884",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyEval_EvalCode",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x503dac",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x668724",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x503e84",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff9adc967c",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff9adc7090",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x614268",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x522ec4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_Call_Prepend",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyImport_ImportModuleLevelObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyObject_CallMethodObjArgs",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c3a84",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyUnicode_Concat",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "722": [
+      {
+        "symbol": "_start",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_main@@GLIBC_2",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_call_main",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_BytesMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_RunMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_AnyFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_SimpleFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x680274",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x59b884",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyEval_EvalCode",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x503dac",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x668724",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x503e84",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff9adc967c",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff9adc7090",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x614268",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x522ec4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_Call_Prepend",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x522ec4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_Call_Prepend",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4f727c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4f1920",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      }
+    ],
+    "723": [
+      {
+        "symbol": "_start",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_main@@GLIBC_2",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_call_main",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_BytesMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_RunMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_AnyFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_SimpleFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x680274",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x59b884",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyEval_EvalCode",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x503dac",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x668780",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffff9adc6ce4",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff9adc7090",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x614268",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyObject_Vectorcall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc2a8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6a112c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6a1254",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyErr_SetFromErrnoWithFilenameObjects",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyUnicode_DecodeLocale",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5b10fc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "mbstowcs",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "__gconv_transform_utf8_internal",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      }
+    ],
+    "724": [
+      {
+        "symbol": "_start",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_main@@GLIBC_2",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_call_main",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_BytesMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_RunMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_AnyFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_SimpleFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x680274",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x59b884",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyEval_EvalCode",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "795": [
+      {
+        "symbol": "_start",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_main@@GLIBC_2",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_call_main",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_BytesMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_RunMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_AnyFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_SimpleFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x680274",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x59b884",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyEval_EvalCode",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x6ad958",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "Py_BuildValue",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x597aa8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x598a14",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5984a8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      }
+    ],
+    "796": [
+      {
+        "symbol": "_start",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_main@@GLIBC_2",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_start_call_main",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_BytesMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "Py_RunMain",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_AnyFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyRun_SimpleFileObject",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x680274",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x59b884",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyEval_EvalCode",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x503dac",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x668780",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffff9adc6ce4",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffff9adc7090",
+        "module": "/usr/lib/python3.12/lib-dynload/_asyncio.cpython-312-aarch64-linux-gnu.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x614268",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x614ed4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4d13a4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4ce698",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_Free",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "820": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d34ec",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_CallFunction_SizeT",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d6dc8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc00c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d5098",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "__lseek",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffd02d28321574",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297ad4a8",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297acfc8",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d28338808",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d283387b0",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d2832c06c",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d2847a324",
+        "module": "[kernel.kallsyms]",
+        "unresolved": true
+      }
+    ],
+    "821": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d33dc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_CallFunction_SizeT",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d4ac0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyEval_SaveThread",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "NSYS_OSRT_pthread_cond_signal_1",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": false
+      }
+    ],
+    "822": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d34ec",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_CallFunction_SizeT",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d6dc8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc00c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d5098",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "__lseek",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffd02d28321574",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297ad4a8",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297acfc8",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d28338808",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d283387cc",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d28338610",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d28694ef4",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d286c2ffc",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d286c11b4",
+        "module": "[kernel.kallsyms]",
+        "unresolved": true
+      }
+    ],
+    "823": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x503fec",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d426c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc00c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6d58a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc00c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5dccbc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc00c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d7fc8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc00c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d42a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_LookupAttr",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_GenericGetAttrWithDict",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyType_Lookup",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "824": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d31cc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6c2658",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5cf4e4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyObject_Str",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x52aa1c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "825": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x6d6010",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc474",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d7798",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x503ac8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d5444",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_Py_read",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "NSYS_OSRT_read_0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": false
+      },
+      {
+        "symbol": "__read",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffd02d28321574",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297ad4a8",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297acfc0",
+        "module": "[kernel.kallsyms]",
+        "unresolved": true
+      }
+    ],
+    "826": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x6c4f00",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_Py_read",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "NSYS_OSRT_read_0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1eca618",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20b4ab8",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      }
+    ],
+    "1138": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5db328",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5db7cc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6d5538",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc474",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6d2f8c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5da248",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "1139": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyObject_Vectorcall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cbe58",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5ed7bc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyThread_acquire_lock_timed",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "NSYS_OSRT_sem_clockwait_2",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1eca4f0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "__memcpy_sve",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      }
+    ],
+    "1140": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyObject_Vectorcall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cbe58",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5ed794",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyThread_acquire_lock_timed",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyTime_GetMonotonicClock",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffb50502fc",
+        "module": "[vdso]",
+        "unresolved": true
+      }
+    ],
+    "1141": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x6d603c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5dc154",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_CallMethodObjArgs",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c3a84",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_GetMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyType_Lookup",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "1142": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x6d6010",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc474",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d7798",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x503ac8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d5444",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_Py_read",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "NSYS_OSRT_read_0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1eca2d8",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      }
+    ],
+    "1143": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyTrash_end",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "1144": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d3794",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_CallFunction_SizeT",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6d4904",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyCodec_LookupTextEncoding",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "PyMem_Malloc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "1145": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x56fe04",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x587080",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6d5a14",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_CallFinalizerFromDealloc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d4158",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_LookupAttr",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_GenericGetAttrWithDict",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyType_Lookup",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "1146": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5628a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      }
+    ],
+    "1147": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d34ec",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyObject_CallFunction_SizeT",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "_PyObject_MakeTpCall",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x51e604",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d6cf8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyMem_Malloc",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "__libc_malloc",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "_int_malloc",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "malloc_consolidate",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      }
+    ],
+    "1148": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x6d6010",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc474",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d7798",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x503ac8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d53c8",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "__lseek",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffd02d28321574",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297ad4a8",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297acfc0",
+        "module": "[kernel.kallsyms]",
+        "unresolved": true
+      }
+    ],
+    "1149": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x5d342c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "PyObject_VectorcallMethod",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4cc00c",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x5d4fc0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "__isatty",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "__GI___tcgetattr",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffd02d28321574",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297ad4a8",
+        "module": "[Unknown]",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffd02d297acfc0",
+        "module": "[kernel.kallsyms]",
+        "unresolved": true
+      }
+    ],
+    "1217": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa25285ac",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20c2098",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20488d4",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20accd8",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa209ac18",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa209a3f0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa208d2d8",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      }
+    ],
+    "1218": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa1fbedf0",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x686250",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x6e49a0",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      },
+      {
+        "symbol": "0x4c6de4",
+        "module": "/usr/bin/python3.12",
+        "unresolved": true
+      },
+      {
+        "symbol": "_PyEval_EvalFrameDefault",
+        "module": "/usr/bin/python3.12",
+        "unresolved": false
+      }
+    ],
+    "1219": [
+      {
+        "symbol": "[Broken backtraces]",
+        "module": "[Broken backtraces]",
+        "unresolved": false
+      },
+      {
+        "symbol": "thread_start",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "start_thread",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      },
+      {
+        "symbol": "0xffffa25285ac",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20c2098",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20488d4",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20accd8",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa209ac18",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa209a540",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa2099f18",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "0xffffa20993b4",
+        "module": "/opt/nvidia/nsight-systems/2026.3.1/target-linux-sbsa-armv8/libToolsInjection64.so",
+        "unresolved": true
+      },
+      {
+        "symbol": "__pthread_mutex_lock@GLIBC_2",
+        "module": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "unresolved": false
+      }
+    ]
+  }
+}

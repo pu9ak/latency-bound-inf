@@ -1,0 +1,8 @@
+{
+  "initial_requests_per_workload_condition": 100,
+  "maximum_next_total_per_workload_condition": 200,
+  "advance_rule": "Only if the prespecified paired experimental-condition comparison is statistically significant at two-sided alpha 0.05. Do not extend merely because uncertainty is wide.",
+  "nonsignificant_interpretation": "Stop at 100. State inconclusive where uncertainty prevents equivalence or p99 precision claims.",
+  "second_stage": "Treat the additional 100 as confirmation. Do not repeatedly retest pooled data using an unadjusted fixed-sample p-value.",
+  "user_approval": "19 December 2026, active conversation"
+}

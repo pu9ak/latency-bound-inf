@@ -1,0 +1,186 @@
+serving: engine lerobot, client lerobot (in-process-policy)
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  53%|█████▎    | 258/489 [00:00<00:00, 2550.14it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 3192.26it/s]
+Reducing the number of VLM layers to 16 ...
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1346.05it/s]
+{
+  "run": "smolvla-so100-0-20261219-043739",
+  "cell_id": "smolvla-so100-0",
+  "n_requests": 4,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 4,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.7,
+    "p99": 1.4,
+    "p99_over_p50": 1.934,
+    "max": 1.4
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 4,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.4899
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 344.5,
+    "p99": 359.7,
+    "p99_over_p50": 1.044,
+    "max": 360.1
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.2
+  },
+  "throughput_rps": 1.4062,
+  "energy_per_request_j": {
+    "gpu": 2.1,
+    "board": 14.23
+  },
+  "gpu_mhz": {
+    "mean": 695.0,
+    "min": 315.0
+  },
+  "engine_ms": {
+    "p50": 342.7,
+    "p99": 357.8,
+    "p99_over_p50": 1.044,
+    "max": 358.2
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.2,
+      "p99_over_p50": 1.148,
+      "max": 0.2
+    },
+    "preprocess": {
+      "p50": 8.2,
+      "p99": 13.9,
+      "p99_over_p50": 1.702,
+      "max": 14.1
+    },
+    "inference": {
+      "p50": 335.0,
+      "p99": 349.1,
+      "p99_over_p50": 1.042,
+      "max": 349.5
+    },
+    "postprocess": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.062,
+      "max": 0.2
+    },
+    "feeder": {
+      "p50": 0.7,
+      "p99": 1.4,
+      "p99_over_p50": 1.934,
+      "max": 1.4
+    },
+    "publication": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.249,
+      "max": 0.2
+    },
+    "outside_engine": {
+      "p50": 0.7,
+      "p99": 0.9,
+      "p99_over_p50": 1.252,
+      "max": 0.9
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 15.6,
+    "by_stage": {
+      "wait": 0.0,
+      "preprocess": 0.4,
+      "inference": 14.4,
+      "postprocess": 0.0,
+      "feeder": 0.1,
+      "publication": 0.0,
+      "outside_engine": 0.0
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 643.5,
+      "p99": 1051.7,
+      "p99_over_p50": 1.634,
+      "max": 1062.0,
+      "slowest_1pct_mean": 351.0
+    },
+    "gpu_during": {
+      "p50": 1156.5,
+      "p99": 1322.9,
+      "p99_over_p50": 1.144,
+      "max": 1323.0,
+      "slowest_1pct_mean": 1318.5
+    }
+  },
+  "timing": "scheduled",
+  "process_monitor": {
+    "samples": 9,
+    "errors": 0,
+    "sends_without_sample": 0
+  },
+  "complete": true,
+  "stop_reason": "completed",
+  "control": {
+    "ticks": 150,
+    "ticks_requested": 150,
+    "empty_ticks": 0,
+    "stall_ms": 0.0,
+    "observation_age_ms": {
+      "p50": 934.1,
+      "p99": 1901.0,
+      "p99_over_p50": 2.035,
+      "max": 1949.1
+    },
+    "dispatch_late_ms": {
+      "p50": 0.9,
+      "p99": 2.5,
+      "p99_over_p50": 2.906,
+      "max": 3.6
+    },
+    "startup_ms": 781.8
+  },
+  "gpu_load_between_requests": {
+    "limit_pct": null,
+    "n_gap_samples": 0,
+    "n_over_limit": null,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no preflight limit in the manifest"
+  }
+}
+cell directory: /home/pulak/Desktop/phase4-20261219-engine-boundary/robot-traced-buffered/smolvla-so100-0-20261219-043739
+Capture range started in the application.
+Capture range ended in the application.
+Generating '/tmp/nsys-pulak/nsys-report-97b9.qdstrm'
+Press Ctrl-C to stop symbol files downloading
+[1/1] [0%                          ] robot-boundary-buffered.nsys-repProcessing events...
+[1/1] [0%                          ] robot-boundary-buffered.nsys-rep[1/1] [5%                          ] robot-boundary-buffered.nsys-rep[1/1] [7%                          ] robot-boundary-buffered.nsys-rep[1/1] [8%                          ] robot-boundary-buffered.nsys-rep[1/1] [9%                          ] robot-boundary-buffered.nsys-rep[1/1] [10%                         ] robot-boundary-buffered.nsys-rep[1/1] [11%                         ] robot-boundary-buffered.nsys-rep[1/1] [12%                         ] robot-boundary-buffered.nsys-rep[1/1] [13%                         ] robot-boundary-buffered.nsys-rep[1/1] [14%                         ] robot-boundary-buffered.nsys-rep[1/1] [=15%                        ] robot-boundary-buffered.nsys-rep[1/1] [=16%                        ] robot-boundary-buffered.nsys-rep[1/1] [=17%                        ] robot-boundary-buffered.nsys-rep[1/1] [==18%                       ] robot-boundary-buffered.nsys-rep[1/1] [==19%                       ] robot-boundary-buffered.nsys-rep[1/1] [==20%                       ] robot-boundary-buffered.nsys-rep[1/1] [==21%                       ] robot-boundary-buffered.nsys-rep[1/1] [====28%                     ] robot-boundary-buffered.nsys-rep[1/1] [=======================93%  ] robot-boundary-buffered.nsys-rep[1/1] [=======================96%  ] robot-boundary-buffered.nsys-rep[1/1] [========================98% ] robot-boundary-buffered.nsys-rep[1/1] [========================100%] robot-boundary-buffered.nsys-rep[1/1] [========================100%] robot-boundary-buffered.nsys-rep[1/1] [========================100%] robot-boundary-buffered.nsys-rep
+Generated:
+	/home/pulak/Desktop/phase4-20261219-engine-boundary/robot-boundary-buffered.nsys-rep
