@@ -70,14 +70,42 @@ uv run python -m visualizer.memory_plan RUN_DIR/server.log --out <bundle dir>
 # rebuild a bundle after changing bundle.py or adding ncu results
 uv run python -m visualizer.bundle /data/projects/rohan/profiles/<bundle id>
 
-# warp-level detail for the top kernels (needs root; starter, not yet run)
-sudo -E visualizer/scripts/ncu_top_kernels.sh /data/projects/rohan/profiles/<bundle id>
+# Nsight Compute on the top kernel groups (#19 Step 3; root). First plan exact launches (no root):
+# ncu picks launches by name and number, so the plan gives each group's launch number in the
+# program ncu runs (one llama-mtmd-cli frame), from an nsys trace of it.
+uv run python visualizer/scripts/ncu_plan.py configs/frameglass_demo_20sm.toml <bundle dir> --top 12
+# then one repeat per condition, saved as <bundle>/ncu/<repeat>/ (cold: caches flushed, alone;
+# warm: no flushes; under MPS ncu runs as --mps control and counts every client: device-wide)
+sudo .venv/bin/python -m visualizer.capture configs/frameglass_demo_20sm.toml --cell fg-n1-alone \
+    --name alone-r1 --ncu-into <bundle dir> --ncu-mode cold --ncu-plan <bundle dir>/ncu/plan.json
+uv run python visualizer/scripts/ncu_memory.py --csv OUT.csv --weights <bundle dir> <bundle dir>...
+uv run python visualizer/scripts/ncu_bytes_check.py OUT.csv   # bytes vs kernel shapes
+
+# memory over time: CUDA allocations (nsys) or the PyTorch caching allocator (in-process engines)
+uv run python -m visualizer.capture CONFIG --cell CELL --name NAME --cuda-memory-usage
+uv run python -m visualizer.capture configs/stack_b.toml --cell smolvla-T1-repeat --name NAME \
+    --python /data/projects/pulak/envs/lerobot/bin/python --memory-history
+
+# #19 microbenchmarks and analyses (raw CSV + meta.json; statistics offline)
+uv run python visualizer/scripts/cache_history.py --out DIR      # cache history / buffer footprint
+uv run python visualizer/scripts/thor_memory_speeds.py --out DIR --mps-sms 6   # Step 1 on 6 SMs
+uv run python visualizer/scripts/overhead.py --unprofiled <cell dir>... --captures <bundle>...
 ```
 
 Bundles live in `/data/projects/rohan/profiles/<YYYYmmdd-HHMMSS>-<name>/` (heavy, not in git):
 `profile.nsys-rep` and `profile.sqlite` (raw, never changed), `frames.jsonl` (client side),
-`meta.json`, `server.log`, `bundle.json` (what the viewer reads), `notes.md` (ours), and
-`ncu/` once Nsight Compute has run.
+`meta.json`, `server.log`, `bundle.json` (what the viewer reads), `notes.md` (ours),
+`gpu_clock.csv` (the GPU clock every 20 ms while tracing, from 2026-12-19), and `ncu/<repeat>/`
+once Nsight Compute has run. With `--memory-history`: `memory_snapshot.pickle`, and from it
+`memory_events.csv` and `memory_plan.json`.
+
+**GPU clock.** The default governor lowers the GPU clock whenever the GPU idles: with idle
+neighbours and a period between frames, every frame started at 315 MHz for about 150 ms
+(2026-12-19). The bundle gives each kernel launch the clock at its start (`gpu_clock.csv` aligned
+to the trace by nsys's session start in the system clock), the timeline has a clock lane, and the
+compare view reports the clock during the selected group's launches. A capture warns when the
+clock fell below 1,386 MHz while a frame was in flight. Pin clocks (`jetson_clocks`, then
+`--restore`) when comparing a lone tenant with a busy GPU.
 
 DRAM traffic needs root on the Thor: run the capture as root with `--soc-metrics` (SoC metric set
 `t264`: DRAM read/write throughput by source, % of peak, every ~30 µs, device scope). Under sudo the
@@ -107,7 +135,13 @@ group selected. Both work in the served viewer and in a static report.
 | `scripts/browser_check.py` | opens a static report in headless Chromium and checks the shown numbers against its data |
 | `memory_plan.py` | allocdebug log → `memory_events.csv` (#19 format) and `memory_plan.json` (block map: every tensor's address and lifetime per graph, peak and reserved per buffer) |
 | `scripts/thor_memory_speeds.{cu,py}` | #19 Step 1: pointer-chase latency and read/copy bandwidth across sizes, raw repeats with the GPU clock |
-| `scripts/ncu_top_kernels.sh` | Nsight Compute on a bundle's top kernels (root) |
+| `ncu.py` | Nsight Compute repeats of a bundle: raw values per launch, expected memory time (Step 1 bandwidths, a lower bound), memory stall share (an upper bound), out-of-range counters as unknown |
+| `torch_memory.py` | PyTorch allocator snapshot → `memory_events.csv` and per-frame block-map plans |
+| `scripts/ncu_plan.py`, `ncu_memory.py`, `ncu_bytes_check.py` | launch plan for ncu; per-group memory table; bytes against kernel shapes and the miss estimate against the counter |
+| `scripts/cache_history.{cu,py}` | cache history test: consumer time after a producer touched N bytes of the same or another buffer (prediction recorded in the file) |
+| `scripts/overhead.py` | frame-time overhead of nsys, SoC metrics and CUDA memory tracking against unprofiled runs |
+| `scripts/cpu_memory_hog.c` | measured CPU memory-bandwidth load (#19 E6) |
+| `scripts/ncu_top_kernels.sh` | older: Nsight Compute on the first launches of a bundle's top kernel names (root) |
 
 ## What to trust
 
