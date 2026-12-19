@@ -55,6 +55,7 @@ def cell_row(cell_dir: Path, manifest: dict, static: dict) -> dict:
         "wall_start": manifest.get("wall_start"),
         "wall_end": manifest.get("wall_end"),
         "harness_commit": manifest.get("harness_commit"),
+        "measurement_scope": manifest.get("measurement_scope"),
         "config_path": manifest.get("config_path"),
         "config_sha256": manifest.get("config_sha256"),
         "engine_kind": manifest.get("engine_kind"),

@@ -225,3 +225,17 @@ def test_cells_csv_parses_deadline_s_as_a_number(tmp_path):
 
     cell = results.load(out).cell(cell_dir.name)
     assert cell["deadline_s"] == 1.5 and isinstance(cell["deadline_s"], float)
+
+
+@pytest.mark.parametrize("scope", ["observed-contention", "screened", None])
+def test_collection_preserves_measurement_scope_without_inventing_old_provenance(tmp_path, scope):
+    cell_dir = tmp_path / "scope-cell"
+    make_cell(cell_dir)
+    path = cell_dir / "manifest.json"
+    manifest = json.loads(path.read_text())
+    if scope is not None:
+        manifest["measurement_scope"] = scope
+    path.write_text(json.dumps(manifest))
+    out = tmp_path / "out"
+    collect([cell_dir], out)
+    assert results.load(out).cell(cell_dir.name)["measurement_scope"] == scope

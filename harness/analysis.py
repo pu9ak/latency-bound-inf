@@ -724,6 +724,15 @@ def summarize(
     if not answered:
         return summary
 
+    # Report explicit completion hooks without substituting model-reported stage sums.
+    # Legacy records remain unknown; keep their application deadline accounting.
+    engine_intervals = [
+        r.inference_latency_s for r in answered if r.inference_latency_s is not None
+    ]
+    if engine_intervals:
+        summary["inference_latency_ms"] = percentiles_ms(engine_intervals)
+        summary["n_inference_intervals"] = len(engine_intervals)
+
     first_send = min(r.t_send for r in answered)
     last_answer = max(r.t_done for r in answered)
     summary |= {

@@ -66,7 +66,14 @@ def run_controller(monkeypatch, tmp_path):
         ran = run.ran = []
 
         def run_cell(
-            config, cell, engine, stop_at, model_hash, does_not_fit=None, functional=False
+            config,
+            cell,
+            engine,
+            stop_at,
+            model_hash,
+            does_not_fit=None,
+            functional=False,
+            observed_contention=False,
         ):
             if does_not_fit is not None:  # as the real run_cell does, after its manifest
                 raise DoesNotFit(does_not_fit["why"])

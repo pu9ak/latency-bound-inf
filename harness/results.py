@@ -69,6 +69,7 @@ CELL_SCHEMA = {
     "wall_start": str,
     "wall_end": str,
     "harness_commit": str,
+    "measurement_scope": str,
     "config_path": str,
     "config_sha256": str,
     "engine_kind": str,

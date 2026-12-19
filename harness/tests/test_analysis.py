@@ -245,3 +245,19 @@ def test_a_long_cell_is_analysed_in_linear_time():
     miss_rows(records, device, util, None)
     elapsed = time.perf_counter() - start
     assert elapsed < 2.0, f"analysis took {elapsed:.2f} s for a one-hour cell"
+
+
+
+def test_engine_summary_keeps_legacy_unknown_and_late_application_outcome():
+    from dataclasses import replace
+
+    legacy = make_record(0, t_arrival=10.0, latency_s=2.0, deadline=11.0)
+    trace = DeviceTrace([])
+    old = analysis.summarize([legacy], trace)
+    assert "inference_latency_ms" not in old
+    hooked = replace(legacy, t_engine_submit=10.4, t_engine_start=10.5, t_engine_ready=10.7)
+    summary = analysis.summarize([hooked, replace(legacy, req_id=1)], trace)
+    assert summary["n_inference_intervals"] == 1
+    assert summary["inference_latency_ms"]["p99"] == pytest.approx(300.0)
+    assert summary["latency_ms"] == old["latency_ms"]
+    assert summary["deadline_misses"]["missed"] == 2
