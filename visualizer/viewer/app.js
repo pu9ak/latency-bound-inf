@@ -163,7 +163,11 @@ function makeTimeline(canvas, opts = {}) {
     const smTop = memTop + (cmem ? memH : 0), smH = 34;
     const sched = t.b.os_scheduler ? t.b.os_scheduler.frames[String(t.frame)] : null;
     const cpuTop = smTop + smH;
-    const hitTop = cpuTop + (sched ? laneH : 0);
+    // harness device samples (#17 import): drawn only when run identity and clock were verified
+    const powerKey = t.b.telemetry ? Object.keys(t.b.telemetry.overlaid).find((k) => k.endsWith("|gpu_w")) : null;
+    const power = powerKey ? t.b.telemetry.overlaid[powerKey].frames[String(t.frame)] : null;
+    const powerTop = cpuTop + (sched ? laneH : 0), powerH = 34;
+    const hitTop = powerTop + (power && power.length ? powerH : 0);
     const h = hitTop + (rep ? laneH : 0) + 26;
     canvas.style.height = `${h}px`;
     canvas.width = w * dpr; canvas.height = h * dpr;
@@ -334,6 +338,19 @@ function makeTimeline(canvas, opts = {}) {
       });
     }
 
+    t.power = power && power.length ? power : null; t.powerTop = powerTop; t.powerH = powerH;
+    if (t.power) {
+      const vals = t.power.map(([, v]) => v), hi = Math.max(...vals, 1);
+      const base = powerTop + powerH - 4, yv = (v) => base - (v / hi) * (powerH - 10);
+      ctx.fillStyle = css("--ink"); ctx.fillText("GPU rail power, W", 6, powerTop + 12);
+      ctx.fillStyle = css("--muted"); ctx.fillText(`(0–${fmt(hi, 1)}), harness sampler`, 6, powerTop + 26);
+      clipped(() => {
+        ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1.5; ctx.beginPath();
+        t.power.forEach(([tus, v], i) => { if (i === 0) ctx.moveTo(x(tus), yv(v)); else ctx.lineTo(x(tus), yv(v)); });
+        ctx.stroke(); ctx.lineWidth = 1;
+      });
+    }
+
     // L2 hit rate per kernel group, from an Nsight Compute repeat (a separate run): each launch
     // of a profiled group takes its group's value; launches of unprofiled groups stay blank
     t.rep = rep; t.hitTop = hitTop;
@@ -396,6 +413,10 @@ function makeTimeline(canvas, opts = {}) {
     if (!html && t.sched && e.offsetY >= t.cpuTop && e.offsetY < t.cpuTop + g.laneH) {
       const v = timeAt(e.offsetX), on = t.sched.filter(([tus, dur]) => tus <= v && v <= tus + dur);
       html = `${on.length} tenant 0 thread(s) on a CPU at ${fmt(v / 1000, 1)} ms${on.length ? ` (CPUs ${on.map((r) => r[3]).join(", ")})` : ""}<br>${t.b.os_scheduler.source}`;
+    }
+    if (!html && t.power && e.offsetY >= t.powerTop && e.offsetY < t.powerTop + t.powerH) {
+      const v = timeAt(e.offsetX), s = [...t.power].reverse().find(([tus]) => tus <= v);
+      if (s) html = `GPU rail power ${fmt(s[1], 2)} W at ${fmt(v / 1000, 0)} ms<br>harness device sampler (same run, CLOCK_MONOTONIC aligned by nsys session start); device scope`;
     }
     if (!html && t.cmem && e.offsetY >= t.memTop && e.offsetY < t.memTop + t.memH) {
       const v = timeAt(e.offsetX), s = [...t.cmem].reverse().find(([tus]) => tus <= v);

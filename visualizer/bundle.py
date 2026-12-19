@@ -55,6 +55,7 @@ from pathlib import Path
 import numpy as np
 
 from visualizer import ncu as ncu_module
+from visualizer import telemetry as telemetry_module
 
 FORMAT = 2  # 2 adds busy_ms, gpu_slices, deadline and the kernels' correlation IDs
 FRAME_GAP_NS = 300_000_000  # kernels further apart than this belong to different frames
@@ -822,6 +823,9 @@ def build(bundle_dir: Path) -> dict:
     ends = [max(k[1] for k in f) for f in frames]
     cuda_memory = read_cuda_memory(db, frames_out, ends)
     os_scheduler = read_os_scheduler(db, frames_out, ends)
+    telemetry = telemetry_module.for_bundle(
+        bundle_dir, meta, frames_out, ends, session_start_ns(db)
+    )
     clocks = kernel_clocks(db, bundle_dir / "gpu_clock.csv", launch_ns)
     gpu_clock = None
     if clocks is not None:
@@ -900,6 +904,7 @@ def build(bundle_dir: Path) -> dict:
         "frame_match": frame_match,
         "cuda_memory": cuda_memory,
         "os_scheduler": os_scheduler,
+        "telemetry": telemetry,
         "memcpy": memcpy_rows,
         "gpu_slices": None if slices is None else {"owners": owners, "rows": slice_rows},
         "deadline": deadline,

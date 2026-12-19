@@ -56,7 +56,7 @@ import httpx
 
 from harness import config as config_module
 from harness.config import CellConfig
-from harness.device import device_snapshot
+from harness.device import DeviceSampler, GpuUtilization, device_snapshot
 from harness.engines.llama_server import server_command
 from harness.engines.openai_chat import OpenAIChatClient
 from harness.preflight import BUSY, PASS, check_gpu_load
@@ -289,9 +289,24 @@ class ClockSampler:
 SAMPLERS: dict[str, ClockSampler] = {}
 
 
+DEVICE: dict[str, tuple] = {}  # session -> harness samplers (--device-samples)
+
+
 def start_tracing(args, session: str, bundle_dir: Path, meta: dict) -> None:
-    SAMPLERS[session] = ClockSampler(bundle_dir / "gpu_clock.csv")
-    SAMPLERS[session].start()
+    if args.device_samples:  # the harness's own samplers; their GPU clock replaces ClockSampler
+        sampler = DeviceSampler(interval_s=0.01, memory_clock_interval_s=0.1)
+        util = GpuUtilization(bundle_dir / "gpu_util.csv")
+        sampler.__enter__(), util.__enter__()
+        DEVICE[session] = (sampler, util, bundle_dir)
+        meta["device_samples"] = {
+            "run_id": bundle_dir.name, "clock": "CLOCK_MONOTONIC",
+            "producer": "harness.device (DeviceSampler, GpuUtilization)",
+            "files": ["power.csv", "gpu_util.csv"], "interval_s": 0.01,
+            "memory_clock_interval_s": 0.1, "sensors": sampler.sensors,
+        }  # fmt: skip
+    else:
+        SAMPLERS[session] = ClockSampler(bundle_dir / "gpu_clock.csv")
+        SAMPLERS[session].start()
     meta["gpu_clock_mhz_before"] = gpu_clock_mhz()
     meta["gpu_clock_limits_before"] = gpu_clock_limits()
     collect = collection_args(args.gpu_metrics, args.soc_metrics, args.os_scheduler)
@@ -304,7 +319,18 @@ def start_tracing(args, session: str, bundle_dir: Path, meta: dict) -> None:
 
 def stop_tracing(session: str, meta: dict) -> None:
     nsys("stop", f"--session={session}")
-    SAMPLERS.pop(session).stop()
+    if session in DEVICE:
+        sampler, util, bundle_dir = DEVICE.pop(session)
+        sampler.__exit__(None, None, None), util.__exit__(None, None, None)
+        sampler.write_csv(bundle_dir / "power.csv")
+        meta["device_samples"]["read_failures"] = sampler.read_failures
+        # one producer per measurement: the GPU clock lane comes from the harness sampler
+        rows = [
+            f"{s.t:.6f},{'' if s.gpu_mhz is None else f'{s.gpu_mhz:g}'}\n" for s in sampler.samples
+        ]
+        (bundle_dir / "gpu_clock.csv").write_text("t_monotonic_s,gpu_clock_mhz\n" + "".join(rows))
+    else:
+        SAMPLERS.pop(session).stop()
     meta["gpu_clock_mhz_after"] = gpu_clock_mhz()
     meta["gpu_clock_limits_after"] = gpu_clock_limits()
 
@@ -651,6 +677,7 @@ def capture(args: argparse.Namespace) -> Path:
         "cuda_memory_usage": args.cuda_memory_usage,
         "memory_history": args.memory_history,
         "os_scheduler": args.os_scheduler,
+        "device_samples_requested": args.device_samples,
         "soc_settle_s": args.soc_settle if args.soc_metrics else None,
         "deadline_s": args.deadline,
         "deadline_origin": "request send" if args.deadline else None,
@@ -731,6 +758,10 @@ def main() -> None:
     parser.add_argument(
         "--memory-history", action="store_true",
         help="in-process (PyTorch) engines: record the caching allocator's history (#19 Step 4)",
+    )  # fmt: skip
+    parser.add_argument(
+        "--device-samples", action="store_true",
+        help="run the harness device samplers (power, clocks, GPU load) while tracing",
     )  # fmt: skip
     parser.add_argument(
         "--os-scheduler", action="store_true",
