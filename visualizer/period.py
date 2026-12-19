@@ -19,7 +19,13 @@ import html
 import json
 from pathlib import Path
 
-from harness.report import InService, interruption, load_cell, neighbour_requests_of
+from harness.report import (
+    InService,
+    interruption,
+    load_cell,
+    neighbour_requests_of,
+    service_time_s,
+)
 
 SIDE = [
     "#2a78d6",
@@ -74,6 +80,31 @@ def frame_history(records, device, manifest, neighbours) -> list[dict]:
     return rows
 
 
+def verify(records, history: list[dict], d_equals_t: dict) -> dict:
+    """The frame history against the harness's own record logic, frame by frame (#43 check):
+    wait = RequestRecord.waiting_s, service = report.service_time_s, lateness > 0 exactly when
+    RequestRecord.missed, and the D = T miss count = the number of records marked missed."""
+    by_id = {r.req_id: r for r in records}
+    bad = []
+    for row in history:
+        r = by_id[row["req_id"]]
+        checks = {
+            "wait": row["wait_ms"] is None if r.waiting_s is None
+            else abs(row["wait_ms"] - r.waiting_s * 1e3) <= 0.1,
+            "service": row["service_ms"] is None if service_time_s(r) is None
+            else abs(row["service_ms"] - service_time_s(r) * 1e3) <= 0.1,
+            "overrun": (row["lateness_ms"] is not None and row["lateness_ms"] > 0) == bool(r.missed)
+            or (row["lateness_ms"] is None and r.t_last_token is None and r.missed),
+        }  # fmt: skip
+        if not all(checks.values()):
+            bad.append({"req_id": r.req_id, **{k: v for k, v in checks.items() if not v}})
+    harness_misses = sum(bool(r.missed) for r in records)
+    ours = d_equals_t["late"] + d_equals_t["unanswered"]
+    return {"frames": len(history), "frames_disagreeing": bad,
+            "misses_ours": ours, "misses_harness": harness_misses,
+            "agree": not bad and ours == harness_misses}  # fmt: skip
+
+
 def misses_at(records, d_s: float) -> dict:
     late = sum(r.t_last_token is not None and r.t_last_token - r.t_arrival > d_s for r in records)
     unanswered = sum(r.t_last_token is None for r in records)
@@ -106,6 +137,7 @@ def analyse(paths: list[Path], fixed: list[float]) -> list[dict]:
             "fixed_d": [misses_at(records, d) for d in fixed],
             "history": frame_history(records, device, manifest, busy),
         })  # fmt: skip
+        out[-1]["verified"] = verify(records, out[-1]["history"], out[-1]["d_equals_t"])
     return out
 
 
@@ -215,6 +247,12 @@ def page(cells: list[dict], fixed: list[float]) -> str:
         for m in [c["d_equals_t"], *c["fixed_d"]]:
             label = "D = T" if m is c["d_equals_t"] else f"D = {m['d_s']:g} s"
             flag = "complete" if c["schedule_complete"] else "INCOMPLETE"
+            v = c["verified"]
+            flag += (
+                "; history verified"
+                if v["agree"]
+                else f"; HISTORY DISAGREES ({len(v['frames_disagreeing'])} frames)"
+            )
             if c["interruption"]:
                 flag += f"; interrupted: {c['interruption']}"
             rows.append(f"<tr><td>{c['repeat']}</td><td>{c['cell']}</td><td>{c['t_s']:g}</td>"
@@ -248,6 +286,11 @@ def main() -> None:
         m = c["d_equals_t"]
         fixed = ", ".join(
             f"D={f['d_s']:g}: {f['late'] + f['unanswered']}/{f['scheduled']}" for f in c["fixed_d"]
+        )
+        v = c["verified"]
+        print(
+            f"  frame history against the harness: {'agrees' if v['agree'] else 'DISAGREES'} "
+            f"({v['frames']} frames, misses {v['misses_ours']} vs {v['misses_harness']})"
         )
         print(f"{c['repeat']} {c['cell']}: T={c['t_s']:g} s, D=T: {m['late']} late + "
               f"{m['unanswered']} "
