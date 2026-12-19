@@ -1,0 +1,42 @@
+A: e5-n1-pinned-b  (timeslice, 20 SMs)
+B: e6-hog-pinned  (timeslice, 20 SMs)
+A: misses 0 of 4 at D = 4500 ms from request send
+B: misses 0 of 4 at D = 4500 ms from request send
+
+metric                         A           B       B - A
+frame_ms                 1,420.7     1,505.8        85.2
+gpu_span_ms              1,329.0     1,406.8        77.9
+busy_ms                  1,318.6     1,394.3        75.7
+idle_ms                     10.5        12.5         2.0
+outside_gpu_ms              92.2        99.0         6.8
+tenant0_on_gpu_ms        1,326.8     1,404.0        77.2
+others_on_gpu_ms             0.0         0.0         0.0
+gpu_slices_tenant0           3.0         3.0         0.0
+kernels                  5,475.0     5,475.0         0.0
+memcpy_mb                   77.4        77.4         0.0
+
+family (ms/frame)              A           B       B - A
+attention                  974.4       978.9         4.5
+copy / convert              70.6        96.3        25.8
+elementwise                 85.3       106.3        21.0
+matmul                     152.1       176.2        24.1
+normalization               37.4        38.7         1.3
+other                        0.1         0.1         0.0
+quantize                     7.7         8.3         0.6
+
+kernel group (ms/frame)                                      A         B     B - A
+convert_unary_cont_vec4 17216x256                         21.8      35.3      13.5
+convert_unary_cont_vec4 4608x256                          19.9      31.6      11.7
+k_bin_bcast 69632x128                                     18.0      25.5       7.5
+unary_op_kernel 68864x256                                 17.2      24.6       7.4
+k_bin_bcast 18432x128                                     10.0      14.7       4.8
+cutlass3x_sm100_tensorop_h256x_1... 192x256                8.7      12.3       3.6
+mul_mat_vec_f 262144x256                                   5.5       8.5       3.0
+cutlass3x_sm100_tensorop_h256x_1... 576x256                7.0       9.8       2.9
+mul_mat_vec_q 1280x128                                     7.1       9.4       2.2
+mul_mat_q 160x256                                         35.9      38.1       2.2
+flash_attn_combine_results 65536x72                        9.8      11.9       2.2
+mul_mat_q 20x256                                          16.7      18.4       1.6
+mul_mat_vec_q 5120x128                                    14.9      16.5       1.6
+mul_mat_vec_q 2560x128                                     3.2       4.7       1.5
+cutlass3x_sm100_tensorop_h256x_1... 160x256                8.1       9.5       1.4
