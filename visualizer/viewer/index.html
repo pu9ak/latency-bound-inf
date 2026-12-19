@@ -51,10 +51,11 @@
       <div id="ncumem" hidden>
         <h3>Memory per kernel group <span class="muted small">(Nsight Compute repeats: separate runs of one llama-mtmd-cli frame, one launch per group; the L2 lane above uses the repeat chosen here)</span></h3>
         <div class="controls"><label class="control">repeat <select id="ncumem-repeat"></select></label></div>
+        <p class="muted small"><b>measured</b> in this capture: ms/frame · <b>joined</b> from a separate Nsight Compute run, matched by kernel group (name, grid, block): ms (ncu) to warps mostly · <b>modelled</b>: expected memory ms</p>
         <p class="muted small" id="ncumem-scope"></p>
         <table id="ncumem-table"><thead><tr>
           <th>kernel group</th><th>part</th>
-          <th class="num" title="This capture: union of the group's launches per frame, median of the used frames">ms/frame (capture)</th>
+          <th class="num" title="Measured in this capture: the group's launch time per frame, mean of the used frames">ms/frame (capture)</th>
           <th class="num" title="Nsight Compute: one launch, at the repeat's clock and SM count">ms (ncu)</th>
           <th class="num">SMs</th><th class="num">MHz</th>
           <th class="num" title="Modelled lower bound: L2 bytes at the Step 1 L2 bandwidth (scaled to SMs and clock), or L2-miss bytes at the Step 1 DRAM bandwidth, whichever is longer">expected memory ms (model)</th>
