@@ -29,7 +29,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-SOURCE = Path(__file__).with_suffix(".cu")
+SOURCE = Path(__file__).with_name("identity.cu")
 BUILD = Path.home() / ".cache" / "lbi-identity"
 NVCC = "/usr/local/cuda/bin/nvcc"
 STEPS = {1: "produce", 2: "consume", 3: "consume", 5: "consume"}

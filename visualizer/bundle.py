@@ -848,6 +848,13 @@ def build(bundle_dir: Path) -> dict:
             f"{meta['preflight'].get('verdict')}): a check that it runs; times and DRAM are "
             "not measurements"
         )
+    if meta.get("os_scheduler") and os_scheduler is None:
+        texts = [t for (t,) in db.execute("select text from DIAGNOSTIC_EVENT")]
+        reason = next((t for t in texts if "context switch" in (t or "")), "no SCHED_EVENTS")
+        warnings.append(
+            "OS scheduler records were requested but not collected: "
+            f"{reason.splitlines()[0][:160]} (perf_event_paranoid > 1 needs root)"
+        )
     if frame_match["method"] != "order" and not frame_match["agrees_with_order"]:
         warnings.append(
             f"frames matched by {frame_match['method']} differ from the order-based split "
