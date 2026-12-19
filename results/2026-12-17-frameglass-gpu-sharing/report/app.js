@@ -407,7 +407,7 @@ tlB.onZoom = (a, b) => { tlA.t0 = a; tlA.t1 = b; tlA.draw(); };
 const METRIC_LABEL = {
   frame_ms: ["frame time, client side", "ms", 1], gpu_span_ms: ["GPU span", "ms", 1], busy_ms: ["GPU busy (union of kernels)", "ms", 1],
   idle_ms: ["GPU idle gaps inside the span", "ms", 1], outside_gpu_ms: ["outside the GPU", "ms", 1],
-  others_on_gpu_ms: ["other processes on the GPU", "ms", 1], gpu_slices_tenant0: ["tenant 0 time slices", "", 0],
+  tenant0_on_gpu_ms: ["tenant 0 holding the GPU (time-slicing)", "ms", 1], others_on_gpu_ms: ["other processes on the GPU", "ms", 1], gpu_slices_tenant0: ["tenant 0 time slices", "", 0],
   kernels: ["kernel launches", "", 0], memcpy_mb: ["memory copies", "MB", 2],
 };
 
@@ -525,11 +525,15 @@ function renderKernelGroups() {
       el("td", { className: "num", textContent: r.b ? fmt(r.b.ms_per_frame, 2) : "absent" }),
       el("td", { className: "num", textContent: signed(r.delta_ms, 2) }),
       el("td", { className: "num", textContent: `${r.a ? fmt(r.a.launches_per_frame, 1) : "–"} · ${r.b ? fmt(r.b.launches_per_frame, 1) : "–"}` }),
+      el("td", { className: "num", title: "time-slicing: the part of the kernel time when tenant 0's context held the GPU; MPS: tenant 0 always has its own SMs", textContent: `${onGpu(r.a)} · ${onGpu(r.b)}` }),
     ]);
     tr.onclick = () => selectKernel(r.key, true);
     return tr;
   }));
 }
+
+// time-slicing: kernel time while tenant 0 held the GPU; MPS or no trace: not applicable
+function onGpu(g) { return !g ? "–" : g.on_gpu_ms_per_frame == null ? "n/a" : fmt(g.on_gpu_ms_per_frame, 1); }
 
 function memoryText(m) {
   if (!m) return "absent from this capture";
@@ -549,6 +553,7 @@ function selectKernel(key, updateHash) {
   const ev = (g, b) => (g ? `frame ${g.example.frame}, CUDA correlation ${g.example.corr ?? "not in this bundle format"} (${b.meta.name}, profile.sqlite)` : "absent");
   const rows = [
     ["ms per frame (union, median)", r.a ? fmt(r.a.ms_per_frame, 3) : "absent", r.b ? fmt(r.b.ms_per_frame, 3) : "absent"],
+    ["of which tenant 0 held the GPU (ms per frame)", r.a ? onGpu(r.a) : "absent", r.b ? onGpu(r.b) : "absent"],
     ["mean launch (ms)", r.a ? fmt(r.a.mean_launch_ms, 4) : "absent", r.b ? fmt(r.b.mean_launch_ms, 4) : "absent"],
     ["launches per frame", r.a ? fmt(r.a.launches_per_frame, 2) : "absent", r.b ? fmt(r.b.launches_per_frame, 2) : "absent"],
     ["L2 (Nsight Compute)", Array.isArray(ma) ? ma[0] : ma, Array.isArray(mb) ? mb[0] : mb],

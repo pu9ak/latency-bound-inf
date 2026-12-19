@@ -39,6 +39,7 @@
    "busy_ms": 4361.43,
    "idle_ms": 19.61,
    "outside_gpu_ms": 148.6619485094866,
+   "tenant0_on_gpu_ms": null,
    "others_on_gpu_ms": 0.0,
    "gpu_slices_tenant0": 0.0,
    "kernels": 5542.0,
@@ -86,6 +87,7 @@
    "busy_ms": 4129.8,
    "idle_ms": 219.185,
    "outside_gpu_ms": 198.7983295375666,
+   "tenant0_on_gpu_ms": 1453.3430799999965,
    "others_on_gpu_ms": 2751.46,
    "gpu_slices_tenant0": 713.0,
    "kernels": 5475.0,
@@ -191,6 +193,14 @@
    "scope": "tenant 0 request"
   },
   {
+   "metric": "tenant0_on_gpu_ms",
+   "a": null,
+   "b": 1453.3430799999965,
+   "delta": null,
+   "source": "nsys --gpuctxsw, union of tenant 0's own time slices inside the frame (time-slicing)",
+   "scope": "tenant 0 process's GPU contexts"
+  },
+  {
    "metric": "others_on_gpu_ms",
    "a": 0.0,
    "b": 2751.46,
@@ -285,6 +295,7 @@
      "corr": 19924
     },
     "ms_per_frame": 3204.577,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 27.0,
     "mean_launch_ms": 118.8517
    },
@@ -299,6 +310,7 @@
      "corr": 19723
     },
     "ms_per_frame": 2873.507,
+    "on_gpu_ms_per_frame": 1014.866,
     "launches_per_frame": 27.0,
     "mean_launch_ms": 108.047
    },
@@ -347,6 +359,7 @@
      "corr": 19924
     },
     "ms_per_frame": 40.462,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 54.0,
     "mean_launch_ms": 0.7591
    },
@@ -361,6 +374,7 @@
      "corr": 19723
     },
     "ms_per_frame": 92.705,
+    "on_gpu_ms_per_frame": 31.115,
     "launches_per_frame": 54.0,
     "mean_launch_ms": 1.6463
    },
@@ -409,6 +423,7 @@
      "corr": 19924
     },
     "ms_per_frame": 40.966,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 271.0,
     "mean_launch_ms": 0.1513
    },
@@ -423,6 +438,7 @@
      "corr": 19723
     },
     "ms_per_frame": 74.02,
+    "on_gpu_ms_per_frame": 27.762,
     "launches_per_frame": 271.0,
     "mean_launch_ms": 0.2695
    },
@@ -471,6 +487,7 @@
      "corr": 19924
     },
     "ms_per_frame": 108.405,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 55.0,
     "mean_launch_ms": 1.9687
    },
@@ -485,6 +502,7 @@
      "corr": 19723
     },
     "ms_per_frame": 85.178,
+    "on_gpu_ms_per_frame": 28.56,
     "launches_per_frame": 55.0,
     "mean_launch_ms": 1.6596
    },
@@ -533,6 +551,7 @@
      "corr": 19924
     },
     "ms_per_frame": 125.912,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 246.0,
     "mean_launch_ms": 0.5113
    },
@@ -547,6 +566,7 @@
      "corr": 19723
     },
     "ms_per_frame": 111.553,
+    "on_gpu_ms_per_frame": 38.255,
     "launches_per_frame": 246.0,
     "mean_launch_ms": 0.4458
    },
@@ -595,6 +615,7 @@
      "corr": 19924
     },
     "ms_per_frame": 55.824,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 27.0,
     "mean_launch_ms": 2.069
    },
@@ -609,6 +630,7 @@
      "corr": 19723
     },
     "ms_per_frame": 68.772,
+    "on_gpu_ms_per_frame": 23.044,
     "launches_per_frame": 27.0,
     "mean_launch_ms": 2.5792
    },
@@ -657,6 +679,7 @@
      "corr": 20085
     },
     "ms_per_frame": 120.693,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 66.0,
     "mean_launch_ms": 1.8286
    },
@@ -671,6 +694,7 @@
      "corr": 19884
     },
     "ms_per_frame": 131.565,
+    "on_gpu_ms_per_frame": 40.355,
     "launches_per_frame": 66.0,
     "mean_launch_ms": 1.7914
    },
@@ -719,6 +743,7 @@
      "corr": 24484
     },
     "ms_per_frame": 33.612,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 66.0,
     "mean_launch_ms": 0.5098
    },
@@ -733,6 +758,7 @@
      "corr": 24280
     },
     "ms_per_frame": 23.735,
+    "on_gpu_ms_per_frame": 10.94,
     "launches_per_frame": 66.0,
     "mean_launch_ms": 0.4294
    },
@@ -781,6 +807,7 @@
      "corr": 19986
     },
     "ms_per_frame": 14.718,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 133.0,
     "mean_launch_ms": 0.1124
    },
@@ -795,6 +822,7 @@
      "corr": 19785
     },
     "ms_per_frame": 5.669,
+    "on_gpu_ms_per_frame": 4.505,
     "launches_per_frame": 133.0,
     "mean_launch_ms": 0.048
    },
@@ -843,6 +871,7 @@
      "corr": 17125
     },
     "ms_per_frame": 48.328,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 132.0,
     "mean_launch_ms": 0.3672
    },
@@ -857,6 +886,7 @@
      "corr": 16924
     },
     "ms_per_frame": 40.306,
+    "on_gpu_ms_per_frame": 16.848,
     "launches_per_frame": 132.0,
     "mean_launch_ms": 0.3035
    },
@@ -905,6 +935,7 @@
      "corr": 19924
     },
     "ms_per_frame": 32.577,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 55.0,
     "mean_launch_ms": 0.5922
    },
@@ -919,6 +950,7 @@
      "corr": 19723
     },
     "ms_per_frame": 39.142,
+    "on_gpu_ms_per_frame": 12.857,
     "launches_per_frame": 55.0,
     "mean_launch_ms": 0.7012
    },
@@ -967,6 +999,7 @@
      "corr": 19924
     },
     "ms_per_frame": 44.462,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 135.0,
     "mean_launch_ms": 0.3325
    },
@@ -981,6 +1014,7 @@
      "corr": 19723
     },
     "ms_per_frame": 38.936,
+    "on_gpu_ms_per_frame": 12.706,
     "launches_per_frame": 108.0,
     "mean_launch_ms": 0.3614
    },
@@ -1029,6 +1063,7 @@
      "corr": 19924
     },
     "ms_per_frame": 35.804,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 27.0,
     "mean_launch_ms": 1.3144
    },
@@ -1043,6 +1078,7 @@
      "corr": 19723
     },
     "ms_per_frame": 41.194,
+    "on_gpu_ms_per_frame": 12.576,
     "launches_per_frame": 27.0,
     "mean_launch_ms": 1.522
    },
@@ -1091,6 +1127,7 @@
      "corr": 20099
     },
     "ms_per_frame": 13.258,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 33.0,
     "mean_launch_ms": 0.405
    },
@@ -1105,6 +1142,7 @@
      "corr": 19898
     },
     "ms_per_frame": 8.787,
+    "on_gpu_ms_per_frame": 4.231,
     "launches_per_frame": 33.0,
     "mean_launch_ms": 0.2844
    },
@@ -1153,6 +1191,7 @@
      "corr": 14646
     },
     "ms_per_frame": 2.156,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 370.0,
     "mean_launch_ms": 0.0057
    },
@@ -1167,6 +1206,7 @@
      "corr": 14445
     },
     "ms_per_frame": 6.542,
+    "on_gpu_ms_per_frame": 1.994,
     "launches_per_frame": 370.0,
     "mean_launch_ms": 0.0176
    },
@@ -1215,6 +1255,7 @@
      "corr": 14644
     },
     "ms_per_frame": 23.538,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.6967
    },
@@ -1229,6 +1270,7 @@
      "corr": 14443
     },
     "ms_per_frame": 19.899,
+    "on_gpu_ms_per_frame": 8.398,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.6044
    },
@@ -1277,6 +1319,7 @@
      "corr": 29044
     },
     "ms_per_frame": 18.36,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 18.8416
    },
@@ -1291,6 +1334,7 @@
      "corr": 28642
     },
     "ms_per_frame": 21.09,
+    "on_gpu_ms_per_frame": 7.432,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 19.4409
    },
@@ -1339,6 +1383,7 @@
      "corr": 20066
     },
     "ms_per_frame": 73.277,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 67.0,
     "mean_launch_ms": 1.0944
    },
@@ -1353,6 +1398,7 @@
      "corr": 19865
     },
     "ms_per_frame": 70.736,
+    "on_gpu_ms_per_frame": 22.992,
     "launches_per_frame": 67.0,
     "mean_launch_ms": 0.9822
    },
@@ -1401,6 +1447,7 @@
      "corr": 19924
     },
     "ms_per_frame": 61.542,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 27.0,
     "mean_launch_ms": 2.276
    },
@@ -1415,6 +1462,7 @@
      "corr": 19723
     },
     "ms_per_frame": 59.041,
+    "on_gpu_ms_per_frame": 21.256,
     "launches_per_frame": 27.0,
     "mean_launch_ms": 2.2283
    },
@@ -1463,6 +1511,7 @@
      "corr": 14589
     },
     "ms_per_frame": 1.996,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0584
    },
@@ -1477,6 +1526,7 @@
      "corr": 14388
     },
     "ms_per_frame": 4.417,
+    "on_gpu_ms_per_frame": 0.929,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.1119
    },
@@ -1525,6 +1575,7 @@
      "corr": 19990
     },
     "ms_per_frame": 5.781,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 168.0,
     "mean_launch_ms": 0.0345
    },
@@ -1539,6 +1590,7 @@
      "corr": 19789
     },
     "ms_per_frame": 8.074,
+    "on_gpu_ms_per_frame": 2.109,
     "launches_per_frame": 168.0,
     "mean_launch_ms": 0.0437
    },
@@ -1587,6 +1639,7 @@
      "corr": 17076
     },
     "ms_per_frame": 6.919,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 136.0,
     "mean_launch_ms": 0.049
    },
@@ -1601,6 +1654,7 @@
      "corr": 16875
     },
     "ms_per_frame": 5.016,
+    "on_gpu_ms_per_frame": 2.541,
     "launches_per_frame": 136.0,
     "mean_launch_ms": 0.0446
    },
@@ -1649,6 +1703,7 @@
      "corr": 19924
     },
     "ms_per_frame": 90.4,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 54.0,
     "mean_launch_ms": 1.6758
    },
@@ -1663,6 +1718,7 @@
      "corr": 19723
     },
     "ms_per_frame": 88.581,
+    "on_gpu_ms_per_frame": 29.109,
     "launches_per_frame": 54.0,
     "mean_launch_ms": 1.6096
    },
@@ -1711,6 +1767,7 @@
      "corr": 20021
     },
     "ms_per_frame": 2.785,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.082
    },
@@ -1725,6 +1782,7 @@
      "corr": 19820
     },
     "ms_per_frame": 1.099,
+    "on_gpu_ms_per_frame": 0.946,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0638
    },
@@ -1773,6 +1831,7 @@
      "corr": 20104
     },
     "ms_per_frame": 4.311,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 33.0,
     "mean_launch_ms": 0.1312
    },
@@ -1787,6 +1846,7 @@
      "corr": 19903
     },
     "ms_per_frame": 5.979,
+    "on_gpu_ms_per_frame": 1.429,
     "launches_per_frame": 33.0,
     "mean_launch_ms": 0.146
    },
@@ -1835,6 +1895,7 @@
      "corr": 20037
     },
     "ms_per_frame": 2.459,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.037
    },
@@ -1849,6 +1910,7 @@
      "corr": 19836
     },
     "ms_per_frame": 0.82,
+    "on_gpu_ms_per_frame": 0.82,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0123
    },
@@ -1897,6 +1959,7 @@
      "corr": 24382
     },
     "ms_per_frame": 2.097,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 133.0,
     "mean_launch_ms": 0.0164
    },
@@ -1911,6 +1974,7 @@
      "corr": 24181
     },
     "ms_per_frame": 0.792,
+    "on_gpu_ms_per_frame": 0.792,
     "launches_per_frame": 133.0,
     "mean_launch_ms": 0.0072
    },
@@ -1959,6 +2023,7 @@
      "corr": 20004
     },
     "ms_per_frame": 1.71,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0502
    },
@@ -1973,6 +2038,7 @@
      "corr": 19803
     },
     "ms_per_frame": 0.56,
+    "on_gpu_ms_per_frame": 0.56,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0343
    },
@@ -2021,6 +2087,7 @@
      "corr": 14630
     },
     "ms_per_frame": 7.96,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.1184
    },
@@ -2035,6 +2102,7 @@
      "corr": 14429
     },
     "ms_per_frame": 9.097,
+    "on_gpu_ms_per_frame": 4.244,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.1485
    },
@@ -2083,6 +2151,7 @@
      "corr": 20002
     },
     "ms_per_frame": 5.527,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.1631
    },
@@ -2097,6 +2166,7 @@
      "corr": 19801
     },
     "ms_per_frame": 6.551,
+    "on_gpu_ms_per_frame": 1.936,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.1906
    },
@@ -2145,6 +2215,7 @@
      "corr": 24498
     },
     "ms_per_frame": 1.462,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 33.0,
     "mean_launch_ms": 0.0449
    },
@@ -2159,6 +2230,7 @@
      "corr": 24294
     },
     "ms_per_frame": 0.474,
+    "on_gpu_ms_per_frame": 0.474,
     "launches_per_frame": 33.0,
     "mean_launch_ms": 0.0494
    },
@@ -2207,6 +2279,7 @@
      "corr": 17111
     },
     "ms_per_frame": 23.301,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 134.0,
     "mean_launch_ms": 0.1741
    },
@@ -2221,6 +2294,7 @@
      "corr": 16910
     },
     "ms_per_frame": 24.007,
+    "on_gpu_ms_per_frame": 9.187,
     "launches_per_frame": 134.0,
     "mean_launch_ms": 0.1563
    },
@@ -2269,6 +2343,7 @@
      "corr": 20060
     },
     "ms_per_frame": 0.913,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.027
    },
@@ -2283,6 +2358,7 @@
      "corr": 19859
     },
     "ms_per_frame": 0.306,
+    "on_gpu_ms_per_frame": 0.306,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.009
    },
@@ -2331,6 +2407,7 @@
      "corr": 24386
     },
     "ms_per_frame": 1.038,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 168.0,
     "mean_launch_ms": 0.0062
    },
@@ -2345,6 +2422,7 @@
      "corr": 24185
     },
     "ms_per_frame": 0.481,
+    "on_gpu_ms_per_frame": 0.481,
     "launches_per_frame": 168.0,
     "mean_launch_ms": 0.0066
    },
@@ -2393,6 +2471,7 @@
      "corr": 24398
     },
     "ms_per_frame": 0.844,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0248
    },
@@ -2407,6 +2486,7 @@
      "corr": 24197
     },
     "ms_per_frame": 0.314,
+    "on_gpu_ms_per_frame": 0.314,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0093
    },
@@ -2455,6 +2535,7 @@
      "corr": 14600
     },
     "ms_per_frame": 7.204,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 136.0,
     "mean_launch_ms": 0.0529
    },
@@ -2469,6 +2550,7 @@
      "corr": 14399
     },
     "ms_per_frame": 7.704,
+    "on_gpu_ms_per_frame": 3.104,
     "launches_per_frame": 136.0,
     "mean_launch_ms": 0.0478
    },
@@ -2517,6 +2599,7 @@
      "corr": 19924
     },
     "ms_per_frame": 0.635,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 2.0,
     "mean_launch_ms": 0.3165
    },
@@ -2531,6 +2614,7 @@
      "corr": 19723
     },
     "ms_per_frame": 0.215,
+    "on_gpu_ms_per_frame": 0.215,
     "launches_per_frame": 2.0,
     "mean_launch_ms": 0.1081
    },
@@ -2579,6 +2663,7 @@
      "corr": 24503
     },
     "ms_per_frame": 0.633,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 33.0,
     "mean_launch_ms": 0.0193
    },
@@ -2593,6 +2678,7 @@
      "corr": 24299
     },
     "ms_per_frame": 0.228,
+    "on_gpu_ms_per_frame": 0.228,
     "launches_per_frame": 33.0,
     "mean_launch_ms": 0.0069
    },
@@ -2641,6 +2727,7 @@
      "corr": 19924
     },
     "ms_per_frame": 0.578,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.5808
    },
@@ -2655,6 +2742,7 @@
      "corr": 19723
     },
     "ms_per_frame": 0.177,
+    "on_gpu_ms_per_frame": 0.177,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.1775
    },
@@ -2703,6 +2791,7 @@
      "corr": 17134
     },
     "ms_per_frame": 0.654,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 66.0,
     "mean_launch_ms": 0.01
    },
@@ -2717,6 +2806,7 @@
      "corr": 16933
     },
     "ms_per_frame": 0.314,
+    "on_gpu_ms_per_frame": 0.314,
     "launches_per_frame": 66.0,
     "mean_launch_ms": 0.0046
    },
@@ -2765,6 +2855,7 @@
      "corr": 17137
     },
     "ms_per_frame": 0.631,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 66.0,
     "mean_launch_ms": 0.0095
    },
@@ -2779,6 +2870,7 @@
      "corr": 16936
     },
     "ms_per_frame": 0.346,
+    "on_gpu_ms_per_frame": 0.346,
     "launches_per_frame": 66.0,
     "mean_launch_ms": 0.005
    },
@@ -2827,6 +2919,7 @@
      "corr": 24417
     },
     "ms_per_frame": 0.454,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0133
    },
@@ -2841,6 +2934,7 @@
      "corr": 24216
     },
     "ms_per_frame": 0.194,
+    "on_gpu_ms_per_frame": 0.194,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0058
    },
@@ -2889,6 +2983,7 @@
      "corr": 24433
     },
     "ms_per_frame": 0.446,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0069
    },
@@ -2903,6 +2998,7 @@
      "corr": 24232
     },
     "ms_per_frame": 0.204,
+    "on_gpu_ms_per_frame": 0.204,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0033
    },
@@ -2951,6 +3047,7 @@
      "corr": 24400
     },
     "ms_per_frame": 0.321,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0095
    },
@@ -2965,6 +3062,7 @@
      "corr": 24199
     },
     "ms_per_frame": 0.159,
+    "on_gpu_ms_per_frame": 0.159,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0047
    },
@@ -3013,6 +3111,7 @@
      "corr": 17060
     },
     "ms_per_frame": 1.348,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 266.0,
     "mean_launch_ms": 0.0064
    },
@@ -3027,6 +3126,7 @@
      "corr": 16859
     },
     "ms_per_frame": 1.497,
+    "on_gpu_ms_per_frame": 1.475,
     "launches_per_frame": 266.0,
     "mean_launch_ms": 0.0089
    },
@@ -3075,6 +3175,7 @@
      "corr": 19925
     },
     "ms_per_frame": 0.17,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.1727
    },
@@ -3089,6 +3190,7 @@
      "corr": 19724
     },
     "ms_per_frame": 0.053,
+    "on_gpu_ms_per_frame": 0.053,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 1.2214
    },
@@ -3137,6 +3239,7 @@
      "corr": 19925
     },
     "ms_per_frame": 0.186,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.1873
    },
@@ -3151,6 +3254,7 @@
      "corr": 19724
     },
     "ms_per_frame": 0.077,
+    "on_gpu_ms_per_frame": 0.077,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0771
    },
@@ -3199,6 +3303,7 @@
      "corr": 24456
     },
     "ms_per_frame": 0.18,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0053
    },
@@ -3213,6 +3318,7 @@
      "corr": 24255
     },
     "ms_per_frame": 0.088,
+    "on_gpu_ms_per_frame": 0.088,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0026
    },
@@ -3261,6 +3367,7 @@
      "corr": 17079
     },
     "ms_per_frame": 0.422,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.006
    },
@@ -3275,6 +3382,7 @@
      "corr": 16878
     },
     "ms_per_frame": 0.353,
+    "on_gpu_ms_per_frame": 0.353,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0051
    },
@@ -3323,6 +3431,7 @@
      "corr": 14627
     },
     "ms_per_frame": 0.451,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0137
    },
@@ -3337,6 +3446,7 @@
      "corr": 14426
     },
     "ms_per_frame": 0.508,
+    "on_gpu_ms_per_frame": 0.508,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0489
    },
@@ -3385,6 +3495,7 @@
      "corr": 17108
     },
     "ms_per_frame": 0.322,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0048
    },
@@ -3399,6 +3510,7 @@
      "corr": 16907
     },
     "ms_per_frame": 0.273,
+    "on_gpu_ms_per_frame": 0.273,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0123
    },
@@ -3447,6 +3559,7 @@
      "corr": 17087
     },
     "ms_per_frame": 0.509,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 136.0,
     "mean_launch_ms": 0.004
    },
@@ -3461,6 +3574,7 @@
      "corr": 16886
     },
     "ms_per_frame": 0.47,
+    "on_gpu_ms_per_frame": 0.47,
     "launches_per_frame": 136.0,
     "mean_launch_ms": 0.013
    },
@@ -3509,6 +3623,7 @@
      "corr": 19983
     },
     "ms_per_frame": 0.062,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0765
    },
@@ -3523,6 +3638,7 @@
      "corr": 19782
     },
     "ms_per_frame": 0.029,
+    "on_gpu_ms_per_frame": 0.029,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0288
    },
@@ -3571,6 +3687,7 @@
      "corr": 14586
     },
     "ms_per_frame": 0.779,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 136.0,
     "mean_launch_ms": 0.0055
    },
@@ -3585,6 +3702,7 @@
      "corr": 14385
     },
     "ms_per_frame": 0.748,
+    "on_gpu_ms_per_frame": 0.748,
     "launches_per_frame": 136.0,
     "mean_launch_ms": 0.01
    },
@@ -3633,6 +3751,7 @@
      "corr": 14622
     },
     "ms_per_frame": 0.457,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0139
    },
@@ -3647,6 +3766,7 @@
      "corr": 14421
     },
     "ms_per_frame": 0.487,
+    "on_gpu_ms_per_frame": 0.487,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0144
    },
@@ -3695,6 +3815,7 @@
      "corr": 17068
     },
     "ms_per_frame": 0.439,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0064
    },
@@ -3709,6 +3830,7 @@
      "corr": 16867
     },
     "ms_per_frame": 0.418,
+    "on_gpu_ms_per_frame": 0.418,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0324
    },
@@ -3757,6 +3879,7 @@
      "corr": 14584
     },
     "ms_per_frame": 0.526,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 137.0,
     "mean_launch_ms": 0.0054
    },
@@ -3771,6 +3894,7 @@
      "corr": 14383
     },
     "ms_per_frame": 0.509,
+    "on_gpu_ms_per_frame": 0.509,
     "launches_per_frame": 137.0,
     "mean_launch_ms": 0.0143
    },
@@ -3819,6 +3943,7 @@
      "corr": 19925
     },
     "ms_per_frame": 0.027,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.027
    },
@@ -3833,6 +3958,7 @@
      "corr": 19724
     },
     "ms_per_frame": 0.01,
+    "on_gpu_ms_per_frame": 0.01,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0103
    },
@@ -3881,6 +4007,7 @@
      "corr": 14603
     },
     "ms_per_frame": 0.124,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0037
    },
@@ -3895,6 +4022,7 @@
      "corr": 14402
     },
     "ms_per_frame": 0.111,
+    "on_gpu_ms_per_frame": 0.111,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0033
    },
@@ -3943,6 +4071,7 @@
      "corr": 19925
     },
     "ms_per_frame": 0.019,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0194
    },
@@ -3957,6 +4086,7 @@
      "corr": 19724
     },
     "ms_per_frame": 0.007,
+    "on_gpu_ms_per_frame": 0.007,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0076
    },
@@ -4005,6 +4135,7 @@
      "corr": 17104
     },
     "ms_per_frame": 0.304,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0045
    },
@@ -4019,6 +4150,7 @@
      "corr": 16903
     },
     "ms_per_frame": 0.293,
+    "on_gpu_ms_per_frame": 0.293,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.004
    },
@@ -4067,6 +4199,7 @@
      "corr": 17070
     },
     "ms_per_frame": 0.311,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0045
    },
@@ -4081,6 +4214,7 @@
      "corr": 16869
     },
     "ms_per_frame": 0.321,
+    "on_gpu_ms_per_frame": 0.321,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0313
    },
@@ -4129,6 +4263,7 @@
      "corr": 19925
     },
     "ms_per_frame": 0.049,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0499
    },
@@ -4143,6 +4278,7 @@
      "corr": 19724
     },
     "ms_per_frame": 0.04,
+    "on_gpu_ms_per_frame": 0.04,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0406
    },
@@ -4191,6 +4327,7 @@
      "corr": 19924
     },
     "ms_per_frame": 0.03,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0316
    },
@@ -4205,6 +4342,7 @@
      "corr": 19723
     },
     "ms_per_frame": 0.024,
+    "on_gpu_ms_per_frame": 0.024,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.024
    },
@@ -4253,6 +4391,7 @@
      "corr": 14611
     },
     "ms_per_frame": 0.133,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0026
    },
@@ -4267,6 +4406,7 @@
      "corr": 14410
     },
     "ms_per_frame": 0.127,
+    "on_gpu_ms_per_frame": 0.127,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0023
    },
@@ -4315,6 +4455,7 @@
      "corr": 19925
     },
     "ms_per_frame": 0.015,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0148
    },
@@ -4329,6 +4470,7 @@
      "corr": 19724
     },
     "ms_per_frame": 0.01,
+    "on_gpu_ms_per_frame": 0.01,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0108
    },
@@ -4377,6 +4519,7 @@
      "corr": 19925
     },
     "ms_per_frame": 0.007,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0065
    },
@@ -4391,6 +4534,7 @@
      "corr": 19724
     },
     "ms_per_frame": 0.003,
+    "on_gpu_ms_per_frame": 0.003,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0028
    },
@@ -4439,6 +4583,7 @@
      "corr": 24379
     },
     "ms_per_frame": 0.01,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0107
    },
@@ -4453,6 +4598,7 @@
      "corr": 24178
     },
     "ms_per_frame": 0.006,
+    "on_gpu_ms_per_frame": 0.006,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.0064
    },
@@ -4501,6 +4647,7 @@
      "corr": 14594
     },
     "ms_per_frame": 0.14,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.004
    },
@@ -4515,6 +4662,7 @@
      "corr": 14393
     },
     "ms_per_frame": 0.144,
+    "on_gpu_ms_per_frame": 0.144,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0043
    },
@@ -4563,6 +4711,7 @@
      "corr": 14581
     },
     "ms_per_frame": 0.013,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 2.0,
     "mean_launch_ms": 0.0065
    },
@@ -4577,6 +4726,7 @@
      "corr": 14380
     },
     "ms_per_frame": 0.01,
+    "on_gpu_ms_per_frame": 0.01,
     "launches_per_frame": 2.0,
     "mean_launch_ms": 0.0051
    },
@@ -4625,6 +4775,7 @@
      "corr": 14592
     },
     "ms_per_frame": 0.141,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0041
    },
@@ -4639,6 +4790,7 @@
      "corr": 14391
     },
     "ms_per_frame": 0.144,
+    "on_gpu_ms_per_frame": 0.144,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0042
    },
@@ -4687,6 +4839,7 @@
      "corr": 17057
     },
     "ms_per_frame": 0.007,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 2.0,
     "mean_launch_ms": 0.0038
    },
@@ -4701,6 +4854,7 @@
      "corr": 16856
     },
     "ms_per_frame": 0.007,
+    "on_gpu_ms_per_frame": 0.007,
     "launches_per_frame": 2.0,
     "mean_launch_ms": 0.0036
    },
@@ -4749,6 +4903,7 @@
      "corr": 29044
     },
     "ms_per_frame": 0.008,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 2.0,
     "mean_launch_ms": 0.0046
    },
@@ -4763,6 +4918,7 @@
      "corr": 28642
     },
     "ms_per_frame": 0.008,
+    "on_gpu_ms_per_frame": 0.008,
     "launches_per_frame": 2.0,
     "mean_launch_ms": 0.0046
    },
@@ -4811,6 +4967,7 @@
      "corr": 19924
     },
     "ms_per_frame": 0.856,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.8553
    },
@@ -4850,6 +5007,7 @@
      "corr": 19723
     },
     "ms_per_frame": 0.318,
+    "on_gpu_ms_per_frame": 0.318,
     "launches_per_frame": 1.0,
     "mean_launch_ms": 0.3187
    },
@@ -4888,6 +5046,7 @@
      "corr": 19723
     },
     "ms_per_frame": 32.618,
+    "on_gpu_ms_per_frame": 12.934,
     "launches_per_frame": 27.0,
     "mean_launch_ms": 1.2196
    },
@@ -4925,6 +5084,7 @@
      "corr": 19924
     },
     "ms_per_frame": 17.934,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 27.0,
     "mean_launch_ms": 0.6736
    },
@@ -4964,6 +5124,7 @@
      "corr": 19723
     },
     "ms_per_frame": 32.502,
+    "on_gpu_ms_per_frame": 10.739,
     "launches_per_frame": 27.0,
     "mean_launch_ms": 1.2017
    },
@@ -5001,6 +5162,7 @@
      "corr": 17101
     },
     "ms_per_frame": 12.43,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 136.0,
     "mean_launch_ms": 0.091
    },
@@ -5040,6 +5202,7 @@
      "corr": 16900
     },
     "ms_per_frame": 5.401,
+    "on_gpu_ms_per_frame": 1.905,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.2027
    },
@@ -5078,6 +5241,7 @@
      "corr": 28640
     },
     "ms_per_frame": 0.784,
+    "on_gpu_ms_per_frame": 0.784,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.092
    },
@@ -5116,6 +5280,7 @@
      "corr": 19850
     },
     "ms_per_frame": 18.688,
+    "on_gpu_ms_per_frame": 5.0,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.2592
    },
@@ -5154,6 +5319,7 @@
      "corr": 19853
     },
     "ms_per_frame": 1.57,
+    "on_gpu_ms_per_frame": 1.57,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0462
    },
@@ -5191,6 +5357,7 @@
      "corr": 20054
     },
     "ms_per_frame": 2.691,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 68.0,
     "mean_launch_ms": 0.0397
    },
@@ -5230,6 +5397,7 @@
      "corr": 24249
     },
     "ms_per_frame": 0.266,
+    "on_gpu_ms_per_frame": 0.266,
     "launches_per_frame": 34.0,
     "mean_launch_ms": 0.0079
    },
@@ -5267,6 +5435,7 @@
      "corr": 19999
     },
     "ms_per_frame": 1.957,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 271.0,
     "mean_launch_ms": 0.0073
    },
@@ -5306,6 +5475,7 @@
      "corr": 19798
     },
     "ms_per_frame": 6.207,
+    "on_gpu_ms_per_frame": 1.651,
     "launches_per_frame": 204.0,
     "mean_launch_ms": 0.0363
    },
@@ -5344,6 +5514,7 @@
      "corr": 19795
     },
     "ms_per_frame": 50.91,
+    "on_gpu_ms_per_frame": 18.649,
     "launches_per_frame": 271.0,
     "mean_launch_ms": 0.1922
    },
@@ -5381,6 +5552,7 @@
      "corr": 19996
     },
     "ms_per_frame": 51.071,
+    "on_gpu_ms_per_frame": null,
     "launches_per_frame": 271.0,
     "mean_launch_ms": 0.1883
    },
