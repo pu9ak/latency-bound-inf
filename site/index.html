@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Experimental results on per-frame GPU inference deadlines on Jetson AGX Thor.">
   <title>Latency-Bound Inference on GPUs · Pulak Mehrotra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,8 +16,8 @@
       <p class="byline">COMS 6998 · Columbia University</p>
       <p>Can a model return a decision in time for the next action? I measured how frame arrivals, GPU sharing, and kernel choice affect per-frame deadlines on a Jetson AGX Thor.</p>
       <nav class="sources" aria-label="Project materials">
-        <a href="https://github.com/pulak999/latency-bound-inf/blob/e26b952/control-folder/milestones/poster/poster-draft.pdf">Poster (PDF)</a>
-        <a href="https://github.com/pulak999/latency-bound-inf/tree/e26b952">Code and data</a>
+        <a href="https://github.com/pu9ak/latency-bound-inf/blob/e26b952/control-folder/milestones/poster/poster-draft.pdf">Poster (PDF)</a>
+        <a href="https://github.com/pu9ak/latency-bound-inf/tree/e26b952">Code and data</a>
       </nav>
     </header>
 
@@ -27,8 +28,8 @@
 
     <section aria-labelledby="questions">
       <h2 id="questions">Research questions</h2>
-      <details id="deadlines" open>
-        <summary>Do inference frameworks miss per-frame deadlines?</summary>
+      <section class="question" id="deadlines">
+        <h3>Do inference frameworks miss per-frame deadlines?</h3>
         <div class="answer">
           <p><strong>Yes. When frames arrived every 2 seconds or faster, solo Gemma missed all 60 deadlines.</strong> Service took about 2.4 seconds on 12 SMs. As arrivals outpaced inference, waiting frames were replaced by newer ones.</p>
           <figure>
@@ -46,10 +47,10 @@
           </figure>
           <p>On a separate robotics workload, SmolVLA met a 1-second deadline on all 20 inputs, with a median of 285 ms.</p>
         </div>
-      </details>
+      </section>
 
-      <details id="sharing">
-        <summary>Why is latency hard to predict on a shared GPU?</summary>
+      <section class="question" id="sharing">
+        <h3>Why is latency hard to predict on a shared GPU?</h3>
         <div class="answer">
           <p><strong>Neighbour load and the sharing policy both change whether a frame makes its deadline.</strong> With two bursty neighbours, time-slicing let Gemma use idle GPU capacity. An equal static split reserved capacity for the neighbours and doubled Gemma’s misses. With two saturating neighbours, both policies missed every deadline.</p>
           <figure>
@@ -68,16 +69,16 @@
           </figure>
           <p>In one contended frame capture on 6 of 12 SMs, GPU kernels accounted for 8.71 seconds of summed execution time. The vision encoder accounted for 7.71 seconds, and its attention kernel alone took 6.47 seconds on CUDA cores with zero Tensor Core use.</p>
         </div>
-      </details>
+      </section>
 
-      <details id="software">
-        <summary>Can software make GPU inference meet deadlines?</summary>
+      <section class="question" id="software">
+        <h3>Can software make GPU inference meet deadlines?</h3>
         <div class="answer">
-          <h3>Size the partition to the deadline</h3>
+          <h4>Size the partition to the deadline</h4>
           <p>With two busy Gemma neighbours and 12 active SMs, a 6/4/2 split gave the classifier six SMs. Its median was 4.44 seconds, and all 60 answers met the 5-second deadline. A 4/4/4 split and time-slicing each met 0 of 60. Frames arrived every 10 seconds.</p>
           <p>The solo sweep fit a median latency of <var>t</var>(<var>n</var>) = 0.30 + 24.86/<var>n</var> seconds for <var>n</var> SMs. The fit provides a starting point for partition sizing. The shared experiment measures whether the chosen size meets the deadline.</p>
 
-          <h3>Use a kernel matched to the GPU</h3>
+          <h4>Use a kernel matched to the GPU</h4>
           <p>The newer llama.cpp build used a fused Tensor Core kernel for vision attention with 72-wide heads. On 20 SMs with Gemma running alone, median frame latency fell from <strong>1.53 s to 0.79 s</strong>, a 49% reduction.</p>
           <figure>
             <figcaption>Solo median frame latency on 20 SMs</figcaption>
@@ -88,7 +89,7 @@
             <p class="note">GPU energy fell from 32.5 J to 10.5 J per frame. The builds agreed on 57 of 60 labels. The poster’s follow-up is to check the three changed labels and run the newer build under contention.</p>
           </figure>
         </div>
-      </details>
+      </section>
     </section>
 
     <footer><a href="https://pu9ak.github.io/#ms-thesis">Back to research</a></footer>
