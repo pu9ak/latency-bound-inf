@@ -167,3 +167,16 @@ def test_the_memory_clock_column_is_collected(tmp_path):
     first, second = results.load(out).power(cell_dir.name)
     assert (first.gpu_mhz, first.memory_mhz) == (1575.0, 3200.0)
     assert second.memory_mhz is None
+
+
+def test_cells_csv_parses_deadline_s_as_a_number(tmp_path):
+    cell_dir = tmp_path / "deadline-cell"
+    make_cell(cell_dir)
+    manifest = json.loads((cell_dir / "manifest.json").read_text())
+    manifest["deadline_s"] = 1.5
+    (cell_dir / "manifest.json").write_text(json.dumps(manifest))
+    out = tmp_path / "out"
+    collect([cell_dir], out)
+
+    cell = results.load(out).cell(cell_dir.name)
+    assert cell["deadline_s"] == 1.5 and isinstance(cell["deadline_s"], float)

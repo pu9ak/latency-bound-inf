@@ -131,8 +131,9 @@ def cell_summary(loaded: results.Results, cell: dict) -> dict:
         summary["interrupted"] = interrupted
         cut = interrupted["cut_short_by_interrupt"]
     summary |= cell_metrics(manifest, records, DeviceTrace(loaded.power(cell["cell"])), cut)
+    measured = [r for r in records if r.control_tick != 0]
     summary["gpu_load_between_requests"] = load_between_requests(
-        manifest, records, loaded.gpu_util(cell["cell"])
+        manifest, measured, loaded.gpu_util(cell["cell"])
     )
     return summary
 

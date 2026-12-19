@@ -1028,7 +1028,7 @@ def report(run_dir: Path, figures_dir: Path | None = None, misses_csv: Path | No
     if figures_dir is not None and answered_records(records):
         figures_dir.mkdir(parents=True, exist_ok=True)
         ps.apply()
-        plot_latency_cdf(records, period_s, figures_dir / "latency_cdf.png")
+        plot_latency_cdf(scored, period_s, figures_dir / "latency_cdf.png")
         plot_miss_rate_vs_deadline(scored, period_s, figures_dir / "miss_vs_deadline.png")
         plot_timeline(records, device, gpu_util, period_s, figures_dir / "timeline.png")
     return summary

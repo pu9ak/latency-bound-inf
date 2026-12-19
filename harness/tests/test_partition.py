@@ -169,6 +169,38 @@ def test_unanswered_frame_has_no_times():
     assert row == {"req_id": 0, "outcome": "error"}
 
 
+def test_frame_row_matches_report_stages_on_scheduled_records():
+    from harness.report import stages_ms
+
+    rec = RequestRecord(
+        req_id=0,
+        t_arrival=10.005,
+        t_send=10.015,
+        t_first_token=11.0,
+        t_last_token=11.0,
+        deadline=12.0,
+        n_prompt_tokens=301,
+        n_output_tokens=1,
+        output_text="keep",
+        engine_prompt_ms=900.0,
+        engine_decode_ms=0.0,
+        engine="llama.cpp@test",
+        model="m",
+        quant="q",
+        power_mode="120W",
+        t_scheduled=10.0,
+        timing="scheduled",
+        t_usable=11.05,
+    )
+    trace = DeviceTrace([DeviceSample(t=10.0, gpu_w=1.0, board_w=1.0, gpu_mhz=1386.0)])
+    row = partition.frame_row(rec, trace)
+    stages = stages_ms(rec)
+    assert row["wait_ms"] == pytest.approx(stages["wait"])
+    assert row["outside_engine_ms"] == pytest.approx(stages["outside_engine"])
+    # publication (50 ms) is excluded from outside_engine_ms, matching report.stages_ms
+    assert row["outside_engine_ms"] == pytest.approx(85.0)
+
+
 def test_full_device_reference_and_inverse_sm_curve(folder):
     rows, _ = partition.cell_rows(results.load(folder))
     assert partition.full_device_reference(rows)["cell_id"] == "alone"

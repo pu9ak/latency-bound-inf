@@ -48,36 +48,49 @@ FIGURES = "figures"
 
 MEASURED_TENANT = 0  # `tenant` of the measured tenant's rows; neighbours are 1, 2, ...
 
+
+def number(value: str) -> int | float | None:
+    """A CSV field as a number: '' -> None, '3' -> 3, '3.5' -> 3.5."""
+    if value == "":
+        return None
+    try:
+        return int(value)
+    except ValueError:
+        return float(value)
+
+
 # Settings and provenance, flattened from the manifest. Anything else the
 # manifest holds (prompt, device snapshot, partitions) stays in manifests/.
-CELL_COLUMNS = [
-    "cell",
-    "cell_id",
-    "raw_dir",
-    "wall_start",
-    "wall_end",
-    "harness_commit",
-    "config_path",
-    "config_sha256",
-    "engine_kind",
-    "engine",
-    "model",
-    "quant",
-    "model_file_sha256",
-    "power_mode",
-    "cadence_s",
-    "deadline_s",
-    "frames_requested",
-    "warmup_frames",
-    "tenants",
-    "load",
-    "sharing",
-    "sms_per_tenant",
-    "placement",
-    "background_period_s",
-    "burst_size",
-    "aborted",
-]
+# One schema drives both cells.csv's column order and parse_cell_row's types.
+CELL_SCHEMA = {
+    "cell": str,
+    "cell_id": str,
+    "raw_dir": str,
+    "wall_start": str,
+    "wall_end": str,
+    "harness_commit": str,
+    "config_path": str,
+    "config_sha256": str,
+    "engine_kind": str,
+    "engine": str,
+    "model": str,
+    "quant": str,
+    "model_file_sha256": str,
+    "power_mode": str,
+    "cadence_s": number,
+    "deadline_s": number,
+    "frames_requested": number,
+    "warmup_frames": number,
+    "tenants": number,
+    "load": str,
+    "sharing": str,
+    "sms_per_tenant": number,
+    "placement": str,
+    "background_period_s": number,
+    "burst_size": number,
+    "aborted": str,
+}
+CELL_COLUMNS = list(CELL_SCHEMA)
 
 # Every field of RequestRecord except the four that are fixed per cell (engine,
 # model, quant, power_mode: in cells.csv) and co_tenants (in co_tenants.csv).
@@ -132,34 +145,14 @@ def write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
             writer.writerow({k: "" if v is None else v for k, v in row.items()})
 
 
-def number(value: str) -> int | float | None:
-    """A CSV field as a number: '' -> None, '3' -> 3, '3.5' -> 3.5."""
-    if value == "":
-        return None
-    try:
-        return int(value)
-    except ValueError:
-        return float(value)
-
-
 def parse_cell_row(row: dict[str, str]) -> dict:
     """cells.csv row with numbers as numbers and empty fields as None."""
     parsed: dict = {}
     for key, value in row.items():
         if value == "":
             parsed[key] = None
-        elif key in (
-            "cadence_s",
-            "frames_requested",
-            "warmup_frames",
-            "tenants",
-            "sms_per_tenant",
-            "background_period_s",
-            "burst_size",
-        ):
-            parsed[key] = number(value)
         else:
-            parsed[key] = value
+            parsed[key] = CELL_SCHEMA.get(key, str)(value)
     return parsed
 
 

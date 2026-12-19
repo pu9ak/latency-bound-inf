@@ -73,3 +73,36 @@ def test_an_interrupted_cell_is_marked_and_left_out_of_the_figure(tmp_path, monk
     assert drawn == ["full"]
     assert (misses / "full.csv").read_text().count("\n") == 2  # header and frame 4
     assert (misses / "stopped.csv").read_text().count("\n") == 1  # header only
+
+
+def test_compare_and_report_agree_on_gpu_load_for_control_cells(tmp_path):
+    import json
+
+    from harness import report
+    from harness.records import read_records, write_records
+
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    cell = write_cell(raw / "ctrl", burst_at=2.5)
+    # Mark frame 0 as the control bootstrap tick (control_tick == 0) and frames 1..3 as measured.
+    # The burst at t=2.5 lies between tick 0 (ends at 1.0) and tick 1 (starts at 3.0), so
+    # excluding control_tick == 0 leaves only gaps [5, 6) and [8, 9), which are clean.
+    records = read_records(cell / "records.jsonl")
+    for idx, rec in enumerate(records):
+        rec.control_tick = idx
+    write_records(cell / "records.jsonl", records)
+    manifest = json.loads((cell / "manifest.json").read_text())
+    manifest["control"] = {"hz": 30}
+    manifest["control_ticks"] = []
+    manifest["ticks_requested"] = 0
+    (cell / "manifest.json").write_text(json.dumps(manifest))
+
+    out = tmp_path / "out"
+    collect([cell], out)
+    loaded = results.load(out)
+    raw_summary = report.report(cell)
+    collected_summary = compare.cell_summary(loaded, loaded.cells[0])
+    assert (
+        collected_summary["gpu_load_between_requests"] == raw_summary["gpu_load_between_requests"]
+    )
+    assert collected_summary["gpu_load_between_requests"]["verdict"] == "clean"

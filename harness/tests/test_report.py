@@ -466,3 +466,22 @@ def test_an_interrupted_cell_with_no_failed_frame_cuts_nothing_short(tmp_path):
     assert summary["interrupted"]["cut_short_by_interrupt"] == []
     assert summary["interrupted"]["frames_sent"] == 4
     assert summary["deadline_misses"]["of"] == 4
+
+
+def test_report_passes_scored_records_to_latency_cdf(tmp_path, monkeypatch):
+    from harness import report as report_module
+
+    cell = write_cell(tmp_path / "cell", aborted=INTERRUPT, last_frame_fails=True)
+    seen = {}
+
+    def capture_cdf(records, deadline_s, path):
+        seen["cdf"] = [r.req_id for r in records]
+
+    def capture_miss_curve(records, cadence_s, path):
+        seen["miss_curve"] = [r.req_id for r in records]
+
+    monkeypatch.setattr(report_module, "plot_latency_cdf", capture_cdf)
+    monkeypatch.setattr(report_module, "plot_miss_rate_vs_deadline", capture_miss_curve)
+    monkeypatch.setattr(report_module, "plot_timeline", lambda *a, **k: None)
+    report(cell, figures_dir=tmp_path / "plots")
+    assert seen["cdf"] == seen["miss_curve"] == [0, 1, 2, 3]

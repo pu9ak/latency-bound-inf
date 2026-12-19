@@ -30,8 +30,9 @@ Figures:
   (no sudo), so a frame sent after an idle gap starts at the governor floor.
 
 Definitions:
-- frame time: arrival in the mailbox (t_arrival) to the answer (t_last_token),
-  the time origin of every deadline here. Engine time: llama-server's own
+- frame time: release (t_origin) to completion (t_done), matching
+  harness.report (t_scheduled to t_usable for new runs; t_arrival to
+  t_last_token for historical logs). Engine time: llama-server's own
   prompt + decode time. A frame with no answer has neither.
 - verified SMs: for an MPS partition, the size MPS reported for tenant 0's
   partition (manifest `tenancy.sms_verified[0]`). For a cell without MPS, the
@@ -55,7 +56,7 @@ import numpy as np
 from harness import paper_style as ps
 from harness import results
 from harness.records import RequestRecord
-from harness.report import DeviceTrace, cut_short_by_interrupt, miss_rate_curve
+from harness.report import DeviceTrace, cut_short_by_interrupt, miss_rate_curve, stages_ms
 
 ASKED_SMS = (20, 10, 6, 4)  # #14 step 6
 
@@ -110,14 +111,15 @@ def frame_row(record: RequestRecord, device: DeviceTrace) -> dict:
     if record.t_done is None or record.t_send is None:
         return row
     t_send, t_done = record.t_send, record.t_done
+    stages = stages_ms(record)
     row |= {
         "frame_ms": record.latency_s * 1000,
-        "wait_ms": r1(record.waiting_s * 1000),
+        "wait_ms": r1(stages["wait"]),
         "service_ms": r1((t_done - t_send) * 1000),
         "engine_ms": r1(record.engine_total_ms),
     }
     if record.engine_total_ms is not None:
-        row["outside_engine_ms"] = r1((t_done - t_send) * 1000 - record.engine_total_ms)
+        row["outside_engine_ms"] = r1(stages["outside_engine"])
     if "gpu" in device.clocks_mhz:
         during = device.median_clock("gpu", t_send, t_done)
         in_service = device.clock_readings("gpu", t_send, t_done)
