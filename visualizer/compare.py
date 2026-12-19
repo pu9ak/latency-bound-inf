@@ -193,10 +193,41 @@ def groups(bundle: dict) -> tuple[dict, dict]:
     return by_group, families
 
 
+def repeat_l2(bundle: dict, key: str) -> dict | None:
+    """L2 hit rate of one kernel group from the bundle's Nsight Compute repeats (#19 Step 3).
+
+    Uses the repeats run in the capture's own cell when there are any, else every repeat that
+    has the group; several repeats give their mean and each value. Never this capture's own
+    launches: ncu runs one llama-mtmd-cli frame in a separate run.
+    """
+    cell = bundle["meta"].get("cell")
+    found = [(r, r["groups"][key]) for r in bundle.get("ncu_repeats") or [] if key in r["groups"]]
+    same = [x for x in found if x[0]["cell"] == cell] or found
+    values = [g["l2_hit_pct"] for _, g in same if g.get("l2_hit_pct") is not None]
+    if not values:
+        return None
+    first = same[0][0]
+    match = (
+        "the capture's own cell" if first["cell"] == cell else f"cell {first['cell']}, not {cell}"
+    )
+    return {
+        "value": round(sum(values) / len(values), 1), "values": values,
+        "unit": "% L2 sector hits",
+        "source": ", ".join(r["source"] for r, _ in same),
+        "scope": (
+            f"Nsight Compute, {len(same)} separate run(s), one launch of this group in "
+            f"llama-mtmd-cli each; {first['mode']} cache; {match}; {first['counter_scope']}"
+        ),
+    }  # fmt: skip
+
+
 def memory(bundle: dict, group: dict) -> dict:
     """L2 hit rate (ncu, separate run) and device-wide DRAM traffic for one kernel group."""
     ncu = (bundle.get("ncu") or {}).get(group["name"])
-    if ncu and ncu.get("l2_hit_pct") is not None:
+    repeated = repeat_l2(bundle, group["key"])
+    if repeated is not None:
+        l2 = repeated
+    elif ncu and ncu.get("l2_hit_pct") is not None:
         l2 = {
             "value": ncu["l2_hit_pct"], "unit": "% L2 sector hits",
             "source": f"ncu/{group['name']}.raw.csv",

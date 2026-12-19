@@ -111,6 +111,26 @@ function frameSlices(b, frame) {
   return s.rows.filter((r) => r[0] === frame).map((r) => ({ start: r[1], dur: r[2], owner: s.owners[r[3]] }));
 }
 
+// ---- Nsight Compute repeats (#19 Step 3) ----------------------------------------------
+const repeatChoice = new Map(); // bundle name -> repeat id chosen in the table
+function ncuRepeat(b) {
+  const reps = b.ncu_repeats || [];
+  if (!reps.length) return null;
+  const chosen = reps.find((r) => r.repeat === repeatChoice.get(b.meta.name));
+  return chosen || reps.find((r) => r.cell === b.meta.cell) || reps[0];
+}
+const groupKey = (r) => `${r.name.short}|${r.blocks}|${r.threads}`;
+function hex(c) { const m = c.replace("#", ""); return [0, 2, 4].map((i) => parseInt(m.slice(i, i + 2), 16)); }
+function hitColor(pct) { // one hue, light (0% hits) to dark (100%); dark mode swaps the ends
+  const lo = hex(css("--hit-lo")), hi = hex(css("--hit-hi")), f = Math.max(0, Math.min(1, pct / 100));
+  return `rgb(${lo.map((v, i) => Math.round(v + (hi[i] - v) * f)).join(",")})`;
+}
+function ncuText(g, rep) {
+  const stalls = Object.entries(g.stalls_pct || {}).map(([k, v]) => `${k.replaceAll("_", " ")} ${fmt(v)}%`).join(", ");
+  const expected = g.expected_ms == null ? `expected memory time n/a: ${g.expected_why}` : `expected memory time ${fmt(g.expected_ms, 3)} ms (${g.bound}-bound model, lower bound)`;
+  return `L2 hit ${fmt(g.l2_hit_pct, 1)}%, L1 hit ${fmt(g.l1_hit_pct, 1)}%<br>ncu: ${fmt(g.time_ms, 3)} ms on ${g.sms} SMs at ${g.clock_mhz} MHz; ${expected}<br>memory stalls ${fmt(g.memory_stall_pct, 1)}% (upper bound on memory's share); ${stalls}<br>repeat ${rep.repeat}: ${rep.mode} cache, cell ${rep.cell}; ${rep.counter_scope}`;
+}
+
 function makeTimeline(canvas, opts = {}) {
   const t = { canvas, tip: canvas.parentElement.querySelector(".tooltip"), b: null, rows: [], slices: [], t0: 0, t1: 1, end: 1, highlight: null, onZoom: null, ...opts };
   const modelSms = () => assigned(t.b).sms || t.b.gpu.sms;
@@ -129,7 +149,9 @@ function makeTimeline(canvas, opts = {}) {
     const left = 150, right = 10, top = 8, laneH = 30, dramH = 44;
     const lanes = streams.length + (recorded ? 2 : 1);
     const dramTop = top + lanes * laneH;
-    const h = dramTop + (dram ? dramH : 0) + 26;
+    const rep = ncuRepeat(t.b);
+    const hitTop = dramTop + (dram ? dramH : 0);
+    const h = hitTop + (rep ? laneH : 0) + 26;
     canvas.style.height = `${h}px`;
     canvas.width = w * dpr; canvas.height = h * dpr;
     const ctx = canvas.getContext("2d");
@@ -217,8 +239,26 @@ function makeTimeline(canvas, opts = {}) {
     }
     t.dram = dram; t.dramTop = dramTop; t.dramH = dramH;
 
+    // L2 hit rate per kernel group, from an Nsight Compute repeat (a separate run): each launch
+    // of a profiled group takes its group's value; launches of unprofiled groups stay blank
+    t.rep = rep; t.hitTop = hitTop;
+    if (rep) {
+      const profiled = t.rows.filter((r) => rep.groups[groupKey(r)] && rep.groups[groupKey(r)].l2_hit_pct != null);
+      ctx.fillStyle = css("--ink");
+      ctx.fillText("L2 hit (ncu repeat)", 6, hitTop + 10);
+      ctx.fillStyle = css("--muted");
+      ctx.fillText(`${profiled.length} of ${t.rows.length} launches`, 6, hitTop + 24);
+      clipped(() => {
+        for (const r of profiled) {
+          if (r.start + r.dur < t.t0 || r.start > t.t1) continue;
+          ctx.fillStyle = hitColor(rep.groups[groupKey(r)].l2_hit_pct);
+          ctx.fillRect(x(r.start), hitTop + 5, Math.max(1, x(r.start + r.dur) - x(r.start) - 0.5), laneH - 10);
+        }
+      });
+    }
+
     // time axis in ms
-    const axisY = dramTop + (dram ? dramH : 0) + 12;
+    const axisY = hitTop + (rep ? laneH : 0) + 12;
     ctx.fillStyle = css("--muted"); ctx.strokeStyle = css("--grid");
     // a 1, 2 or 5 step that gives at most one tick per ~90 px
     const span = (t.t1 - t.t0) / 1000, most = Math.max(2, Math.floor(plotW / 90));
@@ -249,6 +289,10 @@ function makeTimeline(canvas, opts = {}) {
       const own = lane === g.streams.length;
       const hit = t.slices.find((s) => s.owner.tenant0 === own && v >= s.start - slack && v <= s.start + s.dur + slack);
       if (hit) html = `time slice of ${own ? "tenant 0" : "another process"}: ${hit.owner.name} (pid ${hit.owner.pid})<br>${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms<br>nsys --gpuctxsw: context restore to save`;
+    }
+    if (!html && t.rep && e.offsetY >= t.hitTop && e.offsetY < t.hitTop + g.laneH) {
+      const hit = t.rows.find((r) => t.rep.groups[groupKey(r)] && t.rep.groups[groupKey(r)].l2_hit_pct != null && v >= r.start - slack && v <= r.start + r.dur + slack);
+      if (hit) html = `<b>${hit.name.short}</b> ${hit.blocks} × ${hit.threads}<br>${ncuText(t.rep.groups[groupKey(hit)], t.rep)}`;
     }
     if (!html && t.dram && e.offsetY >= t.dramTop && e.offsetY < t.dramTop + t.dramH) {
       const v = t.dram[Math.floor(timeAt(e.offsetX) / 1000)];
@@ -294,8 +338,9 @@ async function openBundle(id, frame) {
   $("#frame-select").replaceChildren(...frames.map((i) => el("option", { value: i, textContent: i })));
   $("#frame-select").value = frame != null && frames.includes(Number(frame)) ? Number(frame) : frames.length > 1 ? 1 : 0;
   single.set(bundle, Number($("#frame-select").value));
-  legendItems($("#legend"));
+  legendItems($("#legend"), ncuRepeat(bundle) ? [["L2 hit 0% (ncu)", hitColor(0)], ["L2 hit 50%", hitColor(50)], ["L2 hit 100%", hitColor(100)]] : []);
   renderKernels();
+  renderNcuMemory();
   renderMemoryPlan();
   $("#waves-note").textContent = `(waves = blocks / (SMs × blocks per SM) on the ${assigned(bundle).sms || bundle.gpu.sms} assigned SMs: an estimate from an occupancy model, not a measurement)`;
   const entry = library.find((b) => b.id === id);
@@ -515,6 +560,49 @@ function renderKernels() {
     ...ncuCells(a.name.short),
   ])));
 }
+
+// Memory per kernel group from the bundle's Nsight Compute repeats, with this capture's time.
+function renderNcuMemory() {
+  const reps = bundle.ncu_repeats || [];
+  $("#ncumem").hidden = !reps.length;
+  if (!reps.length) return;
+  const rep = ncuRepeat(bundle);
+  $("#ncumem-repeat").replaceChildren(...reps.map((r) => el("option", { value: r.repeat, textContent: `${r.repeat} (${r.mode} cache, cell ${r.cell})`, selected: r === rep })));
+  $("#ncumem-scope").textContent = `${rep.counter_scope}. Program: ${rep.program}. Clock not locked by ncu (${rep.clock_control}); expected times use the launch's own clock and SMs. Source: ${rep.source}.`;
+  const frames = steadyOf(bundle).map((f) => f.index), k = bundle.kernels;
+  const spans = new Map(), part = new Map();
+  for (let i = 0; i < k.frame.length; i++) {
+    if (!frames.includes(k.frame[i])) continue;
+    const key = `${bundle.names[k.name[i]].short}|${k.blocks[i]}|${k.threads[i]}`;
+    if (!(key in rep.groups)) continue;
+    spans.set(key, (spans.get(key) || 0) + k.dur_us[i]);
+    part.set(key, bundle.streams[k.stream[i]]);
+  }
+  const rows = Object.entries(rep.groups).sort((a, b) => (spans.get(b[0]) || 0) - (spans.get(a[0]) || 0));
+  $("#ncumem-table tbody").replaceChildren(...rows.map(([key, g]) => {
+    const stalls = Object.entries(g.stalls_pct || {}).slice(0, 3).map(([r, v]) => `${r.replaceAll("_", " ")} ${fmt(v)}%`).join(", ");
+    const [name, blocks, threads] = key.split("|");
+    return el("tr", {}, [
+      el("td", { className: "name", textContent: `${name} ${blocks}×${threads}` }),
+      el("td", { textContent: part.get(key) || "not in this capture" }),
+      el("td", { className: "num", textContent: spans.has(key) ? fmt(spans.get(key) / frames.length / 1000, 1) : "–" }),
+      el("td", { className: "num", textContent: fmt(g.time_ms, 3) }),
+      el("td", { className: "num", textContent: fmt(g.sms) }),
+      el("td", { className: "num", textContent: fmt(g.clock_mhz) }),
+      g.expected_ms == null
+        ? el("td", { className: "num muted", textContent: "n/a", title: g.expected_why || "" })
+        : el("td", { className: "num", textContent: fmt(g.expected_ms, 3) }),
+      el("td", { textContent: g.bound || "–" }),
+      el("td", { className: "num", textContent: fmt(g.l1_hit_pct, 1) }),
+      el("td", { className: "num", textContent: fmt(g.l2_hit_pct, 1), title: g.l2_invalid || "" }),
+      el("td", { className: "num", textContent: `${fmt(g.l2_mb, 1)}${g.bytes_scope ? " (device)" : ""}`, title: g.l2_invalid || g.bytes_scope || "" }),
+      el("td", { className: "num", textContent: `${fmt(g.miss_mb, 1)}${g.bytes_scope && g.miss_mb != null ? " (device)" : ""}`, title: g.l2_invalid || (g.miss_from_counter ? "counter" : "sectors × (1 − hit rate)") }),
+      el("td", { className: "num", textContent: fmt(g.memory_stall_pct, 1) }),
+      el("td", { textContent: stalls }),
+    ]);
+  }));
+}
+$("#ncumem-repeat").addEventListener("change", (e) => { repeatChoice.set(bundle.meta.name, e.target.value); renderNcuMemory(); single.draw(); });
 
 // Nsight Compute columns, if ncu_top_kernels.sh has been run on this bundle.
 function ncuCells(shortName) {

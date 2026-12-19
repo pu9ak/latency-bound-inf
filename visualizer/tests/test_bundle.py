@@ -342,3 +342,16 @@ def test_ncu_commands_select_one_exact_launch_and_respect_mps():
     assert shared[1:3] == ["--mps", "control"] and "--graph-profiling" not in shared
     assert "application" not in shared  # ncu supports kernel and range replay only under MPS
     assert shared[shared.index("--launch-count") + 1] == "1"  # one launch per MPS client
+
+
+def test_ncu_counters_outside_their_range_become_unknown():
+    from visualizer.ncu import inconsistent, summary
+
+    base = {"time_ns": 2e6, "clock_hz": 1.386e9, "sm_count": 6, "l1_hit_pct": 48.0,
+            "l2_sectors": 7e6, "l2_miss_sectors": None, "stall_long_scoreboard": 3.0,
+            "stall_selected": 1.0}  # fmt: skip
+    assert inconsistent(base | {"l2_hit_pct": 77.8}) is None
+    bad = summary(base | {"l2_hit_pct": 215.2})  # seen 2026-12-19 under MPS, busy neighbours
+    assert bad["l2_hit_pct"] is None and bad["l2_invalid"].startswith("L2 hit rate 215.2%")
+    good = summary(base | {"l2_hit_pct": 50.0})
+    assert good["miss_mb"] == round(7e6 * 32 * 0.5 / 1e6, 2) and good["memory_stall_pct"] == 75.0

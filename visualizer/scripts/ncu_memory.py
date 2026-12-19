@@ -15,101 +15,12 @@ group with the raw ncu values used (no derived columns), and prints the derived 
 
 import argparse
 import csv
-import json
+import sys
 from pathlib import Path
 
-# Step 1, clocks pinned (GPU 1386 MHz, memory 4266 MHz), median of 5 repeats.
-L2_READ_GBPS, L2_SMS, L2_MHZ = 1418.7, 20, 1386.0  # stream read, 32 MiB (all SMs)
-DRAM_READ_GBPS = 256.0  # stream read, 1 GiB
-MEMORY_STALLS = ("long_scoreboard", "lg_throttle", "tex_throttle", "drain")
-STALL_PREFIX = "smsp__average_warps_issue_stalled_"
-STALL_SUFFIX = "_per_issue_active.ratio"
-COLUMNS = {
-    "time_ns": "gpu__time_duration.sum",
-    "clock_hz": "gpc__cycles_elapsed.avg.per_second",
-    "sm_count": "launch__sm_count",
-    "l1_hit_pct": "l1tex__t_sector_hit_rate.pct",
-    "l2_hit_pct": "lts__t_sector_hit_rate.pct",
-    "l2_sectors": "lts__t_sectors.sum",
-    "l2_miss_sectors": "lts__t_sectors_lookup_miss.sum",
-    "grid": "launch__grid_size",
-    "block": "launch__block_size",
-}
-SCALE = {"ns": 1, "us": 1e3, "usecond": 1e3, "ms": 1e6, "msecond": 1e6, "nsecond": 1,
-         "hz": 1, "khz": 1e3, "mhz": 1e6, "ghz": 1e9, "cycle/second": 1,
-         "cycle/nsecond": 1e9, "cycle/usecond": 1e6}  # fmt: skip
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-
-def number(text: str, unit: str = "") -> float | None:
-    try:
-        value = float(text.replace(",", ""))
-    except ValueError:
-        return None
-    return value * SCALE.get(unit.strip().lower(), 1)
-
-
-def read_group(path: Path) -> list[dict]:
-    rows = list(csv.reader(path.open()))
-    if len(rows) < 3:
-        return []
-    header, units, data = rows[0], rows[1], rows[2:]
-    col = {name: i for i, name in enumerate(header)}
-    out = []
-    for row in data:
-        r = {
-            k: number(row[col[m]], units[col[m]]) if m in col else None for k, m in COLUMNS.items()
-        }
-        for name, i in col.items():
-            if name.startswith(STALL_PREFIX) and name.endswith(STALL_SUFFIX):
-                reason = name.removeprefix(STALL_PREFIX).removesuffix(STALL_SUFFIX)
-                r[f"stall_{reason}"] = number(row[i])
-        r["kernel_name"] = row[col["Kernel Name"]][:120] if "Kernel Name" in col else ""
-        out.append(r)
-    return out
-
-
-def collect(bundles: list[Path]) -> list[dict]:
-    rows = []
-    for bundle in bundles:
-        plan_path = bundle / "ncu" / "plan.json"
-        plan = json.loads(plan_path.read_text())["groups"] if plan_path.exists() else []
-        labels = {g["group"]: g.get("stream_label", "") for g in plan}
-        for repeat_json in sorted((bundle / "ncu").glob("*/repeat.json")):
-            meta = json.loads(repeat_json.read_text())
-            for target in meta.get("targets", []):
-                stem = "".join(c if c.isalnum() or c == "_" else "_" for c in target["group"])
-                path = repeat_json.parent / f"{stem}.raw.csv"
-                for launch in read_group(path) if path.exists() else []:
-                    rows.append({
-                        "bundle": bundle.name, "repeat": meta["repeat"], "cell": meta["cell"],
-                        "mode": meta["mode"], "counter_scope": meta.get("counter_scope", ""),
-                        "group": target["group"], "stream_label": labels.get(target["group"], ""),
-                        "launch_skip": target["launch_skip"], **launch,
-                    })  # fmt: skip
-    return rows
-
-
-def derived(r: dict) -> dict:
-    stalls = {k[6:]: v for k, v in r.items() if k.startswith("stall_") and v is not None}
-    total = sum(stalls.values()) or None
-    memory = sum(stalls.get(s, 0.0) for s in MEMORY_STALLS)
-    l2_bytes = (r["l2_sectors"] or 0) * 32
-    if r["l2_miss_sectors"] is not None:
-        miss_bytes = r["l2_miss_sectors"] * 32
-    else:  # the "warm" metric list has no miss counter: sectors x (1 - hit rate)
-        miss_bytes = (r["l2_sectors"] or 0) * 32 * (1 - (r["l2_hit_pct"] or 0) / 100)
-    sms, hz = r["sm_count"] or L2_SMS, r["clock_hz"] or L2_MHZ * 1e6
-    l2_gbps = L2_READ_GBPS * (sms / L2_SMS) * (hz / 1e6 / L2_MHZ)
-    l2_ms, dram_ms = l2_bytes / l2_gbps / 1e6, miss_bytes / DRAM_READ_GBPS / 1e6
-    time_ms = (r["time_ns"] or 0) / 1e6
-    top = max(stalls, key=stalls.get) if stalls else ""
-    return {
-        "time_ms": time_ms, "clock_mhz": hz / 1e6, "sms": sms,
-        "l2_mb": l2_bytes / 1e6, "miss_mb": miss_bytes / 1e6,
-        "expected_ms": max(l2_ms, dram_ms), "bound": "L2" if l2_ms >= dram_ms else "DRAM",
-        "memory_stall_pct": 100 * memory / total if total else None, "top_stall": top,
-        "dram_gbps": miss_bytes / time_ms / 1e6 if time_ms else None,
-    }  # fmt: skip
+from visualizer.ncu import collect, derived  # noqa: E402
 
 
 def main() -> None:

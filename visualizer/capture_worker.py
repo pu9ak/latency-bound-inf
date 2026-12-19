@@ -33,12 +33,20 @@ from harness.tiles import load_tiles
 GO_POLL_S = 0.05
 
 
+def wall_at(monotonic_s: float) -> float:
+    """time.time() at an earlier time.monotonic() reading."""
+    return time.time() - (time.monotonic() - monotonic_s)
+
+
 def frame_row(i: int, input_id: str, t_send: float, reply) -> dict:
     return {
         "i": i,
         "input": input_id,
         "t_send_monotonic_s": t_send,
         "t_done_monotonic_s": reply.t_last_token,
+        # wall clock too: PyTorch's allocator history is stamped in wall-clock microseconds
+        "t_send_wall_s": wall_at(t_send),
+        "t_done_wall_s": None if reply.t_last_token is None else wall_at(reply.t_last_token),
         "latency_ms": None if reply.t_last_token is None else (reply.t_last_token - t_send) * 1e3,
         "prompt_ms": reply.engine_prompt_ms,
         "n_prompt_tokens": reply.n_prompt_tokens,
@@ -48,12 +56,33 @@ def frame_row(i: int, input_id: str, t_send: float, reply) -> dict:
     }
 
 
-async def run(engine, client, inputs, out: Path, frames: int, period_s: float, warmup: int):
+def start_memory_history() -> None:
+    """PyTorch allocator history from here on (#19 Step 4), saved by save_memory_history."""
+    import torch
+
+    torch.cuda.memory._record_memory_history(max_entries=1_000_000)
+
+
+def save_memory_history(out: Path) -> None:
+    import pickle
+
+    import torch
+
+    (out / "memory_snapshot.pickle").write_bytes(pickle.dumps(torch.cuda.memory._snapshot()))
+    torch.cuda.memory._record_memory_history(enabled=None)
+
+
+async def run(
+    engine, client, inputs, out: Path, frames: int, period_s: float, warmup: int,
+    memory_history: bool = False,
+):  # fmt: skip
     async with client.session(engine.endpoint) as send:
         for i in range(warmup):
             await send(inputs.bodies[i % len(inputs.bodies)])
         ready = {"engine": engine.describe(), "inputs": inputs.manifest, "model": inputs.model}
         (out / "worker.ready").write_text(json.dumps(ready, indent=2) + "\n")
+        if memory_history:
+            start_memory_history()
         while not (out / "worker.go").exists():
             await asyncio.sleep(GO_POLL_S)
         rows, start = [], time.monotonic()
@@ -63,6 +92,8 @@ async def run(engine, client, inputs, out: Path, frames: int, period_s: float, w
             t_send = time.monotonic()
             reply = await send(inputs.bodies[k])
             rows.append(frame_row(i, inputs.ids[k], t_send, reply))
+    if memory_history:
+        save_memory_history(out)
     (out / "frames.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     (out / "worker.done").write_text("")
 
@@ -76,6 +107,7 @@ def main() -> None:
     parser.add_argument("--period", type=float, default=1.0)
     parser.add_argument("--warmup", type=int, default=3)
     parser.add_argument("--engine", help="replace the config's [serving] engine")
+    parser.add_argument("--memory-history", action="store_true", help="PyTorch allocator history")
     args = parser.parse_args()
     try:
         config = config_module.load(args.config)
@@ -90,7 +122,16 @@ def main() -> None:
             else:
                 inputs = stack_b_inputs(engine, client, config, cell)
             asyncio.run(
-                run(engine, client, inputs, args.out, args.frames, args.period, args.warmup)
+                run(
+                    engine,
+                    client,
+                    inputs,
+                    args.out,
+                    args.frames,
+                    args.period,
+                    args.warmup,
+                    args.memory_history,
+                )
             )
     except BaseException:
         (args.out / "worker.error").write_text(traceback.format_exc())

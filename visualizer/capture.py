@@ -351,7 +351,9 @@ def trace_worker(args, config, tenants, launch, session, bundle_dir, meta, tile)
         args.python, "-m", "visualizer.capture_worker", str(args.config), "--cell", args.cell,
         "--out", str(bundle_dir), "--frames", str(args.frames), "--period", str(args.period),
         "--warmup", str(args.warmup),
-    ] + (["--engine", args.engine] if args.engine else [])  # fmt: skip
+    ] + (["--engine", args.engine] if args.engine else []) + (
+        ["--memory-history"] if args.memory_history else []
+    )  # fmt: skip
     error = bundle_dir / "worker.error"
     with (bundle_dir / "server.log").open("w") as log:
         process = subprocess.Popen(
@@ -579,6 +581,7 @@ def capture(args: argparse.Namespace) -> Path:
         "gpu_metrics": args.gpu_metrics,
         "soc_metrics": args.soc_metrics,
         "cuda_memory_usage": args.cuda_memory_usage,
+        "memory_history": args.memory_history,
         "soc_settle_s": args.soc_settle if args.soc_metrics else None,
         "deadline_s": args.deadline,
         "deadline_origin": "request send" if args.deadline else None,
@@ -610,6 +613,10 @@ def capture(args: argparse.Namespace) -> Path:
         "export", "--type=sqlite", "--force-overwrite=true",
         f"--output={bundle_dir / 'profile.sqlite'}", str(bundle_dir / "profile.nsys-rep"),
     )  # fmt: skip
+    if (bundle_dir / "memory_snapshot.pickle").exists():
+        from visualizer import torch_memory
+
+        torch_memory.write(bundle_dir)  # memory_events.csv, memory_plan.json (before the bundle)
     bundle_module.build(bundle_dir)
     return bundle_dir
 
@@ -644,6 +651,10 @@ def main() -> None:
     parser.add_argument(
         "--cuda-memory-usage", action="store_true",
         help="nsys records CUDA allocations and frees over time (#19 Tier 1)",
+    )  # fmt: skip
+    parser.add_argument(
+        "--memory-history", action="store_true",
+        help="in-process (PyTorch) engines: record the caching allocator's history (#19 Step 4)",
     )  # fmt: skip
     parser.add_argument("--engine", help="replace the config's [serving] engine")
     parser.add_argument(

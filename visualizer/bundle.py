@@ -54,6 +54,8 @@ from pathlib import Path
 
 import numpy as np
 
+from visualizer import ncu as ncu_module
+
 FORMAT = 2  # 2 adds busy_ms, gpu_slices, deadline and the kernels' correlation IDs
 FRAME_GAP_NS = 300_000_000  # kernels further apart than this belong to different frames
 CTX_SAVE_END, CTX_RESTORE_START = 7, 8  # ENUM_GPU_CTX_SWITCH
@@ -685,6 +687,7 @@ def build(bundle_dir: Path) -> dict:
         "gpu_metrics": read_gpu_metrics(db),
         "soc_dram": soc_dram,
         "ncu": read_ncu(bundle_dir),
+        "ncu_repeats": ncu_module.read_repeats(bundle_dir),
         # #19 block map: the allocator's plans from a separate run (visualizer.memory_plan)
         "memory_plan": json.loads((bundle_dir / "memory_plan.json").read_text())
         if (bundle_dir / "memory_plan.json").exists()

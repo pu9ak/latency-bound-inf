@@ -22,6 +22,7 @@
   --dram: #6a4ce2;
   /* memory plan: categorical slots 1 and 2; reserved space is a neutral */
   --mem-block: #2a78d6;
+  --hit-lo: #dbe8f8; --hit-hi: #0d3f86;
   --mem-kept: #eb6834;
   --mem-reserved: #e4e3de;
   --slower: #d03b3b;
@@ -37,6 +38,7 @@
     --f-quantize: #d55181; --f-elementwise: #0ca30c; --f-other: #75746d;
     --side-a: #3987e5; --side-b: #d95926; --switched: #c9c8c1; --slice-own: #4d4c47; --dram: #9887ef; --slower: #e66767; --faster: #3987e5;
     --mem-block: #3987e5; --mem-kept: #d95926; --mem-reserved: #34332f;
+    --hit-lo: #1d2f4a; --hit-hi: #9ec5f5;
     color-scheme: dark;
   }
 }
@@ -47,6 +49,7 @@
   --f-quantize: #d55181; --f-elementwise: #0ca30c; --f-other: #75746d;
     --side-a: #3987e5; --side-b: #d95926; --switched: #c9c8c1; --slice-own: #4d4c47; --dram: #9887ef; --slower: #e66767; --faster: #3987e5;
     --mem-block: #3987e5; --mem-kept: #d95926; --mem-reserved: #34332f;
+    --hit-lo: #1d2f4a; --hit-hi: #9ec5f5;
   color-scheme: dark;
 }
 
