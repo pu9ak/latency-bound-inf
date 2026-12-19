@@ -267,11 +267,11 @@ function makeTimeline(canvas, opts = {}) {
     // CUDA memory held (nsys --cuda-memory-usage): a step line on this frame's own range
     t.cmem = cmem; t.memTop = memTop; t.memH = memH;
     if (cmem) {
-      const MiBv = 1024 * 1024, vals = cmem.map(([, b]) => b);
+      const MiBv = 1024 * 1024, vals = cmem.map(([, device]) => device);
       const lo = Math.min(...vals), hi = Math.max(...vals), span = Math.max(1, hi - lo);
       const base = memTop + memH - 4, yv = (b) => base - ((b - lo) / span) * (memH - 10);
       ctx.fillStyle = css("--ink");
-      ctx.fillText("CUDA memory held", 6, memTop + 12);
+      ctx.fillText("CUDA device memory", 6, memTop + 12);
       ctx.fillStyle = css("--muted");
       ctx.fillText(`${fmt(lo / MiBv, 1)}–${fmt(hi / MiBv, 1)} MiB`, 6, memTop + 26);
       clipped(() => {
@@ -342,7 +342,7 @@ function makeTimeline(canvas, opts = {}) {
     }
     if (!html && t.cmem && e.offsetY >= t.memTop && e.offsetY < t.memTop + t.memH) {
       const v = timeAt(e.offsetX), s = [...t.cmem].reverse().find(([tus]) => tus <= v);
-      if (s) html = `CUDA memory held ${fmt(s[1] / (1024 * 1024), 2)} MiB at ${fmt(v / 1000, 0)} ms<br>${t.b.cuda_memory.scope}; ${t.b.cuda_memory.source}`;
+      if (s) html = `CUDA device memory held ${fmt(s[1] / (1024 * 1024), 1)} MiB, pinned host memory ${fmt((s[2] ?? 0) / (1024 * 1024), 1)} MiB at ${fmt(v / 1000, 0)} ms<br>${t.b.cuda_memory.scope}; ${t.b.cuda_memory.source}`;
     }
     if (!html && t.rep && e.offsetY >= t.hitTop && e.offsetY < t.hitTop + g.laneH) {
       const hit = t.rows.find((r) => t.rep.groups[groupKey(r)] && t.rep.groups[groupKey(r)].l2_hit_pct != null && v >= r.start - slack && v <= r.start + r.dur + slack);

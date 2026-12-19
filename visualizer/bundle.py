@@ -537,36 +537,49 @@ def clock_warnings(meta: dict, during_frames: list[float] | None = None) -> list
 
 def read_cuda_memory(db: sqlite3.Connection, frames: list[dict], ends: list[int]) -> dict | None:
     """CUDA allocations and frees from nsys --cuda-memory-usage (#19 Tier 1): bytes held over
-    time, per frame, counted from the first event in the trace. nsys records only what the
-    traced process allocates while the collection runs, so the level is a change since the
-    trace started unless the trace also saw the start-up allocations (then `covers_start`)."""
+    time per frame, device memory and pinned host memory apart.
+
+    Under `nsys launch` the events start with the process (2026-12-19: the first one 7 s before
+    the trace session), so the levels are absolute: device memory held matched nvidia-smi's
+    per-process figure within 2% (7,023 against 7,162 MiB; the rest is the CUDA context and
+    code, which no allocation call makes). `covers_start` says whether the trace saw that."""
     tables = {r[0] for r in db.execute("select name from sqlite_master where type = 'table'")}
     if "CUDA_GPU_MEMORY_USAGE_EVENTS" not in tables:
         return None
     ops = {}
     if "ENUM_CUDA_DEV_MEM_EVENT_OPER" in tables:
         ops = dict(db.execute("select id, name from ENUM_CUDA_DEV_MEM_EVENT_OPER"))
+    kinds = {}
+    if "ENUM_CUDA_MEM_KIND" in tables:
+        kinds = dict(db.execute("select id, label from ENUM_CUDA_MEM_KIND"))
     events = db.execute(
-        "select start, bytes, memoryOperationType from CUDA_GPU_MEMORY_USAGE_EVENTS order by start"
+        "select start, bytes, memoryOperationType, memKind from CUDA_GPU_MEMORY_USAGE_EVENTS "
+        "order by start"
     ).fetchall()
-    held, series = 0, []
-    for start, size, op in events:
+    held = {"device": 0, "pinned host": 0, "other": 0}
+    series = []
+    for start, size, op, kind in events:
+        label = str(kinds.get(kind, kind)).lower()
+        group = "pinned host" if "pinned" in label else "device" if "device" in label else "other"
         name = str(ops.get(op, op)).upper()
-        held += -size if "DEALLOC" in name or "FREE" in name else size
-        series.append((start, held))
+        held[group] += -size if "DEALLOC" in name or "FREE" in name else size
+        series.append((start, held["device"], held["pinned host"]))
     per_frame = {}
     for f, end in zip(frames, ends, strict=True):
-        before = [h for t, h in series if t < f["t0_ns"]]
-        inside = [
-            [round((t - f["t0_ns"]) / 1e3, 2), h] for t, h in series if f["t0_ns"] <= t <= end
-        ]
-        per_frame[str(f["index"])] = [[0.0, before[-1] if before else 0]] + inside
+        before = [x for x in series if x[0] < f["t0_ns"]]
+        first = [[0.0, before[-1][1], before[-1][2]]] if before else [[0.0, 0, 0]]
+        inside = [[round((t - f["t0_ns"]) / 1e3, 2), d, h] for t, d, h in series
+                  if f["t0_ns"] <= t <= end]  # fmt: skip
+        per_frame[str(f["index"])] = first + inside
+    covers_start = bool(series) and series[0][0] < 0  # before the trace session started
     return {
         "source": "nsys --cuda-memory-usage (CUDA_GPU_MEMORY_USAGE_EVENTS)",
-        "scope": "tenant 0's CUDA allocations recorded during the trace; level counted from "
-        "the trace's first event",
-        "events": len(events), "held_bytes_end": held,
-        "first_event_ns": series[0][0] if series else None, "frames": per_frame,
+        "scope": "tenant 0's CUDA allocations, "
+        + ("from process start (absolute levels)" if covers_start
+           else "from the trace's first event (a change, not a level)"),
+        "covers_start": covers_start, "events": len(events),
+        "held_bytes_end": held, "first_event_ns": series[0][0] if series else None,
+        "columns": ["t_us", "device_bytes", "pinned_host_bytes"], "frames": per_frame,
     }  # fmt: skip
 
 

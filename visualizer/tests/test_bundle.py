@@ -363,18 +363,25 @@ def test_cuda_memory_usage_gives_bytes_held_per_frame():
     from visualizer.bundle import read_cuda_memory
 
     db = sqlite3.connect(":memory:")
-    db.execute("create table CUDA_GPU_MEMORY_USAGE_EVENTS (start, bytes, memoryOperationType)")
+    db.execute(
+        "create table CUDA_GPU_MEMORY_USAGE_EVENTS (start, bytes, memoryOperationType, memKind)"
+    )
     db.execute("create table ENUM_CUDA_DEV_MEM_EVENT_OPER (id, name)")
+    db.execute("create table ENUM_CUDA_MEM_KIND (id, label)")
     db.executemany("insert into ENUM_CUDA_DEV_MEM_EVENT_OPER values (?, ?)",
-                   [(0, "CUDA_DEV_MEM_EVENT_OPER_ALLOCATION"),
-                    (1, "CUDA_DEV_MEM_EVENT_OPER_DEALLOCATION")])  # fmt: skip
-    db.executemany("insert into CUDA_GPU_MEMORY_USAGE_EVENTS values (?, ?, ?)",
-                   [(100, 1000, 0), (2000, 500, 0), (2500, 1000, 1), (9000, 64, 0)])  # fmt: skip
-    frames = [{"index": 0, "t0_ns": 1000}, {"index": 1, "t0_ns": 8000}]
-    out = read_cuda_memory(db, frames, [3000, 10000])
-    assert out["events"] == 4 and out["held_bytes_end"] == 564
-    assert out["frames"]["0"] == [[0.0, 1000], [1.0, 1500], [1.5, 500]]  # us from frame start
-    assert out["frames"]["1"] == [[0.0, 500], [1.0, 564]]
+                   [(0, "CUDA_DEV_MEM_EVENT_OPR_ALLOCATION"),
+                    (1, "CUDA_DEV_MEM_EVENT_OPR_DEALLOCATION")])  # fmt: skip
+    db.executemany("insert into ENUM_CUDA_MEM_KIND values (?, ?)", [(1, "Pinned"), (2, "Device")])
+    db.executemany("insert into CUDA_GPU_MEMORY_USAGE_EVENTS values (?, ?, ?, ?)",
+                   [(-50, 1000, 0, 2),  # weights, before the trace session: absolute levels
+                    (2000, 500, 0, 2), (2200, 64, 0, 1),
+                    (2500, 1000, 1, 2), (2600, 64, 1, 1)])  # fmt: skip
+    frames = [{"index": 0, "t0_ns": 1000}]
+    out = read_cuda_memory(db, frames, [3000])
+    assert out["covers_start"] and out["held_bytes_end"]["device"] == 500
+    assert out["held_bytes_end"]["pinned host"] == 0  # pinned host memory kept apart
+    assert out["frames"]["0"] == [[0.0, 1000, 0], [1.0, 1500, 0], [1.2, 1500, 64],
+                                  [1.5, 500, 64], [1.6, 500, 0]]  # fmt: skip
 
 
 def test_expected_memory_time_uses_bandwidth_measured_for_the_sm_count():
