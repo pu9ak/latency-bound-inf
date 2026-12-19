@@ -535,6 +535,41 @@ def clock_warnings(meta: dict, during_frames: list[float] | None = None) -> list
     return out
 
 
+def read_cuda_memory(db: sqlite3.Connection, frames: list[dict], ends: list[int]) -> dict | None:
+    """CUDA allocations and frees from nsys --cuda-memory-usage (#19 Tier 1): bytes held over
+    time, per frame, counted from the first event in the trace. nsys records only what the
+    traced process allocates while the collection runs, so the level is a change since the
+    trace started unless the trace also saw the start-up allocations (then `covers_start`)."""
+    tables = {r[0] for r in db.execute("select name from sqlite_master where type = 'table'")}
+    if "CUDA_GPU_MEMORY_USAGE_EVENTS" not in tables:
+        return None
+    ops = {}
+    if "ENUM_CUDA_DEV_MEM_EVENT_OPER" in tables:
+        ops = dict(db.execute("select id, name from ENUM_CUDA_DEV_MEM_EVENT_OPER"))
+    events = db.execute(
+        "select start, bytes, memoryOperationType from CUDA_GPU_MEMORY_USAGE_EVENTS order by start"
+    ).fetchall()
+    held, series = 0, []
+    for start, size, op in events:
+        name = str(ops.get(op, op)).upper()
+        held += -size if "DEALLOC" in name or "FREE" in name else size
+        series.append((start, held))
+    per_frame = {}
+    for f, end in zip(frames, ends, strict=True):
+        before = [h for t, h in series if t < f["t0_ns"]]
+        inside = [
+            [round((t - f["t0_ns"]) / 1e3, 2), h] for t, h in series if f["t0_ns"] <= t <= end
+        ]
+        per_frame[str(f["index"])] = [[0.0, before[-1] if before else 0]] + inside
+    return {
+        "source": "nsys --cuda-memory-usage (CUDA_GPU_MEMORY_USAGE_EVENTS)",
+        "scope": "tenant 0's CUDA allocations recorded during the trace; level counted from "
+        "the trace's first event",
+        "events": len(events), "held_bytes_end": held,
+        "first_event_ns": series[0][0] if series else None, "frames": per_frame,
+    }  # fmt: skip
+
+
 CLOCK_ALIGNMENT = (
     "gpu_clock.csv (capture, CLOCK_MONOTONIC, every 20 ms) aligned to the trace by nsys's "
     "session start in the target system clock (TARGET_INFO_SESSION_START_TIME.systemClockNs); "
@@ -659,6 +694,7 @@ def build(bundle_dir: Path) -> dict:
             memcpy_rows.append([index, round((start - frame_t0[index]) / 1e3, 2),
                                 round((end - start) / 1e3, 2), size, kind, stream])  # fmt: skip
 
+    cuda_memory = read_cuda_memory(db, frames_out, [max(k[1] for k in f) for f in frames])
     clocks = kernel_clocks(db, bundle_dir / "gpu_clock.csv", launch_ns)
     gpu_clock = None
     if clocks is not None:
@@ -729,6 +765,7 @@ def build(bundle_dir: Path) -> dict:
         "frames": frames_out,
         "kernels": columns,
         "gpu_clock": gpu_clock,
+        "cuda_memory": cuda_memory,
         "memcpy": memcpy_rows,
         "gpu_slices": None if slices is None else {"owners": owners, "rows": slice_rows},
         "deadline": deadline,

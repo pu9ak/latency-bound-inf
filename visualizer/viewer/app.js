@@ -152,7 +152,9 @@ function makeTimeline(canvas, opts = {}) {
     const rep = ncuRepeat(t.b);
     const clock = t.b.gpu_clock ? t.b.gpu_clock.frames[String(t.frame)] : null;
     const clockTop = dramTop + (dram ? dramH : 0), clockH = 34;
-    const hitTop = clockTop + (clock ? clockH : 0);
+    const cmem = t.b.cuda_memory ? t.b.cuda_memory.frames[String(t.frame)] : null;
+    const memTop = clockTop + (clock ? clockH : 0), memH = 34;
+    const hitTop = memTop + (cmem ? memH : 0);
     const h = hitTop + (rep ? laneH : 0) + 26;
     canvas.style.height = `${h}px`;
     canvas.width = w * dpr; canvas.height = h * dpr;
@@ -262,6 +264,27 @@ function makeTimeline(canvas, opts = {}) {
       });
     }
 
+    // CUDA memory held (nsys --cuda-memory-usage): a step line on this frame's own range
+    t.cmem = cmem; t.memTop = memTop; t.memH = memH;
+    if (cmem) {
+      const MiBv = 1024 * 1024, vals = cmem.map(([, b]) => b);
+      const lo = Math.min(...vals), hi = Math.max(...vals), span = Math.max(1, hi - lo);
+      const base = memTop + memH - 4, yv = (b) => base - ((b - lo) / span) * (memH - 10);
+      ctx.fillStyle = css("--ink");
+      ctx.fillText("CUDA memory held", 6, memTop + 12);
+      ctx.fillStyle = css("--muted");
+      ctx.fillText(`${fmt(lo / MiBv, 1)}–${fmt(hi / MiBv, 1)} MiB`, 6, memTop + 26);
+      clipped(() => {
+        ctx.strokeStyle = css("--mem-block"); ctx.lineWidth = 2; ctx.beginPath();
+        cmem.forEach(([tus, b], i) => {
+          const next = i + 1 < cmem.length ? cmem[i + 1][0] : t.end;
+          if (i === 0) ctx.moveTo(x(tus), yv(b)); else ctx.lineTo(x(tus), yv(b));
+          ctx.lineTo(x(next), yv(b));
+        });
+        ctx.stroke(); ctx.lineWidth = 1;
+      });
+    }
+
     // L2 hit rate per kernel group, from an Nsight Compute repeat (a separate run): each launch
     // of a profiled group takes its group's value; launches of unprofiled groups stay blank
     t.rep = rep; t.hitTop = hitTop;
@@ -316,6 +339,10 @@ function makeTimeline(canvas, opts = {}) {
     if (!html && t.clock && e.offsetY >= t.clockTop && e.offsetY < t.clockTop + t.clockH) {
       const v = timeAt(e.offsetX), sample = [...t.clock].reverse().find(([tus]) => tus <= v);
       if (sample) html = `GPU clock ${fmt(sample[1])} MHz at ${fmt(v / 1000, 0)} ms<br>${t.b.gpu_clock.source}`;
+    }
+    if (!html && t.cmem && e.offsetY >= t.memTop && e.offsetY < t.memTop + t.memH) {
+      const v = timeAt(e.offsetX), s = [...t.cmem].reverse().find(([tus]) => tus <= v);
+      if (s) html = `CUDA memory held ${fmt(s[1] / (1024 * 1024), 2)} MiB at ${fmt(v / 1000, 0)} ms<br>${t.b.cuda_memory.scope}; ${t.b.cuda_memory.source}`;
     }
     if (!html && t.rep && e.offsetY >= t.hitTop && e.offsetY < t.hitTop + g.laneH) {
       const hit = t.rows.find((r) => t.rep.groups[groupKey(r)] && t.rep.groups[groupKey(r)].l2_hit_pct != null && v >= r.start - slack && v <= r.start + r.dur + slack);
