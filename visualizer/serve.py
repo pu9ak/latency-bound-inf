@@ -16,6 +16,7 @@ what we concluded from it stay together.
 import argparse
 import json
 import re
+import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,21 +24,34 @@ from pathlib import Path
 from visualizer.capture import PROFILES_DIR
 
 VIEWER_DIR = Path(__file__).parent / "viewer"
-BUNDLE_ID = re.compile(r"^[\w.-]+$")
+# Letters, digits, "_", "-", "."; no leading dot, so "." and ".." are not bundle ids.
+BUNDLE_ID = re.compile(r"^(?!\.)[\w.-]+$")
+WHOLE_NUMBER = re.compile(r"[0-9]+")
 MAX_NOTES_BYTES = 200_000
 
+# bundle.json holds every kernel, so the library listing must not re-read it on each request.
+# An entry is valid while the file's size and modification time are the ones it was read with.
+_summaries: dict[Path, tuple[tuple[int, int], dict]] = {}
+_summaries_lock = threading.Lock()
 
-def summarize(bundle_dir: Path) -> dict:
-    """What the library list shows for one bundle, without sending the whole bundle."""
+
+def _bundle_summary(bundle_dir: Path) -> dict:
+    """The library entry for one bundle, without its notes (those are read on every request)."""
+    stat = (bundle_dir / "bundle.json").stat()
+    key = (stat.st_mtime_ns, stat.st_size)  # taken before the read: a rewrite in between re-reads
+    with _summaries_lock:
+        cached = _summaries.get(bundle_dir)
+    if cached is not None and cached[0] == key:
+        return cached[1]
+
     bundle = json.loads((bundle_dir / "bundle.json").read_text())
     frames = bundle["frames"][1:] or bundle["frames"]  # the first traced frame can be warmer
-    notes = bundle_dir / "notes.md"
 
-    def median(key: str) -> float | None:
-        values = sorted(f[key] for f in frames if f.get(key) is not None)
+    def median(name: str) -> float | None:
+        values = sorted(f[name] for f in frames if f.get(name) is not None)
         return values[len(values) // 2] if values else None
 
-    return {
+    summary = {
         "id": bundle_dir.name,
         "meta": bundle["meta"],
         "gpu": bundle["gpu"]["name"],
@@ -48,9 +62,17 @@ def summarize(bundle_dir: Path) -> dict:
         "idle_ms": median("idle_ms"),
         "has_ncu": bool(bundle.get("ncu")),
         "has_gpu_metrics": bool(bundle.get("gpu_metrics")),
-        "notes": notes.read_text() if notes.exists() else "",
         "warnings": bundle.get("warnings", []),
     }
+    with _summaries_lock:
+        _summaries[bundle_dir] = (key, summary)
+    return summary
+
+
+def summarize(bundle_dir: Path) -> dict:
+    """What the library list shows for one bundle, without sending the whole bundle."""
+    notes = bundle_dir / "notes.md"
+    return _bundle_summary(bundle_dir) | {"notes": notes.read_text() if notes.exists() else ""}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -94,10 +116,20 @@ class Handler(SimpleHTTPRequestHandler):
         bundle_dir = self._bundle_dir(match.group(1)) if match else None
         if bundle_dir is None:
             return self._json({"error": "no such bundle"}, 404)
-        length = int(self.headers.get("Content-Length", 0))
+        # Every refusal below answers before reading the body. The connection closes after
+        # each reply (HTTP/1.0), so an unread body cannot be mistaken for the next request.
+        raw = self.headers.get("Content-Length")
+        if raw is None:
+            return self._json({"error": "Content-Length required"}, 411)
+        if not WHOLE_NUMBER.fullmatch(raw):
+            return self._json({"error": "Content-Length must be a whole number of bytes"}, 400)
+        length = int(raw)
         if length > MAX_NOTES_BYTES:
             return self._json({"error": "notes too long"}, 413)
-        (bundle_dir / "notes.md").write_bytes(self.rfile.read(length))
+        body = self.rfile.read(length)
+        if len(body) != length:
+            return self._json({"error": "body is shorter than Content-Length"}, 400)
+        (bundle_dir / "notes.md").write_bytes(body)
         return self._json({"saved": True})
 
 

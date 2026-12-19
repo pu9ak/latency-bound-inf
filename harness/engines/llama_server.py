@@ -56,6 +56,23 @@ class LlamaServerConfig:
         return f"http://127.0.0.1:{self.port}"
 
 
+def wait_until_healthy(
+    url: str, process: subprocess.Popen, logfile: Path, timeout_s: float = 120
+) -> None:
+    """Poll the server's /health until it answers 200. Raises if it exits first or times out."""
+    give_up_at = time.monotonic() + timeout_s
+    while time.monotonic() < give_up_at:
+        if process.poll() is not None:
+            raise RuntimeError(f"llama-server exited early; see {logfile}")
+        try:
+            if httpx.get(f"{url}/health", timeout=1).status_code == 200:
+                return
+        except httpx.TransportError:
+            pass
+        time.sleep(0.5)
+    raise TimeoutError(f"llama-server not healthy after {timeout_s} s; see {logfile}")
+
+
 def server_command(config: LlamaServerConfig) -> list[str]:
     """The llama-server command line: one slot, no continuous batching, all layers on the GPU."""
     return [
@@ -173,17 +190,7 @@ class LlamaServer:
             self._log.close()
 
     def _wait_until_healthy(self, timeout_s: float = 120) -> None:
-        give_up_at = time.monotonic() + timeout_s
-        while time.monotonic() < give_up_at:
-            if self.process.poll() is not None:
-                raise RuntimeError(f"llama-server exited early; see {self.logfile}")
-            try:
-                if httpx.get(f"{self.config.url}/health", timeout=1).status_code == 200:
-                    return
-            except httpx.TransportError:
-                pass
-            time.sleep(0.5)
-        raise TimeoutError(f"llama-server not healthy after {timeout_s} s; see {self.logfile}")
+        wait_until_healthy(self.config.url, self.process, self.logfile, timeout_s)
 
     def commit(self) -> str:
         """The llama.cpp git commit the binary was built from (setup/a1_llamacpp.sh writes it)."""

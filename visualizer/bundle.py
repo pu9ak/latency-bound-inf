@@ -34,6 +34,7 @@ import math
 import re
 import sqlite3
 from collections import defaultdict
+from contextlib import closing
 from pathlib import Path
 
 FRAME_GAP_NS = 300_000_000  # kernels further apart than this belong to different frames
@@ -146,6 +147,8 @@ def read_gpu_metrics(db: sqlite3.Connection) -> dict | None:
 
 
 def split_frames(kernels: list[tuple]) -> list[list[tuple]]:
+    if not kernels:  # a trace with no kernels has no frames
+        return []
     frames, current = [], [kernels[0]]
     for previous, kernel in zip(kernels, kernels[1:], strict=False):
         if kernel[0] - previous[1] > FRAME_GAP_NS:
@@ -266,8 +269,7 @@ def read_ncu(bundle_dir: Path) -> dict:
     return results
 
 
-def build(bundle_dir: Path) -> dict:
-    db = sqlite3.connect(bundle_dir / "profile.sqlite")
+def assemble(bundle_dir: Path, db: sqlite3.Connection) -> dict:
     gpu = read_gpu(db)
     kernels = read_kernels(db)
     memcpy = read_memcpy(db)
@@ -334,6 +336,8 @@ def build(bundle_dir: Path) -> dict:
             f"MPS says the partition has {assigned['sms']} SMs, but the tenant's CUDA context "
             f"saw {gpu['sms']} (nsys): the partition may not hold"
         )
+    if not frames_out:
+        warnings.append("no kernels in the trace: nothing to chart")
     bundle = {
         "format": 1,
         "meta": meta,
@@ -348,8 +352,27 @@ def build(bundle_dir: Path) -> dict:
         "ncu": read_ncu(bundle_dir),
         "warnings": warnings,
     }
-    (bundle_dir / "bundle.json").write_text(json.dumps(bundle, separators=(",", ":")))
     return bundle
+
+
+def build(bundle_dir: Path) -> dict:
+    """Write bundle.json for one capture, replacing the file whole: the server may be reading it."""
+    with closing(sqlite3.connect(bundle_dir / "profile.sqlite")) as db:
+        bundle = assemble(bundle_dir, db)
+    partial = bundle_dir / "bundle.json.partial"
+    partial.write_text(json.dumps(bundle, separators=(",", ":")))
+    partial.replace(bundle_dir / "bundle.json")
+    return bundle
+
+
+def frame_line(frame: dict) -> str:
+    """One line for the command-line summary. The client's latency is missing for some frames."""
+    latency = frame["client_latency_ms"]
+    client = "client latency unknown" if latency is None else f"client {latency:.0f} ms"
+    return (
+        f"frame {frame['index']}: {frame['kernels']} kernels, "
+        f"GPU span {frame['gpu_span_ms']} ms, idle {frame['idle_ms']} ms, {client}"
+    )
 
 
 def main() -> None:
@@ -358,11 +381,7 @@ def main() -> None:
     args = parser.parse_args()
     bundle = build(args.bundle_dir)
     for frame in bundle["frames"]:
-        print(
-            f"frame {frame['index']}: {frame['kernels']} kernels, "
-            f"GPU span {frame['gpu_span_ms']} ms, idle {frame['idle_ms']} ms, "
-            f"client {frame['client_latency_ms']:.0f} ms"
-        )
+        print(frame_line(frame))
     for warning in bundle["warnings"]:
         print("warning:", warning)
 

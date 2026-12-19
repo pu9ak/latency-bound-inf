@@ -30,19 +30,16 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-import httpx
-
 from harness import config as config_module
 from harness.config import CellConfig
-from harness.device import device_snapshot, harness_commit, stop_process
-from harness.engines.llama_server import server_command
+from harness.device import GPU_CLOCK_FILE, device_snapshot, harness_commit, stop_process
+from harness.engines.llama_server import server_command, wait_until_healthy
 from harness.engines.openai_chat import OpenAIChatClient
 from harness.tenancy import Tenants, server_config
 from harness.tiles import load_tiles
 from visualizer import bundle as bundle_module
 
 PROFILES_DIR = Path("/data/projects/rohan/profiles")
-GPU_CLOCK = Path("/sys/class/devfreq/gpu-gpc-0/cur_freq")
 
 
 def nsys(*args: str) -> str:
@@ -80,20 +77,6 @@ def cuda_trace_args(sharing: str, kind: str = "auto") -> tuple[list[str], str]:
     return [f"--trace={cuda},nvtx", "--cuda-graph-trace=node"], kind
 
 
-def wait_until_healthy(url: str, process: subprocess.Popen, timeout_s: float = 180) -> None:
-    give_up_at = time.monotonic() + timeout_s
-    while time.monotonic() < give_up_at:
-        if process.poll() is not None:
-            raise RuntimeError("llama-server exited early; see server.log")
-        try:
-            if httpx.get(f"{url}/health", timeout=1).status_code == 200:
-                return
-        except httpx.TransportError:
-            pass
-        time.sleep(0.5)
-    raise TimeoutError(f"llama-server not healthy after {timeout_s} s")
-
-
 async def send_frames(url: str, body: bytes, n: int, period_s: float) -> list[dict]:
     """n requests, one every period_s (or back to back if 0). One dict per frame."""
     rows = []
@@ -117,7 +100,7 @@ async def send_frames(url: str, body: bytes, n: int, period_s: float) -> list[di
 
 def gpu_clock_mhz() -> float | None:
     try:
-        return int(GPU_CLOCK.read_text()) / 1e6
+        return int(GPU_CLOCK_FILE.read_text()) / 1e6
     except (OSError, ValueError):
         return None
 
@@ -172,7 +155,7 @@ def capture(args: argparse.Namespace) -> Path:
                 command, stdout=log, stderr=subprocess.STDOUT, env=os.environ | server.env
             )
             try:
-                wait_until_healthy(server.url, process)
+                wait_until_healthy(server.url, process, bundle_dir / "server.log", timeout_s=180)
                 asyncio.run(send_frames(server.url, body, args.warmup, 0))
                 meta["gpu_clock_mhz_before"] = gpu_clock_mhz()
                 nsys("start", f"--session={session}", f"--output={bundle_dir / 'profile'}")

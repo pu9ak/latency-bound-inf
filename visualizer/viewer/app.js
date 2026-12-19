@@ -33,32 +33,49 @@ async function loadLibrary() {
       el("div", { className: "line", textContent: `${b.id.slice(0, 15)} · ${b.meta.tenants || 1} tenant(s) · ${b.meta.sharing || "timeslice"}${b.sms_assigned && b.sms_assigned.sms != null ? ` · ${b.sms_assigned.sms} SMs` : ""}` }),
       el("div", { className: "line", textContent: `frame ${fmt(b.client_latency_ms)} ms · GPU ${fmt(b.gpu_span_ms)} ms · idle ${fmt(b.idle_ms, 1)} ms${b.notes ? " · 📝" : ""}` }),
     ]);
-    li.onclick = () => select(b.id, li);
+    li.onclick = () => select(b, li);
     return li;
   }));
   if (!list.length) ul.replaceChildren(el("li", { className: "line", textContent: "No bundles yet: run python -m visualizer.capture" }));
   return list;
 }
 
-async function select(id, li) {
+// `summary` is this bundle's entry from the library list, which already has its notes.
+async function select(summary, li) {
   document.querySelectorAll("#bundle-list li").forEach((x) => x.classList.toggle("selected", x === li));
-  bundle = await (await fetch(`/api/bundles/${id}`)).json();
-  bundleId = id;
-  history.replaceState(null, "", `#${id}`); // a link to this profile
+  bundle = await (await fetch(`/api/bundles/${summary.id}`)).json();
+  bundleId = summary.id;
+  history.replaceState(null, "", `#${summary.id}`); // a link to this profile
   $("#empty").hidden = true;
   $("#bundle").hidden = false;
   renderHeader();
-  renderTiles();
-  renderBreakdown();
-  const frames = bundle.frames.map((f) => f.index);
-  $("#frame-select").replaceChildren(...frames.map((i) => el("option", { value: i, textContent: i })));
-  $("#frame-select").value = frames.length > 1 ? 1 : 0;
-  resetView();
-  renderKernels();
-  $("#waves-note").textContent = `(waves = blocks / (SMs × blocks per SM) on the ${modelSms()} assigned SMs: an estimate from an occupancy model, not a measurement)`;
-  const summary = (await (await fetch("/api/bundles")).json()).find((b) => b.id === id);
-  $("#notes").value = summary ? summary.notes : "";
+  if (bundle.frames.length) {
+    renderTiles();
+    renderBreakdown();
+    const frames = bundle.frames.map((f) => f.index);
+    $("#frame-select").replaceChildren(...frames.map((i) => el("option", { value: i, textContent: i })));
+    $("#frame-select").value = frames.length > 1 ? 1 : 0;
+    resetView();
+    renderKernels();
+    $("#waves-note").textContent = `(waves = blocks / (SMs × blocks per SM) on the ${modelSms()} assigned SMs: an estimate from an occupancy model, not a measurement)`;
+  } else {
+    clearCharts(); // a trace with no kernels: the warnings above say so
+  }
+  $("#notes").value = summary.notes;
   $("#notes-status").textContent = "";
+}
+
+// Empties every chart: for a bundle with no frames to draw.
+function clearCharts() {
+  view = null;
+  $("#tiles").replaceChildren();
+  $("#breakdown").replaceChildren();
+  $("#frame-select").replaceChildren();
+  $("#kernels tbody").replaceChildren();
+  $("#legend").replaceChildren();
+  $("#waves-note").textContent = "";
+  const canvas = $("#timeline");
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
 }
 
 function steadyFrames() { return bundle.frames.length > 1 ? bundle.frames.slice(1) : bundle.frames; }
@@ -196,7 +213,11 @@ function wireTimeline() {
     const hit = view.rows.find((r) => r.stream === stream && t >= r.start - slack && t <= r.start + r.dur + slack);
     if (!hit) { tip.hidden = true; return; }
     const waves = hit.blocks / (modelSms() * hit.bps);
-    tip.innerHTML = `<b>${hit.name.short}</b> · ${hit.name.family}<br>${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms<br>${hit.blocks} blocks, ${fmt(waves, 2)} waves on ${modelSms()} SMs (estimate)`;
+    // Text nodes, not innerHTML: kernel names come from the trace.
+    tip.replaceChildren(
+      el("b", { textContent: hit.name.short }), ` · ${hit.name.family}`, el("br"),
+      `${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms`, el("br"),
+      `${hit.blocks} blocks, ${fmt(waves, 2)} waves on ${modelSms()} SMs (estimate)`);
     tip.hidden = false;
     tip.style.left = `${Math.min(px + 12, canvas.clientWidth - 260)}px`;
     tip.style.top = `${py + 12}px`;
@@ -261,5 +282,5 @@ loadLibrary().then((list) => {
   // Open the profile named in the URL (#<bundle id>), so a profile can be linked to.
   const id = decodeURIComponent(location.hash.slice(1));
   const index = list.findIndex((b) => b.id === id);
-  if (index >= 0) select(id, document.querySelectorAll("#bundle-list li")[index]);
+  if (index >= 0) select(list[index], document.querySelectorAll("#bundle-list li")[index]);
 });

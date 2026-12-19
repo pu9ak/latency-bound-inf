@@ -1,6 +1,16 @@
+import json
+import sqlite3
 from pathlib import Path
 
-from visualizer.bundle import blocks_per_sm, family, idle_ns, label_streams, split_frames
+from visualizer.bundle import (
+    blocks_per_sm,
+    build,
+    family,
+    frame_line,
+    idle_ns,
+    label_streams,
+    split_frames,
+)
 
 THOR = {
     "sms": 20,
@@ -166,3 +176,83 @@ def test_a_refused_trace_starts_nothing(tmp_path, monkeypatch):
     with pytest.raises(capture.TraceRefused, match="sharing = 'mps'"):
         capture.capture(args)
     assert not (tmp_path / "out").exists()
+
+
+def write_profile(
+    folder: Path, kernels: list[tuple[int, int, str, int]], client_frames: list[dict]
+):
+    """A capture folder as the harness leaves it: nsys export, client frames, meta."""
+    folder.mkdir()
+    db = sqlite3.connect(folder / "profile.sqlite")
+    db.executescript(
+        """
+        create table TARGET_INFO_GPU (name, smCount, clockRate, memoryBandwidth, l2CacheSize,
+            maxWarpsPerSm, maxRegistersPerSm, maxShmemPerSm, maxBlocksPerSm, threadsPerWarp,
+            computeMajor, computeMinor);
+        create table StringIds (id integer primary key, value text);
+        create table CUPTI_ACTIVITY_KIND_KERNEL (start, end, shortName, demangledName, streamId,
+            graphId, gridX, gridY, gridZ, blockX, blockY, blockZ, registersPerThread,
+            staticSharedMemory, dynamicSharedMemory);
+        create table CUPTI_ACTIVITY_KIND_MEMCPY (start, end, bytes, copyKind, streamId);
+        insert into TARGET_INFO_GPU values ('Thor', 20, 1e9, 1e11, 1e6, 48, 65536, 233472, 32, 32,
+            11, 0);
+        """
+    )
+    ids: dict[str, int] = {}
+    for start, end, name, stream in kernels:
+        ids.setdefault(name, len(ids) + 1)
+        db.execute(
+            "insert into CUPTI_ACTIVITY_KIND_KERNEL values "
+            "(?, ?, ?, ?, ?, NULL, 1, 1, 1, 32, 1, 1, 32, 0, 0)",
+            (start, end, ids[name], ids[name], stream),
+        )
+    db.executemany("insert into StringIds values (?, ?)", [(i, n) for n, i in ids.items()])
+    db.commit()
+    db.close()
+    (folder / "frames.jsonl").write_text("".join(json.dumps(f) + "\n" for f in client_frames))
+    (folder / "meta.json").write_text("{}")
+
+
+def test_no_kernels_means_no_frames():
+    assert split_frames([]) == []
+
+
+def test_a_trace_with_no_kernels_builds_with_no_frames_and_says_so(tmp_path):
+    folder = tmp_path / "empty"
+    write_profile(folder, kernels=[], client_frames=[{"latency_ms": 900.0}, {"latency_ms": 880.0}])
+
+    bundle = build(folder)
+
+    assert bundle["frames"] == []
+    assert "0 frames in the trace, 2 sent by the client" in bundle["warnings"]
+    assert "no kernels in the trace: nothing to chart" in bundle["warnings"]
+    assert json.loads((folder / "bundle.json").read_text())["frames"] == []
+    assert not (folder / "bundle.json.partial").exists()  # the write replaces the file whole
+
+
+def test_a_frame_count_that_disagrees_with_the_client_is_a_warning(tmp_path):
+    ms = 1_000_000
+    folder = tmp_path / "mismatch"
+    kernels = [(0, 10 * ms, "k", 1), (2000 * ms, 2010 * ms, "k", 1)]  # two frames in the trace
+    client = [{"latency_ms": 900.0}, {"latency_ms": 880.0}, {"latency_ms": 870.0}]
+    write_profile(folder, kernels, client)
+
+    bundle = build(folder)
+
+    assert len(bundle["frames"]) == 2
+    assert "2 frames in the trace, 3 sent by the client" in bundle["warnings"]
+    assert "no kernels in the trace: nothing to chart" not in bundle["warnings"]
+
+
+def test_the_frame_line_says_when_the_client_latency_is_missing():
+    frame = {
+        "index": 3,
+        "kernels": 7,
+        "gpu_span_ms": 12.5,
+        "idle_ms": 1.0,
+        "client_latency_ms": None,
+    }
+    assert frame_line(frame) == (
+        "frame 3: 7 kernels, GPU span 12.5 ms, idle 1.0 ms, client latency unknown"
+    )
+    assert frame_line(frame | {"client_latency_ms": 1000.4}).endswith("client 1000 ms")
