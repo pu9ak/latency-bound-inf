@@ -34,11 +34,17 @@ COLUMNS = {
     "l2_sectors": "lts__t_sectors.sum",
     "l2_miss_sectors": "lts__t_sectors_lookup_miss.sum",
     "grid": "launch__grid_size",
+    "regs": "launch__registers_per_thread",
+    "smem_static": "launch__shared_mem_per_block_static",
+    "smem_dynamic": "launch__shared_mem_per_block_dynamic",
+    "spill_ld_sectors": "l1tex__t_sectors_pipe_lsu_mem_local_op_ld.sum",
+    "spill_st_sectors": "l1tex__t_sectors_pipe_lsu_mem_local_op_st.sum",
     "block": "launch__block_size",
 }
 SCALE = {"ns": 1, "us": 1e3, "usecond": 1e3, "ms": 1e6, "msecond": 1e6, "nsecond": 1,
          "hz": 1, "khz": 1e3, "mhz": 1e6, "ghz": 1e9, "cycle/second": 1,
-         "cycle/nsecond": 1e9, "cycle/usecond": 1e6}  # fmt: skip
+         "cycle/nsecond": 1e9, "cycle/usecond": 1e6,
+         "byte/block": 1, "kbyte/block": 1e3, "mbyte/block": 1e6}  # fmt: skip
 
 
 def number(text: str, unit: str = "") -> float | None:
@@ -138,6 +144,11 @@ def summary(r: dict) -> dict:
     return {
         "time_ms": round(d["time_ms"], 4), "clock_mhz": round(d["clock_mhz"]), "sms": d["sms"],
         "l1_hit_pct": r["l1_hit_pct"], "l2_hit_pct": r["l2_hit_pct"],
+        "regs": r.get("regs"),
+        "smem_kb": None if r.get("smem_static") is None
+        else round(((r["smem_static"] or 0) + (r.get("smem_dynamic") or 0)) / 1e3, 1),
+        "spill_mb": None if r.get("spill_ld_sectors") is None
+        else round(((r["spill_ld_sectors"] or 0) + (r.get("spill_st_sectors") or 0)) * 32 / 1e6, 3),
         "l2_mb": round(d["l2_mb"], 2), "miss_mb": round(d["miss_mb"], 2),
         "miss_from_counter": r["l2_miss_sectors"] is not None,
         "expected_ms": round(d["expected_ms"], 4), "bound": d["bound"],

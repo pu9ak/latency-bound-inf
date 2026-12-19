@@ -647,6 +647,9 @@ function renderNcuMemory() {
         ? el("td", { className: "num muted", textContent: "n/a", title: g.expected_why || "" })
         : el("td", { className: "num", textContent: fmt(g.expected_ms, 3) }),
       el("td", { textContent: g.bound || "–" }),
+      el("td", { className: "num", textContent: fmt(g.regs) }),
+      el("td", { className: "num", textContent: fmt(g.smem_kb, 1) }),
+      el("td", { className: "num", textContent: fmt(g.spill_mb, 3) }),
       el("td", { className: "num", textContent: fmt(g.l1_hit_pct, 1) }),
       el("td", { className: "num", textContent: fmt(g.l2_hit_pct, 1), title: g.l2_invalid || "" }),
       el("td", { className: "num", textContent: `${fmt(g.l2_mb, 1)}${g.bytes_scope ? " (device)" : ""}`, title: g.l2_invalid || g.bytes_scope || "" }),

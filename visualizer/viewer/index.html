@@ -59,7 +59,11 @@
           <th class="num" title="Nsight Compute: one launch, at the repeat's clock and SM count">ms (ncu)</th>
           <th class="num">SMs</th><th class="num">MHz</th>
           <th class="num" title="Modelled lower bound: L2 bytes at the Step 1 L2 bandwidth (scaled to SMs and clock), or L2-miss bytes at the Step 1 DRAM bandwidth, whichever is longer">expected memory ms (model)</th>
-          <th>bound by</th><th class="num">L1 hit %</th><th class="num">L2 hit %</th>
+          <th>bound by</th>
+          <th class="num" title="Registers per thread (ncu launch statistics)">regs</th>
+          <th class="num" title="Shared memory per block, static + dynamic">shared KB</th>
+          <th class="num" title="Local-memory traffic (register spills and local arrays), loads + stores">spills MB</th>
+          <th class="num">L1 hit %</th><th class="num">L2 hit %</th>
           <th class="num">L2 MB</th><th class="num" title="Counter when recorded; else L2 sectors × (1 − hit rate), within 3% of the counter">L2 miss MB</th>
           <th class="num" title="Warps stalled on the global memory path (long scoreboard, LG throttle, TEX throttle, drain) as a share of all warp states: an upper bound on memory's share of the time">memory stalls %</th>
           <th>warps mostly</th>
