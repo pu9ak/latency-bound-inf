@@ -72,6 +72,8 @@ from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
+
 from harness import config as config_module
 from harness import mps
 from harness.action_queue import ActionQueue, run_control
@@ -207,6 +209,12 @@ async def measure(
             frame: Frame, tick: int | None = None, queue: ActionQueue | None = None
         ) -> RequestRecord:
             index = frame.frame_id if tick is None else tick
+            if (
+                config.observations is not None
+                and config.observations.source == "so100"
+                and index >= len(bodies)
+            ):
+                raise ValueError(f"SO-100 episode exhausted at index {index}")
             usable = None
             reply = NO_REPLY
             t_send = time.monotonic()
@@ -222,13 +230,29 @@ async def measure(
                         and not 0 < reply.n_output_tokens <= config.model.max_tokens
                     ):
                         error = "invalid output token count"
-                if reply.t_last_token is None:
+                if error is None and reply.t_last_token is None:
                     error = "missing reply timestamp"
                 if queue is not None and error is None:
                     if reply.n_actions != queue.chunk:
                         raise ValueError("wrong action count")
                     usable = queue.install(reply.actions, tick, frame.t_scheduled, frame.frame_id)
                 elif error is None:
+                    if config.stack == "B":
+                        if reply.n_actions is not None and reply.n_actions <= 0:
+                            raise ValueError("invalid action count")
+                        if reply.actions is not None:
+                            values = np.asarray(reply.actions)
+                            if (
+                                values.ndim != 2
+                                or values.shape[0] == 0
+                                or values.shape[1] == 0
+                                or values.dtype.kind not in "fiu"
+                            ):
+                                raise ValueError("expected a numeric 2D action chunk")
+                            if not np.isfinite(values).all():
+                                raise ValueError("non-finite action")
+                            if reply.n_actions is not None and values.shape[0] != reply.n_actions:
+                                raise ValueError("action count mismatch")
                     usable = time.monotonic()
             except Exception as exc:  # noqa: BLE001 - a failed request is a data point
                 error = repr(exc)

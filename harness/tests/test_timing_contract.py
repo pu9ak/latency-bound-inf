@@ -322,3 +322,142 @@ def test_control_stop_does_not_claim_unexecuted_ticks(monkeypatch):
     asyncio.run(action_queue.run_control(run, reply, list(range(70)), cell, 0, 10 / 30, 0.1))
     assert [t["tick"] for t in run.control_ticks] == list(range(1, 10))
     assert run.frames_emitted == 1
+
+
+def test_starvation_refill_gets_next_tick_deadline_not_zero_budget(monkeypatch):
+    cfg = config.load(CONFIGS / "stack_b_replay.toml")
+    cell = replace(cfg.cells[0], frames=55)
+    clock = SimpleNamespace(now=0.0)
+    clock.monotonic = lambda: clock.now
+    seen = []
+
+    async def wake(target):
+        await asyncio.sleep(0)
+        clock.now = target
+
+    monkeypatch.setattr(action_queue, "time", clock)
+    monkeypatch.setattr(action_queue, "sleep_until", wake)
+
+    async def reply(frame, tick, queue):
+        seen.append((tick, frame.t_scheduled, frame.deadline))
+        # Fail refills until tick 51 when the queue is completely empty (left == 0).
+        if tick == 0 or tick >= 51:
+            queue.install(np.zeros((50, 6)), tick, frame.t_scheduled, frame.frame_id)
+            return SimpleNamespace(outcome="ok")
+        return SimpleNamespace(outcome="error", error="bad")
+
+    run = feeder.MailboxRun()
+    asyncio.run(action_queue.run_control(run, reply, list(range(55)), cell, 0, None, 0.1))
+    # Tick 50 still had 0 remaining after consuming the last action; its retry at left == 0
+    # must target tick 51 (positive budget 1/30 s), not tick 50 (0 s budget).
+    starved = [(tick, due, cutoff) for tick, due, cutoff in seen if tick >= 50]
+    assert starved
+    tick, due, cutoff = starved[0]
+    assert cutoff == pytest.approx(due + 1 / 30)
+
+
+def test_stack_a_label_error_is_not_clobbered_by_missing_timestamp(monkeypatch):
+    cfg = config.load(CONFIGS / "stack_a.toml")
+    cell = replace(cfg.cells[0], frames=1, cadence_s=1.0)
+    clock = SimpleNamespace(now=0.0)
+    clock.monotonic = lambda: clock.now
+
+    async def wake(target):
+        clock.now = target
+
+    async def reply(body):
+        return Reply(None, None, "cloud", 1, 1, None, None)
+
+    monkeypatch.setattr(feeder, "time", clock)
+    monkeypatch.setattr(feeder, "sleep_until", wake)
+    run = measure(monkeypatch, cfg, cell, reply, [None], clock)
+    assert run.records[0].outcome == "error"
+    assert "invalid label" in run.records[0].error
+
+
+@pytest.mark.parametrize(
+    "n_actions,actions,match",
+    [
+        (0, None, "invalid action count"),
+        (4, np.full((4, 6), np.nan), "non-finite"),
+        (4, np.zeros((4,)), "2D"),
+        (4, np.zeros((3, 6)), "mismatch"),
+    ],
+)
+def test_periodic_stack_b_validates_action_chunks(monkeypatch, n_actions, actions, match):
+    cfg = config.load(CONFIGS / "stack_b.toml")
+    cell = replace(cfg.cells[0], frames=1, cadence_s=1.0)
+    clock = SimpleNamespace(now=0.0)
+    clock.monotonic = lambda: clock.now
+
+    async def wake(target):
+        clock.now = target
+
+    async def reply(body):
+        return Reply(
+            None, clock.now + 0.1, "", None, None, None, None, n_actions=n_actions, actions=actions
+        )
+
+    monkeypatch.setattr(feeder, "time", clock)
+    monkeypatch.setattr(feeder, "sleep_until", wake)
+    run = measure(monkeypatch, cfg, cell, reply, [None], clock)
+    assert run.records[0].outcome == "error"
+    assert match in run.records[0].error
+
+
+def test_so100_replay_refuses_modulo_wrap(monkeypatch):
+    cfg = config.load(CONFIGS / "stack_b_replay.toml")
+    cell = replace(cfg.cells[0], frames=2, cadence_s=0.1, control=None)
+    clock = SimpleNamespace(now=0.0)
+    clock.monotonic = lambda: clock.now
+
+    async def wake(target):
+        clock.now = target
+
+    async def reply(body):
+        return Reply(
+            None, clock.now, "", None, None, None, None, n_actions=50, actions=np.zeros((50, 6))
+        )
+
+    monkeypatch.setattr(feeder, "time", clock)
+    monkeypatch.setattr(feeder, "sleep_until", wake)
+    with pytest.raises(ValueError, match="exhausted"):
+        measure(monkeypatch, cfg, cell, reply, [0], clock)
+
+
+def test_probe_matches_controller_case_sensitive_label_contract(tmp_path, monkeypatch):
+    import argparse
+    import json
+    from contextlib import contextmanager
+
+    from harness import probe as probe_module
+
+    answers = iter([" keep ", "KEEP", "keep", "KEEP"])
+
+    @asynccontextmanager
+    async def session(endpoint):
+        async def send(body):
+            return Reply(0.0, 0.01, next(answers), 10, 1, 5.0, 0.1)
+
+        yield send
+
+    @contextmanager
+    def fake_engine(serving, cfg, log_dir):
+        yield SimpleNamespace(endpoint="http://fixture")
+
+    client = SimpleNamespace(prepare=lambda png, prompt, max_tok: b"{}", session=session)
+    monkeypatch.setattr(probe_module, "make_client", lambda s, c: client)
+    monkeypatch.setattr(probe_module, "make_engine", fake_engine)
+    args = argparse.Namespace(
+        config=CONFIGS / "stack_a.toml",
+        n=2,
+        every=1,
+        tiles=None,
+        engine="dummy",
+        log_dir=str(tmp_path / "probe"),
+    )
+    asyncio.run(probe_module.probe(args))
+    rows = [
+        json.loads(line) for line in (tmp_path / "probe" / "probe.jsonl").read_text().splitlines()
+    ]
+    assert [r["is_label"] for r in rows] == [True, False]

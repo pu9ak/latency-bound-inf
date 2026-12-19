@@ -47,7 +47,7 @@ async def probe(args: argparse.Namespace) -> None:
     tiles_config = TilesConfig(args.tiles, config.tiles.synthetic_count, config.tiles.image_size)
     tiles, source = load_tiles(tiles_config)
     tiles = tiles[:: args.every][: args.n]
-    labels = {label.lower() for label in config.model.labels}
+    labels = set(config.model.labels)
     expected = expected_labels(args.tiles) if args.tiles else {}
     print(f"tiles: {source}, {len(tiles)} used; prompt: {config.model.prompt!r}")
 
@@ -70,7 +70,7 @@ async def probe(args: argparse.Namespace) -> None:
                     {
                         "tile": tile.tile_id,
                         "one_token": one.text,
-                        "is_label": one.text.strip().lower() in labels,
+                        "is_label": one.text.strip() in labels,
                         "expected": expected.get(tile.tile_id),
                         "latency_ms": round((one.t_last_token - t0) * 1000, 1),
                         "prompt_ms": one.engine_prompt_ms,
@@ -94,7 +94,7 @@ async def probe(args: argparse.Namespace) -> None:
     print(f"one-token answers that are a configured label: {n_label}/{len(rows)}")
     with_truth = [r for r in rows if r["expected"] is not None]
     if with_truth and labels == {"keep", "drop"}:
-        agree = sum(r["one_token"].strip().lower() == r["expected"] for r in with_truth)
+        agree = sum(r["one_token"].strip() == r["expected"] for r in with_truth)
         n_drop = sum(r["expected"] == "drop" for r in with_truth)
         print(
             f"agreement with SCL (drop if cloud or water > 50%): {agree}/{len(with_truth)} "

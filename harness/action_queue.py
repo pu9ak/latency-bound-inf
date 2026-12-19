@@ -41,24 +41,22 @@ class ActionQueue:
             for i, value in enumerate(values, 1)
         }
         # This code and dispatch share a single event loop. No await between
-        # publication and the timestamp. A delayed wake must still see the old
-        # command for any slot whose scheduled dispatch has already passed.
-        previous = self.actions
-        self.actions = previous | pending
+        # the timestamp and publication, so expired slots are never installed.
         installed = time.monotonic()
         if self.origin is not None:
-            for target in pending:
+            installed_ns = round(installed * 1e9)
+            valid = {
+                target: action
+                for target, action in pending.items()
                 # Compare at the clock's ns resolution. Different ways of adding
                 # fractional ticks can differ by a floating point rounding bit.
-                if target > self.consumed and round(self.due(target) * 1e9) >= round(
-                    installed * 1e9
-                ):
-                    return installed
-                if target in previous:
-                    self.actions[target] = previous[target]
-                else:
-                    del self.actions[target]
-            raise ValueError("all predicted actions expired before installation")
+                if target > self.consumed and round(self.due(target) * 1e9) >= installed_ns
+            }
+            if not valid:
+                raise ValueError("all predicted actions expired before installation")
+            self.actions.update(valid)
+        else:
+            self.actions.update(pending)
         return installed
 
     def dispatch(self, tick: int) -> Action | None:
@@ -126,8 +124,11 @@ async def run_control(
                 pending.result()
                 pending = None
             # Avoid a refill whose entire useful period is outside this replay.
+            # When the queue is already empty (left == 0), target the next tick
+            # that could still be saved from stalling rather than a zero budget.
             if pending is None and left <= settings.refill and last < cell.frames:
-                pending = asyncio.create_task(predict(tick, scheduled, wake, queue.due(last)))
+                cutoff = queue.due(last if left > 0 else tick + 1)
+                pending = asyncio.create_task(predict(tick, scheduled, wake, cutoff))
         if pending is not None:
             await pending
     finally:
