@@ -375,3 +375,13 @@ def test_cuda_memory_usage_gives_bytes_held_per_frame():
     assert out["events"] == 4 and out["held_bytes_end"] == 564
     assert out["frames"]["0"] == [[0.0, 1000], [1.0, 1500], [1.5, 500]]  # us from frame start
     assert out["frames"]["1"] == [[0.0, 500], [1.0, 564]]
+
+
+def test_expected_memory_time_uses_bandwidth_measured_for_the_sm_count():
+    from visualizer.ncu import read_bandwidth
+
+    assert read_bandwidth(20) == (1418.7, 256.0)
+    assert read_bandwidth(6) == (594.7, 194.7)  # not 6/20 of the 20-SM value (425.6)
+    l2, dram = read_bandwidth(13)  # halfway: linear between the two measurements
+    assert abs(l2 - (594.7 + 1418.7) / 2) < 1e-6 and abs(dram - (194.7 + 256.0) / 2) < 1e-6
+    assert read_bandwidth(1) == (594.7, 194.7)  # below the range: the nearest measurement

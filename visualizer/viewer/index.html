@@ -58,7 +58,7 @@
           <th class="num" title="Measured in this capture: the group's launch time per frame, mean of the used frames">ms/frame (capture)</th>
           <th class="num" title="Nsight Compute: one launch, at the repeat's clock and SM count">ms (ncu)</th>
           <th class="num">SMs</th><th class="num">MHz</th>
-          <th class="num" title="Modelled lower bound: L2 bytes at the Step 1 L2 bandwidth (scaled to SMs and clock), or L2-miss bytes at the Step 1 DRAM bandwidth, whichever is longer">expected memory ms (model)</th>
+          <th class="num" title="Modelled lower bound: L2 bytes at the Step 1 L2 read bandwidth measured for this SM count (6 or 20 SMs, linear between; scaled to the clock), or L2-miss bytes at the Step 1 DRAM read bandwidth for this SM count, whichever is longer">expected memory ms (model)</th>
           <th>bound by</th>
           <th class="num" title="Registers per thread (ncu launch statistics)">regs</th>
           <th class="num" title="Shared memory per block, static + dynamic">shared KB</th>

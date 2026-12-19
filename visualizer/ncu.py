@@ -6,8 +6,11 @@ repeat.json plus one <group>.raw.csv per kernel group (ncu --page raw --csv).
 
 - expected memory time: the launch's L2 bytes at the L2 read bandwidth and its L2-miss bytes
   at the DRAM read bandwidth (Step 1), the larger of the two. The L2 bandwidth is scaled
-  linearly to the launch's SMs and clock: an assumption (Step 1 measured 20 SMs only), so the
-  expected time is a lower bound. Miss bytes count reads only (no write-backs).
+  measured bandwidth for the launch's SM count: Step 1 on 20 SMs and on a 6-SM MPS partition
+  (2026-12-19; linear in between, the nearest measurement outside). L2 bandwidth did not scale
+  with SMs: 595 GB/s on 6 SMs against 1,419 on 20 (42% of it with 30% of the SMs), and 6 SMs
+  read DRAM at 195 GB/s, not 256. L2 bandwidth is scaled with the launch's clock (Step 1 ran at
+  1,386 MHz): an assumption. Miss bytes count reads only (no write-backs).
 - memory stall share: warps stalled on the global memory path (long_scoreboard, lg_throttle,
   tex_throttle, drain) as a share of all warp states per issue cycle (WarpStateStats). A stalled
   warp does not mean an idle SM, so this is an upper bound on memory's share of the time.
@@ -20,8 +23,27 @@ import json
 from pathlib import Path
 
 # Step 1, clocks pinned (GPU 1386 MHz, memory 4266 MHz), median of 5 repeats.
-L2_READ_GBPS, L2_SMS, L2_MHZ = 1418.7, 20, 1386.0  # stream read, 32 MiB (all SMs)
-DRAM_READ_GBPS = 256.0  # stream read, 1 GiB
+# Step 1 read bandwidth (GB/s) by SM count, clocks pinned at 1,386 MHz GPU / 4,266 MHz memory:
+# L2 = stream read 32 MiB, DRAM = stream read 1 GiB (results/2026-12-19-thor-memory-speeds,
+# runs 20261219-003127 for 20 SMs and 20261219-064638 for 6 SMs).
+READ_GBPS = {6: (594.7, 194.7), 20: (1418.7, 256.0)}  # sms: (l2, dram)
+L2_MHZ = 1386.0
+
+
+def read_bandwidth(sms: float) -> tuple[float, float]:
+    """(L2, DRAM) read bandwidth in GB/s for a launch on `sms` SMs, from the measured points."""
+    points = sorted(READ_GBPS)
+    if sms <= points[0]:
+        return READ_GBPS[points[0]]
+    if sms >= points[-1]:
+        return READ_GBPS[points[-1]]
+    lo, hi = max(p for p in points if p <= sms), min(p for p in points if p >= sms)
+    if lo == hi:
+        return READ_GBPS[lo]
+    f = (sms - lo) / (hi - lo)
+    return tuple(a + (b - a) * f for a, b in zip(READ_GBPS[lo], READ_GBPS[hi], strict=True))
+
+
 MEMORY_STALLS = ("long_scoreboard", "lg_throttle", "tex_throttle", "drain")
 STALL_PREFIX = "smsp__average_warps_issue_stalled_"
 STALL_SUFFIX = "_per_issue_active.ratio"
@@ -105,9 +127,10 @@ def derived(r: dict) -> dict:
         miss_bytes = r["l2_miss_sectors"] * 32
     else:  # the "warm" metric list has no miss counter: sectors x (1 - hit rate)
         miss_bytes = (r["l2_sectors"] or 0) * 32 * (1 - (r["l2_hit_pct"] or 0) / 100)
-    sms, hz = r["sm_count"] or L2_SMS, r["clock_hz"] or L2_MHZ * 1e6
-    l2_gbps = L2_READ_GBPS * (sms / L2_SMS) * (hz / 1e6 / L2_MHZ)
-    l2_ms, dram_ms = l2_bytes / l2_gbps / 1e6, miss_bytes / DRAM_READ_GBPS / 1e6
+    sms, hz = r["sm_count"] or 20, r["clock_hz"] or L2_MHZ * 1e6
+    l2_read, dram_read = read_bandwidth(sms)
+    l2_gbps = l2_read * (hz / 1e6 / L2_MHZ)
+    l2_ms, dram_ms = l2_bytes / l2_gbps / 1e6, miss_bytes / dram_read / 1e6
     time_ms = (r["time_ns"] or 0) / 1e6
     top = max(stalls, key=stalls.get) if stalls else ""
     return {

@@ -40,7 +40,7 @@ def main() -> None:
         writer.writerows(rows)
     print(f"{len(rows)} launches from {len({r['repeat'] for r in rows})} repeats -> {args.csv}")
     print("expected = max(L2 bytes at L2 read bandwidth, L2-miss bytes at DRAM read bandwidth),"
-          " Step 1, scaled to the launch's SMs and clock")  # fmt: skip
+          " Step 1, measured for 6 and 20 SMs, scaled to the clock")  # fmt: skip
     head = (f"{'repeat':38} {'group':34} {'part':8} {'SMs':>3} {'MHz':>5} {'ms':>8} "
             f"{'exp ms':>7} {'by':>4} {'L1 %':>5} {'L2 %':>5} {'L2 MB':>7} {'miss MB':>7} "
             f"{'DRAM GB/s':>9} {'mem stall %':>11}  top stall")  # fmt: skip
