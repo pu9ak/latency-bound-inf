@@ -29,6 +29,24 @@ or tracking CUDA memory on top of it costs nothing measurable.
 | **Check:** CUDA memory events against nvidia-smi | Device memory held from the events, 7,023.9 MiB, against nvidia-smi's 7,162 MiB for the process: 138.1 MiB (1.9%) less, the CUDA context and code. Pinned host memory (1,430.5 MiB) is separate. The events start with the process under `nsys launch`, so levels are absolute. | [`cuda-memory-check.txt`](command-output/cuda-memory-check.txt) |
 | **Check:** PyTorch adapter (SmolVLA) | Works: 13,518 allocations per frame, all freed, the same in each of 5 frames; activations peak at 33.2 MiB. Allocation sites from Python frames (Llama RMS norm, SmolVLA `apply_rope`). Recording slows frames (345–426 ms against about 285 ms): a diagnostic mode. | [`captures/20261219-070125-smolvla-memhist/`](captures/20261219-070125-smolvla-memhist/) |
 
+## In the viewer
+
+The static report [`report/index.html`](report/index.html) (opens from a checkout, no server)
+holds the captures behind both explanations, each checked in headless Chromium (13 of 13 checks):
+
+- **Time-slicing evicts tenant 0's data** (`flash_attn_tile`, alone against 3 tenants):
+  `report/index.html#compare=20261219-070221-e5-n1-pinned-b,20261219-070521-e5-n3-pinned-b&kernel=flash_attn_tile|4096|256&frame=2`.
+  The kernel row gives "of which tenant 0 held the GPU" (956.3 against 1,004.6 ms) and the DRAM
+  read inside tenant 0's own slices; the page averages frames 1–4 (1.5% against 8.8%), the table
+  above uses frames 2–4. [`browser-check-timeslice/`](browser-check-timeslice/)
+- **The governor, not memory, slowed `mul_mat_vec_q`** (idle against busy MPS neighbours):
+  `report/index.html#compare=20261219-002427-fg-6sm-idle-podgov,20261218-145336-fg-6sm-busy-soc2&kernel=mul_mat_vec_q|10240|128&frame=2`.
+  The "GPU clock at launch" row: 54 of 136 launches below 1,386 MHz (lowest 315 MHz) in the
+  idle capture; the clock lane shows the step about 50 ms into the frame, where these launches
+  run. With pinned clocks the two agree (22.1 against 23.8 ms per frame,
+  [compare-idle-pinned-vs-busy](../2026-12-17-frameglass-gpu-sharing/command-output/compare-idle-pinned-vs-busy.txt)).
+  [`browser-check-clock/`](browser-check-clock/)
+
 ## Captures
 
 | capture | what |
