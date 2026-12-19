@@ -330,6 +330,70 @@ def trace_server(args, config, tenants, launch, session, bundle_dir, meta, tile)
     return frames
 
 
+SERVICES = Path.home() / ".cache" / "frameglass" / "services"
+
+
+def serve(args: argparse.Namespace) -> dict:
+    """Start tenant 0's server once under `nsys launch` and leave it running (#43 step 5).
+
+    nsys cannot attach to an arbitrary process on Linux, so a service that is to be captured
+    later is started this way: `--attach NAME` then opens a collection on its session, as often
+    as needed, and the service keeps running after each capture; `--stop NAME` ends it."""
+    config = config_module.load(args.config)
+    nsys_environment()
+    SERVICES.mkdir(parents=True, exist_ok=True)
+    session = f"lbi-svc-{args.serve}"
+    trace, cuda_trace = cuda_trace_args("timeslice", args.cuda_trace)
+    server = server_config(config, config.llama_server.port, None, {})
+    launch = ["nsys", "launch", f"--session-new={session}", *trace, *run_as_args()]
+    log = (SERVICES / f"{args.serve}.log").open("w")
+    process = subprocess.Popen(
+        launch + server_command(server) + args.server_arg, stdout=log, stderr=subprocess.STDOUT,
+        env=os.environ | server.env, start_new_session=True,  # outlives this command
+    )  # fmt: skip
+    wait_until_healthy(server.url, process)
+    state = {
+        "name": args.serve, "session": session, "pid": process.pid, "url": server.url,
+        "config": str(args.config), "server_args": args.server_arg, "cuda_trace": cuda_trace,
+        "started": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "started_monotonic_s": time.monotonic(), "log": str(SERVICES / f"{args.serve}.log"),
+    }  # fmt: skip
+    (SERVICES / f"{args.serve}.json").write_text(json.dumps(state, indent=2) + "\n")
+    return state
+
+
+def service_state(name: str) -> dict:
+    path = SERVICES / f"{name}.json"
+    if not path.exists():
+        raise TraceRefused(f"no prepared service {name!r} (start it with --serve {name})")
+    state = json.loads(path.read_text())
+    try:
+        os.kill(state["pid"], 0)
+    except OSError as exc:
+        raise TraceRefused(f"service {name!r} (pid {state['pid']}) is not running") from exc
+    return state
+
+
+def stop_service(name: str) -> None:
+    state = service_state(name)
+    subprocess.run(["nsys", "shutdown", f"--session={state['session']}", "--kill=sigterm"],
+                   capture_output=True)  # fmt: skip
+    (SERVICES / f"{name}.json").unlink()
+
+
+def trace_attached(args, config, state, bundle_dir, meta, tile) -> list[dict]:
+    """Capture frames from a prepared service; the service keeps running afterwards."""
+    body = OpenAIChatClient().prepare(tile.png, config.model.prompt, config.model.max_tokens)
+    if httpx.get(f"{state['url']}/health", timeout=5).status_code != 200:
+        raise RuntimeError(f"service {state['name']} is not healthy at {state['url']}")
+    asyncio.run(send_frames(state["url"], body, args.warmup, 0))
+    start_tracing(args, state["session"], bundle_dir, meta)
+    frames = asyncio.run(send_frames(state["url"], body, args.frames, args.period))
+    meta["gpu_apps"] = gpu_apps()
+    stop_tracing(state["session"], meta)
+    return frames
+
+
 def wait_for_file(path: Path, process: subprocess.Popen, error: Path, timeout_s: float) -> None:
     give_up_at = time.monotonic() + timeout_s
     while not path.exists():
@@ -598,14 +662,21 @@ def capture(args: argparse.Namespace) -> Path:
         "device": device_snapshot(),
     }
 
-    with Tenants(config, cell, bundle_dir) as tenants:
-        meta["tenancy"] = tenants.describe()
-        meta["cuda_trace"] = cuda_trace
-        launch = ["nsys", "launch", f"--session-new={session}", *trace, *run_as_args()]
-        if args.cuda_memory_usage:  # CUDA allocations and frees over time (#19 Tier 1)
-            launch.insert(3, "--cuda-memory-usage=true")
-        traced = trace_worker if in_process else trace_server
-        frames = traced(args, config, tenants, launch, session, bundle_dir, meta, tiles[0])
+    if args.attach:  # a prepared service (--serve): no tenancy set up here, nothing stopped
+        state = service_state(args.attach)
+        meta |= {"attached_to": state, "cuda_trace": state["cuda_trace"],
+                 "measured_tenant": "prepared service under nsys (--attach)",
+                 "tenancy": {"note": "attached to a prepared service; no neighbours"}}  # fmt: skip
+        frames = trace_attached(args, config, state, bundle_dir, meta, tiles[0])
+    else:
+        with Tenants(config, cell, bundle_dir) as tenants:
+            meta["tenancy"] = tenants.describe()
+            meta["cuda_trace"] = cuda_trace
+            launch = ["nsys", "launch", f"--session-new={session}", *trace, *run_as_args()]
+            if args.cuda_memory_usage:  # CUDA allocations and frees over time (#19 Tier 1)
+                launch.insert(3, "--cuda-memory-usage=true")
+            traced = trace_worker if in_process else trace_server
+            frames = traced(args, config, tenants, launch, session, bundle_dir, meta, tiles[0])
     if frames is not None:
         (bundle_dir / "frames.jsonl").write_text("".join(json.dumps(f) + "\n" for f in frames))
     (bundle_dir / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
@@ -624,7 +695,7 @@ def capture(args: argparse.Namespace) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("config", type=Path)
-    parser.add_argument("--name", required=True, help="short label, e.g. alone or fa-off")
+    parser.add_argument("--name", help="short label, e.g. alone or fa-off (needed to capture)")
     parser.add_argument("--cell", help="take neighbours and sharing from this cell of CONFIG")
     parser.add_argument("--frames", type=int, default=5)
     parser.add_argument("--warmup", type=int, default=3)
@@ -666,6 +737,10 @@ def main() -> None:
         help="interpreter for an in-process engine's worker (the stack's environment)",
     )  # fmt: skip
     parser.add_argument("--out", type=Path, default=PROFILES_DIR)
+    svc = parser.add_argument_group("prepared service (#43 step 5: attach)")
+    svc.add_argument("--serve", metavar="NAME", help="start tenant 0's server under nsys; keep it")
+    svc.add_argument("--attach", metavar="NAME", help="capture frames from a prepared service")
+    svc.add_argument("--stop", metavar="NAME", help="end a prepared service")
     ncu = parser.add_argument_group("Nsight Compute repeat (#19 Step 3; root, needs --cell)")
     ncu.add_argument("--ncu-into", type=Path, help="saved bundle: run ncu on its top kernels")
     ncu.add_argument("--ncu-mode", choices=sorted(NCU_MODES), default="cold")
@@ -675,6 +750,17 @@ def main() -> None:
     ncu.add_argument("--ncu-tile", default="00000")
     ncu.add_argument("--ncu-plan", type=Path, help="plan.json from scripts/ncu_plan.py")
     args = parser.parse_args()
+    if args.serve:
+        state = serve(args)
+        where = f"pid {state['pid']}, {state['url']}, session {state['session']}"
+        print(f"service {state['name']}: {where}")
+        return
+    if args.stop:
+        stop_service(args.stop)
+        print(f"service {args.stop} stopped")
+        return
+    if not args.name:
+        parser.error("--name is needed to capture")
     if args.ncu_into:
         if not args.cell:
             parser.error("--ncu-into needs --cell (the tenancy to set up)")
