@@ -419,3 +419,11 @@ def test_os_scheduler_gives_each_threads_on_cpu_intervals_per_frame():
     out = read_os_scheduler(db, [{"index": 0, "t0_ns": 1000}], [2000])
     assert out["threads"] == [101, 102] and out["switches"] == 6
     assert out["frames"]["0"] == [[0.0, 0.5, 0, 0], [0.2, 0.1, 1, 3]]  # clipped to the frame
+
+
+def test_overlapping_launches_count_once_as_an_interval_union():
+    from visualizer.compare import union_us
+
+    # two launches overlapping by 2 us and one inside another: 0-10, 8-15, 20-30, 22-25
+    assert union_us([(0, 10), (8, 15), (20, 30), (22, 25)]) == 25  # not the 35 a sum would give
+    assert union_us([]) == 0

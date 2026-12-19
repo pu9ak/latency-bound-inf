@@ -26,7 +26,13 @@ const median = (xs) => {
   const m = Math.floor(s.length / 2);
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
-const el = (tag, props = {}, children = []) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
+const el = (tag, props = {}, children = []) => {
+  const { dataset, ...rest } = props; // dataset is read-only on an element: copy its entries
+  const e = Object.assign(document.createElement(tag), rest);
+  if (dataset) Object.assign(e.dataset, dataset);
+  e.append(...children);
+  return e;
+};
 
 // ---- data: the local server, or a static export --------------------------------------
 const STATIC = window.FRAMEGLASS_DATA || null;
@@ -826,14 +832,15 @@ function renderDeadline() {
     tiles.push(el("div", { className: `tile side-${side.toLowerCase()}-tile` }, [
       el("div", { className: "label", textContent: `${side}: ${s.name}` }),
       el("div", { className: "value", textContent: `${fmt(median(used))} ms` }),
-      el("div", { className: "line small", textContent: D ? `${misses} of ${used.length} frames miss D = ${fmt(D)} ms (late or unanswered)` : "no deadline" }),
+      el("div", { className: "line small", textContent: D ? `${misses} of ${used.length} frames miss D = ${fmt(D, D % 1 ? 1 : 0)} ms (late or unanswered)` : "no deadline" }),
     ]));
     strip.push(el("div", { className: "frame-strip" }, [
       el("span", { className: `side-${side.toLowerCase()}`, textContent: side }),
       ...s.frames_used.map((i) => {
         const x = cmp[side.toLowerCase()].frames[i].client_latency_ms;
         const miss = D && (x == null || x > D);
-        return el("span", { className: `frame-chip ${miss ? "miss" : "hit"}`, textContent: `#${i} ${x == null ? "no answer" : `${fmt(x)} ms`}${D ? (miss ? " ✗ miss" : " ✓ hit") : ""}` });
+        // one decimal: a frame 0.4 ms over D must not read as equal to it
+        return el("span", { className: `frame-chip ${miss ? "miss" : "hit"}`, textContent: `#${i} ${x == null ? "no answer" : `${fmt(x, 1)} ms`}${D ? (miss ? " ✗ miss" : " ✓ hit") : ""}` });
       }),
     ]));
   }
@@ -848,7 +855,7 @@ function renderKernelGroups() {
   const shown = rows.filter((r) => r.key === cmp.kernel || (r.delta_ms == null ? Math.max(r.a?.ms_per_frame || 0, r.b?.ms_per_frame || 0) >= threshold : Math.abs(r.delta_ms) >= threshold));
   $("#cmp-hidden").textContent = `${rows.length - shown.length} of ${rows.length} groups hidden`;
   $("#cmp-kernels tbody").replaceChildren(...shown.map((r) => {
-    const tr = el("tr", { className: `clickable${r.key === cmp.kernel ? " selected" : ""}` }, [
+    const tr = el("tr", { className: `clickable${r.key === cmp.kernel ? " selected" : ""}`, dataset: { key: r.key } }, [
       el("td", { className: "name", textContent: r.name, title: r.key }),
       el("td", { className: "num", textContent: `${r.blocks} × ${r.threads}` }),
       el("td", { textContent: r.family }),
