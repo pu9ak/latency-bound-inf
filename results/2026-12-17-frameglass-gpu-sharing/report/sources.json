@@ -26,5 +26,19 @@
     "meta.json": "cdc1df347b329aee457ee3d5d4ebb628aa447e81fd47898ae03cc78f67fb2f7d",
     "profile.nsys-rep": "6cd5f7248ea745ea517d8f9ce77de261d2bf4997997bc30da3ac2aab7384a8eb",
     "profile.sqlite": "39cf982729f96ee83f09f3cdbc686a5b1daebf00717ba4fe142fbe4a80b065dc"
+  },
+  "20261219-002427-fg-6sm-idle-podgov": {
+    "bundle.json": "0a69b329ff793eb981eccdce48184b7c4541d373f24c607d38fa150da20c0b11",
+    "frames.jsonl": "83304f964ba94257e0dac31d546e9614e2e2753b4ff97b9e4849c837b63b5a6c",
+    "meta.json": "6cd438e05554b27e23b4d00056b21112426f60c64fa1f88990399eda320330b9",
+    "profile.nsys-rep": "1c162704ecc60aa16ff1cd2f865c37c35a4999507af7003f753a8d87fd90f895",
+    "profile.sqlite": "a20f07dbe65197e3766dce469438b08371e2bbd2cee55e76461b589553f97f6b"
+  },
+  "20261219-002803-fg-6sm-idle-pinned": {
+    "bundle.json": "c995474904f529594dc146d25cb0087b0656575550e9b35bec9d0e39a207db6c",
+    "frames.jsonl": "2a8eaa248097706c075d2fe043c20b2ff0d0ff6894945acc82161fa282ae1fe5",
+    "meta.json": "7b3d7c7c63089f600ce9a39ac294ec511ea4cdf52c304d5174aafd49a2b94ffb",
+    "profile.nsys-rep": "4b7d2b371664c803621a907e54ccf0529fb84acce0d98d486ee8d03e0e4aea2a",
+    "profile.sqlite": "cfc1b3efcf99e1809969d671bdac7a56a195a1251b7d89de7dbcd489edbfcf5d"
   }
 }

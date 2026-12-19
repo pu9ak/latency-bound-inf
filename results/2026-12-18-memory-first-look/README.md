@@ -15,11 +15,22 @@ two on a 6-SM MPS partition and two time-sliced on all 20 SMs, both with two bus
 | E7 | For a 301-token prompt, llama.cpp uses only part of the memory it reserves for computation. | llama.cpp reserves its compute buffers once, for the worst case: a 512-token batch that attends over the whole 131,072-token context. Language model: **209.52 MiB GPU + 149.53 MiB host reserved**. The largest graph of a real frame (the 256 image tokens) needs **40.51 MiB GPU (19%) and 10.51 MiB host (7%)**; the other four graphs of the frame need 0.16 to 5.70 MiB. The gap is mostly the attention mask: 128 MiB in the worst-case plan, held twice (host and GPU copy), sized by the context length. In a real frame the attention covers only the ~300 tokens in the cache. Vision encoder: **121.25 MiB GPU + 9.19 MiB CPU reserved, and every image needs all of it** (each image is 896 x 896, the same as the worst case). | Yes for the language model (at most 19% of the GPU buffer, 7% of the host buffer). No for the vision encoder (100%). |
 | E2 | The language model and the copy or convert kernels wait more for memory than the encoder kernels. | Only DRAM traffic was measured (SoC DRAM throughput, % of peak), not memory stalls or L2. Inside tenant 0's own time slices on 20 SMs: copy / convert 12.0 read, 11.5 write; elementwise 11.0, 11.2; attention 9.7, 9.3; matmul 9.0, 10.1. Every family uses about a tenth of peak. On the MPS partition the numbers are device-wide and include both neighbours, so they do not separate families. | Not answered. Copy and elementwise move slightly more DRAM bytes per ms, but kernel families do not split encoder from language model, and no stall data exists. |
 
-**Not yet measured:**
+**E4, first data (2026-12-19):**
 
-- **E4** (busy MPS neighbours lower L2 hit rate): needs the idle-neighbour capture `fg-n3-6sm-idle`
-  (queued, waiting for a quiet GPU) for kernel time and DRAM, and Nsight Compute for L2 and stalls.
-- **E1, E5, E6** and the Step 1 memory speeds need new runs.
+| E4 | Under MPS, busy neighbours lower the L2 hit rate. Kernels that wait more for memory slow down more. | Tenant 0 on its 6-SM partition, neighbours idle (`fg-6sm-idle-podgov`, default governor) against busy (`fg-6sm-busy-soc2`), median of frames 1–4, from [`compare-idle-podgov-vs-busy.txt`](../2026-12-17-frameglass-gpu-sharing/command-output/compare-idle-podgov-vs-busy.txt). Busy neighbours add 48.4 ms to the frame (4,461.4 → 4,509.9 ms, 1.1%). The small memory-heavy families slow most: normalization +15.4 ms (+13%), elementwise +18.6 ms (+7%), copy / convert +11.7 ms (+7%). Attention +19.0 ms (+0.6%); matmul −16.7 ms (−3%). | Second half: the direction matches (memory-heavy families slow more). First half (L2 hit rate): not measured; needs Nsight Compute. One capture per side, 4 frames: no repeat. |
+
+With the neighbours idle, the default governor holds the GPU clock at 315 MHz for the first
+141–163 ms of each frame (`gpu_clock.csv`); a capture with pinned clocks
+(`fg-6sm-idle-pinned`) is 131 ms faster per frame. So "idle against busy" with the default
+governor mixes the neighbours' memory traffic with the clock ramp at the start of the frame.
+The pinned capture is in [`compare-idle-pinned-vs-busy.txt`](../2026-12-17-frameglass-gpu-sharing/command-output/compare-idle-pinned-vs-busy.txt)
+(clocks differ between its two sides).
+
+**Step 1** (the Thor's memory speeds) is in
+[`2026-12-19-thor-memory-speeds`](../2026-12-19-thor-memory-speeds/).
+
+**Not yet measured:** E1, E5, E6 need new runs; L2 hit rate and memory stalls (E1–E4) need Nsight
+Compute (root).
 
 ## Method and limits
 

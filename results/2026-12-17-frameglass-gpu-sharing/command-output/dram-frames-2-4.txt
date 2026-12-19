@@ -1,0 +1,8 @@
+frames [2, 3, 4]; % of peak, sample-weighted
+capture,gpu_dram_read,gpu_dram_write,dram_samples,own_read,own_write,own_samples
+20261217-010105-fg-6sm-busy,,,0,,,0
+20261217-010301-fg-timeslice-busy,,,0,,,0
+20261218-145336-fg-6sm-busy-soc2,9.62,8.02,332137,,,0
+20261218-151118-fg-timeslice-busy-soc2,10.50,9.50,303330,9.93,9.25,105168
+20261219-002427-fg-6sm-idle-podgov,3.05,2.99,330516,,,0
+20261219-002803-fg-6sm-idle-pinned,2.44,2.38,330253,,,0

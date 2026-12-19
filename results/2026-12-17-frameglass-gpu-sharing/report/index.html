@@ -48,6 +48,22 @@
         <tbody></tbody>
       </table>
 
+      <div id="memplan" hidden>
+        <h3>Memory plan <span class="muted small" id="memplan-source"></span></h3>
+        <div class="controls">
+          <label class="control">graph <select id="memplan-plan"></select></label>
+          <label class="control">buffer <select id="memplan-buffer"></select></label>
+        </div>
+        <div class="tiles" id="memplan-tiles"></div>
+        <div class="timeline-wrap"><canvas class="timeline" id="memplan-map"></canvas><div class="tooltip" hidden></div></div>
+        <div class="legend" id="memplan-legend"></div>
+        <h4>Largest blocks <span class="muted small">(the same data as a table)</span></h4>
+        <table id="memplan-blocks"><thead><tr>
+          <th>tensor (in-place reuse →)</th><th class="num">MiB</th><th class="num">offset MiB</th>
+          <th class="num">allocated at step</th><th class="num">freed at step</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+
       <h3>Notes <span class="muted small">(saved next to the raw files as notes.md)</span></h3>
       <textarea id="notes" rows="6" placeholder="What did we learn from this capture?"></textarea>
       <button id="save-notes">Save notes</button> <span class="muted small" id="notes-status"></span>

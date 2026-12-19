@@ -1,0 +1,18 @@
+[00:27:37] pin; limits before: 315 1386 665 4266
+Storing system configuration in /home/pulak/.cache/lbi-l4t_dfs.conf
+Enabled Legacy persistence mode for GPU 00000000:01:00.0.
+All done.
+[00:27:42] pinned: gpu cur 1386 emc cur 4266
+[00:27:42] === fg-6sm-idle-pinned
+bundle: /data/projects/rohan/profiles/20261219-002803-fg-6sm-idle-pinned
+[00:30:49] capture exit 0
+[00:30:49] bundle /data/projects/rohan/profiles/20261219-002803-fg-6sm-idle-pinned
+[00:31:07] === step 1
+/data/projects/rohan/runs/20261219-003127-thor-memory-speeds/thor_memory_speeds.csv
+[00:32:10] step 1 exit 0
+Restoring system configuration from /home/pulak/.cache/lbi-l4t_dfs.conf
+Disabled persistence mode for GPU 00000000:01:00.0.
+All done.
+[00:32:13] restored; limits after: 315 1386 665 4266
+[00:32:13] restore OK
+[00:32:13] ALL DONE
