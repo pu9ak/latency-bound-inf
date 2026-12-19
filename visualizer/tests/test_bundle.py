@@ -323,3 +323,22 @@ def test_the_clock_check_uses_only_samples_taken_while_frames_ran(tmp_path):
     assert len(slow) == 1 and "fell to 315 MHz" in slow[0]
     assert frame_clock(tmp_path / "missing.csv", frames) is None
     assert frame_clock(csv, [{"i": 0}]) is None  # frames from before the monotonic times
+
+
+def test_ncu_commands_select_one_exact_launch_and_respect_mps():
+    from pathlib import Path
+
+    from visualizer.capture import kernel_regex, ncu_command
+
+    assert kernel_regex("flash_attn_tile") == "regex:^flash_attn_tile$"
+    assert (
+        kernel_regex("cutlass3x_sm100_tensorop_h256x_1...")
+        == "regex:^cutlass3x_sm100_tensorop_h256x_1"
+    )
+    alone = ncu_command("warm", "mul_mat_q", 1, Path("x"), mps=False, skip=239)
+    assert alone[alone.index("--launch-skip") + 1] == "239"
+    assert "application" in alone and "--graph-profiling" in alone
+    shared = ncu_command("warm", "mul_mat_q", 2, Path("x"), mps=True, skip=4)
+    assert shared[1:3] == ["--mps", "control"] and "--graph-profiling" not in shared
+    assert "application" not in shared  # ncu supports kernel and range replay only under MPS
+    assert shared[shared.index("--launch-count") + 1] == "1"  # one launch per MPS client

@@ -5,6 +5,7 @@
 # under nsys); tenants 1 and 2 run saturating requests in their own containers.
 #   - fg-n3-6sm-busy:       every tenant on its own 6-SM MPS partition (18 of 20 SMs)
 #   - fg-n3-timeslice-busy: the three tenants time-slice the whole GPU
+#   - fg-n1-alone:          tenant 0 alone on the whole GPU, no MPS (#19 E1, E2 under ncu).
 #   - fg-n3-6sm-idle:       as fg-n3-6sm-busy, but the neighbours are idle. With --soc-metrics
 #                           the device's GPU DRAM traffic is then tenant 0's alone, which
 #                           compares with tenant 0's own time slices in fg-n3-timeslice-busy.
@@ -92,3 +93,32 @@ load = "idle"
 sharing = "mps-partitioned"
 sms_per_tenant = 6
 placement = "container"
+
+# Tenant 0 alone on the whole GPU, no MPS (#19 E1, E2: Nsight Compute on the kernels alone;
+# ncu supports every replay mode without MPS).
+[[cells]]
+id = "fg-n1-alone"
+cadence_s = 10.0
+frames = 5
+tenants = 1
+sharing = "timeslice"
+
+# Five tenants time-slicing the whole GPU, four busy neighbours (#19 E5: memory and DRAM
+# traffic against the number of tenants, with fg-n1-alone and fg-n3-timeslice-busy).
+[[cells]]
+id = "fg-n5-timeslice-busy"
+cadence_s = 10.0
+frames = 5
+tenants = 5
+load = "saturating"
+sharing = "timeslice"
+placement = "container"
+
+# fg-n1-alone with 20 frames, for the harness controller: the unprofiled frame times that the
+# profiled captures are compared with (#19 Tier-1 overhead, #43 step 3 SoC overhead).
+[[cells]]
+id = "fg-n1-alone-unprofiled"
+cadence_s = 10.0
+frames = 20
+tenants = 1
+sharing = "timeslice"

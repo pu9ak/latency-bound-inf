@@ -44,6 +44,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -69,6 +70,26 @@ PROFILES_DIR = Path("/data/projects/rohan/profiles")
 REPO = Path(__file__).resolve().parents[1]
 SERVER_ENGINES = {"llama"}  # engines whose own server process is traced
 WORKER_TIMEOUT_S = 1200  # engine load and warm-up on a busy Thor can take minutes
+NCU = Path("/opt/nvidia/nsight-compute/2026.1.1/ncu")
+# Nsight Compute modes (#19 Step 3). "cold": kernel replay, caches flushed before every pass,
+# full section set: the kernel's own hit rates, stalls and bytes (E1, E2). "warm": application
+# replay without cache flushes, so each pass sees the L2 that the frame's earlier kernels and
+# the neighbours left behind (E4). Few metrics in "warm": every pass reruns the whole frame.
+NCU_MODES = {
+    "cold": ["--replay-mode", "kernel", "--cache-control", "all", "--set", "full"],
+    "warm": [
+        "--replay-mode", "application", "--cache-control", "none",
+        "--section", "WarpStateStats", "--section", "LaunchStats",
+        "--metrics", ",".join([
+            "gpu__time_duration.sum", "gpc__cycles_elapsed.avg.per_second",
+            "lts__t_sector_hit_rate.pct", "lts__t_sectors.sum", "lts__t_sectors_lookup_miss.sum",
+            "l1tex__t_sector_hit_rate.pct",
+            "smsp__average_warp_latency_per_inst_issued.ratio",
+            "sm__throughput.avg.pct_of_peak_sustained_elapsed",
+            "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed",
+        ]),
+    ],
+}  # fmt: skip
 GPU_CLOCK = Path("/sys/class/devfreq/gpu-gpc-0/cur_freq")
 
 
@@ -212,6 +233,20 @@ def gpu_clock_limits() -> dict:
     return out
 
 
+def gpu_apps() -> list[dict]:
+    """Every process on the GPU and the memory it holds (nvidia-smi), while the tenants run."""
+    result = subprocess.run(
+        ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory",
+         "--format=csv,noheader"],
+        capture_output=True, text=True, timeout=30,
+    )  # fmt: skip
+    apps = []
+    for line in result.stdout.strip().splitlines():
+        pid, name, memory = (x.strip() for x in line.split(",", 2))
+        apps.append({"pid": int(pid), "process": name, "used_memory": memory})
+    return apps
+
+
 def gpu_clock_mhz() -> float | None:
     try:
         return int(GPU_CLOCK.read_text()) / 1e6
@@ -284,6 +319,7 @@ def trace_server(args, config, tenants, launch, session, bundle_dir, meta, tile)
             asyncio.run(send_frames(server.url, body, args.warmup, 0))
             start_tracing(args, session, bundle_dir, meta)
             frames = asyncio.run(send_frames(server.url, body, args.frames, args.period))
+            meta["gpu_apps"] = gpu_apps()  # memory per tenant (#19 E5), tenants still running
             stop_tracing(session, meta)
         finally:
             subprocess.run(
@@ -337,6 +373,148 @@ def trace_worker(args, config, tenants, launch, session, bundle_dir, meta, tile)
             )
             process.wait(timeout=120)
     return None
+
+
+def top_kernels(bundle_dir: Path, n: int) -> list[str]:
+    """The n kernel names with the most time in the bundle (all frames, launch durations)."""
+    bundle = json.loads((bundle_dir / "bundle.json").read_text())
+    total: dict[str, float] = {}
+    for name, dur in zip(bundle["kernels"]["name"], bundle["kernels"]["dur_us"], strict=True):
+        short = bundle["names"][name]["short"]
+        total[short] = total.get(short, 0.0) + dur
+    return [k for k, _ in sorted(total.items(), key=lambda x: -x[1])[:n]]
+
+
+def ncu_mode_args(mode: str, mps: bool) -> list[str]:
+    """The mode's ncu options. Under MPS ncu supports kernel and range replay only, so "warm"
+    becomes kernel replay without cache flushes: each pass then sees the L2 left by the
+    previous pass and by the neighbours running at the same time."""
+    args = list(NCU_MODES[mode])
+    if mps and "application" in args:
+        args[args.index("application")] = "kernel"
+    return args
+
+
+def kernel_regex(name: str) -> str:
+    """ncu's --kernel-name regex for an nsys short name; nsys cuts long names with '...'."""
+    if name.endswith("..."):
+        return f"regex:^{re.escape(name[:-3])}"
+    return f"regex:^{re.escape(name)}$"
+
+
+def ncu_command(
+    mode: str, kernel: str, launches: int, out: Path, mps: bool = False, skip: int = 0
+) -> list[str]:
+    """ncu around tenant 0's program. Under MPS ncu must be the control process with tenant 0
+    as its only client (`--mps control`); each MPS client then contributes one launch, and
+    ncu's counters include every client on the GPU: device-wide, not tenant 0's alone."""
+    # --graph-profiling node (each kernel of a CUDA graph on its own) is ncu's default;
+    # under MPS ncu refuses the option itself
+    target = (
+        ["--mps", "control"] if mps else ["--target-processes", "all", "--graph-profiling", "node"]
+    )
+    return [
+        str(NCU), *target,
+        "--clock-control", "none",  # do not lock the shared GPU's clock; it is recorded instead
+        "--kernel-name", kernel_regex(kernel), "--launch-skip", str(skip),
+        "--launch-count", str(1 if mps else launches),
+        *ncu_mode_args(mode, mps), "--force-overwrite", "--export", str(out),
+    ]  # fmt: skip
+
+
+def mtmd_command(config, image: Path) -> list[str]:
+    """One frame with llama-mtmd-cli: the same build, model, image and prompt as the server,
+    then exit. Nsight Compute needs a program it can rerun (application replay)."""
+    settings = config.llama_server
+    return [
+        str(settings.server_bin.parent / "llama-mtmd-cli"),
+        "-m", str(settings.model), "--mmproj", str(settings.mmproj), "-ngl", "99",
+        "-n", str(config.model.max_tokens), "--temp", "0",
+        "--image", str(image), "-p", config.model.prompt,
+    ]  # fmt: skip
+
+
+def ncu_repeat(args: argparse.Namespace) -> Path:
+    """Nsight Compute on the top kernels of a saved bundle, as a separate repeat (own run ID).
+
+    Sets up the cell's tenancy (MPS partition, neighbours idle or busy), then for each kernel
+    name runs one llama-mtmd-cli frame of tenant 0 under ncu. Writes
+    BUNDLE/ncu/<repeat>/<kernel>.{ncu-rep,raw.csv,log} and repeat.json. ncu numbers come
+    from this run, never from the bundle's own launches: the viewer labels them so.
+    """
+    config = config_module.load(args.config)
+    cell = config.cell(args.cell)
+    bundle_dir = args.ncu_into
+    repeat = f"{datetime.now():%Y%m%d-%H%M%S}-{args.name}-{args.ncu_mode}"
+    out_dir = bundle_dir / "ncu" / repeat
+    out_dir.mkdir(parents=True)
+    if args.ncu_plan:
+        # exact launches from visualizer/scripts/ncu_plan.py: one launch of each kernel group
+        planned = json.loads(args.ncu_plan.read_text())["groups"]
+        targets = [
+            (g["group"], g["kernel"], g["skip"], 1) for g in planned if g.get("skip") is not None
+        ]
+    else:
+        names = args.ncu_kernel or top_kernels(bundle_dir, args.ncu_top)
+        targets = [(name, name, 0, args.ncu_launches) for name in names]
+    kernels = [t[0] for t in targets]
+    tiles, _ = load_tiles(config.tiles)
+    tile = next((t for t in tiles if t.tile_id == args.ncu_tile), tiles[0])
+    image = out_dir / "tile.png"  # the same bytes the server would get
+    image.write_bytes(tile.png)
+    preflight = check_gpu_load(
+        config.harness.gpu_load_limit_pct, config.harness.preflight_window_s, False
+    )
+    loads = preflight.loads()
+    meta = {
+        "repeat": repeat, "bundle": bundle_dir.name, "mode": args.ncu_mode,
+        "ncu_args": NCU_MODES[args.ncu_mode], "clock_control": "none",
+        "launches_per_kernel": args.ncu_launches, "kernels": kernels,
+        "plan": str(args.ncu_plan) if args.ncu_plan else None,
+        "targets": [{"group": g, "kernel": n, "launch_skip": k, "launch_count": c}
+                    for g, n, k, c in targets],
+        "cell": cell.id, "sharing": cell.sharing, "tenants": cell.tenants, "load": cell.load,
+        "tile": tile.tile_id, "program": "llama-mtmd-cli (one frame, then exit)",
+        "notes": args.notes, "created": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "harness_commit": harness_commit(),
+        "ncu_version": subprocess.run([str(NCU), "--version"], capture_output=True,
+                                      text=True).stdout.strip().splitlines()[-1],
+        "preflight": {"peak_pct": max(loads) if loads else None, "verdict": preflight.verdict},
+        "gpu_clock_limits_before": gpu_clock_limits(),
+        "device": device_snapshot(),
+        "results": {},
+    }  # fmt: skip
+    mps = cell.sharing.startswith("mps")
+    meta["ncu_args"] = ncu_mode_args(args.ncu_mode, mps)
+    meta["counter_scope"] = (
+        "device-wide: under MPS ncu counts every client on the GPU, tenant 0 and neighbours"
+        if mps
+        else "tenant 0's kernel (time-sliced GPU: no other context runs inside its launch)"
+    )
+    with Tenants(config, cell, out_dir) as tenants:
+        meta["tenancy"] = tenants.describe()
+        env = os.environ | tenants.tenant0_env()
+        for kernel, name, skip, launches in targets:
+            stem = out_dir / "".join(c if c.isalnum() or c == "_" else "_" for c in kernel)
+            command = ncu_command(args.ncu_mode, name, launches, stem, mps, skip)
+            command += mtmd_command(config, image)
+            started = time.monotonic()
+            with stem.with_suffix(".log").open("w") as log:
+                status = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT,
+                                        env=env).returncode  # fmt: skip
+            report = stem.with_suffix(".ncu-rep")
+            if report.exists():
+                raw = subprocess.run([str(NCU), "--import", str(report), "--page", "raw", "--csv"],
+                                     capture_output=True, text=True).stdout  # fmt: skip
+                stem.with_suffix(".raw.csv").write_text(raw)
+            meta["results"][kernel] = {
+                "exit": status, "seconds": round(time.monotonic() - started, 1),
+                "report": report.name if report.exists() else None,
+            }  # fmt: skip
+            print(f"{kernel}: exit {status}, {meta['results'][kernel]['seconds']} s", flush=True)
+    meta["gpu_clock_limits_after"] = gpu_clock_limits()
+    (out_dir / "repeat.json").write_text(json.dumps(meta, indent=2) + "\n")
+    return out_dir
 
 
 def capture(args: argparse.Namespace) -> Path:
@@ -400,6 +578,7 @@ def capture(args: argparse.Namespace) -> Path:
         "nsys_version": nsys("--version").strip(),
         "gpu_metrics": args.gpu_metrics,
         "soc_metrics": args.soc_metrics,
+        "cuda_memory_usage": args.cuda_memory_usage,
         "soc_settle_s": args.soc_settle if args.soc_metrics else None,
         "deadline_s": args.deadline,
         "deadline_origin": "request send" if args.deadline else None,
@@ -420,6 +599,8 @@ def capture(args: argparse.Namespace) -> Path:
         meta["tenancy"] = tenants.describe()
         meta["cuda_trace"] = cuda_trace
         launch = ["nsys", "launch", f"--session-new={session}", *trace, *run_as_args()]
+        if args.cuda_memory_usage:  # CUDA allocations and frees over time (#19 Tier 1)
+            launch.insert(3, "--cuda-memory-usage=true")
         traced = trace_worker if in_process else trace_server
         frames = traced(args, config, tenants, launch, session, bundle_dir, meta, tiles[0])
     if frames is not None:
@@ -460,6 +641,10 @@ def main() -> None:
         default="auto",
         help="nsys CUDA trace; auto = software under MPS, hardware otherwise",
     )
+    parser.add_argument(
+        "--cuda-memory-usage", action="store_true",
+        help="nsys records CUDA allocations and frees over time (#19 Tier 1)",
+    )  # fmt: skip
     parser.add_argument("--engine", help="replace the config's [serving] engine")
     parser.add_argument(
         "--allow-busy-gpu", action="store_true",
@@ -470,7 +655,23 @@ def main() -> None:
         help="interpreter for an in-process engine's worker (the stack's environment)",
     )  # fmt: skip
     parser.add_argument("--out", type=Path, default=PROFILES_DIR)
+    ncu = parser.add_argument_group("Nsight Compute repeat (#19 Step 3; root, needs --cell)")
+    ncu.add_argument("--ncu-into", type=Path, help="saved bundle: run ncu on its top kernels")
+    ncu.add_argument("--ncu-mode", choices=sorted(NCU_MODES), default="cold")
+    ncu.add_argument("--ncu-top", type=int, default=6, help="how many top kernel names")
+    ncu.add_argument("--ncu-kernel", action="append", help="kernel name (repeatable)")
+    ncu.add_argument("--ncu-launches", type=int, default=2, help="launches per kernel name")
+    ncu.add_argument("--ncu-tile", default="00000")
+    ncu.add_argument("--ncu-plan", type=Path, help="plan.json from scripts/ncu_plan.py")
     args = parser.parse_args()
+    if args.ncu_into:
+        if not args.cell:
+            parser.error("--ncu-into needs --cell (the tenancy to set up)")
+        if not (args.ncu_into / "bundle.json").exists():
+            # runs as root: never create folders at a path that is not a saved bundle
+            parser.error(f"--ncu-into {args.ncu_into}: no bundle.json there")
+        print(f"ncu repeat: {ncu_repeat(args)}")
+        return
     try:
         bundle_dir = capture(args)
     except TraceRefused as exc:
