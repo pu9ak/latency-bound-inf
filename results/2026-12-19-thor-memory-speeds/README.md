@@ -23,6 +23,25 @@ In plain words:
   32 MiB buffer does not stay in the L2. Bandwidth falls between 32 and 64 MiB.
 - L1 ends between 128 and 256 KiB (144.0 cycles at 256 KiB).
 
+## On a 6-SM MPS partition (2026-12-19 06:46)
+
+The same benchmark inside a 6-SM MPS partition (`--mps-sms 6`, partition verified by `lspart`),
+clocks pinned the same way, from
+[`command-output/summary-mps-6sm.txt`](command-output/summary-mps-6sm.txt) (raw:
+[`mps-6sm/`](mps-6sm/)):
+
+| | 6 SMs | 20 SMs | 6 / 20 |
+|---|---:|---:|---:|
+| L2 read, 32 MiB (GB/s) | 594.7 | 1,418.7 | 0.42 |
+| DRAM read, 1 GiB (GB/s) | 194.7 | 256.0 | 0.76 |
+| DRAM copy, 1 GiB (GB/s) | 231.2 | 232.2 | 1.00 |
+| load latency L1 / L2 / DRAM (cycles) | 39.9 / 243.4 / 719.5–756.9 | 39.9 / 243.4 / 716.3–758.4 | same |
+
+In plain words: one thread's latency does not depend on the partition. Bandwidth does, but not in
+proportion: 6 SMs (30% of the SMs) get 42% of the L2 read bandwidth and 76% of the DRAM read
+bandwidth. So the earlier assumption that L2 bandwidth scales linearly with SM count was wrong;
+`visualizer/ncu.py` now uses these measured points for the expected memory time.
+
 ## How the run was made
 
 - **Code:** [`visualizer/scripts/thor_memory_speeds.cu`](../../visualizer/scripts/thor_memory_speeds.cu)
@@ -47,6 +66,7 @@ In plain words:
 | [`thor_memory_speeds.csv`](thor_memory_speeds.csv) | one row per repeat: test, variant, size, cycles, ns, bytes or loads, clock before and after (raw) |
 | [`meta.json`](meta.json) | device, preflight, clock limits, commit, source hash |
 | [`command-output/summary.txt`](command-output/summary.txt) | medians per test and size (`--summary`) |
+| [`mps-6sm/`](mps-6sm/), [`command-output/summary-mps-6sm.txt`](command-output/summary-mps-6sm.txt) | the same on a 6-SM MPS partition |
 
 ## Caveats
 
