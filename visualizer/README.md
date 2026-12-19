@@ -55,6 +55,11 @@ uv run python -m visualizer.export --out <dir> <bundle dir> [<bundle dir> ...]
 # check a static report in a headless browser against its own data (screenshots + checks.json)
 uv run --with playwright python visualizer/scripts/browser_check.py <dir> <id A> <id B> --out <dir>
 
+# the Thor's memory speeds (#19 Step 1): L1/L2/DRAM latency (pointer chase), L2/DRAM bandwidth
+# (read, copy); raw repeats to CSV, then medians offline. Quiet GPU, ideally after sudo jetson_clocks
+uv run python visualizer/scripts/thor_memory_speeds.py --out /data/projects/rohan/runs
+uv run python visualizer/scripts/thor_memory_speeds.py --summary <run dir>/thor_memory_speeds.csv
+
 # rebuild a bundle after changing bundle.py or adding ncu results
 uv run python -m visualizer.bundle /data/projects/rohan/profiles/<bundle id>
 
@@ -93,6 +98,7 @@ group selected. Both work in the served viewer and in a static report.
 | `export.py` | static report: viewer + data.js (bundles and every comparison) + sources.json (SHA-256 of the raw files) |
 | `viewer/` | the page: library, frame breakdown, kernel timeline with idle bubbles and context switches, top kernels, notes, compare view |
 | `scripts/browser_check.py` | opens a static report in headless Chromium and checks the shown numbers against its data |
+| `scripts/thor_memory_speeds.{cu,py}` | #19 Step 1: pointer-chase latency and read/copy bandwidth across sizes, raw repeats with the GPU clock |
 | `scripts/ncu_top_kernels.sh` | Nsight Compute on a bundle's top kernels (root) |
 
 ## What to trust
@@ -102,6 +108,10 @@ group selected. Both work in the served viewer and in a static report.
   `worker` (the engine's settings: policy, checkpoint, dtype). Kernel families follow llama.cpp and
   PyTorch kernel names; stream names ("vision encoder", "language model") are a llama.cpp rule, other
   engines show the stream number.
+- **GPU clock**: `meta.json` records the clock and its governor and limits (`min_freq`, `max_freq`)
+  before and after the trace. Anyone with root can pin the clock for the whole Thor (a labmate's
+  DVFS sweep held it at 315 MHz on 2026-12-18), so the bundle warns when the clock or its limits
+  moved during the capture, or when the clock was capped below the usual 1386 MHz.
 - **Validity**: `meta.json` → `valid_for_timing` is false for an `--allow-busy-gpu` capture, and its
   bundle carries a warning. Use such a capture to check that things run, never for times or DRAM.
   Under MPS the capture uses nsys's software CUDA trace (`--trace=cuda-sw`), because the hardware

@@ -280,3 +280,21 @@ def test_the_dummy_engine_is_refused_before_anything_starts(tmp_path, monkeypatc
     with pytest.raises(capture.TraceRefused, match="dummy engine"):
         capture.capture(args)
     assert not (tmp_path / "out").exists()
+
+
+def test_a_capped_or_moving_gpu_clock_is_a_warning():
+    from visualizer.bundle import clock_warnings
+
+    usual = {"governor": "nvhost_podgov", "min_freq": 54.0, "max_freq": 1575.0, "cur_freq": 1386.0}
+    capped = usual | {"min_freq": 315.0, "max_freq": 315.0, "cur_freq": 315.0}
+    steady = {"gpu_clock_mhz_before": 1386.0, "gpu_clock_mhz_after": 1386.0}
+    assert (
+        clock_warnings(steady | {"gpu_clock_limits_before": usual, "gpu_clock_limits_after": usual})
+        == []
+    )
+    assert clock_warnings({}) == []  # captures from before the limits were recorded
+    found = clock_warnings(
+        {"gpu_clock_mhz_before": 1386.0, "gpu_clock_mhz_after": 315.0,
+         "gpu_clock_limits_before": usual, "gpu_clock_limits_after": capped}
+    )  # fmt: skip
+    assert len(found) == 3 and "capped at 315 MHz" in found[2]

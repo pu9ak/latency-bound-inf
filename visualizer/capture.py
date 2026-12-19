@@ -195,6 +195,20 @@ async def send_frames(url: str, body: bytes, n: int, period_s: float) -> list[di
     return rows
 
 
+def gpu_clock_limits() -> dict:
+    """The GPU clock governor and its limits. Anyone with root can pin the clock for the
+    whole Thor (jetson_clocks, or a labmate's DVFS sweep: 315 MHz on 2026-12-18), so the
+    current clock alone does not say whether this capture ran at the usual speed."""
+    out = {}
+    for key in ("governor", "min_freq", "max_freq", "cur_freq"):
+        try:
+            value = (GPU_CLOCK.parent / key).read_text().strip()
+        except OSError:
+            value = None
+        out[key] = value if key == "governor" or value is None else int(value) / 1e6
+    return out
+
+
 def gpu_clock_mhz() -> float | None:
     try:
         return int(GPU_CLOCK.read_text()) / 1e6
@@ -204,6 +218,7 @@ def gpu_clock_mhz() -> float | None:
 
 def start_tracing(args, session: str, bundle_dir: Path, meta: dict) -> None:
     meta["gpu_clock_mhz_before"] = gpu_clock_mhz()
+    meta["gpu_clock_limits_before"] = gpu_clock_limits()
     collect = collection_args(args.gpu_metrics, args.soc_metrics)
     nsys("start", f"--session={session}", *collect, f"--output={bundle_dir / 'profile'}")
     if args.soc_metrics:
@@ -215,6 +230,7 @@ def start_tracing(args, session: str, bundle_dir: Path, meta: dict) -> None:
 def stop_tracing(session: str, meta: dict) -> None:
     nsys("stop", f"--session={session}")
     meta["gpu_clock_mhz_after"] = gpu_clock_mhz()
+    meta["gpu_clock_limits_after"] = gpu_clock_limits()
 
 
 def trace_server(args, config, tenants, launch, session, bundle_dir, meta, tile) -> list[dict]:

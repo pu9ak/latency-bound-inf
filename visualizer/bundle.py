@@ -476,7 +476,37 @@ def soc_columns(soc, launch_ns, columns, frames, meta, slices, others) -> dict:
     }
 
 
+USUAL_CLOCK_MHZ = 1386.0  # the GPU clock of every kept capture so far (120W mode, not pinned)
+
+
+def clock_warnings(meta: dict) -> list[str]:
+    """The GPU clock moved during the capture, or someone capped it below the usual clock."""
+    out = []
+    before, after = meta.get("gpu_clock_mhz_before"), meta.get("gpu_clock_mhz_after")
+    if before is not None and after is not None and before != after:
+        out.append(f"the GPU clock changed during the capture: {before:g} -> {after:g} MHz")
+    limits = [meta.get("gpu_clock_limits_before"), meta.get("gpu_clock_limits_after")]
+    limits = [x for x in limits if x]
+    if len(limits) == 2 and limits[0] != limits[1]:
+        out.append(f"the GPU clock limits changed during the capture: {limits[0]} -> {limits[1]}")
+    capped = [
+        x["max_freq"] for x in limits if x.get("max_freq") and x["max_freq"] < USUAL_CLOCK_MHZ
+    ]
+    if capped:
+        out.append(
+            f"the GPU clock was capped at {min(capped):g} MHz (usual {USUAL_CLOCK_MHZ:g}): "
+            "someone set the clock limits; times are not comparable with other captures"
+        )
+    return out
+
+
 def build(bundle_dir: Path) -> dict:
+    if not (bundle_dir / "profile.sqlite").exists():
+        # sqlite3.connect would create an empty file and fail later on a missing table
+        raise FileNotFoundError(
+            f"{bundle_dir / 'profile.sqlite'} not found: rebuild where the raw files are "
+            "(RAW.txt in the folder says where)"
+        )
     db = sqlite3.connect(bundle_dir / "profile.sqlite")
     gpu = read_gpu(db)
     kernels = read_kernels(db)
@@ -561,6 +591,7 @@ def build(bundle_dir: Path) -> dict:
                                 round((end - start) / 1e3, 2), size, kind, stream])  # fmt: skip
 
     warnings = []
+    warnings += clock_warnings(meta)
     if meta.get("valid_for_timing") is False:
         warnings.append(
             "captured on a busy GPU (--allow-busy-gpu, preflight "
