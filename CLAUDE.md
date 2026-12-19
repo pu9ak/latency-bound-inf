@@ -29,6 +29,8 @@ The older runners (`run_a1.py`, `run_b1.py`, `runner.py`) are gone: the controll
 - `setup/` — scripts that build engines and envs, and cut Sentinel-2 tiles.
 - `results/` — one folder per question: raw measurements as tidy CSV, figures, README (`results/README.md`).
 - `visualizer/` — kernel-level frame profiles (nsys, later ncu) saved as bundles, and a local viewer. Starter code; see `visualizer/README.md`.
+- `scripts/` — standalone analyses that are not part of the harness, run as files (`python scripts/quantile_precision.py`).
+- `archive/` — superseded documents kept for reference and not maintained (the Nov 2026 code review).
 - Heavy artifacts never go in git. On the Thor they live under `/data/projects/rohan/{models,src,runs,tiles}`
   (`/data/projects/pulak/` is the colleague's tree: usable, not ours to change).
 

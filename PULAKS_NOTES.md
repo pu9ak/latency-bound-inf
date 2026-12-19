@@ -103,7 +103,7 @@ initial naive results (2026-11-19, 1 vs 3 tenants, 12 frames per cell -- small!)
 
 ## housekeeping
 
-- [ ] `uv run ruff format CODE_REVIEW_NOTES.md` when the review is done (a code block fails `ruff format --check`)
+- [ ] `uv run ruff format archive/code-review-2026-11/CODE_REVIEW_NOTES.md` when the review is done (a code block fails `ruff format --check`)
 - [ ] delete merged branches: `drop-ci`, `repo-workflow-agent-notes` (#1, #2), `record-scheduled-arrival`, `split-frame-counts`, `space-multitenancy-v1` (all landed via #18)
 
 ## parked

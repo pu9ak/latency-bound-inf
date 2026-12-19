@@ -23,9 +23,6 @@ import httpx
 from harness.device import stop_process
 from harness.engines.openai_chat import PROTOCOL
 
-LLAMA_CPP = Path("/data/projects/pulak/src/llama.cpp")
-SERVER_BIN = LLAMA_CPP / "build/bin/llama-server"
-
 
 @dataclass
 class Container:
@@ -43,8 +40,8 @@ class Container:
 class LlamaServerConfig:
     model: Path
     mmproj: Path
+    server_bin: Path  # the llama-server binary; the config file names it
     port: int = 8081
-    server_bin: Path = SERVER_BIN
     request_timeout_s: float = 300.0
     container: Container | None = None
 

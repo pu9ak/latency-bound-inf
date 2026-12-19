@@ -45,7 +45,7 @@ Real data (Sentinel-2, LIBERO sim), co-located load and power-mode sweeps come l
 - [x] pi0.5 LeRobot checkpoint: `lerobot/pi05_libero_finetuned_v044` (old name `lerobot/pi05_libero` redirects)
 - [x] Synthetic observation generator (camera images + state, shapes from the policy config, seeded)
 - [x] In-process policy adapter (preprocess, predict chunk, postprocess; per-stage timings)
-- [x] Shared run plumbing (`harness/runner.py`) used by both stacks
+- [x] Shared run plumbing (`harness/runner.py`, since removed) used by both stacks
 - [x] LeRobot env: `setup/b1_lerobot.sh` (lerobot 0.6.1, torch 2.10.0+cu130, sm_110 OK)
 - [x] Run unit tests, lint, re-check A1 after the runner refactor (short A1 run)
 - [x] SmolVLA: short latency and throughput runs

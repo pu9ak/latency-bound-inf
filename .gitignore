@@ -5,3 +5,10 @@ __pycache__/
 .ruff_cache/
 runs/
 tiles/
+.DS_Store
+# LaTeX build output: regenerated on every build, the PDF is the artifact.
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+control-folder/**/*.log

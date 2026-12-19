@@ -16,7 +16,7 @@ Current scope uses W (synthetic inputs) and M (both stacks). NM and D are held f
 
 ## Components
 
-- **Engines** (outside git, under `/data/projects/pulak/src` and `envs`). Each exposes a local endpoint:
+- **Engines** (outside git; their paths are set in the config, never defaulted in code). Each exposes a local endpoint:
   llama-server (HTTP, OpenAI-compatible, port 8081), vLLM (HTTP, `/metrics`), LeRobot policy server (gRPC),
   openpi `serve_policy.py` (websocket, port 8000), EagleVLA-Edge (llama.cpp fork).
 - **Harness** (`harness/`, in git):
