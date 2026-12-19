@@ -21,7 +21,10 @@ two on a 6-SM MPS partition and two time-sliced on all 20 SMs, both with two bus
 - **E7** (llama.cpp uses only part of the compute buffer it reserves): needs one frame through a
   llama.cpp build that logs its allocation plan. The build is ready
   (`/data/projects/rohan/src/llama.cpp-allocdebug`, see its `ALLOCDEBUG.md`); the run is queued with
-  the capture above.
+  the capture above. A first run on 2026-12-18 gave no plan: the copy logged at debug level, and
+  llama-server dropped every debug line. Its log is in [`e7-first-run/`](e7-first-run/)
+  (reserved compute buffers at lines 189–192 and 225–227 of `server.log`). The copy now logs at
+  info level.
 - **E1, E5, E6** and the Step 1 memory speeds need new runs.
 
 ## Method and limits

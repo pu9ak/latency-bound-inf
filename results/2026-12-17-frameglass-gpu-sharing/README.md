@@ -33,6 +33,10 @@ traced 5 frames; the first is left out.
   | A: three tenants on 6 SMs each, at the same time | 8.86 | 7.29 | 442,813 | all three tenants (device-wide) |
   | B: three tenants time-slicing | 10.21 | 9.45 | 402,764 | whichever tenant holds the GPU (device-wide) |
 
+  Per frame: [`command-output/flash-attn-by-frame.csv`](command-output/flash-attn-by-frame.csv).
+  Device-wide traffic in A changes from 6.6 to 11.2 (read) between frames, because it includes
+  the neighbours. Tenant 0's own traffic in B stays between 9.0 and 10.4.
+
   The first two rows compare tenant 0's own traffic on 6 and on 20 SMs. The last two compare the whole
   device in the two modes. No L2 hit rate was measured: Nsight Compute was not run.
 
@@ -126,6 +130,8 @@ uv run python -m visualizer.bundle /data/projects/rohan/profiles/$SA
 uv run python -m visualizer.compare $C/$A $C/$B --top 25 > $R/command-output/compare.txt
 uv run python -m visualizer.compare $C/$SA $C/$SB --top 25 > $R/command-output/compare-soc.txt
 uv run python -m visualizer.export --out $R/report $C/*
+uv run python visualizer/scripts/kernel_by_frame.py --kernel 'flash_attn_tile|4096|256' \
+    $C/$A $C/$B $C/$SA $C/$SB > $R/command-output/flash-attn-by-frame.csv
 uv run --with playwright python visualizer/scripts/browser_check.py $R/report $SA $SB \
     --kernel 'flash_attn_tile|4096|256' --frame 1 --out $R/browser-check-soc
 ```
