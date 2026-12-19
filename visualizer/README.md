@@ -86,6 +86,26 @@ uv run python -m visualizer.capture CONFIG --cell CELL --name NAME --cuda-memory
 uv run python -m visualizer.capture configs/stack_b.toml --cell smolvla-T1-repeat --name NAME \
     --python /data/projects/pulak/envs/lerobot/bin/python --memory-history
 
+# a prepared service (#43 attach): nsys cannot attach to a running process on Linux, so start the
+# service under nsys once, capture from it as often as needed, and stop it when done
+uv run python -m visualizer.capture CONFIG --serve svc
+uv run python -m visualizer.capture CONFIG --attach svc --name NAME --frames 5 --period 3
+uv run python -m visualizer.capture --stop svc
+
+# extra records in a capture: OS thread switches (--os-scheduler); the harness's own device
+# samplers, power, clocks and GPU load (--device-samples); a harness cell imported for reference
+uv run python -m visualizer.capture CONFIG --name NAME --os-scheduler --device-samples
+uv run python -m visualizer.telemetry <bundle dir> --cell <harness cell dir>
+
+# input period and deadline: misses/scheduled against T from harness cells, every repeat,
+# D = T apart from fixed D, counts and frame history (static page)
+uv run python -m visualizer.period --out DIR --fixed-d 1.5 2.0 <cells or folders of cells>
+
+# checks: identity (two processes, same-name kernels, a dropped marker), display threshold,
+# and a report's numbers in headless Chromium (14 checks, including the Evidence rule)
+uv run python visualizer/scripts/identity_check.py --out DIR [--drop-marker 3]
+uv run --with playwright python visualizer/scripts/threshold_check.py REPORT A B --out DIR
+
 # #19 microbenchmarks and analyses (raw CSV + meta.json; statistics offline)
 uv run python visualizer/scripts/cache_history.py --out DIR      # cache history / buffer footprint
 uv run python visualizer/scripts/thor_memory_speeds.py --out DIR --mps-sms 6   # Step 1 on 6 SMs
@@ -98,6 +118,18 @@ Bundles live in `/data/projects/rohan/profiles/<YYYYmmdd-HHMMSS>-<name>/` (heavy
 `gpu_clock.csv` (the GPU clock every 20 ms while tracing, from 2026-12-19), and `ncu/<repeat>/`
 once Nsight Compute has run. With `--memory-history`: `memory_snapshot.pickle`, and from it
 `memory_events.csv` and `memory_plan.json`.
+
+**Frames.** A bundle matches kernels to frames by an NVTX range "frameglass frame <i>" when the
+measured process writes one (the in-process worker does), else by each frame's send and finish
+times on the trace clock (the client's CLOCK_MONOTONIC times through nsys's session start), else,
+for older captures, by gaps between kernels in order (inferred). `frame_match` says which, how
+many kernels fell outside every frame, and whether the result agrees with the order split.
+
+**Estimates and imports.** "SMs busy" in the timeline is an estimate from each launch's blocks;
+no per-SM counter exists. Harness device samples are drawn only when they come from the
+capture's own run on CLOCK_MONOTONIC; anything else is listed separately with the reason. A
+single launch never shows an L2 rate: its value is unknown even when its group has one from a
+separate Nsight Compute run.
 
 **GPU clock.** The default governor lowers the GPU clock whenever the GPU idles: with idle
 neighbours and a period between frames, every frame started at 315 MHz for about 150 ms
@@ -141,6 +173,11 @@ group selected. Both work in the served viewer and in a static report.
 | `scripts/cache_history.{cu,py}` | cache history test: consumer time after a producer touched N bytes of the same or another buffer (prediction recorded in the file) |
 | `scripts/overhead.py` | frame-time overhead of nsys, SoC metrics and CUDA memory tracking against unprofiled runs |
 | `scripts/cpu_memory_hog.c` | measured CPU memory-bandwidth load (#19 E6) |
+| `telemetry.py` | harness device samples in a bundle: one series per (run, source, metric); overlay only with run identity and clock alignment |
+| `period.py` | input period and deadline page from harness cells |
+| `scripts/identity.cu`, `identity_check.py` | identity workload and its verifier (#17) |
+| `scripts/threshold_check.py` | display-threshold check of the compare view (#17) |
+| `scripts/slowdown_vs_stalls.py`, `ncu_spread.py`, `tenants_memory.py`, `cuda_memory_check.py` | #19 analyses |
 | `scripts/ncu_top_kernels.sh` | older: Nsight Compute on the first launches of a bundle's top kernel names (root) |
 
 ## What to trust
