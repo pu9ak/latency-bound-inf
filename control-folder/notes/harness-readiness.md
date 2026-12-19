@@ -1,60 +1,157 @@
-# Harness readiness and remaining validation
+# Phases 5–6: engineering decision and research readiness
 
-This records stages 4–6 of the approved investigation. The error budget uses soft research targets. A target deviation calls for an explanation of its effect on conclusions. A broken deadline convention or missing outcome requires a correction.
+Decision recorded 19 December 2026. The user requested completion of phases
+5–6 assuming phase 4 is accepted. This document finalizes the engineering
+choice and the stopping rule under that assumption. It does not replace the
+[actual phase 4 evidence](phase4-validation-20261219.md) or claim that missing
+measurements were collected.
 
-| Intervention | Classification | Evidence and expected benefit | Cost | Falsifiable check |
-| --- | --- | --- | --- | --- |
-| Python orchestration | Retain provisionally | Controlled tests support the corrected scheduling and scoring behavior. Isolated tail accuracy remains unverified | Existing implementation | Repeated isolated runs show apparatus delay and uncertainty small enough to distinguish the approved effect |
-| Scheduled deadlines and usable completion | Required, implemented | Injected late wakes previously moved the deadline. Empty replies could pass. Fixed cutoffs and validation preserve intended outcomes | Small, including compatibility and report changes | Delayed release and invalid response tests reproduce the expected misses without shifting cutoffs |
-| Robot queue and source tracking | Required, implemented for replay | Periodic returned chunks could not expose starvation. Tick-indexed commands distinguish late refills from empty ticks | Moderate | Independent schedule oracle agrees on executed commands, expiration, starvation and source age |
-| Buffered logging | Retain | Requests and dispatch records stay in memory and are written after measurement | Small | Paired logging variants preserve the experimental conclusion and record completeness |
-| Telemetry sampling | Required architecture change implemented, overhead conditional | Consumer no longer awaits process discovery. A background thread still competes for CPU resources | Small | Hold the query open while a reply completes. Then measure actual observer effect on isolated hardware |
-| Native C/Rust component | Conditional | No accepted evidence identifies a language bottleneck that changes the research conclusion | Moderate to high | Moving the identified component reduces the causal error without changing input, quality or clock semantics |
-| CPU affinity | Conditional | Migration and runnable delay have not been established as consequential | Low, with experiment configuration cost | Matched pinned and unpinned runs reduce attributable timing uncertainty or ambiguous verdicts |
-| Real-time scheduling | Conditional | No demonstrated scheduler limitation for approved budgets | Moderate, requires controlled priorities | Matched runs reduce problematic runnable delay without starving sampling or service work |
-| PREEMPT_RT | Conditional | Kernel scheduling has not been established as the limiting component | High | Kernel comparison changes the identified delay and improves validity beyond simpler interventions |
-| Fixed-size image payload | Diagnostic only | Changing compression changes application CPU work and transfer bytes. Earlier shared-host timings are excluded | Low | Pixel-identical payloads identify decoding or transfer variation while quality and output shape stay fixed |
-| Transport change | Conditional | HTTP processing is part of A's defined serving path. B is in-process | Moderate | Paired transport experiment resolves consequential apparatus variation while preserving intended deployment scope |
+**Decision: freeze the current harness architecture for the first controlled
+thesis experiments. Retain Python, buffered request logging, absolute
+deadlines, validated completion hooks and the robot action queue.**
 
-The initial GPU validation runs are functional only. They may execute while Thor is shared. Each run must record its purpose, code version and local patch, configuration, model identity, input identity, outcomes and progress before expensive calls. An external time limit bounds a stalled driver or model load. A timeout is an unsuccessful attempt, never evidence of bad isolated performance.
+Phases 5–6 are complete as engineering decisions and acceptance criteria.
+Research claims still need their own controlled experiments. Issue acceptance
+criteria remain unchanged, and the user retains the final closure decision.
 
-Run the smallest useful functional sequence first. Load the approved policy, verify two real camera views and six joint inputs, require finite 50 × 6 output, then run the actual queue. Exercise invalid output and a delayed refill with controlled injected events. Verify continued tick progression, expired-slot removal, source ordering and error records. Compare collector output with the original records. Do the equivalent label and missing-result checks for A. Independent tests must cover interrupt and truncated input cases before freezing.
+## Phase 5 — Minimum engineering decision
 
-Use coordinated access for the following paired experiments. Correctness and delay recovery can run under contention. Randomized matched observer trials can estimate overhead conditional on recorded background activity. An uncontended reference remains necessary to estimate the effect of adding contention. Do not mix active profiler captures or clock changes into a reference. Run with fixed model build, precision, SM count, power setting, task and input sequence. Retain monitoring metadata for the full interval. Flag unexpected activity and exclude the affected pair from isolated comparisons.
+The [pilot bundle](../../results/2026-12-19-phase4-validation/README.md)
+contains the measurements, exclusions and exact commands. It records 100
+requests per workload and monitor condition across ten paired starts.
 
-| Experiment | Main check | Evidence required |
+| Evidence | Observation | Engineering implication |
 | --- | --- | --- |
-| Known delay reference | Recover release, preparation, response and publication delays | Independent reference plus measured timestamps, residuals and tool calibration |
-| Observer on/off | Detect perturbation from each sampler and tracing tool | Alternating pairs and unchanged baseline repeats, with equivalence uncertainty |
-| Identical input | Separate temporal system variation from changing inputs | Independent run starts with the same observation sequence |
-| Representative input | Quantify input-related CPU and service variance | Full approved input set and per-input paired comparisons |
-| Single versus paired tenants | Establish effects of intentional contention | Common first-release barrier, both tenants scored independently, actual overlap recorded |
+| Satellite application interval, optional monitors off | p99 2,030.282 ms against the 20,000 ms experimental cutoff; 0/100 misses | These conditions do not justify optimizing for the shortest possible latency |
+| Robot application interval, optional monitors off | p99 298.891 ms; 0/90 refill misses and 0/2,750 empty ticks | Compare each refill with its actual buffer cutoff; 833.33 ms is only the initial refill budget |
+| Robot elapsed time outside the policy worker | p99 2.257 ms off and 2.171 ms on | Near the soft 2 ms target; isolate consequential failures before changing architecture |
+| Satellite Python process CPU | p99 7.568 ms off and 74.044 ms on | Optional telemetry has a substantial CPU cost; select fewer sources for primary measurements |
+| Completion and consumer checks | Both GPU completion audits pass; all 5,500 pilot dispatch selections match the independent oracle | Retain the timing and queue semantics |
+| Observer comparison | Holm-adjusted p = 1.0 for A and 0.09375 for B; no extension launched | Stop this pilot at 100; do not interpret non-significance as equivalence |
 
-Use the synchronized host intervals as elapsed service measurements. Use scheduler events to separate scheduled CPU time, runnable delay and blocking. Match GPU events to requests to distinguish execution and synchronization. Never subtract independent process p99 values from end-to-end p99. Inspect individual tail requests and account for tracing overhead with a paired control.
+CPU execution counters include model runtime and active polling. B's policy
+and harness share a process. Process CPU can exceed elapsed time because
+threads execute concurrently. These counters do not isolate apparatus delay.
+The outside-policy interval excludes observer effects inside the policy call.
+Its small value does not prove total apparatus overhead is below 2 ms.
 
-The approved initial campaign now targets 100 measured inference requests per workload and condition. Use paired independent starts. For B, dispatch ticks are not inference requests. Report actual request counts, episode resets, startup costs and refill counts. Do not wrap episodes or call repeated frames independent samples.
+| Intervention | Classification and decision | Failure mode and evidence | Expected benefit | Cost | Falsifiable check or reopening trigger |
+| --- | --- | --- | --- | --- | --- |
+| Python orchestration | Required: retain as the frozen baseline | No demonstrated Python limitation changes an approved deadline result; outside-policy p99 is about 2.2 ms | Preserve the tested implementation and avoid introducing new timing semantics | Existing implementation | Reopen if an identified Python span changes deadline outcomes or conceals the effect being claimed |
+| Deadline scoring and response validation | Required; implemented | Late wake-ups could move cutoffs; invalid responses could pass | Preserve absolute cutoffs and count missing or invalid outputs | Small; already incurred | Inject a delayed release or invalid reply and verify the independent expected outcome |
+| Robot queue and source tracking | Required; implemented | Returned-chunk timing alone cannot reveal starvation or stale command selection | Count actual dispatches, expiration and source age | Moderate; already incurred | Reconstruct dispatch history independently; any source or horizon mismatch requires correction |
+| Buffered request logging | Required: retain | Per-request file output can perturb the consumer; requests and dispatches are buffered | Preserve evidence while limiting synchronous work | Small; already incurred | Reopen if record loss occurs or a logging control changes the experimental conclusion |
+| Telemetry configuration | Required: select a minimal fixed set | Optional monitors raise satellite Python CPU p99 markedly; elapsed effects remain uncertain | Remove known optional CPU work and simplify interpretation | Small configuration change | Use identical fixed reference monitoring in compared conditions; isolate a source if observer controls change the conclusion |
+| Native C/Rust component | Conditional; do not implement now | No causal language bottleneck is established | Reduce a specific consequential span if one is found | Moderate to high | A matched replacement must reduce that span and preserve inputs, outputs, completion semantics and the research conclusion |
+| CPU affinity | Conditional; leave unchanged now | Consequential migration or runnable delay is unproven | Reduce demonstrated scheduling interference | Low, plus configuration and topology checks | Matched pinned/unpinned trials must improve the identified delay or resolve an ambiguous verdict |
+| Real-time scheduling | Unnecessary for the initial scope | No demonstrated priority limitation causes an approved deadline failure | Potential benefit only after a scheduler failure is established | Moderate; starvation risk requires verification | Reopen only when scheduler evidence explains a consequential failure and a controlled priority change fixes it |
+| PREEMPT_RT | Unnecessary for the initial scope | No demonstrated kernel limitation requires a kernel change | Potential reduction in identified kernel scheduling delay | High | Simpler controls must first fail; a kernel comparison must change the affected conclusion |
+| Fixed-size payload or compression change | Conditional; retain approved real inputs | Input-dependent application processing exists; the pilot did not test a compression optimization | Diagnose producer/codec costs if they affect the represented system | Low to moderate | Use pixel-identical inputs; retain quality and distinguish codec time from the selected engine interval |
+| Transport replacement | Conditional; retain HTTP for A | About 120 ms median lies outside A's engine interval; individual frontend costs remain unresolved | Reduce serving costs only if consequential | Moderate | A matched transport comparison must affect a claimed result; keep full application timing alongside engine timing |
 
-At the approved 20 s period, 100 Stack A requests require about 33.3 minutes per condition before setup and warmup. Preserve this cadence. The earlier 1,000-request plan is superseded.
+### Frozen measurement configuration
 
-Advance to a total of 200 only if the prespecified paired condition comparison is statistically significant. Use a two-sided 5% test, preserving whole-run dependence, with correction for the two workload comparisons. Treat the next 100 as confirmation data. Otherwise stop at 100 and narrow the conclusion where uncertainty is unresolved. A stable point estimate or non-significant test does not establish equivalence. At 100 and 200 independent requests, a distribution-free two-sided 95% population p99 interval still has an unbounded upper endpoint.
+For the first controlled thesis comparisons, select `harness.monitors = []`
+explicitly. Keep the pilot's fixed external reference streams and buffered CPU
+meters identical in all arms: GPU utilization and clocks every 100 ms, and GPU
+memory holders every 1 s. Preserve those sources and their rates in provenance.
+This is a minimal continuation of the measured configuration, not a claim that
+reference monitoring is free. Library defaults remain unchanged.
 
-An exact binomial order-statistic calculation illustrates the limitation even before correlation. For 1,000 independent samples from a continuous distribution, a conservative interval for population p99 spans the 983rd through 997th sorted observations, with about 97.6% coverage. For a single 200-request block, the corresponding upper endpoint is unbounded at this confidence level. Therefore five 200-request blocks do not each provide a precise p99 estimate. Pooling, repeated starts and dependence-aware uncertainty need separate consideration. Convert the rank interval into milliseconds only after measuring the distribution. Reproduce this illustration with `python scripts/quantile_precision.py`.
+Keep Nsight Systems, Nsight Compute replay and additional counters in separate
+diagnostic captures until their effects are evaluated. Telemetry streams can
+write during collection; only request and dispatch records are buffered.
+Never describe all observation as deferred file output.
 
-| Acceptance evidence | Current status | Freeze requirement |
+Retain the [measurement contract](measurement-contract.md): decoded submission
+to complete host-visible output is the engine interval. Scheduled release to
+validated usable output remains the application interval and deadline origin.
+A includes HTTP and image decoding in its application interval, outside its
+native engine hook. Camera capture and AV1 decoding remain future interference
+work in #36. Neither physical control safety nor capture-to-action latency is
+validated by this replay.
+
+## Phase 6 — Acceptance and scope of the freeze
+
+Freeze the architecture and recorded configurations, rather than optimizing
+until every tail disappears. The approved 20 ms effect, 2 ms apparatus p99 and
+5 ms confidence half-width remain soft research targets. Current evidence does
+not certify the last two targets or resolve a 20 ms p99 effect reliably.
+
+| Acceptance criterion | Available evidence | Rule for an admissible research result |
 | --- | --- | --- |
-| Known deadline outcomes | Regression coverage exists | Every tested release, invalid response, overwrite, expired action and boundary matches the independent expected result |
-| Input provenance and quality | Pinned robot dataset and real-observation preparation verified | Reproducible input order, model revision, camera mapping and label/action validity checks |
-| Real GPU path | Both engine hooks passed real inference and diagnostic CUDA-completion checks; the 100-request pilot records conditional monitor comparisons. See [phase 4 progress](phase4-validation-20261219.md) | Approved real inputs traverse the actual model and consumer with complete valid records |
-| Delay recovery accuracy | 100 CPU delay references and two host-to-trace mappings recorded | Empirical calibration establishes uncertainty and identifies residual bias |
-| CPU attribution | Diagnostic CUDA completion and sampled CPU stacks recorded; runnable versus blocking unresolved | Accepted traces explain consequential tails and separate application work from apparatus |
-| Instrumentation effects | Combined-source 100-request on/off pilot recorded; individual sources remain untested | Paired evidence establishes whether monitoring changes conclusions |
-| Repeatability | Ten paired fresh starts per condition recorded; tail precision remains unresolved | Independent starts support the same effect direction and stated uncertainty |
-| Error budget | Approved soft targets, unmeasured | Report actual deviations and demonstrate that remaining uncertainty does not undermine the claimed effect |
-| Run completeness | Explicit flags and regression coverage exist | Missing requests or ticks never disappear from denominators. Incomplete cells cannot enter headline comparisons |
-| Reproduction | Raw functional checks, pilot, figures, protocols and exact commands are retained in the Phase 4 results bundle | Review and commit the final implementation, pin dependencies and configurations, retain raw data and exact commands |
+| Recover known injected delays | 100 CPU references; maximum call/return padding 13.814 microseconds; separate GPU completion checks | Preserve actual reference delays and residuals. Revalidate any changed timing path. Padding is not pure clock error or a bound on the whole application |
+| Preserve deadline outcomes | Regression tests, delayed/invalid-reply checks, and the independent dispatch oracle | Score fixed scheduled cutoffs. Count errors, unanswered releases and empty ticks. Separate interrupted attempts and queue priming |
+| Measure the intended effect | Per-request engine and application events are retained; existing pilot tests monitors rather than GPU sharing | Specify the primary contrast before collection. Compare controlled conditions and repeat independently. A GPU claim needs request-linked GPU evidence |
+| Explain error-budget deviations | Outside-policy, feeder, CPU and deadline-sensitivity measurements are available | Report uncertainty relative to the claimed effect. Inspect near-cutoff frames. Do not correct raw timestamps by subtracting estimated overhead |
+| Reproduce across starts | Ten paired starts per condition; raw records, configurations, hashes and software versions published | Preserve dependence and input identities. Check an independent repeat. A stable sample p99 is not a population precision guarantee |
+| Establish instrumentation robustness | Combined-source pilot and separate diagnostic traces; no individual-source equivalence bound | Keep observation fixed. Use a reduced/off control when making a conclusion that monitoring could change. Do not infer equivalence from a non-significant test |
+| Preserve complete evidence | 400 eligible records, 30 quarantined observations and failed-attempt evidence archived | Save every attempt. Never select or exclude runs according to whether they support the hypothesis |
 
-Freeze when correctness checks pass, real GPU integration and the selected inference boundary succeed, and accepted evidence supports the intended effect with stated uncertainty. Identify which evidence establishes isolated behavior and which estimates are conditional on observed contention. If a soft target is exceeded but the conclusion survives independent repeats and sensitivity analysis, document the deviation and its justification. Reopen engineering only for a demonstrated validity failure or a changed workload requirement. Do not require a language rewrite, kernel change or additional optimization to satisfy a numerical target mechanically.
+The initial experiments can proceed with this frozen candidate under these
+claim restrictions. A result is not admissible merely because the application
+deadline is generous. The measurement must distinguish the particular effect
+being asserted. If a small difference remains unresolved, report it as
+inconclusive instead of expanding engineering automatically.
 
-The priority order is real GPU functionality, independent outcome checks, isolated observer controls, representative repeated inference, intentional paired load, then the final intervention decision and version freeze. Long campaigns and further engineering depend on what those checks reveal.
+### Prioritized checklist
 
-The current implementation and coordinated validation status are in [phase4-validation-20261219.md](phase4-validation-20261219.md). The selected engine interval and retained application deadline score are separate; neither may silently stand in for the other.
+1. **Complete — freeze the software candidate.** Timed path:
+   `dd0bb9f4013e3a59cfc6c39e3efef898be859fc0`. Reporting and scope-export fixes:
+   `2ec20cb`. Published pilot evidence: `ce3f211`. This phase adds documentation,
+   not a new inference runtime. Both standard regression and focused reporting
+   checks are recorded in the bundle; their counts overlap.
+2. **Required for each experiment — record its configuration.** Pin the native
+   patch/build, model/checkpoint revision or hashes, dataset revision, input
+   order, precision, verified SM allocation and actual clock policy. B's pilot
+   used an unversioned checkpoint name; its sole offline snapshot and
+   post-collection hashes are recorded. Pin it explicitly in future runs.
+   Require valid engine hooks whenever reporting an engine interval.
+3. **Required for each campaign — obtain controlled access.** Verify no
+   undeclared GPU jobs, then start only the declared tenants. Record actual
+   overlap, clock readings and cleanup. Use a revocable handoff and bounded
+   lifecycle. The original unguarded launcher is not the frozen launch policy.
+4. **Next research work — baseline versus controlled sharing.** Hold observation
+   fixed and compare matched inputs. Score both tenants and preserve arrival
+   periods separately from deadlines. Include a partition-alone control when
+   interpreting an MPS sharing result. A steady slowdown and tail growth are
+   separate outcomes. Keep the approved deadlines; do not shorten them to
+   obtain misses.
+5. **Conditional — investigate a consequential discrepancy.** Isolate the
+   relevant monitor, CPU span or GPU stage only when it changes an intended
+   conclusion or leaves that conclusion unresolved. Preserve a diagnostic
+   capture separately from unprofiled distributions.
+
+For initial comparisons, retain the user's sample policy: start at 100 requests
+per condition across independent starts. Specify the primary tests and
+multiplicity correction before the campaign. Proceed to 200 only through the
+agreed significance gate; the next 100 form independent confirmation data.
+Do not reuse the completed monitor test as a GPU-sharing significance test.
+At 100 or 200, population p99 precision may remain unresolved. No automatic
+extension is justified by a wide interval alone.
+
+### Stopping and reopening rule
+
+Stop general harness engineering now under the user's phase 4 acceptance
+assumption. Keep Python and the current operating system. Begin controlled
+research with the recorded candidate and the configuration rules above.
+
+Reopen only the affected component when one of these occurs:
+
+- An independent outcome check disagrees with the harness.
+- A completion hook returns before usable output or GPU work finishes.
+- Instrumentation changes the experimental conclusion or its uncertainty is
+  large enough to prevent the intended claim.
+- CPU execution, runnable delay or feeder behavior changes deadline outcomes
+  or hides the effect being tested.
+- A new workload, deadline, codec pipeline or asynchronous engine changes the
+  measurement contract.
+
+A large GPU inference tail that still leaves sufficient deadline slack is a
+research observation. It does not itself require a harness rewrite. Conversely,
+small deadline-miss rates do not validate a claim about a small latency effect.
+
+The remaining source controls, GPU-tail attribution and controlled sharing
+studies belong to their existing research/verification issues. Their acceptance
+criteria are preserved. Do not close #7, #8, #9, #15 or the #16 roadmap as a
+side effect of finalizing these two phases. Frameglass remains with its owner.

@@ -36,3 +36,15 @@ Keep #7, #8, #9, #15 and #16 open for review. The next checks are individual
 source controls, dedicated baseline/controlled contention, and consequential
 scheduler attribution. Preserve unresolved p99 precision. No issue closure is
 authorized by this update. Frameglass remains with its existing owner.
+
+
+## Phase 5–6 decision, 19 December 2026
+
+The user requested final decisions assuming Phase 4 is accepted.
+[The finalized engineering decision and freeze criteria](control-folder/notes/harness-readiness.md)
+retain Python and the current architecture for controlled thesis experiments.
+Use minimal fixed monitoring. Reopen engineering only for a demonstrated
+validity failure, a conclusion-sensitive observer effect or a changed contract.
+The decision does not establish a universal 2 ms overhead bound or resolve
+population p99 precision. Preserve the open issue criteria and user closure
+control. The next work is controlled research, with claim-specific checks.
