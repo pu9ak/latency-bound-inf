@@ -40,7 +40,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from harness.device import gpu_util_command
+from harness.device import gpu_util_command, stop_process
 
 # Pause between attempts while waiting for a quiet GPU. It only spaces the
 # attempts out; it does not change what a cell measures.
@@ -161,8 +161,7 @@ def sample_gpu_load(window_s: float, interval_ms: int = 100) -> list[tuple[float
     reader = threading.Thread(target=read_lines, daemon=True)
     reader.start()
     time.sleep(window_s)
-    process.terminate()
-    process.wait()
+    stop_process(process)
     reader.join(timeout=5)
     return list(samples)
 

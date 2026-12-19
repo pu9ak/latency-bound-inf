@@ -114,12 +114,23 @@ class Mps:
                 raise
         return self
 
+    def _daemon_running(self) -> bool:
+        """True if an MPS control daemon responds on `pipe_dir`, even with zero clients."""
+        if not (self.pipe_dir / "control").exists():
+            return False
+        result = subprocess.run(
+            ["nvidia-cuda-mps-control"],
+            input="get_server_list\n",
+            capture_output=True,
+            text=True,
+            env=os.environ | {"CUDA_MPS_PIPE_DIRECTORY": str(self.pipe_dir)},
+        )
+        return result.returncode == 0
+
     def _start_daemon(self) -> None:
         if len(str(self.pipe_dir / "control_privileged")) > 100:
             raise ValueError(f"MPS pipe directory path too long for a socket: {self.pipe_dir}")
-        if (self.pipe_dir / "control").exists() and self._control(
-            "get_server_list", check=False
-        ).strip():
+        if self._daemon_running():
             raise RuntimeError(f"an MPS daemon is already running on {self.pipe_dir}")
         self.other_mps = mps_processes()
         if self.other_mps and self.sharing == "mps-partitioned":

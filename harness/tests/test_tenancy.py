@@ -383,3 +383,87 @@ def test_check_builds_the_container_names_a_run_uses(tmp_path, monkeypatch):
     # Tenant 0 of a host cell has no container; every other tenant has one.
     assert built == [None, "lbi-host-tenant1", "lbi-box-tenant0"]
     assert container_name(config.cell("box"), 0) == "lbi-box-tenant0"
+
+
+def test_mps_detects_running_idle_daemon_without_starting_a_second(tmp_path, monkeypatch):
+    (tmp_path / "pipe").mkdir()
+    (tmp_path / "pipe" / "control").write_text("")
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append((cmd, kwargs.get("input")))
+        # `get_server_list` succeeds (exit 0) with empty stdout when idle.
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    monkeypatch.setattr("harness.mps.subprocess.run", fake_run)
+    mps = Mps("mps", 2, tmp_path)
+    with pytest.raises(RuntimeError, match="already running"):
+        mps._start_daemon()
+    assert calls == [(["nvidia-cuda-mps-control"], "get_server_list\n")]
+
+
+def test_background_run_cancels_pending_waiters_and_logs_value_errors(tmp_path, monkeypatch):
+    import argparse
+    import asyncio
+    import json
+    from contextlib import asynccontextmanager
+
+    from harness import background
+    from harness.engines.base import Reply
+    from harness.engines.openai_chat import OpenAIChatClient
+
+    cfg_path = tmp_path / "c.toml"
+    cfg_path.write_text(BASE + LLAMA_SERVER + '[[cells]]\nid = "a"\ncadence_s = 1\nframes = 1\n')
+    out_path = tmp_path / "bg.jsonl"
+    stop = asyncio.Event()
+    calls = 0
+    observed_tasks = []
+
+    async def fast_sleep(target):
+        await asyncio.sleep(0)
+
+    @asynccontextmanager
+    async def fake_session(self, url):
+        async def send(body):
+            nonlocal calls
+            calls += 1
+            observed_tasks.append(len(asyncio.all_tasks()))
+            if calls == 2:
+                raise ValueError("empty stream")
+            if calls == 4:
+                stop.set()
+            return Reply(1.0, 1.1, "keep", 10, 1, 5.0, 0.5)
+
+        yield send
+
+    monkeypatch.setattr(background, "sleep_until", fast_sleep)
+    monkeypatch.setattr(OpenAIChatClient, "session", fake_session)
+    args = argparse.Namespace(
+        config=cfg_path,
+        port=8082,
+        load="steady",
+        period_s=0.01,
+        burst_size=1,
+        seed=1,
+        tile_offset=0,
+        out=out_path,
+    )
+    asyncio.run(background.run(args, stop))
+    rows = [json.loads(line) for line in out_path.read_text().splitlines()]
+    assert len(rows) == 4
+    assert "empty stream" in rows[1]["error"]
+    # Task count stays bounded (no leaked stop.wait() tasks per iteration).
+    assert max(observed_tasks) == min(observed_tasks)
+
+
+def test_stop_generators_warns_when_background_exited_early(tmp_path, capsys):
+    import sys
+
+    plain = BASE.split("[container]")[0]
+    cfg = load(tmp_path, plain + '[[cells]]\nid = "a"\ncadence_s = 3\nframes = 5\n')
+    group = Tenants(cfg, cfg.cells[0], tmp_path)
+    exited = subprocess.Popen([sys.executable, "-c", "import sys; sys.exit(7)"])
+    exited.wait(timeout=5)
+    group._generators.append(exited)
+    group._stop_generators()
+    assert "exited early with status 7" in capsys.readouterr().err

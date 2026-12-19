@@ -226,6 +226,17 @@ def read_device_samples(cell_dir: Path) -> list[DeviceSample]:
         return [device_sample(row) for row in csv.DictReader(f)]
 
 
+def stop_process(process: subprocess.Popen, timeout_s: float = 10.0) -> None:
+    """Ask a subprocess to stop; escalate to SIGKILL if it does not exit in time."""
+    if process.poll() is None:
+        process.terminate()
+    try:
+        process.wait(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=5)
+
+
 class Tegrastats:
     """Runs tegrastats for the duration of a `with` block, logging to a file.
 
@@ -243,8 +254,7 @@ class Tegrastats:
 
     def __exit__(self, *exc) -> None:
         if self._process is not None:
-            self._process.terminate()
-            self._process.wait()
+            stop_process(self._process)
 
 
 class GpuUtilization:
@@ -282,9 +292,8 @@ class GpuUtilization:
 
     def __exit__(self, *exc) -> None:
         if self._process is not None:
-            self._process.terminate()
-            self._process.wait()
-            self._thread.join()
+            stop_process(self._process)
+            self._thread.join(timeout=5)
 
 
 def read_gpu_utilization_csv(path: Path) -> list[tuple[float, float]]:
@@ -316,9 +325,13 @@ def gpu_co_tenants(exclude_pids: set[int]) -> list[dict]:
     )
     tenants = []
     for line in result.stdout.splitlines():
-        pid, name, used_mib = (part.strip() for part in line.split(","))
-        if int(pid) not in exclude_pids:
-            tenants.append(dict(pid=int(pid), name=name, used_mib=used_mib))
+        if not line.strip():
+            continue
+        pid_text, rest = line.split(",", 1)
+        name, used_mib = rest.rsplit(",", 1)
+        pid = int(pid_text.strip())
+        if pid not in exclude_pids:
+            tenants.append(dict(pid=pid, name=name.strip(), used_mib=used_mib.strip()))
     return tenants
 
 
@@ -330,18 +343,23 @@ class ProcessSampler:
         self.interval_s = interval_s
         self.samples = []
         self.stop = threading.Event()
-        self.thread = threading.Thread(target=self._sample)
+        self.thread = threading.Thread(target=self._sample, daemon=True)
 
     def _sample(self):
+        next_sample = time.monotonic()
         while not self.stop.is_set():
             row = {"start": time.monotonic()}
             try:
                 row["processes"] = gpu_co_tenants(self.exclude_pids)
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
                 row["error"] = str(exc)
-            row["end"] = time.monotonic()
+            now = time.monotonic()
+            row["end"] = now
             self.samples.append(row)
-            self.stop.wait(self.interval_s)
+            next_sample += self.interval_s
+            if next_sample <= now:
+                next_sample = now + self.interval_s
+            self.stop.wait(max(0.0, next_sample - now))
 
     def __enter__(self):
         self.thread.start()

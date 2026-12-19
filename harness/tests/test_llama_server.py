@@ -111,3 +111,15 @@ def test_the_engine_says_where_it_serves_and_how_it_was_started(tmp_path, monkey
     mps = {"CUDA_MPS_ACTIVE_THREAD_PERCENTAGE": "50"}
     engine.config = dataclasses.replace(engine.config, env=mps)
     assert engine.describe()["env"] == mps
+
+
+def test_llama_server_closes_log_if_popen_fails(tmp_path):
+    config = LlamaServerConfig(
+        model=tmp_path / "model.gguf",
+        mmproj=tmp_path / "mmproj.gguf",
+        server_bin=tmp_path / "nonexistent-llama-server",
+    )
+    engine = LlamaServer(config, logfile=tmp_path / "llama-server.log")
+    with pytest.raises(FileNotFoundError):
+        engine.__enter__()
+    assert engine._log is not None and engine._log.closed

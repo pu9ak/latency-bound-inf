@@ -136,13 +136,21 @@ class Tenants:
         self._generators.append(subprocess.Popen(command))
 
     def _stop_generators(self) -> None:
-        for process in self._generators:
-            process.terminate()
+        for i, process in enumerate(self._generators, start=1):
+            code = process.poll()
+            if code is not None:
+                print(
+                    f"warning: background tenant {i} exited early with status {code}",
+                    file=sys.stderr,
+                )
+            else:
+                process.terminate()
         for process in self._generators:
             try:
                 process.wait(timeout=30)  # lets the request in flight finish
             except subprocess.TimeoutExpired:
                 process.kill()
+                process.wait(timeout=5)
 
     def describe(self) -> dict:
         tenancy = self.config.tenancy  # None for a plain alone cell

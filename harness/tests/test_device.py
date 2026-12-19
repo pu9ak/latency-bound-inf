@@ -89,3 +89,55 @@ def test_a_failed_read_is_counted_and_sampling_goes_on(tmp_path, monkeypatch):
     assert sampler.read_failures["gpu_clock"] == n  # ValueError from "busy"
     assert 0 < sampler.read_failures["memory_clock"] <= n
     assert all(s.gpu_mhz is None and s.memory_mhz is None for s in read_device_samples(tmp_path))
+
+
+def test_gpu_co_tenants_handles_blank_lines_and_commas_in_names(monkeypatch):
+    import subprocess
+
+    out = "\n101, /usr/bin/my,app, 512\n\n202, /bin/ours, 128\n303, python3, [N/A]\n"
+    monkeypatch.setattr(
+        device.subprocess,
+        "run",
+        lambda *a, **k: subprocess.CompletedProcess(a[0], 0, stdout=out, stderr=""),
+    )
+    assert device.gpu_co_tenants({202}) == [
+        {"pid": 101, "name": "/usr/bin/my,app", "used_mib": "512"},
+        {"pid": 303, "name": "python3", "used_mib": "[N/A]"},
+    ]
+
+
+def test_stop_process_kills_child_that_ignores_sigterm():
+    import subprocess
+    import sys
+
+    proc = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            "import signal, sys, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+            "print('ready', flush=True); time.sleep(30)",
+        ],
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    assert proc.stdout.readline().strip() == "ready"
+    device.stop_process(proc, timeout_s=0.1)
+    assert proc.poll() is not None
+
+
+def test_process_sampler_is_daemon_and_keeps_fixed_cadence(monkeypatch):
+    times = []
+
+    def slow_query(pids):
+        times.append(time.monotonic())
+        time.sleep(0.02)
+        return []
+
+    monkeypatch.setattr(device, "gpu_co_tenants", slow_query)
+    sampler = device.ProcessSampler(set(), interval_s=0.04)
+    with sampler:
+        assert sampler.thread.daemon is True
+        time.sleep(0.11)
+    assert len(times) >= 3
+    # Fixed-cadence spacing (~40 ms), not interval + query duration (~60 ms).
+    assert times[2] - times[0] < 0.105

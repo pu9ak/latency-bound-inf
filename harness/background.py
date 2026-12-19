@@ -73,17 +73,21 @@ async def run(args: argparse.Namespace, stop: asyncio.Event) -> None:
         with args.out.open("w") as log:
             for i, due in enumerate(times):
                 if due is not None:
-                    await asyncio.wait(
-                        [asyncio.create_task(sleep_until(due)), asyncio.create_task(stop.wait())],
-                        return_when=asyncio.FIRST_COMPLETED,
+                    sleep_task = asyncio.create_task(sleep_until(due))
+                    stop_task = asyncio.create_task(stop.wait())
+                    _, pending = await asyncio.wait(
+                        [sleep_task, stop_task], return_when=asyncio.FIRST_COMPLETED
                     )
+                    for task in pending:
+                        task.cancel()
+                    await asyncio.gather(*pending, return_exceptions=True)
                 if stop.is_set():
                     return
                 t_send = time.monotonic()
                 try:
                     reply, error = await send(bodies[i % len(bodies)]), None
                     t_done, prompt_ms = reply.t_last_token, reply.engine_prompt_ms
-                except httpx.HTTPError as exc:
+                except (httpx.HTTPError, ValueError) as exc:
                     t_done, prompt_ms, error = time.monotonic(), None, repr(exc)
                 line = {
                     "i": i,

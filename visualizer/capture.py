@@ -34,7 +34,7 @@ import httpx
 
 from harness import config as config_module
 from harness.config import CellConfig
-from harness.device import device_snapshot
+from harness.device import device_snapshot, stop_process
 from harness.engines.llama_server import server_command
 from harness.engines.openai_chat import OpenAIChatClient
 from harness.runner import harness_commit
@@ -184,8 +184,12 @@ def capture(args: argparse.Namespace) -> Path:
                 subprocess.run(
                     ["nsys", "shutdown", f"--session={session}", "--kill=sigterm"],
                     capture_output=True,
+                    timeout=30,
                 )
-                process.wait(timeout=60)
+                try:
+                    process.wait(timeout=60)
+                except subprocess.TimeoutExpired:
+                    stop_process(process, timeout_s=5)
 
     (bundle_dir / "frames.jsonl").write_text("".join(json.dumps(f) + "\n" for f in frames))
     (bundle_dir / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")

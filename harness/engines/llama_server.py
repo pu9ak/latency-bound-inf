@@ -20,6 +20,7 @@ from pathlib import Path
 
 import httpx
 
+from harness.device import stop_process
 from harness.engines.openai_chat import PROTOCOL
 
 LLAMA_CPP = Path("/data/projects/pulak/src/llama.cpp")
@@ -134,10 +135,10 @@ class LlamaServer:
         else:
             env = os.environ | self.config.env
         self._log = self.logfile.open("w")
-        self.process = subprocess.Popen(
-            command, stdout=self._log, stderr=subprocess.STDOUT, env=env
-        )
         try:
+            self.process = subprocess.Popen(
+                command, stdout=self._log, stderr=subprocess.STDOUT, env=env
+            )
             self._wait_until_healthy()
         except BaseException:
             self.__exit__()
@@ -153,15 +154,23 @@ class LlamaServer:
         return self
 
     def __exit__(self, *exc) -> None:
-        if self.config.container is not None:
-            # Stopping the `docker run` client would leave the container running.
-            subprocess.run(
-                ["docker", "stop", "--time", "10", self.config.container.name], capture_output=True
-            )
-        else:
-            self.process.terminate()
-        self.process.wait()
-        self._log.close()
+        try:
+            if self.process is not None:
+                if self.config.container is not None:
+                    # Stopping the `docker run` client would leave the container running.
+                    subprocess.run(
+                        ["docker", "stop", "--time", "10", self.config.container.name],
+                        capture_output=True,
+                        timeout=30,
+                    )
+                    try:
+                        self.process.wait(timeout=15)
+                    except subprocess.TimeoutExpired:
+                        stop_process(self.process, timeout_s=5)
+                else:
+                    stop_process(self.process)
+        finally:
+            self._log.close()
 
     def _wait_until_healthy(self, timeout_s: float = 120) -> None:
         give_up_at = time.monotonic() + timeout_s
