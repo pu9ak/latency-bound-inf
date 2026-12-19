@@ -18,4 +18,6 @@ The user intends to complete #19 through the active memory work. Do not add its 
 
 #36 is active research work. Keep its CPU interference, scheduling and application-outcome experiments in the research plan rather than this deferred closure checklist.
 
-Next review #16, then #20. Do not close a roadmap merely because one milestone is complete.
+#16 remains open as the harness umbrella tracker. The user approved updating its status to reflect implemented work and outstanding verification. Link #8 results, refresh stale gate descriptions, retain fixed-D deadline accounting and independent-repeat checks, and leave Frameglass verification with its active effort.
+
+Next review #20. Do not close a roadmap merely because one milestone is complete.
