@@ -726,7 +726,9 @@ def capture(args: argparse.Namespace) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("config", type=Path)
+    # optional only for --stop, which needs nothing but the service name (2026-12-19: a required
+    # config made `--stop NAME` fail and left a prepared service holding the GPU for 2 hours)
+    parser.add_argument("config", type=Path, nargs="?")
     parser.add_argument("--name", help="short label, e.g. alone or fa-off (needed to capture)")
     parser.add_argument("--cell", help="take neighbours and sharing from this cell of CONFIG")
     parser.add_argument("--frames", type=int, default=5)
@@ -790,14 +792,16 @@ def main() -> None:
     ncu.add_argument("--ncu-tile", default="00000")
     ncu.add_argument("--ncu-plan", type=Path, help="plan.json from scripts/ncu_plan.py")
     args = parser.parse_args()
+    if args.stop:
+        stop_service(args.stop)
+        print(f"service {args.stop} stopped")
+        return
+    if args.config is None:
+        parser.error("CONFIG is needed (only --stop works without it)")
     if args.serve:
         state = serve(args)
         where = f"pid {state['pid']}, {state['url']}, session {state['session']}"
         print(f"service {state['name']}: {where}")
-        return
-    if args.stop:
-        stop_service(args.stop)
-        print(f"service {args.stop} stopped")
         return
     if not args.name:
         parser.error("--name is needed to capture")
