@@ -22,13 +22,16 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import statistics
 import subprocess
 from collections import defaultdict
+from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
 
 from harness.device import device_snapshot
+from harness.mps import Mps
 from harness.preflight import PASS, check_gpu_load
 from harness.runner import harness_commit
 from visualizer.capture import gpu_clock_limits
@@ -50,10 +53,13 @@ def build() -> Path:
     return binary
 
 
-def run(binary: Path, test: str, reps: int, sizes: list[int]) -> list[dict]:
+def run(
+    binary: Path, test: str, reps: int, sizes: list[int], env: dict | None = None
+) -> list[dict]:
     result = subprocess.run(
-        [str(binary), test, str(reps), *map(str, sizes)], capture_output=True, text=True
-    )
+        [str(binary), test, str(reps), *map(str, sizes)], capture_output=True, text=True,
+        env=None if env is None else os.environ | env,
+    )  # fmt: skip
     if result.returncode != 0:
         raise RuntimeError(f"{binary.name} {test} failed:\n{result.stderr}")
     return list(csv.DictReader(result.stdout.splitlines()))
@@ -64,13 +70,22 @@ def measure(args) -> Path:
     loads = preflight.loads()
     if preflight.verdict != PASS and not args.allow_busy_gpu:
         raise SystemExit(f"GPU {preflight.verdict} (peak {max(loads, default=0):g}%); not run")
-    out = args.out / f"{datetime.now():%Y%m%d-%H%M%S}-thor-memory-speeds"
+    suffix = f"-mps{args.mps_sms}sm" if args.mps_sms else ""
+    out = args.out / f"{datetime.now():%Y%m%d-%H%M%S}-thor-memory-speeds{suffix}"
     out.mkdir(parents=True)
     binary = build()
     limits_before = gpu_clock_limits()
-    rows = run(binary, "chase", args.reps, CHASE_SIZES) + run(
-        binary, "stream", args.reps, STREAM_SIZES
-    )
+    # --mps-sms N: run inside an N-SM MPS partition (checks how L2 bandwidth scales with SMs)
+    mps = (
+        Mps("mps-partitioned", 1, Path.home() / ".lbi-mps", (args.mps_sms,))
+        if args.mps_sms else nullcontext(None)
+    )  # fmt: skip
+    with mps as daemon:
+        env = daemon.env(0) if daemon else None
+        rows = run(binary, "chase", args.reps, CHASE_SIZES, env) + run(
+            binary, "stream", args.reps, STREAM_SIZES, env
+        )
+        partition = daemon.describe() if daemon else None
     with (out / "thor_memory_speeds.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
@@ -86,6 +101,7 @@ def measure(args) -> Path:
         "gpu_clock_limits_before": limits_before,
         "gpu_clock_limits_after": gpu_clock_limits(),
         "valid_for_timing": preflight.verdict == PASS,
+        "mps": partition,
         "notes": args.notes,
         "device": device_snapshot(),
     }
@@ -117,6 +133,7 @@ def main() -> None:
     parser.add_argument("--reps", type=int, default=5)
     parser.add_argument("--allow-busy-gpu", action="store_true")
     parser.add_argument("--notes", default="")
+    parser.add_argument("--mps-sms", type=int, help="run inside an MPS partition of this many SMs")
     parser.add_argument("--summary", type=Path, help="print medians of a saved CSV; run nothing")
     args = parser.parse_args()
     if args.summary:
