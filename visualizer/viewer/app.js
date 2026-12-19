@@ -291,7 +291,7 @@ function makeTimeline(canvas, opts = {}) {
     if (rep) {
       const profiled = t.rows.filter((r) => rep.groups[groupKey(r)] && rep.groups[groupKey(r)].l2_hit_pct != null);
       ctx.fillStyle = css("--ink");
-      ctx.fillText("L2 hit (ncu repeat)", 6, hitTop + 10);
+      ctx.fillText("group L2 hit, ncu repeat", 6, hitTop + 10);
       ctx.fillStyle = css("--muted");
       ctx.fillText(`${profiled.length} of ${t.rows.length} launches`, 6, hitTop + 24);
       clipped(() => {
@@ -329,7 +329,7 @@ function makeTimeline(canvas, opts = {}) {
       const hit = t.rows.find((r) => r.stream === g.streams[lane] && v >= r.start - slack && v <= r.start + r.dur + slack);
       if (hit) {
         const waves = hit.blocks / (modelSms() * hit.bps);
-        html = `<b>${hit.name.short}</b> · ${hit.name.family}<br>${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms${hit.clock != null ? `, GPU clock ${fmt(hit.clock)} MHz` : ""}<br>grid ${hit.blocks} × block ${hit.threads}, ${fmt(waves, 2)} waves on ${modelSms()} SMs (estimate)${hit.corr != null ? `<br>CUDA correlation ${hit.corr} (profile.sqlite)` : ""}`;
+        html = `<b>${hit.name.short}</b> · ${hit.name.family}<br>${fmt(hit.dur / 1000, 3)} ms at ${fmt(hit.start / 1000, 2)} ms${hit.clock != null ? `, GPU clock ${fmt(hit.clock)} MHz` : ""}<br>L2 hit of this launch: unknown (no counter on this run)<br>grid ${hit.blocks} × block ${hit.threads}, ${fmt(waves, 2)} waves on ${modelSms()} SMs (estimate)${hit.corr != null ? `<br>CUDA correlation ${hit.corr} (profile.sqlite)` : ""}`;
       }
     } else if (lane === g.streams.length || lane === g.streams.length + 1) {
       const own = lane === g.streams.length;
@@ -346,7 +346,7 @@ function makeTimeline(canvas, opts = {}) {
     }
     if (!html && t.rep && e.offsetY >= t.hitTop && e.offsetY < t.hitTop + g.laneH) {
       const hit = t.rows.find((r) => t.rep.groups[groupKey(r)] && t.rep.groups[groupKey(r)].l2_hit_pct != null && v >= r.start - slack && v <= r.start + r.dur + slack);
-      if (hit) html = `<b>${hit.name.short}</b> ${hit.blocks} × ${hit.threads}<br>${ncuText(t.rep.groups[groupKey(hit)], t.rep)}`;
+      if (hit) html = `<b>${hit.name.short}</b> ${hit.blocks} × ${hit.threads}<br>this launch: L2 hit unknown (no counter recorded on this run)<br>its kernel group in a separate run: ${ncuText(t.rep.groups[groupKey(hit)], t.rep)}`;
     }
     if (!html && t.dram && e.offsetY >= t.dramTop && e.offsetY < t.dramTop + t.dramH) {
       const v = t.dram[Math.floor(timeAt(e.offsetX) / 1000)];
@@ -845,6 +845,7 @@ function selectKernel(key, updateHash) {
     ["L2 (Nsight Compute)", Array.isArray(ma) ? ma[0] : ma, Array.isArray(mb) ? mb[0] : mb],
     ["DRAM (SoC metrics)", Array.isArray(ma) ? ma[1] : ma, Array.isArray(mb) ? mb[1] : mb],
     ["evidence row", ev(r.a, cmp.a), ev(r.b, cmp.b)],
+    ["L2 hit of the evidence launch", r.a ? "unknown: no counter recorded on this run (the L2 row above is the group's, from a separate run)" : "absent", r.b ? "unknown: no counter recorded on this run (the L2 row above is the group's, from a separate run)" : "absent"],
   ];
   $("#cmp-kernel-table tbody").replaceChildren(...rows.map((cells) => el("tr", {}, cells.map((c, i) => el(i ? "td" : "th", { textContent: c, className: i ? "small" : "" })))));
   tlA.highlight = key; tlB.highlight = key; tlA.draw(); tlB.draw();

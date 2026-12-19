@@ -92,6 +92,16 @@ def main() -> None:
             any("L2" in r for r in memory) and all("0.0%" not in r or "hit" in r for r in memory),
             " | ".join(r.replace("\t", " ")[:140] for r in memory if "L2" in r or "DRAM" in r),
         )
+        # #43 "Evidence": a launch with no counter of its own reads unknown, even when the
+        # group has an L2 rate from a separate Nsight Compute repeat
+        group_l2 = next((r for r in memory if r.startswith("L2 (Nsight Compute)")), "")
+        launch_l2 = next((r for r in memory if r.startswith("L2 hit of the evidence launch")), "")
+        check(
+            "an evidence launch without its own L2 counter reads unknown",
+            launch_l2 != "" and "%" not in launch_l2 and "unknown" in launch_l2,
+            f"group: {group_l2.replace(chr(9), ' ')[:90]} | "
+            f"launch: {launch_l2.replace(chr(9), ' ')[:90]}",
+        )
         for side in ("a", "b"):
             width = page.eval_on_selector(f"#cmp-{side}-timeline", "c => c.width")
             check(f"{side.upper()} timeline drawn", width > 0, f"{width} px")
