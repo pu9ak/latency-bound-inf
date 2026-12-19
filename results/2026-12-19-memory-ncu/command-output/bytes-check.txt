@@ -1,0 +1,19 @@
+group                        estimate MB          ncu L2 MB    diff  what
+mul_mat_vec_q|5120|128             14.75              15.48   +5.0%  reads one Q4_0 FFN weight matrix 10240 x 2560 (one token)
+norm_f32|4096|1024                 37.75              37.88   +0.4%  reads and writes 4096 x 1152 f32
+k_bin_bcast|20480|128              37.75              37.95   +0.5%  reads and writes 4096 x 1152 f32 (plus a 1152 vector)
+unary_op_kernel|68864|256         141.03             141.17   +0.1%  reads and writes 4096 x 4304 f32 (GELU)
+k_bin_bcast|69632|128             141.03             141.89   +0.6%  reads and writes 4096 x 4304 f32 (plus a 4304 vector)
+
+L2 misses: counter against sectors x (1 - hit rate)
+repeat                             group                           counter   estimate    diff
+20261219-041354-alone-r1-cold      flash_attn_tile|4096|256        2234470    2253839  +0.87%
+20261219-041354-alone-r1-cold      mul_mat_q|160|256                569878     559113  -1.89%
+20261219-041354-alone-r1-cold      k_bin_bcast|20480|128            591894     592165  +0.05%
+20261219-041354-alone-r1-cold      norm_f32|4096|1024              1182089    1181978  -0.01%
+20261219-041354-alone-r1-cold      cpy_scalar|73728|64              747843     746943  -0.12%
+20261219-041354-alone-r1-cold      mul_mat_q|40|256                 134984     130914  -3.02%
+20261219-041354-alone-r1-cold      unary_op_kernel|68864|256       2205842    2206475  +0.03%
+20261219-041354-alone-r1-cold      k_bin_bcast|69632|128           2209122    2207607  -0.07%
+20261219-041354-alone-r1-cold      mul_mat_vec_q|5120|128           463038     463075  +0.01%
+20261219-041354-alone-r1-cold      mul_mat_q|80|256                 490132     490060  -0.01%

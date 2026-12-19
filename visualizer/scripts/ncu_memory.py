@@ -15,6 +15,7 @@ group with the raw ncu values used (no derived columns), and prints the derived 
 
 import argparse
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -27,6 +28,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("bundles", nargs="+", type=Path)
     parser.add_argument("--csv", type=Path, required=True)
+    parser.add_argument(
+        "--weights", type=Path, help="capture bundle: weight groups by its ms/frame"
+    )
     args = parser.parse_args()
     rows = collect(args.bundles)
     keys = sorted({k for r in rows for k in r}, key=lambda k: (k.startswith("stall_"), k))
@@ -50,6 +54,39 @@ def main() -> None:
               f"{r['l1_hit_pct'] or 0:5.1f} {r['l2_hit_pct'] or 0:5.1f} {d['l2_mb']:7.1f} "
               f"{d['miss_mb']:7.1f} {d['dram_gbps'] or 0:9.1f} {mem}  "
               f"{d['top_stall']}")  # fmt: skip
+    if args.weights:
+        weighted(rows, args.weights)
+
+
+def capture_ms(bundle_dir: Path) -> dict[str, float]:
+    """ms per traced frame of each kernel group in a capture (sum of launch times, mean of the
+    frames after the first)."""
+    bundle = json.loads((bundle_dir / "bundle.json").read_text())
+    k, names = bundle["kernels"], bundle["names"]
+    frames = sorted({f for f in k["frame"] if f is not None})[1:]
+    total: dict[str, float] = {}
+    for i in range(len(k["name"])):
+        if k["frame"][i] in frames:
+            key = f"{names[k['name'][i]]['short']}|{k['blocks'][i]}|{k['threads'][i]}"
+            total[key] = total.get(key, 0.0) + k["dur_us"][i] / 1e3
+    return {key: ms / len(frames) for key, ms in total.items()}
+
+
+def weighted(rows: list[dict], bundle_dir: Path) -> None:
+    """Memory stall share per part (encoder, LM), weighted by each group's capture time."""
+    ms = capture_ms(bundle_dir)
+    print(f"\ntime-weighted memory stall share, weights = ms/frame in {bundle_dir.name}")
+    for repeat in sorted({r["repeat"] for r in rows}):
+        for part in ("vision encoder", "language model"):
+            sel = [r for r in rows if r["repeat"] == repeat and r["stream_label"] == part]
+            pairs = [(ms.get(r["group"], 0.0), derived(r)["memory_stall_pct"]) for r in sel]
+            pairs = [(w, m) for w, m in pairs if m is not None and w > 0]
+            if not pairs:
+                continue
+            w = sum(x for x, _ in pairs)
+            mean = sum(x * m for x, m in pairs) / w
+            print(f"  {repeat:38} {part:15} {mean:5.1f}% over {len(pairs)} groups, "
+                  f"{w:7.1f} ms/frame")  # fmt: skip
 
 
 if __name__ == "__main__":

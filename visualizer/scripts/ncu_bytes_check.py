@@ -30,8 +30,23 @@ ESTIMATES = {  # group: (what it moves, bytes)
 }  # fmt: skip
 
 
+def miss_formula(rows: list[dict]) -> None:
+    """Where both are recorded: L2-miss counter against sectors x (1 - hit rate), the
+    estimate used for repeats without the counter (visualizer/ncu.py)."""
+    print("\nL2 misses: counter against sectors x (1 - hit rate)")
+    print(f"{'repeat':34} {'group':28} {'counter':>10} {'estimate':>10} {'diff':>7}")
+    for r in rows:
+        if not (r["l2_miss_sectors"] and r["l2_sectors"] and r["l2_hit_pct"]):
+            continue
+        counter = float(r["l2_miss_sectors"])
+        est = float(r["l2_sectors"]) * (1 - float(r["l2_hit_pct"]) / 100)
+        print(f"{r['repeat'][:34]:34} {r['group'][:28]:28} {counter:10.0f} {est:10.0f} "
+              f"{100 * (est - counter) / counter:+6.2f}%")  # fmt: skip
+
+
 def main() -> None:
-    rows = [r for r in csv.DictReader(open(sys.argv[1])) if r["mode"] == "cold"]
+    every = list(csv.DictReader(open(sys.argv[1])))
+    rows = [r for r in every if r["mode"] == "cold"]
     got = defaultdict(list)
     for r in rows:
         if r["group"] in ESTIMATES and r["l2_sectors"]:
@@ -45,6 +60,7 @@ def main() -> None:
         shown = ", ".join(f"{v / 1e6:.2f}" for v in vals)
         diff = 100 * (sum(vals) / len(vals) - est) / est
         print(f"{group:28} {est / 1e6:11.2f} {shown:>18} {diff:+6.1f}%  {what}")
+    miss_formula(every)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,41 @@
+30 launches from 3 repeats -> results/2026-12-19-memory-ncu/ncu-groups.csv
+expected = max(L2 bytes at L2 read bandwidth, L2-miss bytes at DRAM read bandwidth), Step 1, scaled to the launch's SMs and clock
+repeat                                 group                              part     SMs   MHz       ms  exp ms   by  L1 %  L2 %   L2 MB miss MB DRAM GB/s mem stall %  top stall
+20261219-041354-alone-r1-cold          flash_attn_tile|4096|256           encoder   20  1058   46.586   2.297   L2  17.8  97.1  2487.0    71.5       1.5         4.0  math_pipe_throttle
+20261219-041354-alone-r1-cold          mul_mat_q|160|256                  LM        20   990    0.759   0.096   L2  44.6  81.5    96.8    18.2      24.0        10.7  selected
+20261219-041354-alone-r1-cold          k_bin_bcast|20480|128              encoder   20   981    0.226   0.074 DRAM  66.5  50.1    38.0    18.9      84.0        58.6  long_scoreboard
+20261219-041354-alone-r1-cold          norm_f32|4096|1024                 encoder   20   972    0.814   0.148 DRAM  33.3   0.2    37.9    37.8      46.5        21.4  barrier
+20261219-041354-alone-r1-cold          cpy_scalar|73728|64                encoder   20   981    0.688   0.093 DRAM  15.8  16.0    28.4    23.9      34.8        14.5  not_selected
+20261219-041354-alone-r1-cold          mul_mat_q|40|256                   LM        20   971    0.170   0.019   L2  45.1  78.0    19.1     4.3      25.3        14.4  selected
+20261219-041354-alone-r1-cold          unary_op_kernel|68864|256          encoder   20   972    0.844   0.276 DRAM  49.9  50.0   141.2    70.6      83.7        82.1  long_scoreboard
+20261219-041354-alone-r1-cold          k_bin_bcast|69632|128              encoder   20   990    0.923   0.276 DRAM  62.3  50.2   141.9    70.7      76.5        72.5  long_scoreboard
+20261219-041354-alone-r1-cold          mul_mat_vec_q|5120|128             LM        20   980    0.116   0.058 DRAM  93.1   4.3    15.5    14.8     127.2        39.8  long_scoreboard
+20261219-041354-alone-r1-cold          mul_mat_q|80|256                   LM        20   972    0.238   0.061 DRAM  58.4  38.5    25.5    15.7      65.9        30.0  long_scoreboard
+20261219-041807-idle-r1-warm           flash_attn_tile|4096|256           encoder    6  1301  126.031   6.263   L2  17.7  97.2  2502.9    69.9       0.6         3.8  math_pipe_throttle
+20261219-041807-idle-r1-warm           mul_mat_q|160|256                  LM         6  1152    2.966   0.275   L2  44.6  86.0    97.3    13.6       4.6        11.3  selected
+20261219-041807-idle-r1-warm           k_bin_bcast|20480|128              encoder    6  1144    0.782   0.108   L2  66.6  99.6    38.0     0.1       0.2        15.2  not_selected
+20261219-041807-idle-r1-warm           norm_f32|4096|1024                 encoder    6  1134    2.584   0.109   L2  33.3  49.9    38.0    19.1       7.4        23.0  long_scoreboard
+20261219-041807-idle-r1-warm           cpy_scalar|73728|64                encoder    6  1143    2.523   0.081   L2  15.8  33.4    28.6    19.0       7.5        15.9  not_selected
+20261219-041807-idle-r1-warm           mul_mat_q|40|256                   LM         6  1143    0.645   0.059   L2  45.1  98.6    20.6     0.3       0.4         4.9  selected
+20261219-041807-idle-r1-warm           unary_op_kernel|68864|256          encoder    6  1143    2.775   0.404   L2  50.0  49.8   141.7    71.1      25.6        81.0  long_scoreboard
+20261219-041807-idle-r1-warm           k_bin_bcast|69632|128              encoder    6  1143    2.726   0.403   L2  62.5  50.1   141.6    70.7      25.9        64.2  long_scoreboard
+20261219-041807-idle-r1-warm           mul_mat_vec_q|5120|128             LM         6  1152    0.698   0.044   L2  93.1  99.8    15.5     0.0       0.0        12.5  not_selected
+20261219-041807-idle-r1-warm           mul_mat_q|80|256                   LM         6  1152    1.216   0.072   L2  58.4  99.8    25.5     0.1       0.0        14.3  selected
+20261219-042358-busy-r1-warm           flash_attn_tile|4096|256           encoder    6  1386  118.792  26.237   L2  21.9  81.1 11166.7  2113.9      17.8         8.2  math_pipe_throttle
+20261219-042358-busy-r1-warm           mul_mat_q|160|256                  LM         6  1386    2.624   0.488   L2  33.6  93.2   207.9    14.1       5.4         6.0  not_selected
+20261219-042358-busy-r1-warm           k_bin_bcast|20480|128              encoder    6  1386    0.736   0.222   L2  47.6  77.8    94.4    21.0      28.5        45.0  long_scoreboard
+20261219-042358-busy-r1-warm           norm_f32|4096|1024                 encoder    6  1386    2.383   0.324   L2  22.8  65.8   137.8    47.2      19.8        12.0  not_selected
+20261219-042358-busy-r1-warm           cpy_scalar|73728|64                encoder    6  1386    2.090   1.398 DRAM  17.3  17.7   435.0   357.8     171.2        11.1  not_selected
+20261219-042358-busy-r1-warm           mul_mat_q|40|256                   LM         6  1386    0.644   0.137   L2  33.7  69.0    58.4    18.1      28.1         5.9  math_pipe_throttle
+20261219-042358-busy-r1-warm           unary_op_kernel|68864|256          encoder    6  1386    2.444   1.159 DRAM  35.9  33.1   443.9   296.8     121.5        44.6  long_scoreboard
+20261219-042358-busy-r1-warm           k_bin_bcast|69632|128              encoder    6  1386    2.013   0.529   L2  48.3 215.2   225.0  -259.2    -128.8        60.9  long_scoreboard
+20261219-042358-busy-r1-warm           mul_mat_vec_q|5120|128             LM         6  1386    0.631   0.089   L2  87.8  60.9    38.0    14.9      23.6        17.3  math_pipe_throttle
+20261219-042358-busy-r1-warm           mul_mat_q|80|256                   LM         6  1386    0.909   0.147   L2  46.2  61.9    62.6    23.8      26.2         7.7  math_pipe_throttle
+
+time-weighted memory stall share, weights = ms/frame in 20261219-002803-fg-6sm-idle-pinned
+  20261219-041354-alone-r1-cold          vision encoder    8.5% over 6 groups,  3580.5 ms/frame
+  20261219-041354-alone-r1-cold          language model   19.0% over 4 groups,   268.2 ms/frame
+  20261219-041807-idle-r1-warm           vision encoder    7.0% over 6 groups,  3580.5 ms/frame
+  20261219-041807-idle-r1-warm           language model   10.2% over 4 groups,   268.2 ms/frame
+  20261219-042358-busy-r1-warm           vision encoder   10.8% over 6 groups,  3580.5 ms/frame
+  20261219-042358-busy-r1-warm           language model    8.1% over 4 groups,   268.2 ms/frame
