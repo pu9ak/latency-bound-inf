@@ -59,14 +59,19 @@ FRAME_GAP_NS = 300_000_000  # kernels further apart than this belong to differen
 CTX_SAVE_END, CTX_RESTORE_START = 7, 8  # ENUM_GPU_CTX_SWITCH
 
 # Kernel families, first match wins. "copy / convert" is pure data movement on the GPU.
+# llama.cpp names first, then PyTorch's (Stack B): nvjet_* is cuBLAS's matmul on sm_110,
+# flash_fwd_* PyTorch's flash attention, *elementwise_kernel its pointwise ops.
 FAMILIES = [
-    ("attention", r"flash_attn|attn|soft_?max"),
-    ("matmul", r"mul_mat|gemm|cutlass|cublas|xmma|^Kernel2$"),
+    ("attention", r"flash_attn|flash_fwd|fmha|attn|soft_?max"),
+    ("matmul", r"mul_mat|gemm|gemv|cutlass|cublas|xmma|nvjet|splitKreduce|convolve|^Kernel2$"),
     ("normalization", r"norm"),
-    ("copy / convert", r"cpy|convert|set_rows|get_rows|im2col|transpose|concat|dup|cont"),
+    (
+        "copy / convert",
+        r"cpy|[cC]opy|convert|set_rows|get_rows|im2col|transpose|concat|CatArray|dup|cont",
+    ),
     ("quantize", r"quantize"),
-    ("elementwise", r"bin_bcast|unary|scale|add|mul|gelu|silu|rope|clamp|pad"),
-]
+    ("elementwise", r"elementwise|bin_bcast|unary|scal|add|mul|gelu|silu|rope|clamp|pad"),
+]  # anything else (PyTorch's reduce_kernel, ...) is "other": the viewer has 7 family colours
 
 
 def family(name: str) -> str:
@@ -309,8 +314,12 @@ def split_frames(kernels: list[tuple]) -> list[list[tuple]]:
     return frames
 
 
-def label_streams(kernels: list[tuple]) -> dict[int, str]:
+def label_streams(kernels: list[tuple], engine: str = "llama") -> dict[int, str]:
+    """llama.cpp: the stream that runs im2col is the vision encoder, the rest the language
+    model (a rule, not a fact from the model). Other engines: the stream number."""
     streams = {k[4] for k in kernels}
+    if engine != "llama":
+        return {s: f"stream {s}" for s in streams}
     vision = {k[4] for k in kernels if k[2].startswith("im2col")}
     return {s: ("vision encoder" if s in vision else "language model") for s in streams}
 
@@ -474,7 +483,7 @@ def build(bundle_dir: Path) -> dict:
     memcpy = read_memcpy(db)
     client = [json.loads(line) for line in (bundle_dir / "frames.jsonl").read_text().splitlines()]
     meta = json.loads((bundle_dir / "meta.json").read_text())
-    streams = label_streams(kernels)
+    streams = label_streams(kernels, (meta.get("serving") or {}).get("engine", "llama"))
     slices = read_gpu_slices(db)
     owners = slice_owners(db, slices) if slices is not None else []
     owner_index = {o["pid"]: i for i, o in enumerate(owners)}
@@ -552,6 +561,12 @@ def build(bundle_dir: Path) -> dict:
                                 round((end - start) / 1e3, 2), size, kind, stream])  # fmt: skip
 
     warnings = []
+    if meta.get("valid_for_timing") is False:
+        warnings.append(
+            "captured on a busy GPU (--allow-busy-gpu, preflight "
+            f"{meta['preflight'].get('verdict')}): a check that it runs; times and DRAM are "
+            "not measurements"
+        )
     if len(frames_out) != len(client):
         warnings.append(f"{len(frames_out)} frames in the trace, {len(client)} sent by the client")
     assigned = sms_assigned(meta, gpu)

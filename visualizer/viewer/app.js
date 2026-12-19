@@ -1,6 +1,14 @@
 // Frameglass viewer. Served by visualizer/serve.py (/api/...), or opened from a static
 // export (visualizer/export.py), where window.FRAMEGLASS_DATA holds the same answers.
 
+// Which serving stack a capture ran: the engine, and the policy for in-process engines.
+// Captures from before the [serving] table ran llama.cpp.
+function stackText(meta) {
+  const engine = (meta.serving && meta.serving.engine) || "llama";
+  const policy = meta.worker && meta.worker.engine && meta.worker.engine.policy;
+  return policy ? `${engine} ${policy}` : engine;
+}
+
 const FAMILIES = ["attention", "matmul", "normalization", "copy / convert", "quantize", "elementwise", "other"];
 const FAMILY_VAR = {
   "attention": "--f-attention", "matmul": "--f-matmul", "normalization": "--f-normalization",
@@ -52,7 +60,7 @@ async function loadLibrary() {
     tick.onclick = (e) => { e.stopPropagation(); updateCompareButton(); };
     const li = el("li", {}, [
       el("div", { className: "name" }, [tick, " ", b.meta.name || b.id]),
-      el("div", { className: "line", textContent: `${b.id.slice(0, 15)} · ${b.meta.tenants || 1} tenant(s) · ${b.meta.sharing || "timeslice"}${b.sms_assigned && b.sms_assigned.sms != null ? ` · ${b.sms_assigned.sms} SMs` : ""}` }),
+      el("div", { className: "line", textContent: `${b.id.slice(0, 15)} · ${stackText(b.meta)} · ${b.meta.tenants || 1} tenant(s) · ${b.meta.sharing || "timeslice"}${b.sms_assigned && b.sms_assigned.sms != null ? ` · ${b.sms_assigned.sms} SMs` : ""}` }),
       el("div", { className: "line", textContent: `frame ${fmt(b.client_latency_ms)} ms · GPU ${fmt(b.gpu_span_ms)} ms · idle ${fmt(b.idle_ms, 1)} ms${b.notes ? " · notes" : ""}` }),
     ]);
     li.dataset.id = b.id;
@@ -302,7 +310,7 @@ function renderHeader() {
   $("#title").textContent = m.name || bundleId;
   const extra = (m.server_args || []).join(" ");
   const d = bundle.deadline;
-  $("#subtitle").textContent = `${bundleId} · ${bundle.gpu.name} · ${smsText(assigned(bundle))} · ${m.tenants || 1} tenant(s), ${m.load || "none"} neighbours, ${m.sharing || "timeslice"} · CUDA trace ${m.cuda_trace || "unknown"}${d ? ` · D = ${fmt(d.ms)} ms from ${d.origin}` : ""}${extra ? " · " + extra : ""}${m.notes ? " · " + m.notes : ""}`;
+  $("#subtitle").textContent = `${bundleId} · ${stackText(m)} · ${bundle.gpu.name} · ${smsText(assigned(bundle))} · ${m.tenants || 1} tenant(s), ${m.load || "none"} neighbours, ${m.sharing || "timeslice"} · CUDA trace ${m.cuda_trace || "unknown"}${d ? ` · D = ${fmt(d.ms)} ms from ${d.origin}` : ""}${extra ? " · " + extra : ""}${m.notes ? " · " + m.notes : ""}`;
   $("#warnings").replaceChildren(...(bundle.warnings || []).map((w) => el("li", { textContent: w })));
 }
 

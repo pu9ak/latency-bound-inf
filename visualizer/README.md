@@ -30,6 +30,15 @@ uv run python -m visualizer.capture configs/space_multitenancy.toml --name part-
 uv run python -m visualizer.capture configs/space_multitenancy.toml --name fa-off \
     --server-arg=--flash-attn --server-arg=off
 
+# another serving stack: capture follows the config's [serving] table, as the controller does.
+# Stack B (LeRobot SmolVLA / pi0.5) runs the policy in process, so a worker
+# (visualizer.capture_worker) runs it under nsys, in the stack's own Python environment
+uv run python -m visualizer.capture configs/stack_b.toml --cell smolvla-T1-repeat --name smolvla \
+    --frames 5 --period 1 --python /data/projects/pulak/envs/lerobot/bin/python
+
+# on a busy GPU: check that a capture works; the bundle says it is not valid for timing
+uv run python -m visualizer.capture CONFIG --name check ... --allow-busy-gpu
+
 # capture the two GPU sharing captures of #14 (6-SM MPS partition vs. three-way time-slicing)
 uv run python -m visualizer.capture configs/frameglass_demo_20sm.toml --cell fg-n3-6sm-busy \
     --name fg-6sm-busy --period 10 --deadline 4.5 --cuda-trace software
@@ -76,7 +85,8 @@ group selected. Both work in the served viewer and in a static report.
 
 | file | does |
 |---|---|
-| `capture.py` | runs llama-server under `nsys launch`, warms up, traces N frames, exports, bundles |
+| `capture.py` | starts the config's serving stack under `nsys launch` (llama-server itself, or a worker for an in-process engine), warms up, traces N frames, exports, bundles |
+| `capture_worker.py` | the traced process for an in-process engine (LeRobot policies): loads it, warms up, waits for tracing, sends the frames |
 | `bundle.py` | nsys SQLite (+ ncu CSVs) → `bundle.json`: frames, kernels (columnar), families, streams, context switches |
 | `compare.py` | two bundles → frame times, misses at D, busy/idle/switched-out time, family and kernel-group deltas, memory (or why unknown) |
 | `serve.py` | local server: lists bundles, serves them and their comparisons, saves notes |
@@ -88,6 +98,12 @@ group selected. Both work in the served viewer and in a static report.
 ## What to trust
 
 - **Measured** (nsys/CUPTI): kernel start/end, grid, block, registers, shared memory, stream, memcpys.
+- **Serving stack**: `meta.json` → `serving` (engine, client, protocol) and, for an in-process engine,
+  `worker` (the engine's settings: policy, checkpoint, dtype). Kernel families follow llama.cpp and
+  PyTorch kernel names; stream names ("vision encoder", "language model") are a llama.cpp rule, other
+  engines show the stream number.
+- **Validity**: `meta.json` → `valid_for_timing` is false for an `--allow-busy-gpu` capture, and its
+  bundle carries a warning. Use such a capture to check that things run, never for times or DRAM.
   Under MPS the capture uses nsys's software CUDA trace (`--trace=cuda-sw`), because the hardware
   trace records no kernels for an MPS client. Software timestamps cost more for each kernel, so
   compare kernel times only between captures with the same `meta.json` → `cuda_trace`.

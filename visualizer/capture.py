@@ -6,6 +6,19 @@
         [--notes "why this capture"]
         [--cuda-trace auto|hardware|software]
         [--deadline SECONDS]         D for this capture, from request send
+        [--engine NAME]              replace the config's [serving] engine
+        [--python PATH]              interpreter for an in-process engine's worker
+
+The serving stack comes from the config's [serving] table (harness.serving), as in
+the controller, so any engine the harness has can be captured:
+
+- an engine that is its own server process (llama): the server runs under
+  `nsys launch` and capture sends the frames;
+- an engine that runs in the client's process (lerobot, Stack B policies): capture
+  starts visualizer.capture_worker under `nsys launch`, with `--python` (the stack's
+  own environment, e.g. /data/projects/pulak/envs/lerobot/bin/python). The worker
+  loads the engine and sends the frames; the CUDA work is in that process. These
+  need --cell (the cell names the policy).
 
 Before anything starts, total GPU load is sampled for the config's
 preflight_window_s. If any sample is above gpu_load_limit_pct the capture stops
@@ -32,6 +45,7 @@ import asyncio
 import json
 import os
 import subprocess
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -45,11 +59,15 @@ from harness.engines.llama_server import server_command
 from harness.engines.openai_chat import OpenAIChatClient
 from harness.preflight import BUSY, PASS, check_gpu_load
 from harness.runner import harness_commit
+from harness.serving import select
 from harness.tenancy import Tenants, server_config
 from harness.tiles import load_tiles
 from visualizer import bundle as bundle_module
 
 PROFILES_DIR = Path("/data/projects/rohan/profiles")
+REPO = Path(__file__).resolve().parents[1]
+SERVER_ENGINES = {"llama"}  # engines whose own server process is traced
+WORKER_TIMEOUT_S = 1200  # engine load and warm-up on a busy Thor can take minutes
 GPU_CLOCK = Path("/sys/class/devfreq/gpu-gpc-0/cur_freq")
 
 
@@ -184,6 +202,90 @@ def gpu_clock_mhz() -> float | None:
         return None
 
 
+def start_tracing(args, session: str, bundle_dir: Path, meta: dict) -> None:
+    meta["gpu_clock_mhz_before"] = gpu_clock_mhz()
+    collect = collection_args(args.gpu_metrics, args.soc_metrics)
+    nsys("start", f"--session={session}", *collect, f"--output={bundle_dir / 'profile'}")
+    if args.soc_metrics:
+        # nsys starts SoC sampling seconds after the trace (19 s on 2026-12-17): wait,
+        # so every traced frame has DRAM samples. The bundle checks coverage.
+        time.sleep(args.soc_settle)
+
+
+def stop_tracing(session: str, meta: dict) -> None:
+    nsys("stop", f"--session={session}")
+    meta["gpu_clock_mhz_after"] = gpu_clock_mhz()
+
+
+def trace_server(args, config, tenants, launch, session, bundle_dir, meta, tile) -> list[dict]:
+    """Tenant 0 is a server process (llama-server): trace it, send frames from here."""
+    server = server_config(config, config.llama_server.port, None, tenants.tenant0_env())
+    body = OpenAIChatClient().prepare(tile.png, config.model.prompt, config.model.max_tokens)
+    command = launch + server_command(server) + args.server_arg
+    with (bundle_dir / "server.log").open("w") as log:
+        process = subprocess.Popen(
+            command, stdout=log, stderr=subprocess.STDOUT, env=os.environ | server.env
+        )
+        try:
+            wait_until_healthy(server.url, process)
+            asyncio.run(send_frames(server.url, body, args.warmup, 0))
+            start_tracing(args, session, bundle_dir, meta)
+            frames = asyncio.run(send_frames(server.url, body, args.frames, args.period))
+            stop_tracing(session, meta)
+        finally:
+            subprocess.run(
+                ["nsys", "shutdown", f"--session={session}", "--kill=sigterm"],
+                capture_output=True,
+            )
+            process.wait(timeout=60)
+    return frames
+
+
+def wait_for_file(path: Path, process: subprocess.Popen, error: Path, timeout_s: float) -> None:
+    give_up_at = time.monotonic() + timeout_s
+    while not path.exists():
+        if error.exists():
+            raise RuntimeError(f"capture worker failed:\n{error.read_text()}")
+        if process.poll() is not None:
+            raise RuntimeError(f"capture worker exited ({process.returncode}); see server.log")
+        if time.monotonic() > give_up_at:
+            raise TimeoutError(f"no {path.name} from the capture worker after {timeout_s:g} s")
+        time.sleep(0.2)
+
+
+def trace_worker(args, config, tenants, launch, session, bundle_dir, meta, tile) -> None:
+    """Tenant 0's engine runs in process: trace a capture_worker that runs it.
+
+    The worker writes frames.jsonl itself; returns None.
+    """
+    command = launch + [
+        args.python, "-m", "visualizer.capture_worker", str(args.config), "--cell", args.cell,
+        "--out", str(bundle_dir), "--frames", str(args.frames), "--period", str(args.period),
+        "--warmup", str(args.warmup),
+    ] + (["--engine", args.engine] if args.engine else [])  # fmt: skip
+    error = bundle_dir / "worker.error"
+    with (bundle_dir / "server.log").open("w") as log:
+        process = subprocess.Popen(
+            command, stdout=log, stderr=subprocess.STDOUT, cwd=REPO,
+            env=os.environ | tenants.tenant0_env(),
+        )  # fmt: skip
+        try:
+            wait_for_file(bundle_dir / "worker.ready", process, error, WORKER_TIMEOUT_S)
+            meta["worker"] = json.loads((bundle_dir / "worker.ready").read_text())
+            start_tracing(args, session, bundle_dir, meta)
+            (bundle_dir / "worker.go").write_text("")
+            frames_s = args.frames * args.period + WORKER_TIMEOUT_S
+            wait_for_file(bundle_dir / "worker.done", process, error, frames_s)
+            stop_tracing(session, meta)
+        finally:
+            subprocess.run(
+                ["nsys", "shutdown", f"--session={session}", "--kill=sigterm"],
+                capture_output=True,
+            )
+            process.wait(timeout=120)
+    return None
+
+
 def capture(args: argparse.Namespace) -> Path:
     config = config_module.load(args.config)
     cell = (
@@ -193,23 +295,31 @@ def capture(args: argparse.Namespace) -> Path:
     )
     # Before anything starts: a trace that cannot record this cell is a usage error.
     trace, cuda_trace = cuda_trace_args(cell.sharing, args.cuda_trace)
+    selection = select(config, args.engine)
+    if selection.engine == "dummy":
+        raise TraceRefused("the dummy engine runs nothing on the GPU; there is nothing to trace")
+    in_process = selection.engine not in SERVER_ENGINES
+    if in_process and not args.cell:
+        raise TraceRefused(f"engine {selection.engine!r} runs the policy a cell names: give --cell")
     preflight = check_gpu_load(
         config.harness.gpu_load_limit_pct, config.harness.preflight_window_s, False
     )
     loads = preflight.loads()
     if preflight.verdict != PASS:
         peak = f"peak {max(loads):g}%" if loads else "no readable sample"
-        raise GpuBusy(
+        message = (
             f"GPU {'busy' if preflight.verdict == BUSY else preflight.verdict}: {peak} over "
             f"{config.harness.preflight_window_s:g} s, limit "
-            f"{config.harness.gpu_load_limit_pct:g}%. Nothing was started."
+            f"{config.harness.gpu_load_limit_pct:g}%."
         )
+        if not args.allow_busy_gpu:
+            raise GpuBusy(message + " Nothing was started.")
+        print(f"{message} Capturing anyway (--allow-busy-gpu): not valid for timing.")
     nsys_environment()
     bundle_dir = args.out / f"{datetime.now():%Y%m%d-%H%M%S}-{args.name}"
     bundle_dir.mkdir(parents=True)
-    tiles, tile_source = load_tiles(config.tiles)
-    body = OpenAIChatClient().prepare(tiles[0].png, config.model.prompt, config.model.max_tokens)
     session = f"lbi-{bundle_dir.name}"
+    tiles, tile_source = load_tiles(config.tiles) if config.stack == "A" else ([None], None)
 
     meta = {
         "name": args.name,
@@ -225,9 +335,15 @@ def capture(args: argparse.Namespace) -> Path:
         "frames": args.frames,
         "warmup_frames": args.warmup,
         "period_s": args.period,
-        "tile": tiles[0].tile_id,
+        "tile": tiles[0].tile_id if tiles[0] else None,
         "tiles": tile_source,
-        "measured_tenant": "host process under nsys",
+        "stack": config.stack,
+        "serving": selection.describe(),
+        "measured_tenant": (
+            "visualizer.capture_worker (engine in process) under nsys"
+            if in_process
+            else "host server process under nsys"
+        ),
         "nsys_version": nsys("--version").strip(),
         "gpu_metrics": args.gpu_metrics,
         "soc_metrics": args.soc_metrics,
@@ -239,42 +355,22 @@ def capture(args: argparse.Namespace) -> Path:
             "window_s": config.harness.preflight_window_s,
             "peak_pct": max(loads) if loads else None,
             "samples": len(loads),
+            "verdict": preflight.verdict,
         },
+        # --allow-busy-gpu on a busy GPU: the capture checks that things run, its times
+        # and DRAM numbers are not measurements. The bundle repeats this as a warning.
+        "valid_for_timing": preflight.verdict == PASS,
         "device": device_snapshot(),
     }
 
     with Tenants(config, cell, bundle_dir) as tenants:
         meta["tenancy"] = tenants.describe()
-        server = server_config(config, config.llama_server.port, None, tenants.tenant0_env())
         meta["cuda_trace"] = cuda_trace
-        command = ["nsys", "launch", f"--session-new={session}", *trace, *run_as_args()]
-        command += server_command(server) + args.server_arg
-        with (bundle_dir / "server.log").open("w") as log:
-            process = subprocess.Popen(
-                command, stdout=log, stderr=subprocess.STDOUT, env=os.environ | server.env
-            )
-            try:
-                wait_until_healthy(server.url, process)
-                asyncio.run(send_frames(server.url, body, args.warmup, 0))
-                meta["gpu_clock_mhz_before"] = gpu_clock_mhz()
-                collect = collection_args(args.gpu_metrics, args.soc_metrics)
-                output = f"--output={bundle_dir / 'profile'}"
-                nsys("start", f"--session={session}", *collect, output)
-                if args.soc_metrics:
-                    # nsys starts SoC sampling seconds after the trace (19 s on 2026-12-17):
-                    # wait, so every traced frame has DRAM samples. The bundle checks coverage.
-                    time.sleep(args.soc_settle)
-                frames = asyncio.run(send_frames(server.url, body, args.frames, args.period))
-                nsys("stop", f"--session={session}")
-                meta["gpu_clock_mhz_after"] = gpu_clock_mhz()
-            finally:
-                subprocess.run(
-                    ["nsys", "shutdown", f"--session={session}", "--kill=sigterm"],
-                    capture_output=True,
-                )
-                process.wait(timeout=60)
-
-    (bundle_dir / "frames.jsonl").write_text("".join(json.dumps(f) + "\n" for f in frames))
+        launch = ["nsys", "launch", f"--session-new={session}", *trace, *run_as_args()]
+        traced = trace_worker if in_process else trace_server
+        frames = traced(args, config, tenants, launch, session, bundle_dir, meta, tiles[0])
+    if frames is not None:
+        (bundle_dir / "frames.jsonl").write_text("".join(json.dumps(f) + "\n" for f in frames))
     (bundle_dir / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     nsys(
         "export", "--type=sqlite", "--force-overwrite=true",
@@ -311,6 +407,15 @@ def main() -> None:
         default="auto",
         help="nsys CUDA trace; auto = software under MPS, hardware otherwise",
     )
+    parser.add_argument("--engine", help="replace the config's [serving] engine")
+    parser.add_argument(
+        "--allow-busy-gpu", action="store_true",
+        help="capture on a busy GPU to check that it works; marked not valid for timing",
+    )  # fmt: skip
+    parser.add_argument(
+        "--python", default=sys.executable,
+        help="interpreter for an in-process engine's worker (the stack's environment)",
+    )  # fmt: skip
     parser.add_argument("--out", type=Path, default=PROFILES_DIR)
     args = parser.parse_args()
     try:

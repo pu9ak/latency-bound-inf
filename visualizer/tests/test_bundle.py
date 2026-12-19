@@ -27,6 +27,14 @@ def test_kernel_families_follow_the_name():
     assert family("quantize_q8_1") == "quantize"
     assert family("k_bin_bcast") == "elementwise"
     assert family("something_new") == "other"
+    # PyTorch (Stack B) names
+    assert family("nvjet_sm110_tst_168x128_64x5_1_1") == "matmul"
+    assert family("splitKreduce_kernel") == "matmul"
+    assert family("flash_fwd_kernel") == "attention"
+    assert family("vectorized_elementwise_kernel") == "elementwise"
+    assert family("vectorized_layer_norm_kernel") == "normalization"
+    assert family("CatArrayBatchedCopy") == "copy / convert"
+    assert family("reduce_kernel") == "other"
 
 
 def test_blocks_per_sm_takes_the_tightest_limit():
@@ -50,6 +58,11 @@ def test_frames_split_on_long_gaps_and_idle_counts_only_when_nothing_runs():
 def test_the_stream_that_embeds_patches_is_the_vision_encoder():
     kernels = [kernel(0, 1, "mul_mat_q", stream=17), kernel(2, 3, "im2col_kernel", stream=18)]
     assert label_streams(kernels) == {17: "language model", 18: "vision encoder"}
+
+
+def test_streams_of_other_engines_keep_their_number():
+    kernels = [kernel(0, 1, "im2col", stream=3), kernel(1, 2, "gemm", stream=7)]
+    assert label_streams(kernels, "lerobot") == {3: "stream 3", 7: "stream 7"}
 
 
 def test_ncu_summary_averages_launches_and_turns_stall_samples_into_shares():
@@ -242,3 +255,28 @@ def test_dram_means_per_window_count_only_samples_inside_and_never_invent_zero()
     assert own.tolist() == [0, 1, 0, 1, 1, 0]
     means, counts = window_means(ts, values, np.array([0]), np.array([60]), own)
     assert means == [round((20 + 40 + 50) / 3, 2)] and counts == [3]
+
+
+def test_the_dummy_engine_is_refused_before_anything_starts(tmp_path, monkeypatch):
+    import argparse
+
+    import pytest
+
+    from harness.tests.test_preflight import CELL, CONFIG
+    from visualizer import capture
+
+    config = tmp_path / "c.toml"
+    config.write_text(CONFIG.format(runs=tmp_path / "runs", wait=0) + CELL.format(id="m"))
+
+    def must_not_start(*args, **kwargs):
+        raise AssertionError("started before the engine was checked")
+
+    monkeypatch.setattr(capture, "Tenants", must_not_start)
+    monkeypatch.setattr(capture, "check_gpu_load", must_not_start)
+    args = argparse.Namespace(
+        config=config, cell="m", name="x", period=1.0, frames=1, out=tmp_path / "out",
+        cuda_trace="auto", gpu_metrics=False, soc_metrics=False, engine="dummy",
+    )  # fmt: skip
+    with pytest.raises(capture.TraceRefused, match="dummy engine"):
+        capture.capture(args)
+    assert not (tmp_path / "out").exists()
