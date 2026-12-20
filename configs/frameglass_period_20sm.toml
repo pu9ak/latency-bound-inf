@@ -79,3 +79,41 @@ cadence_s = 5.0
 frames = 30
 tenants = 1
 sharing = "timeslice"
+
+# The same with two saturating neighbours time-slicing the GPU (#43: input period and deadline
+# with neighbours). A shared frame takes about 4.3 s (2026-12-19), so T = 5 to 14 s.
+[[cells]]
+id = "period-n3-T5"
+cadence_s = 5.0
+frames = 15
+tenants = 3
+load = "saturating"
+sharing = "timeslice"
+placement = "container"
+
+[[cells]]
+id = "period-n3-T7"
+cadence_s = 7.0
+frames = 15
+tenants = 3
+load = "saturating"
+sharing = "timeslice"
+placement = "container"
+
+[[cells]]
+id = "period-n3-T10"
+cadence_s = 10.0
+frames = 15
+tenants = 3
+load = "saturating"
+sharing = "timeslice"
+placement = "container"
+
+[[cells]]
+id = "period-n3-T14"
+cadence_s = 14.0
+frames = 15
+tenants = 3
+load = "saturating"
+sharing = "timeslice"
+placement = "container"
