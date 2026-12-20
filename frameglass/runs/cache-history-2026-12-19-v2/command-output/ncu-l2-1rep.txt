@@ -1,0 +1,16 @@
+20261220-014428-ncu-cache-history: 12 profiled launches; units {'L2 hit %': '%', 'L2 sectors': 'sector', 'L2 miss sectors': 'sector', 'time (unit above)': 'us'}
+  columns not in the export: ['DRAM read']
+NVTX range                         n         L2 hit %       L2 sectors  L2 miss sectors time (unit above   L2 hit % min-max
+timed alternate 0                  1             0.14        263399.00        263017.00           122.53     0.14-0.14     
+timed alternate 16777216           1            99.74        262981.00           696.00            43.58    99.74-99.74    
+timed alternate 25165824           1            94.98        263123.00         12797.00            46.72    94.98-94.98    
+timed alternate 29360128           1             0.06        262992.00        262857.00           117.60     0.06-0.06     
+timed alternate 33554432           1             0.05        263055.00        262945.00           116.99     0.05-0.05     
+timed alternate 50331648           1             0.04        263015.00        262846.00           118.53     0.04-0.04     
+timed same 0                       1            99.76        262952.00           709.00            42.91    99.76-99.76    
+timed same 16777216                1            99.70        263056.00           712.00            42.72    99.70-99.70    
+timed same 25165824                1            99.90        262983.00           658.00            43.36    99.90-99.90    
+timed same 29360128                1            99.70        262979.00           685.00            43.62    99.70-99.70    
+timed same 33554432                1            94.88        262945.00         13060.00            44.10    94.88-94.88    
+timed same 50331648                1            23.90        263053.00        200415.00           107.62    23.90-23.90    
+first profiled launch: timed alternate 0, L2 hit 0.141610 %

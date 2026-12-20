@@ -1,0 +1,211 @@
+{
+  "repeat": "20261220-005555-timeslice-busy-r2-warm",
+  "bundle": "20261218-151118-fg-timeslice-busy-soc2",
+  "mode": "warm",
+  "ncu_args": [
+    "--replay-mode",
+    "application",
+    "--cache-control",
+    "none",
+    "--section",
+    "WarpStateStats",
+    "--section",
+    "LaunchStats",
+    "--metrics",
+    "gpu__time_duration.sum,gpc__cycles_elapsed.avg.per_second,lts__t_sector_hit_rate.pct,lts__t_sectors.sum,lts__t_sectors_lookup_miss.sum,l1tex__t_sector_hit_rate.pct,smsp__average_warp_latency_per_inst_issued.ratio,sm__throughput.avg.pct_of_peak_sustained_elapsed,gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed"
+  ],
+  "clock_control": "none",
+  "launches_per_kernel": 2,
+  "kernels": [
+    "flash_attn_tile|4096|256",
+    "mul_mat_q|160|256",
+    "k_bin_bcast|20480|128",
+    "norm_f32|4096|1024",
+    "cpy_scalar|73728|64",
+    "mul_mat_q|40|256",
+    "unary_op_kernel|68864|256",
+    "k_bin_bcast|69632|128",
+    "mul_mat_vec_q|5120|128",
+    "cutlass3x_sm100_tensorop_h256x_1...|160|256",
+    "mul_mat_q|80|256"
+  ],
+  "plan": "/data/projects/rohan/profiles/20261219-002803-fg-6sm-idle-pinned/ncu/plan.json",
+  "targets": [
+    {
+      "group": "flash_attn_tile|4096|256",
+      "kernel": "flash_attn_tile",
+      "launch_skip": 0,
+      "launch_count": 1
+    },
+    {
+      "group": "mul_mat_q|160|256",
+      "kernel": "mul_mat_q",
+      "launch_skip": 4,
+      "launch_count": 1
+    },
+    {
+      "group": "k_bin_bcast|20480|128",
+      "kernel": "k_bin_bcast",
+      "launch_skip": 3,
+      "launch_count": 1
+    },
+    {
+      "group": "norm_f32|4096|1024",
+      "kernel": "norm_f32",
+      "launch_skip": 0,
+      "launch_count": 1
+    },
+    {
+      "group": "cpy_scalar|73728|64",
+      "kernel": "cpy_scalar",
+      "launch_skip": 0,
+      "launch_count": 1
+    },
+    {
+      "group": "mul_mat_q|40|256",
+      "kernel": "mul_mat_q",
+      "launch_skip": 3,
+      "launch_count": 1
+    },
+    {
+      "group": "unary_op_kernel|68864|256",
+      "kernel": "unary_op_kernel",
+      "launch_skip": 0,
+      "launch_count": 1
+    },
+    {
+      "group": "k_bin_bcast|69632|128",
+      "kernel": "k_bin_bcast",
+      "launch_skip": 14,
+      "launch_count": 1
+    },
+    {
+      "group": "mul_mat_vec_q|5120|128",
+      "kernel": "mul_mat_vec_q",
+      "launch_skip": 4,
+      "launch_count": 1
+    },
+    {
+      "group": "cutlass3x_sm100_tensorop_h256x_1...|160|256",
+      "kernel": "cutlass3x_sm100_tensorop_h256x_1...",
+      "launch_skip": 0,
+      "launch_count": 1
+    },
+    {
+      "group": "mul_mat_q|80|256",
+      "kernel": "mul_mat_q",
+      "launch_skip": 239,
+      "launch_count": 1
+    }
+  ],
+  "cell": "fg-n3-timeslice-busy",
+  "sharing": "timeslice",
+  "tenants": 3,
+  "load": "saturating",
+  "tile": "00000",
+  "program": "llama-mtmd-cli (one frame, then exit)",
+  "notes": "#43 L2 comparison between sharing modes",
+  "created": "2026-12-20T00:56:15-05:00",
+  "harness_commit": "4dbf0b5",
+  "ncu_version": "Version 2026.1.1.0 (build 37634170) (public-release)",
+  "preflight": {
+    "peak_pct": 1.0,
+    "verdict": "pass"
+  },
+  "gpu_clock_limits_before": {
+    "governor": "nvhost_podgov",
+    "min_freq": 315.0,
+    "max_freq": 1386.0,
+    "cur_freq": 315.0
+  },
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Sun Dec 20 00:56:15 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    Off |   00000000:01:00.0 Off |                  N/A |\n| N/A   48C  N/A               2W /  N/A  | Not Supported          |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2335      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2413      G   /usr/bin/gnome-shell                      5MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "results": {
+    "flash_attn_tile|4096|256": {
+      "exit": 0,
+      "seconds": 272.0,
+      "report": "flash_attn_tile_4096_256.ncu-rep"
+    },
+    "mul_mat_q|160|256": {
+      "exit": 0,
+      "seconds": 270.8,
+      "report": "mul_mat_q_160_256.ncu-rep"
+    },
+    "k_bin_bcast|20480|128": {
+      "exit": 0,
+      "seconds": 271.5,
+      "report": "k_bin_bcast_20480_128.ncu-rep"
+    },
+    "norm_f32|4096|1024": {
+      "exit": 0,
+      "seconds": 271.8,
+      "report": "norm_f32_4096_1024.ncu-rep"
+    },
+    "cpy_scalar|73728|64": {
+      "exit": 0,
+      "seconds": 271.3,
+      "report": "cpy_scalar_73728_64.ncu-rep"
+    },
+    "mul_mat_q|40|256": {
+      "exit": 0,
+      "seconds": 271.1,
+      "report": "mul_mat_q_40_256.ncu-rep"
+    },
+    "unary_op_kernel|68864|256": {
+      "exit": 0,
+      "seconds": 271.6,
+      "report": "unary_op_kernel_68864_256.ncu-rep"
+    },
+    "k_bin_bcast|69632|128": {
+      "exit": 0,
+      "seconds": 273.0,
+      "report": "k_bin_bcast_69632_128.ncu-rep"
+    },
+    "mul_mat_vec_q|5120|128": {
+      "exit": 0,
+      "seconds": 275.1,
+      "report": "mul_mat_vec_q_5120_128.ncu-rep"
+    },
+    "cutlass3x_sm100_tensorop_h256x_1...|160|256": {
+      "exit": 0,
+      "seconds": 13.9,
+      "report": null
+    },
+    "mul_mat_q|80|256": {
+      "exit": 0,
+      "seconds": 268.6,
+      "report": "mul_mat_q_80_256.ncu-rep"
+    }
+  },
+  "counter_scope": "tenant 0's kernel (time-sliced GPU: no other context runs inside its launch)",
+  "tenancy": {
+    "tenants": 3,
+    "load": "saturating",
+    "background_period_s": 3.0,
+    "burst_size": 5,
+    "placement": "container",
+    "image": "lbi-llama-server:v1",
+    "sharing": "timeslice",
+    "sms_per_tenant": null,
+    "sms_requested": null,
+    "sms_planned": null,
+    "sms_verified": null,
+    "gpu_sms": null,
+    "sms_per_chunk": null,
+    "partitions": [],
+    "lspart": null,
+    "other_mps_at_start": null
+  },
+  "gpu_clock_limits_after": {
+    "governor": "nvhost_podgov",
+    "min_freq": 315.0,
+    "max_freq": 1386.0,
+    "cur_freq": 927.0
+  }
+}

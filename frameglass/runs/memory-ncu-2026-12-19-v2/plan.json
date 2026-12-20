@@ -1,0 +1,111 @@
+{
+  "tile": "00000",
+  "groups": [
+    {
+      "group": "flash_attn_tile|4096|256",
+      "ms_per_frame": 3185.28,
+      "kernel": "flash_attn_tile",
+      "skip": 0,
+      "launches_in_program": 27,
+      "stream": 18,
+      "stream_label": "vision encoder"
+    },
+    {
+      "group": "mul_mat_q|160|256",
+      "ms_per_frame": 117.98,
+      "kernel": "mul_mat_q",
+      "skip": 4,
+      "launches_in_program": 66,
+      "stream": 16,
+      "stream_label": "language model"
+    },
+    {
+      "group": "k_bin_bcast|20480|128",
+      "ms_per_frame": 114.29,
+      "kernel": "k_bin_bcast",
+      "skip": 3,
+      "launches_in_program": 246,
+      "stream": 18,
+      "stream_label": "vision encoder"
+    },
+    {
+      "group": "norm_f32|4096|1024",
+      "ms_per_frame": 89.74,
+      "kernel": "norm_f32",
+      "skip": 0,
+      "launches_in_program": 55,
+      "stream": 18,
+      "stream_label": "vision encoder"
+    },
+    {
+      "group": "cpy_scalar|73728|64",
+      "ms_per_frame": 89.41,
+      "kernel": "cpy_scalar",
+      "skip": 0,
+      "launches_in_program": 54,
+      "stream": 18,
+      "stream_label": "vision encoder"
+    },
+    {
+      "group": "mul_mat_q|40|256",
+      "ms_per_frame": 71.48,
+      "kernel": "mul_mat_q",
+      "skip": 3,
+      "launches_in_program": 67,
+      "stream": 16,
+      "stream_label": "language model"
+    },
+    {
+      "group": "unary_op_kernel|68864|256",
+      "ms_per_frame": 52.57,
+      "kernel": "unary_op_kernel",
+      "skip": 0,
+      "launches_in_program": 27,
+      "stream": 18,
+      "stream_label": "vision encoder"
+    },
+    {
+      "group": "mul_mat_q|6|256",
+      "ms_per_frame": 49.61,
+      "kernel": "mul_mat_q",
+      "skip": null,
+      "why": "not launched by the program"
+    },
+    {
+      "group": "k_bin_bcast|69632|128",
+      "ms_per_frame": 49.2,
+      "kernel": "k_bin_bcast",
+      "skip": 14,
+      "launches_in_program": 27,
+      "stream": 18,
+      "stream_label": "vision encoder"
+    },
+    {
+      "group": "mul_mat_vec_q|5120|128",
+      "ms_per_frame": 45.86,
+      "kernel": "mul_mat_vec_q",
+      "skip": 4,
+      "launches_in_program": 66,
+      "stream": 16,
+      "stream_label": "language model"
+    },
+    {
+      "group": "cutlass3x_sm100_tensorop_h256x_1...|160|256",
+      "ms_per_frame": 39.84,
+      "kernel": "cutlass3x_sm100_tensorop_h256x_1...",
+      "skip": 0,
+      "launches_in_program": 108,
+      "stream": 18,
+      "stream_label": "vision encoder"
+    },
+    {
+      "group": "mul_mat_q|80|256",
+      "ms_per_frame": 32.83,
+      "kernel": "mul_mat_q",
+      "skip": 239,
+      "launches_in_program": 66,
+      "stream": 16,
+      "stream_label": "language model"
+    }
+  ]
+}

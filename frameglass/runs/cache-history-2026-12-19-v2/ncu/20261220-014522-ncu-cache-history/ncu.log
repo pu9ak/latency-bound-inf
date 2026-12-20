@@ -1,0 +1,496 @@
+==WARNING== Note: Running with uncontrolled GPU caches. Profiling results may be inconsistent.
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 2059717 (/home/pulak/.cache/lbi-cache-history/cache_history-41aeee16bbd9)
+==PROF== Profiling "read_kernel" - 0: Application replay pass 1
+==PROF== Profiling "read_kernel" - 1: Application replay pass 1
+==PROF== Profiling "read_kernel" - 2: Application replay pass 1
+==PROF== Profiling "read_kernel" - 3: Application replay pass 1
+==PROF== Profiling "read_kernel" - 4: Application replay pass 1
+==PROF== Profiling "read_kernel" - 5: Application replay pass 1
+==PROF== Profiling "read_kernel" - 6: Application replay pass 1
+==PROF== Profiling "read_kernel" - 7: Application replay pass 1
+==PROF== Profiling "read_kernel" - 8: Application replay pass 1
+==PROF== Profiling "read_kernel" - 9: Application replay pass 1
+==PROF== Profiling "read_kernel" - 10: Application replay pass 1
+==PROF== Profiling "read_kernel" - 11: Application replay pass 1
+==PROF== Profiling "read_kernel" - 12: Application replay pass 1
+==PROF== Profiling "read_kernel" - 13: Application replay pass 1
+==PROF== Profiling "read_kernel" - 14: Application replay pass 1
+==PROF== Profiling "read_kernel" - 15: Application replay pass 1
+==PROF== Profiling "read_kernel" - 16: Application replay pass 1
+==PROF== Profiling "read_kernel" - 17: Application replay pass 1
+==PROF== Profiling "read_kernel" - 18: Application replay pass 1
+==PROF== Profiling "read_kernel" - 19: Application replay pass 1
+==PROF== Profiling "read_kernel" - 20: Application replay pass 1
+==PROF== Profiling "read_kernel" - 21: Application replay pass 1
+==PROF== Profiling "read_kernel" - 22: Application replay pass 1
+==PROF== Profiling "read_kernel" - 23: Application replay pass 1
+==PROF== Profiling "read_kernel" - 24: Application replay pass 1
+==PROF== Profiling "read_kernel" - 25: Application replay pass 1
+==PROF== Profiling "read_kernel" - 26: Application replay pass 1
+==PROF== Profiling "read_kernel" - 27: Application replay pass 1
+==PROF== Profiling "read_kernel" - 28: Application replay pass 1
+==PROF== Profiling "read_kernel" - 29: Application replay pass 1
+==PROF== Profiling "read_kernel" - 30: Application replay pass 1
+==PROF== Profiling "read_kernel" - 31: Application replay pass 1
+==PROF== Profiling "read_kernel" - 32: Application replay pass 1
+==PROF== Profiling "read_kernel" - 33: Application replay pass 1
+==PROF== Profiling "read_kernel" - 34: Application replay pass 1
+==PROF== Profiling "read_kernel" - 35: Application replay pass 1
+==PROF== Profiling "read_kernel" - 36: Application replay pass 1
+==PROF== Profiling "read_kernel" - 37: Application replay pass 1
+==PROF== Profiling "read_kernel" - 38: Application replay pass 1
+==PROF== Profiling "read_kernel" - 39: Application replay pass 1
+==PROF== Profiling "read_kernel" - 40: Application replay pass 1
+==PROF== Profiling "read_kernel" - 41: Application replay pass 1
+==PROF== Profiling "read_kernel" - 42: Application replay pass 1
+==PROF== Profiling "read_kernel" - 43: Application replay pass 1
+==PROF== Profiling "read_kernel" - 44: Application replay pass 1
+==PROF== Profiling "read_kernel" - 45: Application replay pass 1
+==PROF== Profiling "read_kernel" - 46: Application replay pass 1
+==PROF== Profiling "read_kernel" - 47: Application replay pass 1
+==PROF== Profiling "read_kernel" - 48: Application replay pass 1
+==PROF== Profiling "read_kernel" - 49: Application replay pass 1
+==PROF== Profiling "read_kernel" - 50: Application replay pass 1
+==PROF== Profiling "read_kernel" - 51: Application replay pass 1
+==PROF== Profiling "read_kernel" - 52: Application replay pass 1
+==PROF== Profiling "read_kernel" - 53: Application replay pass 1
+==PROF== Profiling "read_kernel" - 54: Application replay pass 1
+==PROF== Profiling "read_kernel" - 55: Application replay pass 1
+==PROF== Profiling "read_kernel" - 56: Application replay pass 1
+==PROF== Profiling "read_kernel" - 57: Application replay pass 1
+==PROF== Profiling "read_kernel" - 58: Application replay pass 1
+==PROF== Profiling "read_kernel" - 59: Application replay pass 1
+rep,target,n_bytes,consumer_bytes,ns,cycles,gpu_clock_mhz_before,gpu_clock_mhz_after
+1,same,50331648,8388608,5767248047,746899,315,315
+2,alternate,0,8388608,11044480,748531,315,315
+4,same,33554432,8388608,10320192,743492,315,315
+4,alternate,29360128,8388608,10967072,750362,315,315
+4,alternate,0,8388608,9165728,753064,315,315
+1,alternate,33554432,8388608,9166240,750425,315,315
+1,alternate,0,8388608,9575456,740115,315,315
+2,alternate,33554432,8388608,8583360,745399,315,315
+0,alternate,50331648,8388608,13285120,751808,315,315
+1,same,0,8388608,11864192,756649,315,315
+2,same,50331648,8388608,11169088,746639,315,315
+1,same,33554432,8388608,9965344,751017,315,405
+4,same,50331648,8388608,10135648,742208,405,405
+4,same,29360128,8388608,9194816,906304,405,495
+0,alternate,25165824,8388608,8160864,742956,495,495
+4,alternate,50331648,8388608,7756608,883003,495,585
+0,same,33554432,8388608,7935712,748831,585,585
+3,same,0,8388608,7687872,859543,585,675
+3,same,33554432,8388608,8166240,756243,675,675
+2,same,29360128,8388608,8205248,837703,675,765
+0,same,16777216,8388608,8303520,751038,765,765
+3,same,50331648,8388608,8402112,749283,765,855
+0,same,0,8388608,6972864,746069,855,855
+0,alternate,0,8388608,7291552,739954,855,945
+1,alternate,16777216,8388608,6465152,745296,945,945
+1,alternate,25165824,8388608,7009920,749425,945,945
+2,same,16777216,8388608,6816768,741554,945,1035
+2,same,33554432,8388608,7522592,757300,1035,1035
+4,same,0,8388608,7645664,748886,1035,1125
+0,alternate,29360128,8388608,7222720,753951,1125,1125
+3,same,29360128,8388608,7047648,755582,1125,1215
+1,same,16777216,8388608,6774208,752507,1215,1215
+4,same,16777216,8388608,6869792,751151,1215,1215
+4,same,25165824,8388608,6494464,804019,1215,1305
+2,same,0,8388608,6720096,751147,1305,1305
+1,same,25165824,8388608,6520416,751544,1305,1305
+3,alternate,16777216,8388608,6783232,794579,1305,1386
+3,alternate,29360128,8388608,6932768,796823,1386,1386
+0,alternate,33554432,8388608,6129728,749300,1386,1386
+2,alternate,25165824,8388608,6340864,745119,1386,1386
+0,alternate,16777216,8388608,6224576,741651,1386,1386
+2,alternate,16777216,8388608,6177760,752204,1386,1386
+3,alternate,0,8388608,5894016,748403,1386,1386
+1,same,29360128,8388608,6364384,748012,1386,1386
+2,same,25165824,8388608,6862112,750217,1386,1386
+0,same,50331648,8388608,7099296,755328,1386,1386
+3,alternate,50331648,8388608,6662080,755189,1386,1386
+3,alternate,33554432,8388608,5945696,751014,1386,1386
+4,alternate,25165824,8388608,6192352,752625,1386,1386
+1,alternate,29360128,8388608,6459136,751675,1386,1386
+2,alternate,29360128,8388608,5851616,741012,1386,1386
+4,alternate,16777216,8388608,6311904,749099,1386,1386
+3,same,25165824,8388608,6266112,748239,1386,1386
+4,alternate,33554432,8388608,6101824,750856,1386,1386
+2,alternate,50331648,8388608,6802528,747392,1386,1386
+3,alternate,25165824,8388608,6485504,756118,1386,1386
+3,same,16777216,8388608,6590528,748057,1386,1386
+0,same,29360128,8388608,6090848,753004,1386,1386
+0,same,25165824,8388608,5901760,743841,1386,1386
+1,alternate,50331648,8388608,5978144,751469,1386,1386
+==PROF== Disconnected from process 2059717
+==PROF== Connected to process 2059979 (/home/pulak/.cache/lbi-cache-history/cache_history-41aeee16bbd9)
+==PROF== Profiling "read_kernel" - 0: Application replay pass 2
+==PROF== Profiling "read_kernel" - 1: Application replay pass 2
+==PROF== Profiling "read_kernel" - 2: Application replay pass 2
+==PROF== Profiling "read_kernel" - 3: Application replay pass 2
+==PROF== Profiling "read_kernel" - 4: Application replay pass 2
+==PROF== Profiling "read_kernel" - 5: Application replay pass 2
+==PROF== Profiling "read_kernel" - 6: Application replay pass 2
+==PROF== Profiling "read_kernel" - 7: Application replay pass 2
+==PROF== Profiling "read_kernel" - 8: Application replay pass 2
+==PROF== Profiling "read_kernel" - 9: Application replay pass 2
+==PROF== Profiling "read_kernel" - 10: Application replay pass 2
+==PROF== Profiling "read_kernel" - 11: Application replay pass 2
+==PROF== Profiling "read_kernel" - 12: Application replay pass 2
+==PROF== Profiling "read_kernel" - 13: Application replay pass 2
+==PROF== Profiling "read_kernel" - 14: Application replay pass 2
+==PROF== Profiling "read_kernel" - 15: Application replay pass 2
+==PROF== Profiling "read_kernel" - 16: Application replay pass 2
+==PROF== Profiling "read_kernel" - 17: Application replay pass 2
+==PROF== Profiling "read_kernel" - 18: Application replay pass 2
+==PROF== Profiling "read_kernel" - 19: Application replay pass 2
+==PROF== Profiling "read_kernel" - 20: Application replay pass 2
+==PROF== Profiling "read_kernel" - 21: Application replay pass 2
+==PROF== Profiling "read_kernel" - 22: Application replay pass 2
+==PROF== Profiling "read_kernel" - 23: Application replay pass 2
+==PROF== Profiling "read_kernel" - 24: Application replay pass 2
+==PROF== Profiling "read_kernel" - 25: Application replay pass 2
+==PROF== Profiling "read_kernel" - 26: Application replay pass 2
+==PROF== Profiling "read_kernel" - 27: Application replay pass 2
+==PROF== Profiling "read_kernel" - 28: Application replay pass 2
+==PROF== Profiling "read_kernel" - 29: Application replay pass 2
+==PROF== Profiling "read_kernel" - 30: Application replay pass 2
+==PROF== Profiling "read_kernel" - 31: Application replay pass 2
+==PROF== Profiling "read_kernel" - 32: Application replay pass 2
+==PROF== Profiling "read_kernel" - 33: Application replay pass 2
+==PROF== Profiling "read_kernel" - 34: Application replay pass 2
+==PROF== Profiling "read_kernel" - 35: Application replay pass 2
+==PROF== Profiling "read_kernel" - 36: Application replay pass 2
+==PROF== Profiling "read_kernel" - 37: Application replay pass 2
+==PROF== Profiling "read_kernel" - 38: Application replay pass 2
+==PROF== Profiling "read_kernel" - 39: Application replay pass 2
+==PROF== Profiling "read_kernel" - 40: Application replay pass 2
+==PROF== Profiling "read_kernel" - 41: Application replay pass 2
+==PROF== Profiling "read_kernel" - 42: Application replay pass 2
+==PROF== Profiling "read_kernel" - 43: Application replay pass 2
+==PROF== Profiling "read_kernel" - 44: Application replay pass 2
+==PROF== Profiling "read_kernel" - 45: Application replay pass 2
+==PROF== Profiling "read_kernel" - 46: Application replay pass 2
+==PROF== Profiling "read_kernel" - 47: Application replay pass 2
+==PROF== Profiling "read_kernel" - 48: Application replay pass 2
+==PROF== Profiling "read_kernel" - 49: Application replay pass 2
+==PROF== Profiling "read_kernel" - 50: Application replay pass 2
+==PROF== Profiling "read_kernel" - 51: Application replay pass 2
+==PROF== Profiling "read_kernel" - 52: Application replay pass 2
+==PROF== Profiling "read_kernel" - 53: Application replay pass 2
+==PROF== Profiling "read_kernel" - 54: Application replay pass 2
+==PROF== Profiling "read_kernel" - 55: Application replay pass 2
+==PROF== Profiling "read_kernel" - 56: Application replay pass 2
+==PROF== Profiling "read_kernel" - 57: Application replay pass 2
+==PROF== Profiling "read_kernel" - 58: Application replay pass 2
+==PROF== Profiling "read_kernel" - 59: Application replay pass 2
+rep,target,n_bytes,consumer_bytes,ns,cycles,gpu_clock_mhz_before,gpu_clock_mhz_after
+1,same,50331648,8388608,2407308105,25011,945,315
+2,alternate,0,8388608,24564800,6451,315,315
+4,same,33554432,8388608,21755199,6688,315,315
+4,alternate,29360128,8388608,21170624,24365,315,315
+4,alternate,0,8388608,23654337,6338,315,315
+1,alternate,33554432,8388608,23575775,25825,315,315
+1,alternate,0,8388608,21812769,6260,315,315
+2,alternate,33554432,8388608,22870497,23996,315,315
+0,alternate,50331648,8388608,25110624,24137,315,315
+1,same,0,8388608,23089312,6216,315,315
+2,same,50331648,8388608,24226528,25142,315,315
+1,same,33554432,8388608,24025152,6423,315,315
+4,same,50331648,8388608,22611233,25885,315,315
+4,same,29360128,8388608,22099039,6518,315,315
+0,alternate,25165824,8388608,24285664,6437,315,315
+4,alternate,50331648,8388608,24776257,24604,315,315
+0,same,33554432,8388608,26140257,6394,315,315
+3,same,0,8388608,26875839,6455,315,315
+3,same,33554432,8388608,27148895,6444,315,315
+2,same,29360128,8388608,27724384,6357,315,315
+0,same,16777216,8388608,27073153,6280,315,315
+3,same,50331648,8388608,30008833,24001,315,315
+0,same,0,8388608,30904127,6197,315,315
+0,alternate,0,8388608,28320448,6291,315,315
+1,alternate,16777216,8388608,27985727,6245,315,315
+1,alternate,25165824,8388608,28976192,6548,315,315
+2,same,16777216,8388608,27328384,6415,315,315
+2,same,33554432,8388608,26044191,6396,315,315
+4,same,0,8388608,26716991,6446,315,315
+0,alternate,29360128,8388608,27130432,23373,315,315
+3,same,29360128,8388608,26349537,6520,315,315
+1,same,16777216,8388608,28110592,6519,315,315
+4,same,16777216,8388608,27999168,6424,315,315
+4,same,25165824,8388608,26070944,6440,315,315
+2,same,0,8388608,26875456,6408,315,315
+1,same,25165824,8388608,25328735,6443,315,315
+3,alternate,16777216,8388608,25559937,6321,315,315
+3,alternate,29360128,8388608,24621920,25465,315,315
+0,alternate,33554432,8388608,23139040,24044,315,315
+2,alternate,25165824,8388608,23312449,6676,315,315
+0,alternate,16777216,8388608,23896992,6220,315,315
+2,alternate,16777216,8388608,25469824,6169,315,315
+3,alternate,0,8388608,28941759,6529,315,315
+1,same,29360128,8388608,24130913,6411,315,315
+2,same,25165824,8388608,24781919,6426,315,315
+0,same,50331648,8388608,24402304,25756,315,315
+3,alternate,50331648,8388608,23225121,25488,315,315
+3,alternate,33554432,8388608,22269953,24633,315,315
+4,alternate,25165824,8388608,24340223,6730,315,315
+1,alternate,29360128,8388608,24711361,25472,315,315
+2,alternate,29360128,8388608,24408447,25603,315,315
+4,alternate,16777216,8388608,24626272,6358,315,315
+3,same,25165824,8388608,25072096,6179,315,315
+4,alternate,33554432,8388608,24006784,25855,315,315
+2,alternate,50331648,8388608,25204384,25992,315,315
+3,alternate,25165824,8388608,24888865,6485,315,315
+3,same,16777216,8388608,25149120,6245,315,315
+0,same,29360128,8388608,25395424,6261,315,315
+0,same,25165824,8388608,24102753,6373,315,315
+1,alternate,50331648,8388608,24364449,24787,315,315
+==PROF== Disconnected from process 2059979
+==PROF== Connected to process 2060254 (/home/pulak/.cache/lbi-cache-history/cache_history-41aeee16bbd9)
+==PROF== Profiling "read_kernel" - 0: Application replay pass 3
+==PROF== Profiling "read_kernel" - 1: Application replay pass 3
+==PROF== Profiling "read_kernel" - 2: Application replay pass 3
+==PROF== Profiling "read_kernel" - 3: Application replay pass 3
+==PROF== Profiling "read_kernel" - 4: Application replay pass 3
+==PROF== Profiling "read_kernel" - 5: Application replay pass 3
+==PROF== Profiling "read_kernel" - 6: Application replay pass 3
+==PROF== Profiling "read_kernel" - 7: Application replay pass 3
+==PROF== Profiling "read_kernel" - 8: Application replay pass 3
+==PROF== Profiling "read_kernel" - 9: Application replay pass 3
+==PROF== Profiling "read_kernel" - 10: Application replay pass 3
+==PROF== Profiling "read_kernel" - 11: Application replay pass 3
+==PROF== Profiling "read_kernel" - 12: Application replay pass 3
+==PROF== Profiling "read_kernel" - 13: Application replay pass 3
+==PROF== Profiling "read_kernel" - 14: Application replay pass 3
+==PROF== Profiling "read_kernel" - 15: Application replay pass 3
+==PROF== Profiling "read_kernel" - 16: Application replay pass 3
+==PROF== Profiling "read_kernel" - 17: Application replay pass 3
+==PROF== Profiling "read_kernel" - 18: Application replay pass 3
+==PROF== Profiling "read_kernel" - 19: Application replay pass 3
+==PROF== Profiling "read_kernel" - 20: Application replay pass 3
+==PROF== Profiling "read_kernel" - 21: Application replay pass 3
+==PROF== Profiling "read_kernel" - 22: Application replay pass 3
+==PROF== Profiling "read_kernel" - 23: Application replay pass 3
+==PROF== Profiling "read_kernel" - 24: Application replay pass 3
+==PROF== Profiling "read_kernel" - 25: Application replay pass 3
+==PROF== Profiling "read_kernel" - 26: Application replay pass 3
+==PROF== Profiling "read_kernel" - 27: Application replay pass 3
+==PROF== Profiling "read_kernel" - 28: Application replay pass 3
+==PROF== Profiling "read_kernel" - 29: Application replay pass 3
+==PROF== Profiling "read_kernel" - 30: Application replay pass 3
+==PROF== Profiling "read_kernel" - 31: Application replay pass 3
+==PROF== Profiling "read_kernel" - 32: Application replay pass 3
+==PROF== Profiling "read_kernel" - 33: Application replay pass 3
+==PROF== Profiling "read_kernel" - 34: Application replay pass 3
+==PROF== Profiling "read_kernel" - 35: Application replay pass 3
+==PROF== Profiling "read_kernel" - 36: Application replay pass 3
+==PROF== Profiling "read_kernel" - 37: Application replay pass 3
+==PROF== Profiling "read_kernel" - 38: Application replay pass 3
+==PROF== Profiling "read_kernel" - 39: Application replay pass 3
+==PROF== Profiling "read_kernel" - 40: Application replay pass 3
+==PROF== Profiling "read_kernel" - 41: Application replay pass 3
+==PROF== Profiling "read_kernel" - 42: Application replay pass 3
+==PROF== Profiling "read_kernel" - 43: Application replay pass 3
+==PROF== Profiling "read_kernel" - 44: Application replay pass 3
+==PROF== Profiling "read_kernel" - 45: Application replay pass 3
+==PROF== Profiling "read_kernel" - 46: Application replay pass 3
+==PROF== Profiling "read_kernel" - 47: Application replay pass 3
+==PROF== Profiling "read_kernel" - 48: Application replay pass 3
+==PROF== Profiling "read_kernel" - 49: Application replay pass 3
+==PROF== Profiling "read_kernel" - 50: Application replay pass 3
+==PROF== Profiling "read_kernel" - 51: Application replay pass 3
+==PROF== Profiling "read_kernel" - 52: Application replay pass 3
+==PROF== Profiling "read_kernel" - 53: Application replay pass 3
+==PROF== Profiling "read_kernel" - 54: Application replay pass 3
+==PROF== Profiling "read_kernel" - 55: Application replay pass 3
+==PROF== Profiling "read_kernel" - 56: Application replay pass 3
+==PROF== Profiling "read_kernel" - 57: Application replay pass 3
+==PROF== Profiling "read_kernel" - 58: Application replay pass 3
+==PROF== Profiling "read_kernel" - 59: Application replay pass 3
+rep,target,n_bytes,consumer_bytes,ns,cycles,gpu_clock_mhz_before,gpu_clock_mhz_after
+1,same,50331648,8388608,2407721680,23988,315,315
+2,alternate,0,8388608,23397184,6361,315,315
+4,same,33554432,8388608,23405279,6613,315,315
+4,alternate,29360128,8388608,23822624,24450,315,315
+4,alternate,0,8388608,23103519,6369,315,315
+1,alternate,33554432,8388608,22175297,24094,315,315
+1,alternate,0,8388608,23990145,6435,315,315
+2,alternate,33554432,8388608,22347488,23746,315,315
+0,alternate,50331648,8388608,23973215,23512,315,315
+1,same,0,8388608,25596064,6280,315,315
+2,same,50331648,8388608,23477505,23785,315,315
+1,same,33554432,8388608,23853855,6423,315,315
+4,same,50331648,8388608,23364449,23894,315,315
+4,same,29360128,8388608,23452385,6248,315,315
+0,alternate,25165824,8388608,23567583,6552,315,315
+4,alternate,50331648,8388608,24357920,24001,315,315
+0,same,33554432,8388608,21816448,6667,315,315
+3,same,0,8388608,22434816,6538,315,315
+3,same,33554432,8388608,23519072,6521,315,315
+2,same,29360128,8388608,25070463,6417,315,315
+0,same,16777216,8388608,21929855,6465,315,315
+3,same,50331648,8388608,25517504,24238,315,315
+0,same,0,8388608,24388191,6235,315,315
+0,alternate,0,8388608,25503937,6389,315,315
+1,alternate,16777216,8388608,24114176,6310,315,315
+1,alternate,25165824,8388608,25675936,6423,315,315
+2,same,16777216,8388608,24248257,6325,315,315
+2,same,33554432,8388608,27292896,6581,315,315
+4,same,0,8388608,28472095,6319,315,315
+0,alternate,29360128,8388608,23878592,23789,315,315
+3,same,29360128,8388608,23173311,6340,315,315
+1,same,16777216,8388608,25558592,6454,315,315
+4,same,16777216,8388608,25548704,6518,315,315
+4,same,25165824,8388608,25684000,6517,315,315
+2,same,0,8388608,24322529,6550,315,315
+1,same,25165824,8388608,28190144,6398,315,315
+3,alternate,16777216,8388608,33219841,6527,315,315
+3,alternate,29360128,8388608,23567455,24969,315,315
+0,alternate,33554432,8388608,24363775,23639,315,315
+2,alternate,25165824,8388608,22591776,6464,315,315
+0,alternate,16777216,8388608,22009600,6298,315,315
+2,alternate,16777216,8388608,23885536,6177,315,315
+3,alternate,0,8388608,24622208,6249,315,315
+1,same,29360128,8388608,23629057,6350,315,315
+2,same,25165824,8388608,22359137,6343,315,315
+0,same,50331648,8388608,24188032,24735,315,315
+3,alternate,50331648,8388608,24136383,24019,315,315
+3,alternate,33554432,8388608,24093023,24215,315,315
+4,alternate,25165824,8388608,23922464,6621,315,315
+1,alternate,29360128,8388608,23887039,24597,315,315
+2,alternate,29360128,8388608,24970720,24934,315,315
+4,alternate,16777216,8388608,21939457,6525,315,315
+3,same,25165824,8388608,23487360,6389,315,315
+4,alternate,33554432,8388608,23748417,24293,315,315
+2,alternate,50331648,8388608,24251968,23852,315,315
+3,alternate,25165824,8388608,21671425,7100,315,315
+3,same,16777216,8388608,25461536,6244,315,315
+0,same,29360128,8388608,21392063,6314,315,315
+0,same,25165824,8388608,24690304,6167,315,315
+1,alternate,50331648,8388608,23709152,23798,315,315
+==PROF== Disconnected from process 2060254
+==PROF== Connected to process 2060514 (/home/pulak/.cache/lbi-cache-history/cache_history-41aeee16bbd9)
+==PROF== Profiling "read_kernel" - 0: Application replay pass 4
+==PROF== Profiling "read_kernel" - 1: Application replay pass 4
+==PROF== Profiling "read_kernel" - 2: Application replay pass 4
+==PROF== Profiling "read_kernel" - 3: Application replay pass 4
+==PROF== Profiling "read_kernel" - 4: Application replay pass 4
+==PROF== Profiling "read_kernel" - 5: Application replay pass 4
+==PROF== Profiling "read_kernel" - 6: Application replay pass 4
+==PROF== Profiling "read_kernel" - 7: Application replay pass 4
+==PROF== Profiling "read_kernel" - 8: Application replay pass 4
+==PROF== Profiling "read_kernel" - 9: Application replay pass 4
+==PROF== Profiling "read_kernel" - 10: Application replay pass 4
+==PROF== Profiling "read_kernel" - 11: Application replay pass 4
+==PROF== Profiling "read_kernel" - 12: Application replay pass 4
+==PROF== Profiling "read_kernel" - 13: Application replay pass 4
+==PROF== Profiling "read_kernel" - 14: Application replay pass 4
+==PROF== Profiling "read_kernel" - 15: Application replay pass 4
+==PROF== Profiling "read_kernel" - 16: Application replay pass 4
+==PROF== Profiling "read_kernel" - 17: Application replay pass 4
+==PROF== Profiling "read_kernel" - 18: Application replay pass 4
+==PROF== Profiling "read_kernel" - 19: Application replay pass 4
+==PROF== Profiling "read_kernel" - 20: Application replay pass 4
+==PROF== Profiling "read_kernel" - 21: Application replay pass 4
+==PROF== Profiling "read_kernel" - 22: Application replay pass 4
+==PROF== Profiling "read_kernel" - 23: Application replay pass 4
+==PROF== Profiling "read_kernel" - 24: Application replay pass 4
+==PROF== Profiling "read_kernel" - 25: Application replay pass 4
+==PROF== Profiling "read_kernel" - 26: Application replay pass 4
+==PROF== Profiling "read_kernel" - 27: Application replay pass 4
+==PROF== Profiling "read_kernel" - 28: Application replay pass 4
+==PROF== Profiling "read_kernel" - 29: Application replay pass 4
+==PROF== Profiling "read_kernel" - 30: Application replay pass 4
+==PROF== Profiling "read_kernel" - 31: Application replay pass 4
+==PROF== Profiling "read_kernel" - 32: Application replay pass 4
+==PROF== Profiling "read_kernel" - 33: Application replay pass 4
+==PROF== Profiling "read_kernel" - 34: Application replay pass 4
+==PROF== Profiling "read_kernel" - 35: Application replay pass 4
+==PROF== Profiling "read_kernel" - 36: Application replay pass 4
+==PROF== Profiling "read_kernel" - 37: Application replay pass 4
+==PROF== Profiling "read_kernel" - 38: Application replay pass 4
+==PROF== Profiling "read_kernel" - 39: Application replay pass 4
+==PROF== Profiling "read_kernel" - 40: Application replay pass 4
+==PROF== Profiling "read_kernel" - 41: Application replay pass 4
+==PROF== Profiling "read_kernel" - 42: Application replay pass 4
+==PROF== Profiling "read_kernel" - 43: Application replay pass 4
+==PROF== Profiling "read_kernel" - 44: Application replay pass 4
+==PROF== Profiling "read_kernel" - 45: Application replay pass 4
+==PROF== Profiling "read_kernel" - 46: Application replay pass 4
+==PROF== Profiling "read_kernel" - 47: Application replay pass 4
+==PROF== Profiling "read_kernel" - 48: Application replay pass 4
+==PROF== Profiling "read_kernel" - 49: Application replay pass 4
+==PROF== Profiling "read_kernel" - 50: Application replay pass 4
+==PROF== Profiling "read_kernel" - 51: Application replay pass 4
+==PROF== Profiling "read_kernel" - 52: Application replay pass 4
+==PROF== Profiling "read_kernel" - 53: Application replay pass 4
+==PROF== Profiling "read_kernel" - 54: Application replay pass 4
+==PROF== Profiling "read_kernel" - 55: Application replay pass 4
+==PROF== Profiling "read_kernel" - 56: Application replay pass 4
+==PROF== Profiling "read_kernel" - 57: Application replay pass 4
+==PROF== Profiling "read_kernel" - 58: Application replay pass 4
+==PROF== Profiling "read_kernel" - 59: Application replay pass 4
+rep,target,n_bytes,consumer_bytes,ns,cycles,gpu_clock_mhz_before,gpu_clock_mhz_after
+1,same,50331648,8388608,2426524170,24575,315,315
+2,alternate,0,8388608,24781281,6368,315,315
+4,same,33554432,8388608,25628672,6443,315,315
+4,alternate,29360128,8388608,24004641,24006,315,315
+4,alternate,0,8388608,24527008,6585,315,315
+1,alternate,33554432,8388608,27235647,24393,315,315
+1,alternate,0,8388608,25471041,6495,315,315
+2,alternate,33554432,8388608,29165792,23641,315,315
+0,alternate,50331648,8388608,41166401,23758,315,315
+1,same,0,8388608,27231359,6347,315,315
+2,same,50331648,8388608,26230976,24047,315,315
+1,same,33554432,8388608,25049664,6300,315,315
+4,same,50331648,8388608,26897568,25480,315,315
+4,same,29360128,8388608,24660383,6170,315,315
+0,alternate,25165824,8388608,24495552,6237,315,315
+4,alternate,50331648,8388608,24960480,24362,315,315
+0,same,33554432,8388608,24715263,6341,315,315
+3,same,0,8388608,26315617,6469,315,315
+3,same,33554432,8388608,26476128,6387,315,315
+2,same,29360128,8388608,26496321,6436,315,315
+0,same,16777216,8388608,26564863,6496,315,315
+3,same,50331648,8388608,26845888,24227,315,315
+0,same,0,8388608,26657152,6333,315,315
+0,alternate,0,8388608,28141376,6399,315,315
+1,alternate,16777216,8388608,27747776,6296,315,315
+1,alternate,25165824,8388608,26368929,6123,315,315
+2,same,16777216,8388608,26638016,6307,315,315
+2,same,33554432,8388608,26468321,6185,315,315
+4,same,0,8388608,26759520,6244,315,315
+0,alternate,29360128,8388608,27012384,24024,315,315
+3,same,29360128,8388608,26820127,6417,315,315
+1,same,16777216,8388608,28042368,6413,315,315
+4,same,16777216,8388608,27578785,6542,315,315
+4,same,25165824,8388608,25722176,6512,315,315
+2,same,0,8388608,24299776,6575,315,315
+1,same,25165824,8388608,27127199,6415,315,315
+3,alternate,16777216,8388608,27425024,6496,315,315
+3,alternate,29360128,8388608,25321568,25046,315,315
+0,alternate,33554432,8388608,27651745,23966,315,315
+2,alternate,25165824,8388608,26712704,6104,315,315
+0,alternate,16777216,8388608,27427744,6140,315,315
+2,alternate,16777216,8388608,26175488,6318,315,315
+3,alternate,0,8388608,25696672,6272,315,315
+1,same,29360128,8388608,28609793,6346,315,315
+2,same,25165824,8388608,28454720,6325,315,315
+0,same,50331648,8388608,25792608,23811,315,315
+3,alternate,50331648,8388608,24286337,23769,315,315
+3,alternate,33554432,8388608,29394625,25931,315,315
+4,alternate,25165824,8388608,27473152,6528,315,315
+1,alternate,29360128,8388608,25526304,25605,315,315
+2,alternate,29360128,8388608,24648928,24087,315,315
+4,alternate,16777216,8388608,29111937,6655,315,315
+3,same,25165824,8388608,26149311,6377,315,315
+4,alternate,33554432,8388608,26231136,25154,315,315
+2,alternate,50331648,8388608,26799488,23857,315,315
+3,alternate,25165824,8388608,25899328,6270,315,315
+3,same,16777216,8388608,27152512,6263,315,315
+0,same,29360128,8388608,25843840,6360,315,315
+0,same,25165824,8388608,24516096,6199,315,315
+1,alternate,50331648,8388608,26267712,24072,315,315
+==PROF== Disconnected from process 2060514
+==PROF== Creating report from application replay data: 0%.....................100%
+==PROF== Report: /data/projects/rohan/profiles/20261220-014522-ncu-cache-history/report.ncu-rep
