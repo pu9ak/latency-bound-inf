@@ -1,0 +1,7 @@
+# 1. interrupted publish (--no-push), then the same command
+committed in a worktree, not pushed (--no-push): ['gpu-sharing-2026-12-17']
+published ['gpu-sharing-2026-12-17'] (attempt 1)
+# 2. two publishes at once
+remote:   git@github.com:pu9ak/latency-bound-inf.git; retrying
+published ['memory-e5-e6-overhead-2026-12-19'] (attempt 2)
+published ['input-period-2026-12-19'] (attempt 1)

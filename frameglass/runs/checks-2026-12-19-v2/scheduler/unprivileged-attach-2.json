@@ -1,0 +1,6 @@
+{
+ "os_scheduler": null,
+ "scheduler_warnings": [
+  "OS scheduler records were requested but not collected: Unable to configure the collection of CPU IP/backtrace samples, context switch data, or event sampling data. Try the 'nsys status --environment' command to lear (perf_event_paranoid > 1 needs root)"
+ ]
+}
