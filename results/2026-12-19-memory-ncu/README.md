@@ -107,7 +107,9 @@ The `.ncu-rep` files stay on the Thor under
 R=results/2026-12-19-memory-ncu; P=/data/projects/rohan/profiles
 uv run python visualizer/scripts/ncu_memory.py --csv $R/ncu-groups.csv \
     --weights results/2026-12-17-frameglass-gpu-sharing/captures/20261219-002803-fg-6sm-idle-pinned \
-    $P/20261219-002803-fg-6sm-idle-pinned $P/20261218-145336-fg-6sm-busy-soc2 > $R/command-output/ncu-memory.txt
+    $P/20261219-002803-fg-6sm-idle-pinned $P/20261218-145336-fg-6sm-busy-soc2 \
+    $P/20261218-151118-fg-timeslice-busy-soc2 > $R/command-output/ncu-memory.txt
+uv run python visualizer/scripts/ncu_spread.py $R/ncu-groups.csv > $R/command-output/spread.txt
 uv run python visualizer/scripts/ncu_bytes_check.py $R/ncu-groups.csv > $R/command-output/bytes-check.txt
 # a new repeat (root):
 sudo .venv/bin/python -m visualizer.capture configs/frameglass_demo_20sm.toml --cell fg-n1-alone \
