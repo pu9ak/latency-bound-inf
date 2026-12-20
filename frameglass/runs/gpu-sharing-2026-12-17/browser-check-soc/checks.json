@@ -1,0 +1,71 @@
+{
+ "url": "file:///home/pulak/Desktop/latency-bound-inf-frameglass/results/2026-12-17-frameglass-gpu-sharing/report/index.html#compare=20261218-145336-fg-6sm-busy-soc2,20261218-151118-fg-timeslice-busy-soc2&kernel=flash_attn_tile|4096|256&frame=1",
+ "checks": [
+  {
+   "check": "A frame time shown",
+   "ok": true,
+   "detail": "page 4510.0 ms, data 4509.9 ms"
+  },
+  {
+   "check": "A misses shown",
+   "ok": true,
+   "detail": "3 of 4 frames miss D = 4,500 ms (late or unanswered)"
+  },
+  {
+   "check": "B frame time shown",
+   "ok": true,
+   "detail": "page 4558.0 ms, data 4557.6 ms"
+  },
+  {
+   "check": "B misses shown",
+   "ok": true,
+   "detail": "4 of 4 frames miss D = 4,500 ms (late or unanswered)"
+  },
+  {
+   "check": "selected kernel group is listed",
+   "ok": true,
+   "detail": "flash_attn_tile|4096|256"
+  },
+  {
+   "check": "kernel group A and B ms/frame",
+   "ok": true,
+   "detail": "3,203.83 / 2,919.17"
+  },
+  {
+   "check": "memory rows name their source or why they are unknown",
+   "ok": true,
+   "detail": "L2 (Nsight Compute) L2 hit unknown: not recorded: no Nsight Compute run on this capture (visualizer/scripts/ncu_top_kernels.sh, needs root)  | DRAM (SoC metrics) GPU DRAM read: 8.9% of peak (device-wide (every process), samples inside these launches; 442813 samples, frames 1, 2, 3, "
+  },
+  {
+   "check": "A timeline drawn",
+   "ok": true,
+   "detail": "1050 px"
+  },
+  {
+   "check": "B timeline drawn",
+   "ok": true,
+   "detail": "1050 px"
+  },
+  {
+   "check": "misses follow a new D",
+   "ok": true,
+   "detail": "0 of 4 frames miss D = 1,000,000,000 ms (late or unanswered)"
+  },
+  {
+   "check": "selection survives reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "single capture opens from its link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "console_errors": []
+}
