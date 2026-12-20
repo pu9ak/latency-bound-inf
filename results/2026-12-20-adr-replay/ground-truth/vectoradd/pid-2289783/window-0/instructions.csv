@@ -1,0 +1,4 @@
+instr_id,kernel,offset,opcode,space,load,store,size
+0,"vecAdd(double*, double*, double*, int)",208,LDG.E.64,GLOBAL,1,0,8
+1,"vecAdd(double*, double*, double*, int)",240,LDG.E.64,GLOBAL,1,0,8
+2,"vecAdd(double*, double*, double*, int)",288,STG.E.64,GLOBAL,0,1,8

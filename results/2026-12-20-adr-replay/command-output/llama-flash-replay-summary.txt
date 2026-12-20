@@ -1,0 +1,11 @@
+llama-flash-replay/pid-2290318: 5475 launches, 360 traced, 164978400 records, lost 0, drained True, graph launches not traced 0
+  traced bytes inside known allocations: 99.7% (18 ranges)
+  kernel                                           launches    read MB   write MB
+  void flash_attn_combine_results<72>                    27    1047.53     509.61
+  void flash_attn_tile<72, 72, 32, 1, false>             27    1019.22    1047.53
+  void flash_attn_ext_f16<256, 256, 32, 2, false,        68     236.51     380.92
+  void flash_attn_stream_k_fixup_general<256, 32,        34     143.72      71.30
+  void flash_attn_ext_f16<256, 256, 4, 2, false, f       68     113.89     125.13
+  void flash_attn_stream_k_fixup_uniform<256, 32,        34      50.53      10.03
+  void flash_attn_ext_vec<256, 1,                        34      35.95       0.28
+  void flash_attn_stream_k_fixup_uniform<256, 4, 2       68      13.47       2.23

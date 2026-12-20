@@ -1,0 +1,4 @@
+instr_id,kernel,offset,opcode,space,load,store,size
+0,"read_kernel(float4 const*, unsigned long, unsigned long long*)",352,LDG.E.128.STRONG.GPU,GLOBAL,1,0,16
+1,"read_kernel(float4 const*, unsigned long, unsigned long long*)",608,STG.E.64,GLOBAL,0,1,8
+2,"read_kernel(float4 const*, unsigned long, unsigned long long*)",800,STG.E.64,GLOBAL,0,1,8

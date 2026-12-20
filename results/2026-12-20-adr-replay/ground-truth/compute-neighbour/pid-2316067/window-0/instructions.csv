@@ -1,0 +1,2 @@
+instr_id,kernel,offset,opcode,space,load,store,size
+0,"spin(unsigned long long, float*)",1408,STG.E,GLOBAL,0,1,4
