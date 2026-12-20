@@ -1,0 +1,207 @@
+{
+  "trial": "fa-l2-timeslice",
+  "metric": "l2_hit_pct",
+  "group": "flash_attn_tile|4096|256",
+  "registered_repeats": 3,
+  "values": {
+    "treatment": [
+      {
+        "repeat": 1,
+        "run": "20261220-045037-lab-fa-l2-timeslice-treatment-r1-warm",
+        "value": 90.743059
+      },
+      {
+        "repeat": 3,
+        "run": "20261220-050714-lab-fa-l2-timeslice-treatment-r3-warm",
+        "value": 90.924926
+      },
+      {
+        "repeat": 2,
+        "run": "20261220-051737-lab-fa-l2-timeslice-treatment-r2-warm",
+        "value": 90.111184
+      }
+    ],
+    "control-idle": [
+      {
+        "repeat": 3,
+        "run": "20261220-044217-lab-fa-l2-timeslice-control-idle-r3-warm",
+        "value": 97.137994
+      },
+      {
+        "repeat": 2,
+        "run": "20261220-050105-lab-fa-l2-timeslice-control-idle-r2-warm",
+        "value": 93.712106
+      },
+      {
+        "repeat": 1,
+        "run": "20261220-050410-lab-fa-l2-timeslice-control-idle-r1-warm",
+        "value": 97.114305
+      }
+    ],
+    "control-compute": [
+      {
+        "repeat": 2,
+        "run": "20261220-044521-lab-fa-l2-timeslice-control-compute-r2-warm",
+        "value": 93.749968
+      },
+      {
+        "repeat": 1,
+        "run": "20261220-045551-lab-fa-l2-timeslice-control-compute-r1-warm",
+        "value": 93.124292
+      },
+      {
+        "repeat": 3,
+        "run": "20261220-051224-lab-fa-l2-timeslice-control-compute-r3-warm",
+        "value": 93.545281
+      }
+    ]
+  },
+  "means": {
+    "treatment": 90.59305633333334,
+    "control-idle": 95.988135,
+    "control-compute": 93.47318033333333
+  },
+  "predictions": [
+    {
+      "name": "P1 treatment repeats the earlier value",
+      "statistic": "mean treatment",
+      "value": 90.59305633333334,
+      "low": 89.5,
+      "high": 93.0,
+      "verdict": "met"
+    },
+    {
+      "name": "P2 idle neighbours leave it at the alone value",
+      "statistic": "mean control-idle",
+      "value": 95.988135,
+      "low": 96.0,
+      "high": 98.5,
+      "verdict": "not met"
+    },
+    {
+      "name": "P3 busy neighbours lower it (idle - treatment)",
+      "statistic": "mean control-idle - mean treatment",
+      "value": 5.395078666666663,
+      "low": 3.0,
+      "high": 100.0,
+      "verdict": "met"
+    },
+    {
+      "name": "P4 data: compute neighbours do not lower it as much (compute - treatment)",
+      "statistic": "mean control-compute - mean treatment",
+      "value": 2.880123999999995,
+      "low": 3.0,
+      "high": 100.0,
+      "verdict": "not met"
+    },
+    {
+      "name": "P5 data: compute neighbours leave it where idle ones do (compute - idle)",
+      "statistic": "mean control-compute - mean control-idle",
+      "value": -2.514954666666668,
+      "low": -1.0,
+      "high": 1.0,
+      "verdict": "not met"
+    }
+  ],
+  "runs": [
+    {
+      "condition": "control-idle",
+      "cell": "fg-n3-timeslice-idle",
+      "repeat": 3,
+      "order": 1,
+      "run_dir": "/data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-044217-lab-fa-l2-timeslice-control-idle-r3-warm",
+      "exit": 0,
+      "started": "2026-12-20T04:42:17-05:00",
+      "seconds": 184.1,
+      "trial_commit": "dc4a1372eb0faad71b022c7dc0cdbd429dbb78cb"
+    },
+    {
+      "condition": "control-compute",
+      "cell": "fg-n3-timeslice-compute",
+      "repeat": 2,
+      "order": 2,
+      "run_dir": "/data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-044521-lab-fa-l2-timeslice-control-compute-r2-warm",
+      "exit": 0,
+      "started": "2026-12-20T04:45:21-05:00",
+      "seconds": 316.0,
+      "trial_commit": "dc4a1372eb0faad71b022c7dc0cdbd429dbb78cb"
+    },
+    {
+      "condition": "treatment",
+      "cell": "fg-n3-timeslice-busy",
+      "repeat": 1,
+      "order": 3,
+      "run_dir": "/data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-045037-lab-fa-l2-timeslice-treatment-r1-warm",
+      "exit": 0,
+      "started": "2026-12-20T04:50:37-05:00",
+      "seconds": 313.8,
+      "trial_commit": "dc4a1372eb0faad71b022c7dc0cdbd429dbb78cb"
+    },
+    {
+      "condition": "control-compute",
+      "cell": "fg-n3-timeslice-compute",
+      "repeat": 1,
+      "order": 4,
+      "run_dir": "/data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-045551-lab-fa-l2-timeslice-control-compute-r1-warm",
+      "exit": 0,
+      "started": "2026-12-20T04:55:51-05:00",
+      "seconds": 313.9,
+      "trial_commit": "dc4a1372eb0faad71b022c7dc0cdbd429dbb78cb"
+    },
+    {
+      "condition": "control-idle",
+      "cell": "fg-n3-timeslice-idle",
+      "repeat": 2,
+      "order": 5,
+      "run_dir": "/data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-050105-lab-fa-l2-timeslice-control-idle-r2-warm",
+      "exit": 0,
+      "started": "2026-12-20T05:01:05-05:00",
+      "seconds": 184.6,
+      "trial_commit": "dc4a1372eb0faad71b022c7dc0cdbd429dbb78cb"
+    },
+    {
+      "condition": "control-idle",
+      "cell": "fg-n3-timeslice-idle",
+      "repeat": 1,
+      "order": 6,
+      "run_dir": "/data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-050410-lab-fa-l2-timeslice-control-idle-r1-warm",
+      "exit": 0,
+      "started": "2026-12-20T05:04:09-05:00",
+      "seconds": 184.6,
+      "trial_commit": "dc4a1372eb0faad71b022c7dc0cdbd429dbb78cb"
+    },
+    {
+      "condition": "treatment",
+      "cell": "fg-n3-timeslice-busy",
+      "repeat": 3,
+      "order": 7,
+      "run_dir": "/data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-050714-lab-fa-l2-timeslice-treatment-r3-warm",
+      "exit": 0,
+      "started": "2026-12-20T05:07:14-05:00",
+      "seconds": 309.8,
+      "trial_commit": "dc4a1372eb0faad71b022c7dc0cdbd429dbb78cb"
+    },
+    {
+      "condition": "control-compute",
+      "cell": "fg-n3-timeslice-compute",
+      "repeat": 3,
+      "order": 8,
+      "run_dir": "/data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-051224-lab-fa-l2-timeslice-control-compute-r3-warm",
+      "exit": 0,
+      "started": "2026-12-20T05:12:24-05:00",
+      "seconds": 313.2,
+      "trial_commit": "dc4a1372eb0faad71b022c7dc0cdbd429dbb78cb"
+    },
+    {
+      "condition": "treatment",
+      "cell": "fg-n3-timeslice-busy",
+      "repeat": 2,
+      "order": 9,
+      "run_dir": "/data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-051737-lab-fa-l2-timeslice-treatment-r2-warm",
+      "exit": 0,
+      "started": "2026-12-20T05:17:37-05:00",
+      "seconds": 309.8,
+      "trial_commit": "dc4a1372eb0faad71b022c7dc0cdbd429dbb78cb"
+    }
+  ]
+}

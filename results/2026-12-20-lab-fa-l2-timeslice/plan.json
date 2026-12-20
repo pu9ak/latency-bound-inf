@@ -1,0 +1,14 @@
+{
+  "groups": [
+    {
+      "group": "flash_attn_tile|4096|256",
+      "ms_per_frame": 3185.28,
+      "kernel": "flash_attn_tile",
+      "skip": 0,
+      "launches_in_program": 27,
+      "stream": 18,
+      "stream_label": "vision encoder"
+    }
+  ],
+  "from": "/data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/plan.json"
+}
