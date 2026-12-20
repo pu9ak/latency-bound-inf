@@ -26,3 +26,12 @@ Round 3 waits behind other GPU work and must stop at the 08:40 gate for the 08:5
 Codex. If the gate stops it partway, the test uses the runs that completed: modes with only two
 runs are judged on two, and the report says "round 3 incomplete at the budget". No run is added
 after the handover for this test.
+
+## Amendment 2, 22:34 EST (before any new run)
+
+Round 3 (08:13–08:24) was not stopped by the gate: it ran, but it is invalid, because a
+Frameglass service left running by a bug held the server port (see the README). The first
+amendment said no run would be added after the handover; Pulak asked at 22:31 for the GPU items
+of #43, including a valid third round. So round 3 is run once more ("r3b"), in a new shuffled order
+(seed 20261220), with the same modes, settings, statistic and tolerance as registered. The
+analysis uses rounds 1, 2 and 3b; the invalid round 3 stays out. Reported as a deviation.
