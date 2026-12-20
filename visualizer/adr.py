@@ -1,7 +1,7 @@
-"""ADR: address-trace replay of one frame of tenant 0 (#17 "ADR", #43 step 9).
+"""ADR: address-trace (or warp-time) replay of one frame of tenant 0 (#17 "ADR", #43 step 9).
 
     uv run python -m visualizer.adr CONFIG --into BUNDLE --cell CELL --frame K \\
-        [--kernel-regex RE] [--engine NAME] [--python PY] [--name NAME]
+        [--kernel-regex RE] [--mode addresses|warp-time] [--engine NAME] [--python PY]
     uv run python -m visualizer.adr --summary BUNDLE/adr/<run>
 
 A replay, run only when a question needs addresses (normal captures never load NVBit). It
@@ -18,6 +18,12 @@ Output, in BUNDLE/adr/<run>/: repeat.json, frames.jsonl, the engine's log, and o
 CUDA process, pid-<pid>/: allocations.csv (that process's whole lifetime) and window-0/
 (launches.csv, footprint.csv, instructions.csv, meta.json). Instrumentation slows every traced
 kernel, so the replay's times are not measurements; its footprints are.
+
+--mode warp-time records, instead of addresses, each traced warp's start and end (%globaltimer
+and clock64), its SM and hardware warp slot, and how many EXITs its lanes took, in
+pid-<pid>/window-0/warps.csv. Nothing crosses to the host while a kernel runs, but each warp
+still runs two short hooks: on a toy kernel they add a constant of about 5 us per warp (spread
+within 0.4 us), so spreads between warps are readable, absolute warp times are not.
 
 CUDA graphs are switched off in the replay (GRAPHS_OFF, per engine): the tool switches tracing
 per launch, which kernels inside a graph do not allow. The kernels and their inputs are the
@@ -99,6 +105,7 @@ def adr_repeat(args: argparse.Namespace) -> Path:
                   f"back; frame {args.frame} traced",
         "tool": str(tool), "tool_sha256": hashlib.sha256(tool.read_bytes()).hexdigest(),
         "tool_source_hash": source_hash(), "graphs_off_env": GRAPHS_OFF[engine],
+        "mode": args.mode,
         "kernel_regex": args.kernel_regex, "notes": args.notes,
         "created": datetime.now().astimezone().isoformat(timespec="seconds"),
         "harness_commit": harness_commit(),
@@ -116,7 +123,7 @@ def adr_repeat(args: argparse.Namespace) -> Path:
         meta["tenancy"] = tenants.describe()
         env = os.environ | tenants.tenant0_env() | GRAPHS_OFF[engine] | {
             "CUDA_INJECTION64_PATH": str(tool), "ADR_OUT": str(out_dir),
-            "ADR_ARM_FILE": str(out_dir / "armed"),
+            "ADR_ARM_FILE": str(out_dir / "armed"), "ADR_MODE": args.mode,
             "PATH": f"{CUDA_BIN}:{os.environ.get('PATH', '')}",
         }  # fmt: skip
         if args.kernel_regex:
@@ -209,8 +216,41 @@ def summary(proc_dir: Path) -> dict:
     }  # fmt: skip
 
 
+def warp_summary(proc_dir: Path) -> list[dict]:
+    """Warp-time mode: per traced launch, warps, SMs, and the spread of warp starts, ends and
+    durations (ns, from warps.csv)."""
+    rows = list(csv.DictReader((proc_dir / "window-0" / "warps.csv").open()))
+    by_launch: dict[str, list[dict]] = defaultdict(list)
+    for r in rows:
+        by_launch[r["launch_id"]].append(r)
+    out = []
+    for lid, ws in by_launch.items():
+        start = [int(r["t_start_ns"]) for r in ws]
+        end = [int(r["t_end_ns"]) for r in ws]
+        dur = sorted(e - s for s, e in zip(start, end, strict=True))
+        out.append({
+            "launch_id": int(lid), "warps": len(ws), "sms": len({r["smid"] for r in ws}),
+            "span_us": (max(end) - min(start)) / 1e3,
+            "start_spread_us": (max(start) - min(start)) / 1e3,
+            "duration_us_median": dur[len(dur) // 2] / 1e3,
+            "duration_us_p95": dur[int(0.95 * (len(dur) - 1))] / 1e3,
+            "duration_us_max": dur[-1] / 1e3,
+        })  # fmt: skip
+    return sorted(out, key=lambda r: r["launch_id"])
+
+
 def print_summary(run_dir: Path) -> None:
     for proc in traced_processes(run_dir):
+        if (proc / "window-0" / "warps.csv").exists():
+            w = json.loads((proc / "window-0" / "meta.json").read_text())
+            print(f"{run_dir.name}/{proc.name}: warp-time, {w['launches_traced']} traced launches")
+            print(f"  {'launch':>7} {'warps':>6} {'SMs':>4} {'span us':>9} {'start spread':>12} "
+                  f"{'dur med':>8} {'p95':>8} {'max':>8}")  # fmt: skip
+            for r in warp_summary(proc)[:40]:
+                print(f"  {r['launch_id']:7d} {r['warps']:6d} {r['sms']:4d} {r['span_us']:9.1f} "
+                      f"{r['start_spread_us']:12.1f} {r['duration_us_median']:8.1f} "
+                      f"{r['duration_us_p95']:8.1f} {r['duration_us_max']:8.1f}")  # fmt: skip
+            continue
         s = summary(proc)
         w = s["window"]
         print(f"{run_dir.name}/{proc.name}: {w['launches']} launches, {w['launches_traced']} "
@@ -235,6 +275,7 @@ def main() -> None:
     parser.add_argument("--engine", help="replace the bundle's engine")
     parser.add_argument("--python", default=sys.executable, help="the engine stack's python")
     parser.add_argument("--kernel-regex", help="trace only kernels whose name matches")
+    parser.add_argument("--mode", choices=["addresses", "warp-time"], default="addresses")
     parser.add_argument("--timeout", type=float, default=3600, help="seconds for the frames")
     parser.add_argument("--name", default="adr")
     parser.add_argument("--notes", default="")

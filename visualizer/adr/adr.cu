@@ -8,6 +8,9 @@
 //   ADR_ARM_FILE      trace only launches made while this file exists (a frame window);
 //                     unset: trace every launch
 //   ADR_KERNEL_REGEX  trace only kernels whose demangled name matches (default: all)
+//   ADR_MODE          addresses (default) or warp-time: instead of memory instructions, each
+//                     traced warp records its start and end (%globaltimer, clock64) and its SM
+//                     into window-<k>/warps.csv (see common.h)
 //
 // While armed, every global (and generic, and global-to-shared) memory instruction of a traced
 // launch pushes one record per warp: launch id, instruction id, active lanes, 32 addresses.
@@ -63,6 +66,9 @@ struct CTXstate {
     CUfunction flush_channel_func;
     unsigned long long* pushed = nullptr;  // managed: records pushed by the device
     int* gate = nullptr;                   // managed: 1 only during a traced launch
+    adr_warp_desc_t* desc = nullptr;       // device: warp-time table descriptor
+    adr_warp_t* table = nullptr;           // device: warp-time table
+    unsigned long long capacity = 0;
     volatile RecvThreadState recv_thread_done = RecvThreadState::INIT;
 };
 
@@ -159,6 +165,20 @@ static uint64_t next_launch_id = 0, received = 0, window_records = 0, received_a
 static int64_t last_progress = 0;
 static uint64_t received_in_windows = 0;
 static bool debug = false;
+static bool warp_mode = false;
+struct WarpRow {
+    uint64_t launch_id;
+    unsigned block[3], warp_in_block;
+    adr_warp_t w;
+};
+static std::vector<WarpRow> warps;  // warp-time entries of the open window (under fp_mutex)
+static std::unordered_map<uint64_t, uint64_t> warp_records;  // per launch
+static struct {
+    uint64_t id;
+    unsigned grid[3], wpb;
+    unsigned long long n;
+} warp_launch;  // the traced launch in flight (warp-time mode)
+static bool warp_gate_open = false;
 static bool window_open = false, last_launch_traced = false;
 static int window_index = 0;
 static int64_t window_t_open = 0;
@@ -187,6 +207,14 @@ void nvbit_at_init() {
     mkdir(out_dir.c_str(), 0775);
     if (const char* a = getenv("ADR_ARM_FILE")) arm_file = a;
     debug = getenv("ADR_DEBUG") != nullptr;
+    if (const char* m = getenv("ADR_MODE")) {
+        if (std::string(m) == "warp-time") {
+            warp_mode = true;
+        } else if (std::string(m) != "addresses") {
+            fprintf(stderr, "ADR: ADR_MODE must be addresses or warp-time, not %s\n", m);
+            exit(2);
+        }
+    }
     if (const char* r = getenv("ADR_KERNEL_REGEX")) {
         kernel_regex = std::regex(r);
         kernel_filter = true;
@@ -198,7 +226,29 @@ void nvbit_at_init() {
             arm_file.empty() ? "(always)" : arm_file.c_str(), sector);
 }
 
+// Warp-time mode: the kernel's first instruction and every EXIT (kernels only; device functions
+// called from it return with RET and need nothing).
+static void instrument_warp_time(CUcontext ctx, CUfunction func) {
+    if (!already_instrumented.insert(func).second) return;
+    CTXstate* cs = ctx_state_map[ctx];
+    const std::vector<Instr*>& code = nvbit_get_instrs(ctx, func);
+    if (code.empty()) return;
+    nvbit_insert_call(code[0], "adr_warp_start", IPOINT_BEFORE);
+    nvbit_add_call_arg_guard_pred_val(code[0]);
+    nvbit_add_call_arg_const_val64(code[0], (uint64_t)cs->desc);
+    for (auto instr : code) {
+        if (std::string(instr->getOpcodeShort()) != "EXIT") continue;
+        nvbit_insert_call(instr, "adr_warp_exit", IPOINT_BEFORE);
+        nvbit_add_call_arg_guard_pred_val(instr);
+        nvbit_add_call_arg_const_val64(instr, (uint64_t)cs->desc);
+    }
+}
+
 static void instrument_function_if_needed(CUcontext ctx, CUfunction func) {
+    if (warp_mode) {
+        instrument_warp_time(ctx, func);
+        return;
+    }
     CTXstate* cs = ctx_state_map[ctx];
     std::vector<CUfunction> related = nvbit_get_related_functions(ctx, func);
     related.push_back(func);
@@ -273,7 +323,7 @@ static void close_window(const char* reason) {
         f << "launch_id,t_ns,kernel,grid_x,grid_y,grid_z,block_x,block_y,block_z,stream,traced,"
              "records,lane_accesses,read_bytes,write_bytes\n";
         for (auto& l : launches) {
-            uint64_t rb = 0, wb = 0, rec = 0, lanes = 0;
+            uint64_t rb = 0, wb = 0, rec = warp_mode ? warp_records[l.id] : 0, lanes = 0;
             auto it = footprints.find(l.id);
             if (it != footprints.end()) {
                 for (auto& kv : it->second.pages)
@@ -304,6 +354,16 @@ static void close_window(const char* reason) {
                 f << l.id << ",write," << r.first * sector << "," << r.second * sector << "\n";
         }
     }
+    if (warp_mode) {
+        std::ofstream f(dir + "/warps.csv");
+        f << "launch_id,ctaid_x,ctaid_y,ctaid_z,warp_in_block,smid,hw_warp,lanes_exited,exits,"
+             "t_start_ns,t_end_ns,clk_start,clk_end\n";
+        for (auto& r : warps)
+            f << r.launch_id << "," << r.block[0] << "," << r.block[1] << "," << r.block[2] << ","
+              << r.warp_in_block << "," << r.w.smid << "," << r.w.hw_warp << ","
+              << r.w.lanes_exited << "," << r.w.exits << "," << r.w.t_start_ns << ","
+              << r.w.t_end_ns << "," << r.w.clk_start << "," << r.w.clk_end << "\n";
+    }
     {
         std::ofstream f(dir + "/instructions.csv");
         f << "instr_id,kernel,offset,opcode,space,load,store,size\n";
@@ -321,6 +381,7 @@ static void close_window(const char* reason) {
     unsigned long long pushed = pushed_total();
     std::ofstream m(dir + "/meta.json");
     m << "{\n  \"tool\": \"frameglass-adr\",\n  \"nvbit\": \"" << NVBIT_VERSION << "\",\n"
+      << "  \"mode\": \"" << (warp_mode ? "warp-time" : "addresses") << "\",\n"
       << "  \"sector_bytes\": " << sector << ",\n  \"arm_file\": \"" << arm_file << "\",\n"
       << "  \"kernel_regex\": \"" << (getenv("ADR_KERNEL_REGEX") ? getenv("ADR_KERNEL_REGEX") : "")
       << "\",\n  \"t_open_ns\": " << window_t_open << ",\n  \"t_close_ns\": " << t_close
@@ -337,6 +398,8 @@ static void close_window(const char* reason) {
             (long long)(pushed - received));
     launches.clear();
     footprints.clear();
+    warps.clear();
+    warp_records.clear();
     graph_nodes_while_armed = 0;
     window_open = false;
     window_index++;
@@ -364,6 +427,22 @@ static void on_launch(CUcontext ctx, CUfunction func, unsigned gx, unsigned gy, 
     // NVBit 1.8.2 on Thor keeps running instrumented code once enabled, so tracing is switched
     // by the device gate. Before opening it, wait for earlier (untraced) kernels: they run the
     // same instrumented code and would push records under a stale launch id.
+    if (trace && warp_mode) {
+        cudaDeviceSynchronize();
+        CTXstate* cs = ctx_state_map[ctx];
+        unsigned threads = bx * by * bz, wpb = (threads + 31) / 32;
+        unsigned long long n = (unsigned long long)gx * gy * gz * wpb;
+        if (n > cs->capacity) {
+            if (cs->table) cudaFree(cs->table);
+            cudaMalloc(&cs->table, n * sizeof(adr_warp_t));
+            cs->capacity = n;
+        }
+        cudaMemset(cs->table, 0, n * sizeof(adr_warp_t));
+        adr_warp_desc_t d = {cs->table, n, wpb, 1};
+        cudaMemcpy(cs->desc, &d, sizeof(d), cudaMemcpyHostToDevice);
+        warp_gate_open = true;
+        warp_launch = {id, {gx, gy, gz}, wpb, n};
+    }
     if (trace) {
         cudaDeviceSynchronize();
         for (auto& kv : ctx_state_map) *kv.second->gate = 1;
@@ -371,6 +450,11 @@ static void on_launch(CUcontext ctx, CUfunction func, unsigned gx, unsigned gy, 
         nvbit_enable_instrumented(ctx, func, true);
     } else {
         for (auto& kv : ctx_state_map) *kv.second->gate = 0;  // after_launch synchronised
+        if (warp_mode && warp_gate_open) {  // close the device gate once, after a traced launch
+            adr_warp_desc_t d = {nullptr, 0, 0, 0};
+            cudaMemcpy(ctx_state_map[ctx]->desc, &d, sizeof(d), cudaMemcpyHostToDevice);
+            warp_gate_open = false;
+        }
         nvbit_enable_instrumented(ctx, func, false);
     }
     last_launch_traced = trace;
@@ -385,6 +469,23 @@ static void after_launch() {
     if (!last_launch_traced) return;
     last_launch_traced = false;
     cudaDeviceSynchronize();
+    if (warp_mode) {  // copy the launch's warp table out; entries of warps that ran
+        CTXstate* cs = ctx_state_map.begin()->second;
+        std::vector<adr_warp_t> host(warp_launch.n);
+        cudaMemcpy(host.data(), cs->table, warp_launch.n * sizeof(adr_warp_t),
+                   cudaMemcpyDeviceToHost);
+        std::lock_guard<std::mutex> g(fp_mutex);
+        unsigned gx = warp_launch.grid[0], gy = warp_launch.grid[1];
+        for (unsigned long long i = 0; i < warp_launch.n; i++) {
+            if (!host[i].started) continue;
+            unsigned long long b = i / warp_launch.wpb;
+            warps.push_back({warp_launch.id,
+                             {(unsigned)(b % gx), (unsigned)((b / gx) % gy), (unsigned)(b / gx / gy)},
+                             (unsigned)(i % warp_launch.wpb), host[i]});
+            warp_records[warp_launch.id]++;
+        }
+        return;
+    }
     for (auto& kv : ctx_state_map) {
         void* args[] = {&kv.second->channel_dev};
         nvbit_launch_kernel(kv.first, kv.second->flush_channel_func, 1, 1, 1, 1, 1, 1, 0,
@@ -501,7 +602,7 @@ void* recv_thread_fun(void* args) {
         std::lock_guard<std::mutex> g(fp_mutex);
         uint32_t off = 0;
         while (off < n) {
-            adr_access_t* a = (adr_access_t*)&buf[off];  // the header is common to both sizes
+            adr_access_t* a = (adr_access_t*)&buf[off];  // the header is common to all sizes
             bool window = a->instr_id & ADR_WINDOW;
             off += window ? sizeof(adr_window_t) : sizeof(adr_access_t);
             received++;
@@ -562,6 +663,9 @@ void nvbit_tool_init(CUcontext ctx) {
     *cs->pushed = 0;
     cudaMallocManaged(&cs->gate, sizeof(int));
     *cs->gate = 0;
+    cudaMalloc(&cs->desc, sizeof(adr_warp_desc_t));
+    adr_warp_desc_t d = {nullptr, 0, 0, 0};
+    cudaMemcpy(cs->desc, &d, sizeof(d), cudaMemcpyHostToDevice);
     cs->channel_host.init((int)ctx_state_map.size() - 1, CHANNEL_SIZE, cs->channel_dev,
                           recv_thread_fun, ctx);
     nvbit_set_tool_thread(cs->channel_host.get_thread_id());
@@ -584,6 +688,8 @@ void nvbit_at_ctx_term(CUcontext ctx) {
     cudaFree(cs->channel_dev);
     cudaFree(cs->pushed);
     cudaFree(cs->gate);
+    cudaFree(cs->desc);
+    if (cs->table) cudaFree(cs->table);
     skip_callback_flag = false;
     delete cs;
     ctx_state_map.erase(ctx);

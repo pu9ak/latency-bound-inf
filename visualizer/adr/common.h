@@ -25,3 +25,23 @@ typedef struct {
     uint32_t active_mask;  // lanes that executed the instruction; other addrs[] are undefined
     uint64_t addrs[32];    // effective address of each lane
 } adr_access_t;
+
+// Warp-time mode (ADR_MODE=warp-time): per warp, when it started and when it ended, on which SM.
+// Nothing goes through the channel while the kernel runs: each warp writes its own entry of a
+// table in device memory, at block * warps_per_block + warp_in_block. The start hook fills the
+// entry; each EXIT hook raises t_end/clk_end with atomicMax and adds its lanes, so a warp whose
+// lanes exit at different EXITs ends at the last one. Every hook reads the timer first. After
+// the launch the tool copies the table out.
+typedef struct {
+    unsigned long long t_start_ns, t_end_ns;  // %globaltimer (ns, one clock for the whole GPU)
+    unsigned long long clk_start, clk_end;    // clock64 (cycles of that SM)
+    unsigned int smid, hw_warp, lanes_exited, exits;
+    unsigned int started, pad[3];
+} adr_warp_t;
+
+typedef struct {
+    adr_warp_t* table;
+    unsigned long long capacity;  // entries
+    unsigned int warps_per_block;
+    int gate;                     // 1 only during a traced launch
+} adr_warp_desc_t;

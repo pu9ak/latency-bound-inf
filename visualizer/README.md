@@ -114,6 +114,12 @@ uv run --with playwright python visualizer/scripts/threshold_check.py REPORT A B
 uv run python -m visualizer.adr configs/frameglass_demo_20sm.toml --into BUNDLE --cell CELL \
     --frame 2 --kernel-regex flash_attn
 uv run python -m visualizer.adr --summary BUNDLE/adr/<run>
+# warp-time mode: each traced warp's start, end (%globaltimer, clock64), SM and exits, written
+# by the warps into a device table (no host traffic while a kernel runs; about 5 us of hooks per
+# warp, the same in every replay); compare two replays: placement, start order, durations
+uv run python -m visualizer.adr CONFIG --into BUNDLE --cell CELL --frame 2 --mode warp-time \
+    --kernel-regex flash_attn_tile
+uv run python visualizer/scripts/warp_compare.py RUN_A/pid-<pid> RUN_B/pid-<pid>
 
 # LAB: a pre-registered trial (#17 LAB). Commit the trial file first (lab/<id>.toml: question,
 # evidence, conditions, measurement, repeats, seed, predictions); run refuses it otherwise.
