@@ -1,0 +1,83 @@
+{
+  "job": {
+    "stack": "A",
+    "load": "none",
+    "block": 0,
+    "seed": 20261221,
+    "arms": [
+      {
+        "source": "off",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041917/configs/source-a-none-00-off.toml",
+        "config_sha256": "ee251bf9faafa294f12497438f59b7f1571affc6918af86fe8e8d1de63598686"
+      },
+      {
+        "source": "device",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041917/configs/source-a-none-00-device.toml",
+        "config_sha256": "5f28dd0bc0a0f7ee779423d0985688a336c587a973533c3ab66055463af032b6"
+      },
+      {
+        "source": "device-memory",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041917/configs/source-a-none-00-device-memory.toml",
+        "config_sha256": "86489a5e3fda3b5cadc3ba5278af093c9fae0a048a579c0f2002e33a872ad4f2"
+      },
+      {
+        "source": "tegrastats",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041917/configs/source-a-none-00-tegrastats.toml",
+        "config_sha256": "8417a73c2906489d15764d7c798f2a193dee15e62e74825d0d29498825898bab"
+      },
+      {
+        "source": "gpu_util",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041917/configs/source-a-none-00-gpu_util.toml",
+        "config_sha256": "9073546d0494c102c9f4ab8f1df71c8416cebd28b34ae95e9e15ad2375f992c3"
+      },
+      {
+        "source": "processes",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041917/configs/source-a-none-00-processes.toml",
+        "config_sha256": "13f537d926d33892e792ea2de95c20461ee6051dc8e89784e7fc47906b7d4e1f"
+      }
+    ],
+    "functional": true
+  },
+  "cells": [
+    {
+      "arm": {
+        "source": "off",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041917/configs/source-a-none-00-off.toml",
+        "config_sha256": "ee251bf9faafa294f12497438f59b7f1571affc6918af86fe8e8d1de63598686"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041917/configs/source-a-none-00-off.toml",
+      "complete": false,
+      "client_calls": [],
+      "policy_calls": [],
+      "native_calls": [],
+      "query_calls": []
+    }
+  ],
+  "complete": false,
+  "runtime_commit": "d7fc310",
+  "functional": true,
+  "worker_sha256": "76d67468f28a735d1d4afa07e0223b31ae0b27c51688bd5ec776608fdbf782cb",
+  "resident": {
+    "name": "llama.cpp",
+    "version": "bee23322f1baa3d2dd16b8339bed6aff4a8eb663",
+    "protocol": "openai-chat-sse",
+    "endpoint": "http://127.0.0.1:18418",
+    "command": [
+      "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "--model",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+      "--mmproj",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf",
+      "--n-gpu-layers",
+      "99",
+      "--port",
+      "18418",
+      "--parallel",
+      "1",
+      "--no-cont-batching"
+    ],
+    "env": {},
+    "container": null
+  },
+  "error": "ValueError('functional and observed-contention are separate measurement scopes')"
+}

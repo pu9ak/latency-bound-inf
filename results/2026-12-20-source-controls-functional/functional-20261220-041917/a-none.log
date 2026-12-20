@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/pulak/Desktop/issue8-source-controls-20261220/run_block.py", line 189, in <module>
+    main()
+  File "/home/pulak/Desktop/issue8-source-controls-20261220/run_block.py", line 185, in main
+    raise error
+  File "/home/pulak/Desktop/issue8-source-controls-20261220/run_block.py", line 164, in main
+    result = controller.run_cell(cfg, cfg.cells[0], selection, None, job.get('model_sha256'),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/controller.py", line 273, in run_cell
+    raise ValueError("functional and observed-contention are separate measurement scopes")
+ValueError: functional and observed-contention are separate measurement scopes

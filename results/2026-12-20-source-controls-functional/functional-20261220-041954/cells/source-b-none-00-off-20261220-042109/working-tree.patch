@@ -1,0 +1,71 @@
+diff --git a/ISSUES_TODO.md b/ISSUES_TODO.md
+index 7524693..c6dde12 100644
+--- a/ISSUES_TODO.md
++++ b/ISSUES_TODO.md
+@@ -11,7 +11,7 @@ The user closes issues manually. Keep the current acceptance criteria. Record ev
+ | [#15 — Feeder lateness and deadline misses](https://github.com/pu9ak/latency-bound-inf/issues/15) | Keep open. User approved the remaining checks | Link accepted results from #8. Report typical and worst wake-up delays under isolated and controlled load. Inspect delayed releases and near-deadline frames to establish whether lateness changes outcomes. If changing the feeder, compare before and after under matched conditions. | Scheduled releases now define deadlines. Regression tests expose the former false pass. Actual wake-up improvements and their effect on experimental outcomes remain unverified. |
+ | [#3 — Harness and visualizer integration](https://github.com/pu9ak/latency-bound-inf/issues/3) | Keep open. User approved the remaining integration work | Complete a dedicated real-GPU controller capture. Open the matching bundle and verify IDs, schedule, telemetry and outcomes. | Full UUID/schema metadata and capture adapters are prepared. Eight independent audit checks pass. [Integration decisions and failed shared-GPU attempt](results/2026-12-20-controller-capture/README.md). Legacy runners remain for historical reproduction. |
+ | [#10 — Power and performance](https://github.com/pu9ak/latency-bound-inf/issues/10) | Keep open. User approved the remaining checks | Implement and verify requested power-mode changes. Restore and verify the original mode after success, failure and interruption. Compare matched runs at two modes. Report power, total energy, frame time, misses, input count and answer count together. Define measurement scope and mark energy per answer unavailable when there are no answers. | Named mode switching, restoration paths and whole-workload energy accounting are implemented; 359 harness tests pass. [Software evidence](results/2026-12-19-power-mode-support/README.md). Physical mode switching is blocked by unavailable nvpmodel permission and the lower-profile selection reserved for Pulak. No two-mode hardware result is claimed. |
+-| [#12 — GPU compute and memory bandwidth interference](https://github.com/pu9ak/latency-bound-inf/issues/12) | Keep open. User approved the remaining tasks | Characterize both loads with independent counters. Validate controller interruption on real GPU. Run matched baseline, compute-load and memory-load S6 comparisons with complete deadline counts. | Dedicated configurable co-runners, readiness, buffered iteration records, provenance and owned cleanup are implemented. [Concurrent functional smoke records](results/2026-12-19-resource-loads/functional-shared-20261220-033349) pass for both loads, each reporting 20 SMs. Shared timings are excluded from performance evidence. |
++| [#12 — GPU compute and memory bandwidth interference](https://github.com/pu9ak/latency-bound-inf/issues/12) | Keep open. User approved the remaining tasks | Characterize both loads with independent counters. Run matched baseline, compute-load and memory-load S6 comparisons with complete deadline counts. | Dedicated co-runners and [actual-controller interruption checks](results/2026-12-19-resource-loads/README.md) pass for both loads. Compute/memory interruption logs preserve 551/534 batches, exit 0, no surviving owned PIDs, unchanged clock policy. Functional timings are excluded from performance evidence. |
+ | [#14 — GPU partition size and frame time](https://github.com/pu9ak/latency-bound-inf/issues/14) | Keep open. User approved the remaining checks | Freeze model build, inputs, clocks and same-boot reference conditions. Pulak records predictions before independent repeats. Verify available SM configurations and unavailable cases. Repeat partition and time-slicing comparisons with complete deadline counts. Trace the largest repeatable difference and record unexplained causes. Preserve raw records and prediction errors. | Historical 12-SM S4 results exist. The prediction sheet is blank. The later build A/B changes inference time and cannot replace a matched partition experiment. |
+ 
+ The user intends to complete #19 through the active memory work. Do not add its remaining work to this deferred checklist or close it during this review. Frameglass issues #17 and #43 are excluded because they are already being worked on. Keep related visualizer work in that active effort.
+diff --git a/results/2026-12-19-resource-loads/README.md b/results/2026-12-19-resource-loads/README.md
+index 9e19d63..ae6d432 100644
+--- a/results/2026-12-19-resource-loads/README.md
++++ b/results/2026-12-19-resource-loads/README.md
+@@ -57,7 +57,7 @@ was present and is recorded in the report. No clock policy was changed. These
+ timings are **ineligible for performance analysis**.
+ 
+ The later identity/energy regression passed [379 tests](../2026-12-20-run-identity/harness-tests.txt).
+-Real controller interruption, standalone resource characterization and S6 remain.
++Real controller interruption now passes the checks below. Standalone resource characterization and S6 remain.
+ 
+ ```bash
+ .venv/bin/python -m pytest harness/tests -q
+@@ -71,3 +71,18 @@ compute activity and memory traffic. Interrupt a real loaded run and verify
+ that its PID and GPU allocation disappear. Then compare baseline, compute
+ load and memory load with matched inputs, period, deadline and clock policy
+ across independent starts. Count every scheduled input and unanswered miss.
++
++## Actual controller interruption, 20 December
++
++Both checks used the actual Stack A controller, a ready CUDA co-runner, and a native model task. After native task completion, the driver sent SIGINT to its own controller. These are functional checks, not performance runs.
++
++| Load | Buffered CUDA batches | Co-runner exit | Surviving owned PIDs | Clock policy |
++| --- | ---: | ---: | --- | --- |
++| Compute | 551 | 0 | None | Unchanged |
++| Memory | 534 | 0 | None | Unchanged |
++
++The incomplete manifests record `KeyboardInterrupt()`, `complete=false`, verified readiness, `stopped=true`, and `exited_early=false`. Both contexts report 20 SMs. The small functional settings are matrix size 512, memory buffer 16 MiB, batch 1, and a 10 ms pause. They do not characterize the default full load.
++
++The [compute report](controller-interrupt-functional-20261220-041743/report.json) and [memory report](controller-interrupt-functional-20261220-041813/report.json) link their manifests and iteration logs. [Compute driver](interrupt_controller.py) and [memory driver](interrupt_controller_memory.py) preserve commands and owned-process checks. Clock settings were read before and after; no clock command ran. All timings are marked ineligible for performance analysis.
++
++An [earlier attempt](controller-interrupt-functional-20261220-041526/report.json) used an HTTP log trigger that this server build did not emit. Its 100-second timeout interrupted the controller and cleanup succeeded. It is retained as an unsuccessful trigger check, not counted as a passing planned interruption test. The two subsequent checks use the server's native task-completion marker.
+diff --git a/results/2026-12-20-frontend-controls/README.md b/results/2026-12-20-frontend-controls/README.md
+index 8bed259..92f5763 100644
+--- a/results/2026-12-20-frontend-controls/README.md
++++ b/results/2026-12-20-frontend-controls/README.md
+@@ -25,6 +25,8 @@ The primary metric is **native server process CPU time**, measured separately fr
+ 
+ The native stage patch records wall time and thread CPU time separately. The decoded-input engine boundary remains unchanged. Elapsed stages partition request time; CPU percentiles must not be added. Upload/framework and response/client intervals remain combined. Closing the arithmetic partition does not explain those mechanisms independently.
+ 
++The [source accounting audit](vision-accounting/source-map.json) establishes that this build's reported `prompt_ms` includes vision encoding on the image-request path. Prompt timing starts before the image chunk is encoded and ends after prompt synchronization. CPU tokenization and preprocessing before slot processing remain outside that reported interval. The source excerpts refer to the private patched source and carry its SHA-256 hashes. This establishes the timer's scope, not a measured duration for each internal stage.
++
+ ## Why the PNG control matters
+ 
+ Disabling DEFLATE compression changes the stored PNG bytes and file size. For these 83 tiles, it changes neither decoded pixels nor the inflated, filtered scanline stream. This isolates compressed storage from changes in image content or row filtering. The decoder still reconstructs PNG rows; uncompressed PNG does not remove that work. These static checks establish the control's validity. They do not establish a latency improvement.
+diff --git a/results/2026-12-20-frontend-controls/analyse.py b/results/2026-12-20-frontend-controls/analyse.py
+index 9a0c8a6..ac83b91 100644
+--- a/results/2026-12-20-frontend-controls/analyse.py
++++ b/results/2026-12-20-frontend-controls/analyse.py
+@@ -84,7 +84,7 @@ def main():
+     assert len(state['completed']) == len(plan['jobs'])
+     rows, repeats = [], []
+     for entry in state['completed']:
+-        path = args.stage/'runs'/Path(entry['records']).name
++        path = (args.stage/entry['record_relative_path']).resolve() if 'record_relative_path' in entry else args.stage/'runs'/Path(entry['records']).name
+         data = json.loads(path.read_text())
+         assert data['complete'] and entry['returncode'] == 0
+         native_log = path.with_name(path.name.replace('.records.json', '.server.log'))

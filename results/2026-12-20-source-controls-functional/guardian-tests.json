@@ -1,0 +1,21 @@
+{
+  "tested_at": "2026-12-20T04:13:02.035208-05:00",
+  "scope": "CPU-only real subprocess tests. No GPU work, privileged command or coordination write.",
+  "cases": [
+    {
+      "case": "normal",
+      "passed": true,
+      "status": "normal-completion"
+    },
+    {
+      "case": "parent-loss",
+      "passed": true,
+      "status": "stopped-before-clock-change"
+    },
+    {
+      "case": "wrong-start-protects-process",
+      "passed": true,
+      "status": "stopped-before-clock-change"
+    }
+  ]
+}

@@ -1,0 +1,516 @@
+{
+  "job": {
+    "stack": "A",
+    "load": "none",
+    "block": 0,
+    "seed": 20261221,
+    "arms": [
+      {
+        "source": "off",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-off.toml",
+        "config_sha256": "c1cd358fa3b68f26349a8f1df4fb9f815669956d3a5a6d65d1dd9bf560870bfb"
+      },
+      {
+        "source": "device",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-device.toml",
+        "config_sha256": "0c93061f5b3edbfa5bc0b20f599de11bf7018a54b16fe5da4748892c4815569e"
+      },
+      {
+        "source": "device-memory",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-device-memory.toml",
+        "config_sha256": "1fc89f7e18ef475c289c9b73cd39f73a592196ff999dd3d956bf87fdec641ff8"
+      },
+      {
+        "source": "tegrastats",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-tegrastats.toml",
+        "config_sha256": "29fbb4da6e559983aa4dc92910f63748bd43477ed7af3e86385f619dd09e2cbe"
+      },
+      {
+        "source": "gpu_util",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-gpu_util.toml",
+        "config_sha256": "77198ef7c5c5ba0eb332b4494ee80c81e3951dab9a6d64908a1af15ad1d77ce6"
+      },
+      {
+        "source": "processes",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-processes.toml",
+        "config_sha256": "1ca538b45d1925071e2f44ba809fd320c32cfd562771c71aca71ec780fbca2f3"
+      }
+    ],
+    "functional": true
+  },
+  "cells": [
+    {
+      "arm": {
+        "source": "off",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-off.toml",
+        "config_sha256": "c1cd358fa3b68f26349a8f1df4fb9f815669956d3a5a6d65d1dd9bf560870bfb"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-off.toml",
+      "complete": true,
+      "directory": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/cells/source-a-none-00-off-20261220-041958",
+      "records": 1,
+      "requests_sent": 1,
+      "client_calls": [
+        {
+          "start_ns": 208321114396962,
+          "end_ns": 208322763858134,
+          "pid": 2299284,
+          "process_cpu_ns": 31011199,
+          "main_thread_cpu_ns": 31010903,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 309084003
+        },
+        {
+          "start_ns": 208327764461479,
+          "end_ns": 208329325166605,
+          "pid": 2299284,
+          "process_cpu_ns": 8023716,
+          "main_thread_cpu_ns": 8023318,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 218328776
+        }
+      ],
+      "policy_calls": [],
+      "native_calls": [
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 208321278426790,
+            "start_ns": 208321278426790,
+            "ready_ns": 208322760887462,
+            "process_cpu_ns": 172791037,
+            "pid": 2299333
+          },
+          "sent": 208321.114401073,
+          "received": 208322.763801023
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 208327905666074,
+            "start_ns": 208327905666074,
+            "ready_ns": 208329323160591,
+            "process_cpu_ns": 81388245,
+            "pid": 2299333
+          },
+          "sent": 208327.764467738,
+          "received": 208329.325119948
+        }
+      ],
+      "query_calls": []
+    },
+    {
+      "arm": {
+        "source": "device",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-device.toml",
+        "config_sha256": "0c93061f5b3edbfa5bc0b20f599de11bf7018a54b16fe5da4748892c4815569e"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-device.toml",
+      "complete": true,
+      "directory": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/cells/source-a-none-00-device-20261220-042007",
+      "records": 1,
+      "requests_sent": 1,
+      "client_calls": [
+        {
+          "start_ns": 208329444917470,
+          "end_ns": 208330969824193,
+          "pid": 2299284,
+          "process_cpu_ns": 90472659,
+          "main_thread_cpu_ns": 6383849,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 196051490
+        },
+        {
+          "start_ns": 208335970434490,
+          "end_ns": 208337541951839,
+          "pid": 2299284,
+          "process_cpu_ns": 104740594,
+          "main_thread_cpu_ns": 8845179,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 183676701
+        }
+      ],
+      "policy_calls": [],
+      "native_calls": [
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 208329582617108,
+            "start_ns": 208329582617108,
+            "ready_ns": 208330967578031,
+            "process_cpu_ns": 61129624,
+            "pid": 2299333
+          },
+          "sent": 208329.444920387,
+          "received": 208330.969777591
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 208336108522550,
+            "start_ns": 208336108522550,
+            "ready_ns": 208337538507480,
+            "process_cpu_ns": 50156725,
+            "pid": 2299333
+          },
+          "sent": 208335.970440851,
+          "received": 208337.541903682
+        }
+      ],
+      "query_calls": []
+    },
+    {
+      "arm": {
+        "source": "device-memory",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-device-memory.toml",
+        "config_sha256": "1fc89f7e18ef475c289c9b73cd39f73a592196ff999dd3d956bf87fdec641ff8"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-device-memory.toml",
+      "complete": true,
+      "directory": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/cells/source-a-none-00-device-memory-20261220-042015",
+      "records": 1,
+      "requests_sent": 1,
+      "client_calls": [
+        {
+          "start_ns": 208337708345825,
+          "end_ns": 208339209991665,
+          "pid": 2299284,
+          "process_cpu_ns": 106612208,
+          "main_thread_cpu_ns": 5889844,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 136044547
+        },
+        {
+          "start_ns": 208344210428108,
+          "end_ns": 208345773501144,
+          "pid": 2299284,
+          "process_cpu_ns": 102433146,
+          "main_thread_cpu_ns": 8157934,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 191041224
+        }
+      ],
+      "policy_calls": [],
+      "native_calls": [
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 208337808889526,
+            "start_ns": 208337808889526,
+            "ready_ns": 208339206802381,
+            "process_cpu_ns": 42712761,
+            "pid": 2299333
+          },
+          "sent": 208337.708348751,
+          "received": 208339.209941406
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 208344352942183,
+            "start_ns": 208344352942183,
+            "ready_ns": 208345769978841,
+            "process_cpu_ns": 52807437,
+            "pid": 2299333
+          },
+          "sent": 208344.210433932,
+          "received": 208345.773440792
+        }
+      ],
+      "query_calls": []
+    },
+    {
+      "arm": {
+        "source": "tegrastats",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-tegrastats.toml",
+        "config_sha256": "29fbb4da6e559983aa4dc92910f63748bd43477ed7af3e86385f619dd09e2cbe"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-tegrastats.toml",
+      "complete": true,
+      "directory": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/cells/source-a-none-00-tegrastats-20261220-042023",
+      "records": 1,
+      "requests_sent": 1,
+      "client_calls": [
+        {
+          "start_ns": 208345903890030,
+          "end_ns": 208347432827997,
+          "pid": 2299284,
+          "process_cpu_ns": 6525450,
+          "main_thread_cpu_ns": 6526793,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 2301963,
+              "cpu_ns": 20923240
+            }
+          },
+          "server_process_cpu_ns": 195082856
+        },
+        {
+          "start_ns": 208352433515033,
+          "end_ns": 208353997126591,
+          "pid": 2299284,
+          "process_cpu_ns": 6680999,
+          "main_thread_cpu_ns": 6680546,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 2301963,
+              "cpu_ns": 19760662
+            }
+          },
+          "server_process_cpu_ns": 190423927
+        }
+      ],
+      "policy_calls": [],
+      "native_calls": [
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 208346043030022,
+            "start_ns": 208346043030022,
+            "ready_ns": 208347430903094,
+            "process_cpu_ns": 58946062,
+            "pid": 2299333
+          },
+          "sent": 208345.903903058,
+          "received": 208347.432790144
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 208352571136660,
+            "start_ns": 208352571136660,
+            "ready_ns": 208353995543244,
+            "process_cpu_ns": 56752562,
+            "pid": 2299333
+          },
+          "sent": 208352.433520329,
+          "received": 208353.997088997
+        }
+      ],
+      "query_calls": []
+    },
+    {
+      "arm": {
+        "source": "gpu_util",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-gpu_util.toml",
+        "config_sha256": "77198ef7c5c5ba0eb332b4494ee80c81e3951dab9a6d64908a1af15ad1d77ce6"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-gpu_util.toml",
+      "complete": true,
+      "directory": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/cells/source-a-none-00-gpu_util-20261220-042031",
+      "records": 1,
+      "requests_sent": 1,
+      "client_calls": [
+        {
+          "start_ns": 208354121431070,
+          "end_ns": 208355665368008,
+          "pid": 2299284,
+          "process_cpu_ns": 11434553,
+          "main_thread_cpu_ns": 9905700,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 2302341,
+              "cpu_ns": 1170421
+            }
+          },
+          "server_process_cpu_ns": 191997585
+        },
+        {
+          "start_ns": 208360665922657,
+          "end_ns": 208362225157158,
+          "pid": 2299284,
+          "process_cpu_ns": 8908131,
+          "main_thread_cpu_ns": 7629197,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 2302341,
+              "cpu_ns": 791055
+            }
+          },
+          "server_process_cpu_ns": 188714328
+        }
+      ],
+      "policy_calls": [],
+      "native_calls": [
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 208354264343215,
+            "start_ns": 208354264343215,
+            "ready_ns": 208355663110327,
+            "process_cpu_ns": 55088273,
+            "pid": 2299333
+          },
+          "sent": 208354.121435052,
+          "received": 208355.665318619
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 208360806491275,
+            "start_ns": 208360806491275,
+            "ready_ns": 208362222938477,
+            "process_cpu_ns": 51794488,
+            "pid": 2299333
+          },
+          "sent": 208360.665928,
+          "received": 208362.22510637
+        }
+      ],
+      "query_calls": []
+    },
+    {
+      "arm": {
+        "source": "processes",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-processes.toml",
+        "config_sha256": "1ca538b45d1925071e2f44ba809fd320c32cfd562771c71aca71ec780fbca2f3"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-none-00-processes.toml",
+      "complete": true,
+      "directory": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/cells/source-a-none-00-processes-20261220-042040",
+      "records": 1,
+      "requests_sent": 1,
+      "client_calls": [
+        {
+          "start_ns": 208362467716543,
+          "end_ns": 208364000683950,
+          "pid": 2299284,
+          "process_cpu_ns": 7840396,
+          "main_thread_cpu_ns": 7040496,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 180759247
+        },
+        {
+          "start_ns": 208369001412682,
+          "end_ns": 208370535741733,
+          "pid": 2299284,
+          "process_cpu_ns": 9372698,
+          "main_thread_cpu_ns": 7582354,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 177636156
+        }
+      ],
+      "policy_calls": [],
+      "native_calls": [
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 208362608012503,
+            "start_ns": 208362608012503,
+            "ready_ns": 208363997892260,
+            "process_cpu_ns": 44453844,
+            "pid": 2299333
+          },
+          "sent": 208362.467720414,
+          "received": 208364.000649561
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 208369123467477,
+            "start_ns": 208369123467477,
+            "ready_ns": 208370533530913,
+            "process_cpu_ns": 59327264,
+            "pid": 2299333
+          },
+          "sent": 208369.001419793,
+          "received": 208370.535697223
+        }
+      ],
+      "query_calls": [
+        {
+          "start_ns": 208362415665652,
+          "end_ns": 208362433266835,
+          "reaped_child_cpu_ns": 14537000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 208363415799045,
+          "end_ns": 208363431770392,
+          "reaped_child_cpu_ns": 10416000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 208364416099145,
+          "end_ns": 208364432312049,
+          "reaped_child_cpu_ns": 10710000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 208365415805364,
+          "end_ns": 208365433495900,
+          "reaped_child_cpu_ns": 11827000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 208366415789172,
+          "end_ns": 208366437353836,
+          "reaped_child_cpu_ns": 15111000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 208367415809007,
+          "end_ns": 208367440519261,
+          "reaped_child_cpu_ns": 16039000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 208368415793133,
+          "end_ns": 208368439646477,
+          "reaped_child_cpu_ns": 17396000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 208369415793327,
+          "end_ns": 208369435939508,
+          "reaped_child_cpu_ns": 13229000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 208370415806281,
+          "end_ns": 208370432225452,
+          "reaped_child_cpu_ns": 10847000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        }
+      ]
+    }
+  ],
+  "complete": true,
+  "runtime_commit": "d7fc310",
+  "functional": true,
+  "worker_sha256": "2c2115be17171e18365d30cd6dc1cabecff4aea39221f1acaad6a53c8362a033",
+  "resident": {
+    "name": "llama.cpp",
+    "version": "bee23322f1baa3d2dd16b8339bed6aff4a8eb663",
+    "protocol": "openai-chat-sse",
+    "endpoint": "http://127.0.0.1:18418",
+    "command": [
+      "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "--model",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+      "--mmproj",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf",
+      "--n-gpu-layers",
+      "99",
+      "--port",
+      "18418",
+      "--parallel",
+      "1",
+      "--no-cont-batching"
+    ],
+    "env": {},
+    "container": null
+  }
+}

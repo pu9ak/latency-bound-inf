@@ -1,0 +1,17 @@
+{
+  "observed_compute_processes": "",
+  "interrupted_owned_pids": [
+    2295707,
+    2295737,
+    2295743,
+    2297131,
+    2297181,
+    2297201,
+    2297450,
+    2297472,
+    2297475,
+    2297482
+  ],
+  "owned_gpu_pids_remaining": [],
+  "scope": "Post-check after both successful interruption cases. Does not infer the exact release timestamp."
+}
