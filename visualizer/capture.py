@@ -491,7 +491,6 @@ def ncu_mode_args(mode: str, mps: bool) -> list[str]:
     return args
 
 
-RUNS_DIR = Path("/data/projects/rohan/runs")
 PROGRAM_DIRS = (
     Path.home() / ".cache" / "lbi-cache-history",
     Path.home() / ".cache" / "lbi-identity",
@@ -504,13 +503,13 @@ def ncu_program(args: argparse.Namespace) -> Path:
     state the experiment makes; only kernels inside the NVTX ranges named by --ncu-nvtx-include.
 
     Runs only a program from the benchmark build folders and writes only a new folder under
-    /data/projects/rohan/runs (the capture runs as root)."""
+    /data/projects/rohan/profiles (the capture runs as root; chown there is allowed)."""
     program = Path(args.ncu_program).resolve()
     if not any(program.is_relative_to(d.resolve()) for d in PROGRAM_DIRS if d.exists()):
         raise TraceRefused(
             f"{program}: not a benchmark build ({', '.join(map(str, PROGRAM_DIRS))})"
         )
-    out = RUNS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-ncu-{args.name}"
+    out = PROFILES_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-ncu-{args.name}"
     out.mkdir(parents=True)
     metrics = ["gpu__time_duration.sum", "lts__t_sector_hit_rate.pct", "lts__t_sectors.sum",
                "lts__t_sectors_lookup_miss.sum", "lts__t_sectors_lookup_hit.sum",
