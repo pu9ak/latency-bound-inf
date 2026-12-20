@@ -491,6 +491,52 @@ def ncu_mode_args(mode: str, mps: bool) -> list[str]:
     return args
 
 
+RUNS_DIR = Path("/data/projects/rohan/runs")
+PROGRAM_DIRS = (
+    Path.home() / ".cache" / "lbi-cache-history",
+    Path.home() / ".cache" / "lbi-identity",
+)
+
+
+def ncu_program(args: argparse.Namespace) -> Path:
+    """Nsight Compute on a small program (a #19 microbenchmark), as root: application replay
+    without cache flushes, so every pass reruns the deterministic program and sees the cache
+    state the experiment makes; only kernels inside the NVTX ranges named by --ncu-nvtx-include.
+
+    Runs only a program from the benchmark build folders and writes only a new folder under
+    /data/projects/rohan/runs (the capture runs as root)."""
+    program = Path(args.ncu_program).resolve()
+    if not any(program.is_relative_to(d.resolve()) for d in PROGRAM_DIRS if d.exists()):
+        raise TraceRefused(
+            f"{program}: not a benchmark build ({', '.join(map(str, PROGRAM_DIRS))})"
+        )
+    out = RUNS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-ncu-{args.name}"
+    out.mkdir(parents=True)
+    metrics = ["gpu__time_duration.sum", "lts__t_sector_hit_rate.pct", "lts__t_sectors.sum",
+               "lts__t_sectors_lookup_miss.sum", "lts__t_sectors_lookup_hit.sum",
+               "dram__bytes_read.sum", "gpc__cycles_elapsed.avg.per_second"]  # fmt: skip
+    command = [str(NCU), "--target-processes", "all", "--replay-mode", "application",
+               "--cache-control", "none", "--clock-control", "none", "--nvtx",
+               "--nvtx-include", args.ncu_nvtx_include, "--metrics", ",".join(metrics),
+               "--force-overwrite", "--export", str(out / "report"),
+               str(program), *args.ncu_program_args.split()]  # fmt: skip
+    env = os.environ | dict(kv.split("=", 1) for kv in args.ncu_env)
+    with (out / "ncu.log").open("w") as log:
+        status = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, env=env).returncode
+    export = [str(NCU), "--import", str(out / "report.ncu-rep"), "--page", "raw", "--csv",
+              "--print-nvtx-rename", "kernel"]  # fmt: skip
+    raw = subprocess.run(export, capture_output=True, text=True)
+    (out / "raw.csv").write_text(raw.stdout)
+    meta = {"name": args.name, "program": str(program), "args": args.ncu_program_args,
+            "env": args.ncu_env, "nvtx_include": args.ncu_nvtx_include, "metrics": metrics,
+            "replay": "application", "cache_control": "none", "clock_control": "none",
+            "exit": status, "created": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "harness_commit": harness_commit(), "ncu_command": command,
+            "gpu_clock_limits": gpu_clock_limits(), "device": device_snapshot()}  # fmt: skip
+    (out / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    return out
+
+
 def kernel_regex(name: str) -> str:
     """ncu's --kernel-name regex for an nsys short name; nsys cuts long names with '...'."""
     if name.endswith("..."):
@@ -791,13 +837,22 @@ def main() -> None:
     ncu.add_argument("--ncu-launches", type=int, default=2, help="launches per kernel name")
     ncu.add_argument("--ncu-tile", default="00000")
     ncu.add_argument("--ncu-plan", type=Path, help="plan.json from scripts/ncu_plan.py")
+    ncu.add_argument("--ncu-program", help="Nsight Compute on this benchmark build (root)")
+    ncu.add_argument("--ncu-program-args", default="", help="its arguments, space-separated")
+    ncu.add_argument("--ncu-env", action="append", default=[], help="KEY=VALUE for the program")
+    ncu.add_argument("--ncu-nvtx-include", default="timed/", help="NVTX ranges to profile")
     args = parser.parse_args()
     if args.stop:
         stop_service(args.stop)
         print(f"service {args.stop} stopped")
         return
+    if args.ncu_program:
+        if not args.name:
+            parser.error("--ncu-program needs --name")
+        print(f"ncu program run: {ncu_program(args)}")
+        return
     if args.config is None:
-        parser.error("CONFIG is needed (only --stop works without it)")
+        parser.error("CONFIG is needed (only --stop and --ncu-program work without it)")
     if args.serve:
         state = serve(args)
         where = f"pid {state['pid']}, {state['url']}, session {state['session']}"

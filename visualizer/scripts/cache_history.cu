@@ -1,6 +1,8 @@
 // Cache history test for #19 ("buffer footprint and consumer time") and #17 ("cache history").
 //
 //   cache_history <reps> <consumer_bytes> <n_bytes>... > trials.csv
+//   CACHE_HISTORY_MARK=1 cache_history ...   also wraps each timed consumer in an NVTX range
+//     "timed <target> <n_bytes>" (for Nsight Compute; off for the timing runs)
 //
 // One trial: flush L2 (read a 256 MiB scratch buffer), the consumer reads buffer A once (A is now
 // in L2), a producer reads the first N bytes of either A ("same") or of B ("alternate", a
@@ -18,6 +20,7 @@
 #include <vector>
 #include <algorithm>
 #include <cuda_runtime.h>
+#include <nvtx3/nvToolsExt.h>
 
 #define CHECK(x) do { cudaError_t e = (x); if (e != cudaSuccess) { \
   fprintf(stderr, "%s: %s\n", #x, cudaGetErrorString(e)); exit(1); } } while (0)
@@ -46,6 +49,7 @@ static int gpu_clock_mhz() {
 int main(int argc, char **argv) {
   if (argc < 4) { fprintf(stderr, "usage: %s <reps> <consumer_bytes> <n_bytes>...\n", argv[0]); return 2; }
   int reps = atoi(argv[1]);
+  const bool mark = getenv("CACHE_HISTORY_MARK") != nullptr;
   size_t consumer = strtoull(argv[2], nullptr, 10);
   std::vector<size_t> sizes;
   for (int i = 3; i < argc; i++) sizes.push_back(strtoull(argv[i], nullptr, 10));
@@ -75,7 +79,10 @@ int main(int argc, char **argv) {
     CHECK(cudaDeviceSynchronize());
     int mhz0 = gpu_clock_mhz();
     CHECK(cudaEventRecord(e0));
+    if (mark && tr.rep >= 0)
+      nvtxRangePushA(("timed " + std::string(tr.target ? "alternate " : "same ") + std::to_string(tr.n)).c_str());
     read_kernel<<<grid, block>>>(a, consumer / 16, cycles);                   // timed consumer
+    if (mark && tr.rep >= 0) { CHECK(cudaDeviceSynchronize()); nvtxRangePop(); }
     CHECK(cudaEventRecord(e1));
     CHECK(cudaEventSynchronize(e1));
     float ms; CHECK(cudaEventElapsedTime(&ms, e0, e1));
