@@ -21,7 +21,11 @@
 #                 as a trained one, so its latency is real; its actions are meaningless.
 #   pi05          lerobot/pi05_libero_finetuned_v044: PaliGemma 2B + 300M action expert,
 #                 bf16, ships with torch.compile on (compiled during the warm-up frames).
-# All three: 10 flow-matching steps, 50-action chunks.
+#   smolvla-450m-compiled, smolvla-2b-compiled
+#                 the two SmolVLAs with torch.compile on, as pi0.5 ships (max-autotune; made
+#                 by setup/make_compiled_checkpoint.py: same weights, only config.json
+#                 changes), so size and compilation can be told apart.
+# All five: 10 flow-matching steps, 50-action chunks.
 
 stack = "B"
 
@@ -45,6 +49,14 @@ checkpoint = "lerobot/smolvla_base"
 [policies.smolvla-2b]
 type = "smolvla"
 checkpoint = "/data/projects/rohan/models/smolvla-2.2b-16l-untrained-expert"
+
+[policies.smolvla-450m-compiled]
+type = "smolvla"
+checkpoint = "/data/projects/rohan/models/smolvla-450m-compiled"
+
+[policies.smolvla-2b-compiled]
+type = "smolvla"
+checkpoint = "/data/projects/rohan/models/smolvla-2.2b-16l-untrained-expert-compiled"
 
 [policies.pi05]
 type = "pi05"
@@ -95,5 +107,29 @@ frames = 100
 [[cells]]
 id = "pi05-T0.5"
 policy = "pi05"
+cadence_s = 0.5
+frames = 100
+
+[[cells]]
+id = "smolvla-450m-compiled-T2"
+policy = "smolvla-450m-compiled"
+cadence_s = 2.0
+frames = 100
+
+[[cells]]
+id = "smolvla-450m-compiled-T0.5"
+policy = "smolvla-450m-compiled"
+cadence_s = 0.5
+frames = 100
+
+[[cells]]
+id = "smolvla-2b-compiled-T2"
+policy = "smolvla-2b-compiled"
+cadence_s = 2.0
+frames = 100
+
+[[cells]]
+id = "smolvla-2b-compiled-T0.5"
+policy = "smolvla-2b-compiled"
 cadence_s = 0.5
 frames = 100
