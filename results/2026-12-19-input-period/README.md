@@ -42,9 +42,10 @@ counts match the harness's (40 vs 40, ..., 0 vs 0): "history verified" in every 
 
 - Config [`frameglass_period_20sm_shared.toml`](frameglass_period_20sm_shared.toml): the repo's
   [`configs/frameglass_period_20sm.toml`](../../configs/frameglass_period_20sm.toml) with the GPU-load
-  limit at 100% (the GPU was shared that night; each record lists co-tenant GPU processes: none
-  appeared in these cells). Harness controller, one cell per T (40 frames, 30 at T = 5 s), tile
-  `00000`-onwards as in Stack A, D = T recorded and fixed D applied to the same records.
+  limit at 100% (the GPU was shared that night; each record lists co-tenant GPU processes at
+  send: none in any of these cells). Harness controller, one cell per T (40 frames, 30 at
+  T = 5 s), one Sentinel-2 tile per frame (00000, 00001, ...), D = T recorded and fixed D applied
+  to the same records.
 - Repeat 1 07:55–08:03, repeat 2 08:03–08:11 (2026-12-19), each a fresh server per cell.
 - Default clock governor (not pinned): whether idle time changes the frame is part of the question.
 - Time origin: the frame's arrival (the feeder's schedule).
