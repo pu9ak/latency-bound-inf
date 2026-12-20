@@ -25,6 +25,8 @@ The primary metric is **native server process CPU time**, measured separately fr
 
 The native stage patch records wall time and thread CPU time separately. The decoded-input engine boundary remains unchanged. Elapsed stages partition request time; CPU percentiles must not be added. Upload/framework and response/client intervals remain combined. Closing the arithmetic partition does not explain those mechanisms independently.
 
+The [source accounting audit](vision-accounting/source-map.json) establishes that this build's reported `prompt_ms` includes vision encoding on the image-request path. Prompt timing starts before the image chunk is encoded and ends after prompt synchronization. CPU tokenization and preprocessing before slot processing remain outside that reported interval. The source excerpts refer to the private patched source and carry its SHA-256 hashes. This establishes the timer's scope, not a measured duration for each internal stage.
+
 ## Why the PNG control matters
 
 Disabling DEFLATE compression changes the stored PNG bytes and file size. For these 83 tiles, it changes neither decoded pixels nor the inflated, filtered scanline stream. This isolates compressed storage from changes in image content or row filtering. The decoder still reconstructs PNG rows; uncompressed PNG does not remove that work. These static checks establish the control's validity. They do not establish a latency improvement.

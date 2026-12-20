@@ -1,0 +1,17 @@
+{
+  "status": "prepared before any co-runner hardware data",
+  "loads": ["compute", "memory"],
+  "binary": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+  "settings": {"size": 4096, "memory_mib": 512, "batch": 1, "pause_ms": 0},
+  "bare_repeats": 3,
+  "bare_duration_s": 20,
+  "bare_measurement": "One unprivileged co-runner as the only GPU workload. Readiness follows a synchronized warmup. Use buffered per-iteration CLOCK_MONOTONIC and CUDA-event records; fixed GPU/memory utilization and clock references. Report each start separately.",
+  "counter_route": "Use the existing permitted visualizer.capture --gpu-metrics --soc-metrics interface. The co-runner remains an unprivileged process. Do not modify its program whitelist or run the co-runner as root.",
+  "counter_conditions": ["none", "compute", "memory"],
+  "counter_settle_s": 30,
+  "counter_window": "The predefined interval from 8 seconds to 1 second before the capture's first request. Require actual SoC sample coverage. Require zero target-model kernels, copies and memsets in this interval. The model service is resident but idle; record that footprint and every GPU process. Only the co-runner performs GPU work.",
+  "counter_metrics": "Preserve all raw GPU metric names/units and the T264 GPU/total DRAM read/write throughput percentages. These are device-scoped counters, not per-tenant counters. Compare baseline, compute load and memory load using the same clock policy and idle service. Preserve floating-point values without integer truncation.",
+  "counter_interpretation": "This is counter-enabled resource characterization, separate from bare co-runner timing and S6 timing. CUDA-event GFLOP/s and copy read-plus-write GB/s are work-rate measurements. Hardware memory throughput and SM activity distinguish the stress patterns; do not call either load resource-pure or infer unavailable counters.",
+  "cleanup": "Verify no owned process/GPU allocation survives normal completion. Interrupt one actual controller cell with a ready co-runner; preserve the incomplete manifest, records and iteration log, then verify PID and GPU cleanup.",
+  "s6": "Prespecify the matched baseline/compute/memory protocol before collecting S6. Use existing workload/deadline definitions; do not choose a cutoff after inspecting results. Keep every scheduled input, including overwritten or unanswered inputs, in miss counts. Keep counter captures separate."
+}

@@ -1,0 +1,34 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/controller.py", line 226, in measure
+    await run_mailbox(
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/feeder.py", line 159, in run_mailbox
+    await asyncio.gather(emit(), consume())
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/feeder.py", line 133, in emit
+    await sleep_until(t_arrival)
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/feeder.py", line 46, in sleep_until
+    await asyncio.sleep(remaining - FINAL_SLEEP_S)
+  File "/usr/lib/python3.12/asyncio/tasks.py", line 665, in sleep
+    return await future
+           ^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/pulak/Desktop/issue12-corunner-20261219/interrupt_controller.py", line 14, in <module>
+    cfg=config.load(Path(sys.argv[2])); controller.run_cell(cfg,cfg.cells[0],serving.select(cfg),None,None,functional=True)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/controller.py", line 406, in run_cell
+    asyncio.run(measure(engine, client, config, cell, inputs, run, stop_at))
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 123, in run
+    raise KeyboardInterrupt()
+KeyboardInterrupt

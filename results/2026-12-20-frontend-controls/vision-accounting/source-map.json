@@ -1,0 +1,38 @@
+{
+  "scope": "Private patched source used for measured native binary. Line numbers refer to this source, not unpatched upstream.",
+  "source_files": {
+    "tools/server/server-common.h": {
+      "sha256": "735407ea7575349ba0350dcdbea3fd783f7526c0bc0f58b6b3588b7e2b815b91",
+      "ranges": [
+        [
+          489,
+          535
+        ]
+      ],
+      "excerpt": "server-common.h.excerpt.txt"
+    },
+    "tools/server/server-context.cpp": {
+      "sha256": "f5ac1a9c2b57b9fda138352b8757655fcd0be6813ed432b8dcc74766275b390f",
+      "ranges": [
+        [
+          869,
+          902
+        ],
+        [
+          4017,
+          4028
+        ],
+        [
+          4634,
+          4653
+        ],
+        [
+          5142,
+          5162
+        ]
+      ],
+      "excerpt": "server-context.cpp.excerpt.txt"
+    }
+  },
+  "finding": "Reported prompt_ms brackets vision encoding on this image-request path. CPU-side tokenization and image preprocessing before slot processing remain outside reported prompt time. This is source accounting, not a measured duration attribution."
+}

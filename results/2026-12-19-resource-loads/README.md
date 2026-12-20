@@ -57,7 +57,7 @@ was present and is recorded in the report. No clock policy was changed. These
 timings are **ineligible for performance analysis**.
 
 The later identity/energy regression passed [379 tests](../2026-12-20-run-identity/harness-tests.txt).
-Real controller interruption, standalone resource characterization and S6 remain.
+Real controller interruption now passes the checks below. Standalone resource characterization and S6 remain.
 
 ```bash
 .venv/bin/python -m pytest harness/tests -q
@@ -71,3 +71,18 @@ compute activity and memory traffic. Interrupt a real loaded run and verify
 that its PID and GPU allocation disappear. Then compare baseline, compute
 load and memory load with matched inputs, period, deadline and clock policy
 across independent starts. Count every scheduled input and unanswered miss.
+
+## Actual controller interruption, 20 December
+
+Both checks used the actual Stack A controller, a ready CUDA co-runner, and a native model task. After native task completion, the driver sent SIGINT to its own controller. These are functional checks, not performance runs.
+
+| Load | Buffered CUDA batches | Co-runner exit | Surviving owned PIDs | Clock policy |
+| --- | ---: | ---: | --- | --- |
+| Compute | 551 | 0 | None | Unchanged |
+| Memory | 534 | 0 | None | Unchanged |
+
+The incomplete manifests record `KeyboardInterrupt()`, `complete=false`, verified readiness, `stopped=true`, and `exited_early=false`. Both contexts report 20 SMs. The small functional settings are matrix size 512, memory buffer 16 MiB, batch 1, and a 10 ms pause. They do not characterize the default full load.
+
+The [compute report](controller-interrupt-functional-20261220-041743/report.json) and [memory report](controller-interrupt-functional-20261220-041813/report.json) link their manifests and iteration logs. [Compute driver](interrupt_controller.py) and [memory driver](interrupt_controller_memory.py) preserve commands and owned-process checks. Clock settings were read before and after; no clock command ran. All timings are marked ineligible for performance analysis.
+
+An [earlier attempt](controller-interrupt-functional-20261220-041526/report.json) used an HTTP log trigger that this server build did not emit. Its 100-second timeout interrupted the controller and cleanup succeeded. It is retained as an unsuccessful trigger check, not counted as a passing planned interruption test. The two subsequent checks use the server's native task-completion marker.
