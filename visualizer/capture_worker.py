@@ -12,7 +12,8 @@ library output on stdout cannot get in the way:
 2. Write `worker.ready` (the engine's describe() and the inputs' manifest, as JSON).
 3. Wait for `worker.go`: capture writes it once tracing has started.
 4. Send `--frames` frames, one every `--period` seconds, input i % pool size, then write
-   `frames.jsonl` and `worker.done`.
+   `frames.jsonl` and `worker.done`. With `--arm-file`, that file exists only while frame
+   `--arm-frame` is in flight (an ADR replay, visualizer.adr, traces only then).
 
 An error at any step is written to `worker.error` and the worker exits 1.
 """
@@ -86,7 +87,7 @@ def save_memory_history(out: Path) -> None:
 
 async def run(
     engine, client, inputs, out: Path, frames: int, period_s: float, warmup: int,
-    memory_history: bool = False,
+    memory_history: bool = False, arm_file: Path | None = None, arm_frame: int | None = None,
 ):  # fmt: skip
     async with client.session(engine.endpoint) as send:
         for i in range(warmup):
@@ -103,10 +104,15 @@ async def run(
             k = i % len(inputs.bodies)
             t_send = time.monotonic()
             mark = frame_marker(i)  # NVTX range around the frame: the bundle matches by it
+            armed = arm_file is not None and i == arm_frame
+            if armed:  # an ADR replay traces the launches made while this file exists
+                arm_file.touch()
             try:
                 reply = await send(inputs.bodies[k])
             finally:
                 mark()
+                if armed:
+                    arm_file.unlink(missing_ok=True)
             rows.append(frame_row(i, inputs.ids[k], t_send, reply))
     if memory_history:
         save_memory_history(out)
@@ -124,6 +130,8 @@ def main() -> None:
     parser.add_argument("--warmup", type=int, default=3)
     parser.add_argument("--engine", help="replace the config's [serving] engine")
     parser.add_argument("--memory-history", action="store_true", help="PyTorch allocator history")
+    parser.add_argument("--arm-file", type=Path, help="ADR replay: exists only during --arm-frame")
+    parser.add_argument("--arm-frame", type=int, help="the frame index to arm")
     args = parser.parse_args()
     try:
         config = config_module.load(args.config)
@@ -147,6 +155,8 @@ def main() -> None:
                     args.period,
                     args.warmup,
                     args.memory_history,
+                    args.arm_file,
+                    args.arm_frame,
                 )
             )
     except BaseException:
