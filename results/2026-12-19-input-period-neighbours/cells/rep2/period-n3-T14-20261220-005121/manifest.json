@@ -1,0 +1,131 @@
+{
+  "cell_id": "period-n3-T14",
+  "stack": "A",
+  "config_path": "configs/frameglass_period_20sm.toml",
+  "config_sha256": "a4870a9962d4de61c21dc8981e705bcf34bd8d99659fdcf7740c06e73b527cee",
+  "config_text": "# Input period and deadline (#43, #17 \"Input period and deadline miss rate\", #16).\n# Tenant 0 alone on the whole Thor GPU (20 SMs), one timed cell per input period T, run twice\n# (independent repeats). Each cell records D = T; a fixed D is applied to the same records\n# afterwards (DESIGN: the miss rate at D is computed from the log), so one set of runs gives\n# both the fixed-D comparison and the D = T series. Service time alone is about 1.42 s, so\n# T = 1.0 s is overloaded, 1.5 s is near the edge, 2.0 and 5.0 s leave the GPU idle.\n#   uv run python -m harness.controller configs/frameglass_period_20sm.toml --runs-dir DIR\n\n[harness]\nruns_dir = \"/data/projects/rohan/runs/frameglass-demo\"\nwarmup_frames = 5\nstart_delay_s = 1.0\nemitter_max_late_fraction = 0.10\nsampler_interval_s = 0.01\nmemory_clock_interval_s = 0.1\ngpu_load_limit_pct = 10.0\npreflight_window_s = 20.0\npreflight_wait_s = 600.0\n\n[model]\nname = \"gemma-3-4b-it\"\nquant = \"QAT Q4_0\"\nprompt = \"Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.\"\nmax_tokens = 1\nlabels = [\"keep\", \"drop\"]\n\n[llama_server]\nserver_bin = \"/data/projects/rohan/src/llama.cpp/build/bin/llama-server\"\nmodel = \"/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf\"\nmmproj = \"/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf\"\nport = 8091                 # tenant i listens on port + i\nrequest_timeout_s = 300\n\n[container]\nimage = \"lbi-llama-server:v1\"   # setup/containers/llama-server.Dockerfile\ncuda_dir = \"/usr/local/cuda-13.2\"\n\n[tenancy]\nmps_dir = \"~/.lbi-mps\"      # short on purpose: MPS socket paths are limited to 108 bytes\nbackground_period_s = 3.0\nburst_size = 5\n\n[dummy]\nkind = \"uniform\"\nlow_s = 0.2\nhigh_s = 2.0\nseed = 0\n\n[tiles]\ndir = \"/data/projects/rohan/tiles\"\nsynthetic_count = 64\nimage_size = 896\n\n\n[[cells]]\nid = \"period-T1.0\"\ncadence_s = 1.0\nframes = 40\ntenants = 1\nsharing = \"timeslice\"\n\n[[cells]]\nid = \"period-T1.5\"\ncadence_s = 1.5\nframes = 40\ntenants = 1\nsharing = \"timeslice\"\n\n[[cells]]\nid = \"period-T2.0\"\ncadence_s = 2.0\nframes = 40\ntenants = 1\nsharing = \"timeslice\"\n\n[[cells]]\nid = \"period-T5.0\"\ncadence_s = 5.0\nframes = 30\ntenants = 1\nsharing = \"timeslice\"\n\n# The same with two saturating neighbours time-slicing the GPU (#43: input period and deadline\n# with neighbours). A shared frame takes about 4.3 s (2026-12-19), so T = 5 to 14 s.\n[[cells]]\nid = \"period-n3-T5\"\ncadence_s = 5.0\nframes = 15\ntenants = 3\nload = \"saturating\"\nsharing = \"timeslice\"\nplacement = \"container\"\n\n[[cells]]\nid = \"period-n3-T7\"\ncadence_s = 7.0\nframes = 15\ntenants = 3\nload = \"saturating\"\nsharing = \"timeslice\"\nplacement = \"container\"\n\n[[cells]]\nid = \"period-n3-T10\"\ncadence_s = 10.0\nframes = 15\ntenants = 3\nload = \"saturating\"\nsharing = \"timeslice\"\nplacement = \"container\"\n\n[[cells]]\nid = \"period-n3-T14\"\ncadence_s = 14.0\nframes = 15\ntenants = 3\nload = \"saturating\"\nsharing = \"timeslice\"\nplacement = \"container\"\n",
+  "harness_commit": "4dbf0b5",
+  "engine_kind": "llama",
+  "serving": {
+    "engine": "llama",
+    "client": "openai-chat",
+    "protocol": "openai-chat-sse"
+  },
+  "client": {
+    "name": "openai-chat",
+    "protocol": "openai-chat-sse",
+    "request_timeout_s": 300.0,
+    "stream": true,
+    "temperature": 0,
+    "ignore_eos": true,
+    "cache_prompt": false
+  },
+  "model": "gemma-3-4b-it",
+  "quant": "QAT Q4_0",
+  "model_file_sha256": "76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2",
+  "prompt": "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.",
+  "max_tokens": 1,
+  "labels": [
+    "keep",
+    "drop"
+  ],
+  "tiles": "sentinel2:/data/projects/rohan/tiles",
+  "n_tiles": 83,
+  "cadence_s": 14.0,
+  "deadline_s": 14.0,
+  "co_runner": "none",
+  "power_mode_requested": "current",
+  "power_mode_before": "120W",
+  "power_mode_during": "120W",
+  "warmup_frames": 5,
+  "frames_requested": 15,
+  "wall_start": "2026-12-20T00:51:21-05:00",
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Sun Dec 20 00:51:21 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    Off |   00000000:01:00.0 Off |                  N/A |\n| N/A   51C  N/A               4W /  N/A  | Not Supported          |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2335      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2413      G   /usr/bin/gnome-shell                      5MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "start_wait_s": 14.0,
+  "sensors": {
+    "gpu_power": true,
+    "board_power": true,
+    "gpu_clock": true,
+    "memory_clock": true,
+    "memory_clock_interval_s": 0.1
+  },
+  "preflight": {
+    "gpu_load_limit_pct": 10.0,
+    "window_s": 20.0,
+    "wait_s": 600.0,
+    "stopped_waiting": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "verdict": "pass"
+      }
+    ]
+  },
+  "tenancy": {
+    "tenants": 3,
+    "load": "saturating",
+    "background_period_s": 3.0,
+    "burst_size": 5,
+    "placement": "container",
+    "image": "lbi-llama-server:v1",
+    "sharing": "timeslice",
+    "sms_per_tenant": null,
+    "sms_requested": null,
+    "sms_planned": null,
+    "sms_verified": null,
+    "gpu_sms": null,
+    "sms_per_chunk": null,
+    "partitions": [],
+    "lspart": null,
+    "other_mps_at_start": null
+  },
+  "engine": {
+    "name": "llama.cpp",
+    "version": "bee23322f1baa3d2dd16b8339bed6aff4a8eb663",
+    "protocol": "openai-chat-sse",
+    "endpoint": "http://127.0.0.1:8091",
+    "command": [
+      "/data/projects/rohan/src/llama.cpp/build/bin/llama-server",
+      "--model",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+      "--mmproj",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf",
+      "--n-gpu-layers",
+      "99",
+      "--port",
+      "8091",
+      "--parallel",
+      "1",
+      "--no-cont-batching"
+    ],
+    "env": {},
+    "container": {
+      "image": "lbi-llama-server:v1",
+      "name": "lbi-period-n3-T14-tenant0"
+    }
+  },
+  "co_tenants_excluded_pids": [
+    2038255,
+    2038334
+  ],
+  "wall_end": "2026-12-20T00:55:54-05:00",
+  "frames_emitted": 15,
+  "frames_served": 15,
+  "frames_overwritten": 0,
+  "frames_error": 0,
+  "emitter_faults": [],
+  "power_mode_after": "120W",
+  "sensor_read_failures": {
+    "gpu_power": 0,
+    "board_power": 0,
+    "gpu_clock": 0,
+    "memory_clock": 0
+  }
+}
