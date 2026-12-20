@@ -84,7 +84,7 @@ def main():
     assert len(state['completed']) == len(plan['jobs'])
     rows, repeats = [], []
     for entry in state['completed']:
-        path = (args.stage/entry['record_relative_path']).resolve() if 'record_relative_path' in entry else args.stage/'runs'/Path(entry['records']).name
+        path = args.stage/'runs'/Path(entry['records']).name
         data = json.loads(path.read_text())
         assert data['complete'] and entry['returncode'] == 0
         native_log = path.with_name(path.name.replace('.records.json', '.server.log'))
