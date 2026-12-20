@@ -76,6 +76,7 @@ import json
 import subprocess
 import sys
 import time
+import uuid
 from contextlib import nullcontext
 from dataclasses import asdict, replace
 from datetime import datetime
@@ -279,6 +280,12 @@ def run_cell(
     client = make_client(serving, config)
 
     manifest = {
+        "run_id": str(uuid.uuid4()),
+        "record_schema": "harness.request",
+        "record_schema_version": 1,
+        "record_clock": "CLOCK_MONOTONIC",
+        "record_time_unit": "seconds",
+        "record_fields": sorted(RequestRecord.__dataclass_fields__),
         "cell_id": cell.id,
         "timing": "scheduled",
         "stack": config.stack,

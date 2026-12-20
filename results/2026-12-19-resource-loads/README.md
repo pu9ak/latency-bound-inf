@@ -1,8 +1,9 @@
 # Dedicated CUDA resource loads
 
-The compute and memory co-runners are implemented. Hardware characterization
-and the matched S6 comparison remain to be collected. Do not interpret the
-kernel's declared work as a measured resource bottleneck.
+The compute and memory co-runners are implemented. A concurrent GPU functional
+check now passes for both loads. Resource characterization and the matched S6
+comparison remain to be collected. Do not interpret the kernel's declared work
+as a measured resource bottleneck.
 
 The compute load uses cuBLAS SGEMM with TF32 tensor math, nonzero initialized
 inputs, a default 4096-square matrix and three device buffers. The memory load
@@ -45,6 +46,18 @@ CPU-side tests verify readiness, stale readiness rejection, early exit, timeout,
 forced cleanup, normal cleanup, model failure, interruption and controller
 manifest persistence. CUDA compilation also passed. These tests do not establish
 actual GPU throughput or physical interruption cleanup.
+
+## GPU functional check, 20 December
+
+[Raw records and commands](functional-shared-20261220-033349/report.json) preserve
+the concurrent smoke test. Each load completed one synchronized warmup and two
+recorded CUDA batches. Both contexts reported **20 SMs**. Both processes exited
+with status zero, and both PIDs were absent after exit. A foreign llama-server
+was present and is recorded in the report. No clock policy was changed. These
+timings are **ineligible for performance analysis**.
+
+The later identity/energy regression passed [379 tests](../2026-12-20-run-identity/harness-tests.txt).
+Real controller interruption, standalone resource characterization and S6 remain.
 
 ```bash
 .venv/bin/python -m pytest harness/tests -q

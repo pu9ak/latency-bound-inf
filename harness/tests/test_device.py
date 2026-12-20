@@ -1,7 +1,25 @@
+import threading
 import time
 
 from harness import device
 from harness.device import DeviceSample, read_device_samples
+
+
+def test_final_sample_brackets_measurement_end_without_waiting_for_next_interval(monkeypatch):
+    sampler = device.DeviceSampler(interval_s=60)
+    read = threading.Event()
+
+    def sample():
+        value = DeviceSample(t=time.monotonic(), gpu_w=10, board_w=20)
+        read.set()
+        return value
+
+    monkeypatch.setattr(sampler, "_read_once", sample)
+    with sampler:
+        assert read.wait(timeout=1)
+        end = time.monotonic()
+    assert len(sampler.samples) == 2
+    assert sampler.samples[0].t <= end <= sampler.samples[-1].t
 
 
 def test_snapshot_keeps_the_boot_sm_mask_and_the_next_boot_one(tmp_path, monkeypatch):

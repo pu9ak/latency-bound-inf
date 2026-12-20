@@ -1,6 +1,6 @@
 # Issue review todo
 
-The user makes each closure decision. Review one issue at a time. Keep the current acceptance criteria. Record evidence and the smallest remaining check before requesting a decision.
+The user closes issues manually. Keep the current acceptance criteria. Record evidence and the smallest remaining check. Do not request closure decisions.
 
 | Issue | User decision | Remaining work | Evidence |
 | --- | --- | --- | --- |

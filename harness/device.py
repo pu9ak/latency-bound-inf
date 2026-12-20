@@ -185,6 +185,8 @@ class DeviceSampler:
     def __exit__(self, *exc) -> None:
         self._stop.set()
         self._thread.join()
+        # Capture the right endpoint after measurement. No timed request waits for this read.
+        self.samples.append(self._read_once())
 
     def write_csv(self, path: Path) -> None:
         def mhz(value: float | None) -> str:
