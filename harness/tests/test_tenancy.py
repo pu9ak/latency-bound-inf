@@ -383,3 +383,33 @@ def test_check_builds_the_container_names_a_run_uses(tmp_path, monkeypatch):
     # Tenant 0 of a host cell has no container; every other tenant has one.
     assert built == [None, "lbi-host-tenant1", "lbi-box-tenant0"]
     assert container_name(config.cell("box"), 0) == "lbi-box-tenant0"
+
+
+def test_compute_neighbours_run_one_program_each_and_no_server(tmp_path, monkeypatch):
+    config = load(
+        tmp_path,
+        BASE + '[[cells]]\nid = "c"\ncadence_s = 1\nframes = 1\ntenants = 3\n'
+        'load = "compute"\nsharing = "timeslice"\n',
+    )
+    started = []
+
+    class FakeProcess:
+        def __init__(self, command, **kwargs):
+            started.append(command)
+
+        def terminate(self):
+            pass
+
+        def wait(self, timeout=None):
+            return 0
+
+    def no_server(*args, **kwargs):
+        raise AssertionError("a compute cell starts no llama-server")
+
+    monkeypatch.setattr(tenancy.subprocess, "Popen", FakeProcess)
+    monkeypatch.setattr(tenancy.llama_server, "LlamaServer", no_server)
+    monkeypatch.setattr(tenancy.compute_neighbour, "binary", lambda: Path("/bin/neighbour"))
+    with Tenants(config, config.cell("c"), tmp_path):
+        pass
+    assert [c[0] for c in started] == ["/bin/neighbour", "/bin/neighbour"]
+    assert [Path(c[1]).name for c in started] == ["background-1.jsonl", "background-2.jsonl"]

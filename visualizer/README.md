@@ -106,6 +106,20 @@ uv run python -m visualizer.period --out DIR --fixed-d 1.5 2.0 <cells or folders
 uv run python visualizer/scripts/identity_check.py --out DIR [--drop-marker 3]
 uv run --with playwright python visualizer/scripts/threshold_check.py REPORT A B --out DIR
 
+# ADR address-trace replay (#17 ADR, NVBit; only when a question needs addresses). Replays one
+# saved frame with the bundle's engine through capture_worker; the NVBit tool (visualizer/adr/,
+# build into ~/.cache/lbi-adr/adr-<source hash>.so with cmake >= 3.29, see its CMakeLists.txt)
+# traces only that frame, only the named kernels. Footprints (32-byte sectors per launch),
+# allocation lifetimes and a loss count per CUDA process; times are not measurements.
+uv run python -m visualizer.adr configs/frameglass_demo_20sm.toml --into BUNDLE --cell CELL \
+    --frame 2 --kernel-regex flash_attn
+uv run python -m visualizer.adr --summary BUNDLE/adr/<run>
+
+# LAB: a pre-registered trial (#17 LAB). Commit the trial file first (lab/<id>.toml: question,
+# evidence, conditions, measurement, repeats, seed, predictions); run refuses it otherwise.
+uv run python -m visualizer.lab run lab/<id>.toml       # shuffled, resumable, yields to Codex
+uv run python -m visualizer.lab result lab/<id>.toml    # registered statistic, each prediction
+
 # #19 microbenchmarks and analyses (raw CSV + meta.json; statistics offline)
 uv run python visualizer/scripts/cache_history.py --out DIR      # cache history / buffer footprint
 uv run python visualizer/scripts/thor_memory_speeds.py --out DIR --mps-sms 6   # Step 1 on 6 SMs
@@ -178,6 +192,9 @@ group selected. Both work in the served viewer and in a static report.
 | `scripts/identity.cu`, `identity_check.py` | identity workload and its verifier (#17) |
 | `scripts/threshold_check.py` | display-threshold check of the compare view (#17) |
 | `scripts/slowdown_vs_stalls.py`, `ncu_spread.py`, `tenants_memory.py`, `cuda_memory_check.py` | #19 analyses |
+| `adr.py`, `adr/` | ADR replay: NVBit tool (frame window via an arm file, sector footprints, allocations, loss count, device gate) and the replay driver for any harness engine |
+| `lab.py` | LAB trials: pre-registration check, shuffled resumable runs, registered statistic and predictions |
+| `scripts/neighbours_check.py`, `cache_history_ncu.py` | neighbour activity during tenant 0's frames; cache-history L2 counters |
 | `scripts/ncu_top_kernels.sh` | older: Nsight Compute on the first launches of a bundle's top kernel names (root) |
 
 ## What to trust

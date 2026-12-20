@@ -122,3 +122,24 @@ cadence_s = 10.0
 frames = 20
 tenants = 1
 sharing = "timeslice"
+
+# Lab trial controls (#43 step 9): the same time-sliced tenancy as fg-n3-timeslice-busy with
+# idle neighbours (resident, no requests: no time slices taken), and with compute neighbours
+# (busy on the GPU, almost no memory traffic: time slices without their data).
+[[cells]]
+id = "fg-n3-timeslice-idle"
+cadence_s = 10.0
+frames = 5
+tenants = 3
+load = "idle"
+sharing = "timeslice"
+placement = "container"
+
+[[cells]]
+id = "fg-n3-timeslice-compute"
+cadence_s = 10.0
+frames = 5
+tenants = 3
+load = "compute"
+sharing = "timeslice"
+placement = "container"

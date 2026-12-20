@@ -25,7 +25,9 @@ POWER_MODES = ("current",)
 
 # Multi-tenant cells: what the background tenants do, how the GPU is shared,
 # and where the measured tenant runs. See harness/background.py and harness/mps.py.
-LOADS = ("none", "idle", "steady", "bursty", "saturating")  # idle: resident, no requests
+# idle: resident, no requests; compute: an arithmetic-only GPU program, busy but with almost no
+# memory traffic (harness.compute_neighbour), instead of a llama-server
+LOADS = ("none", "idle", "steady", "bursty", "saturating", "compute")
 SHARING = ("timeslice", "mps", "mps-partitioned")
 PLACEMENTS = ("host", "container")
 

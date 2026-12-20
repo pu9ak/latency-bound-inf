@@ -59,6 +59,8 @@ uv run python -m visualizer.capture configs/stack_b.toml --cell smolvla-T1-repea
 uv run python -m visualizer.serve                                    # browse saved profiles
 uv run python -m visualizer.compare <bundle A> <bundle B>           # two captures, B - A
 uv run python -m visualizer.export --out DIR <bundles...>          # static report, opens offline
+uv run python -m visualizer.adr CONFIG --into BUNDLE --cell CELL --frame 2 --kernel-regex RE  # address-trace replay (NVBit)
+uv run python -m visualizer.lab run lab/<id>.toml                    # pre-registered lab trial (commit it first)
 ```
 
 `test_sleep_until_wakes_on_time_after_a_long_wait` can fail on macOS (timer jitter); it is a Linux check.
