@@ -42,7 +42,8 @@ the earlier alone value; that is reported, not explained away.
   over 279-285 s, 0 errors; idle neighbours sent nothing ([`runs/*/background-*.jsonl`](runs/)).
   The compute neighbour touches no global memory (ADR: 0 records,
   [2026-12-20-adr-replay](../2026-12-20-adr-replay/README.md)).
-- **Within a condition the repeats agree** to within 0.8 points, except the one idle repeat.
+- **Within a condition the repeats agree** to within 0.81 points (treatment 90.11-90.92, compute
+  93.12-93.75, idle 97.11-97.14 apart from the one low repeat).
 
 ## Another GPU user during the trial
 
