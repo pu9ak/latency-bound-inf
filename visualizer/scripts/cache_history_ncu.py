@@ -2,8 +2,9 @@
 
 Reads the raw.csv that `visualizer.capture --ncu-program` exports (Nsight Compute's raw page,
 kernels renamed by their NVTX range "timed <same|alternate> <bytes>"). For each range it prints
-the number of profiled launches and the median of each counter: L2 hit rate, L2 sectors, L2
-lookup misses, DRAM bytes read and kernel time. Counters come from the file; nothing is stored.
+the number of profiled launches, the median of each counter (L2 hit rate, L2 sectors, L2
+lookup misses, DRAM read, kernel time; units as exported) and the range of the L2 hit rate,
+and which range held the first profiled launch of the process. Nothing is stored.
 
     uv run python visualizer/scripts/cache_history_ncu.py <profiles/<ts>-ncu-cache-history>
 """
@@ -43,20 +44,29 @@ def main(folder: Path) -> None:
         print(f"  columns not in the export: {missing}")
     groups: dict[str, list[list[str]]] = defaultdict(list)
     for row in data:
-        groups[row[name_col]].append(row)
+        groups[row[name_col].split("/")[0]].append(row)  # "timed same 0/read_kernel(...)"
 
     def order(name: str) -> tuple:
         parts = name.split()
         return (parts[1] if len(parts) > 2 else name, number(parts[-1]) or 0)
 
-    print(f"{'NVTX range':32} {'n':>3} " + " ".join(f"{label[:16]:>16}" for label in cols))
+    hit = cols.get("L2 hit %")
+    print(f"{'NVTX range':32} {'n':>3} " + " ".join(f"{label[:16]:>16}" for label in cols)
+          + f" {'L2 hit % min-max':>18}")  # fmt: skip
     for name in sorted(groups, key=order):
         values = []
         for i in cols.values():
             seen = [v for v in (number(r[i]) for r in groups[name]) if v is not None]
             med = statistics.median(seen) if seen else None
             values.append(f"{med:16.2f}" if med is not None else f"{'-':>16}")
-        print(f"{name[:32]:32} {len(groups[name]):3d} " + " ".join(values))
+        spread = ""
+        if hit is not None:
+            seen = [v for v in (number(r[hit]) for r in groups[name]) if v is not None]
+            spread = f" {min(seen):8.2f}-{max(seen):<9.2f}" if seen else ""
+        print(f"{name[:32]:32} {len(groups[name]):3d} " + " ".join(values) + spread)
+    first = min(data, key=lambda r: number(r[header.index("ID")]) or 0)
+    print(f"first profiled launch: {first[name_col].split('/')[0]}, L2 hit "
+          f"{first[hit] if hit is not None else '-'} %")  # fmt: skip
 
 
 if __name__ == "__main__":

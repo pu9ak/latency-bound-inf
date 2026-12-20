@@ -44,6 +44,7 @@ import argparse
 import asyncio
 import json
 import os
+import pwd
 import re
 import subprocess
 import sys
@@ -491,9 +492,15 @@ def ncu_mode_args(mode: str, mps: bool) -> list[str]:
     return args
 
 
+def invoking_home() -> Path:
+    """The home folder of the user who ran the command: under sudo, SUDO_USER's, not /root."""
+    user = os.environ.get("SUDO_USER")
+    return Path(pwd.getpwnam(user).pw_dir) if user else Path.home()
+
+
 PROGRAM_DIRS = (
-    Path.home() / ".cache" / "lbi-cache-history",
-    Path.home() / ".cache" / "lbi-identity",
+    invoking_home() / ".cache" / "lbi-cache-history",
+    invoking_home() / ".cache" / "lbi-identity",
 )
 
 
