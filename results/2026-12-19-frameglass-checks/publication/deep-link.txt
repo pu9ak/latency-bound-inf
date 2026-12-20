@@ -1,0 +1,3 @@
+selected kernel: flash_attn_tile at grid 4096 × block 256
+evidence row: evidence row | frame 1, CUDA correlation 19723 (e5-n1-pinned-b, profile.sqlite) | frame 1, CUDA correlation 19723 (e5-n3-pinned-b, profile.sqlite)
+frame shown: 2 | errors: []

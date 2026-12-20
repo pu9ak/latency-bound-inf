@@ -186,11 +186,16 @@ def main() -> None:
     parser.add_argument("runs", nargs="*", help="RUN_ID=DIR")
     parser.add_argument("--no-push", action="store_true")
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument(
+        "--verify-only", action="store_true", help="verify the run IDs; publish nothing"
+    )
     args = parser.parse_args()
     runs = []
     for item in args.runs:
         run_id, _, d = item.partition("=")
         runs.append((run_id, Path(d).resolve()))
+    if args.verify_only:
+        raise SystemExit(0 if verify([r for r, _ in runs]) else 1)
     added = publish(runs, push=not args.no_push) if runs else []
     if args.verify:
         ids = added or [r for r, _ in runs]
