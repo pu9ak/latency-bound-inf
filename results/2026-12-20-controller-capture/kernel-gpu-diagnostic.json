@@ -1,0 +1,14 @@
+{
+  "command": [
+    "journalctl",
+    "-k",
+    "--since",
+    "2026-12-20 03:40:00",
+    "--no-pager",
+    "-n",
+    "100"
+  ],
+  "returncode": 1,
+  "stderr": "Hint: You are currently not seeing messages from other users and the system.\n      Users in groups 'adm', 'systemd-journal' can see all messages.\n      Pass -q to turn off this notice.\nNo journal files were opened due to insufficient permissions.\n",
+  "gpu_related_lines": []
+}

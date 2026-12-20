@@ -1,0 +1,298 @@
+{
+  "seed": 20261220,
+  "requests_per_arm": 100,
+  "blocks": 10,
+  "requests_per_arm_per_start": 10,
+  "conditions": [
+    "compressed-base64",
+    "uncompressed-base64",
+    "uncompressed-binary"
+  ],
+  "timing": "local CLOCK_MONOTONIC; engine decoded-RGB boundary unchanged; audit outer request send through complete SSE response",
+  "cadence_s": 20.0,
+  "deadline_s": 20.0,
+  "primary": "p99 native server process CPU time: uncompressed-base64 minus compressed-base64, and uncompressed-binary minus uncompressed-base64",
+  "test": "Exact paired-block label swaps, 1024 permutations, two-sided; Holm across the two prespecified contrasts",
+  "advance_rule": "Only a significant corrected primary contrast permits a separate independent100 confirmation for the relevant arms, total200; do not pool sequential p-values",
+  "uncertainty": "100 samples do not resolve population p99 precision; report observed p99 and independent-start variation without an equivalence claim",
+  "validity": "Preserve every attempted and failed request. Abort on missing events, changed pixels, changed prompt tokens, changed formatted prompt or changed labels; no silent exclusions",
+  "input_preparation": "PNG recompression, file loading, client base64 and request JSON serialization are before timing in every arm; decoded image pixels and inference are unchanged",
+  "controls": "Compressed base64 vs uncompressed base64 isolates server PNG decoding with changed wire size; uncompressed base64 vs identical-PNG binary envelope tests JSON/base64 transport cost. Neither independently isolates all framework or wire work.",
+  "jobs": [
+    {
+      "block": 0,
+      "arms": [
+        "uncompressed-base64",
+        "compressed-base64",
+        "uncompressed-binary"
+      ],
+      "input_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    },
+    {
+      "block": 1,
+      "arms": [
+        "uncompressed-base64",
+        "compressed-base64",
+        "uncompressed-binary"
+      ],
+      "input_indices": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    },
+    {
+      "block": 2,
+      "arms": [
+        "compressed-base64",
+        "uncompressed-binary",
+        "uncompressed-base64"
+      ],
+      "input_indices": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    },
+    {
+      "block": 3,
+      "arms": [
+        "compressed-base64",
+        "uncompressed-base64",
+        "uncompressed-binary"
+      ],
+      "input_indices": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    },
+    {
+      "block": 4,
+      "arms": [
+        "uncompressed-binary",
+        "uncompressed-base64",
+        "compressed-base64"
+      ],
+      "input_indices": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    },
+    {
+      "block": 5,
+      "arms": [
+        "uncompressed-base64",
+        "compressed-base64",
+        "uncompressed-binary"
+      ],
+      "input_indices": [
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    },
+    {
+      "block": 6,
+      "arms": [
+        "uncompressed-base64",
+        "compressed-base64",
+        "uncompressed-binary"
+      ],
+      "input_indices": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    },
+    {
+      "block": 7,
+      "arms": [
+        "uncompressed-base64",
+        "compressed-base64",
+        "uncompressed-binary"
+      ],
+      "input_indices": [
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    },
+    {
+      "block": 8,
+      "arms": [
+        "compressed-base64",
+        "uncompressed-base64",
+        "uncompressed-binary"
+      ],
+      "input_indices": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    },
+    {
+      "block": 9,
+      "arms": [
+        "uncompressed-base64",
+        "uncompressed-binary",
+        "compressed-base64"
+      ],
+      "input_indices": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    }
+  ],
+  "expected_coordination_sha256": "d0727fe251752f6ae9474827a401c825c3fcaa1c1bd3ce8fb088da88f9a554db",
+  "lease_expires_at": "2026-12-20T01:13:59.801809-05:00",
+  "runtime_commit": "d3927f1b0042235222338fa6e81cd8541a9f9650",
+  "boot_id": "76586e28-21e9-438b-a182-af2c6712f3eb",
+  "prior_attempt": "initial: stopped on informational coordination change; every raw record retained; no pooling"
+}

@@ -1,0 +1,770 @@
+[
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/analyse.py",
+    "archive": "analyse.py",
+    "source_bytes": 8541,
+    "source_sha256": "491d0ce369bfdfeea950cc68014882d8e8a6644ba6f52d018ba6396c12360637",
+    "archive_sha256": "491d0ce369bfdfeea950cc68014882d8e8a6644ba6f52d018ba6396c12360637",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/await_handoff.py",
+    "archive": "await_handoff.py",
+    "source_bytes": 5382,
+    "source_sha256": "93b0c61b9eb3880ff3d4cb449d8d4ad36d81dce7bd22d7fd9429527c32d461cb",
+    "archive_sha256": "93b0c61b9eb3880ff3d4cb449d8d4ad36d81dce7bd22d7fd9429527c32d461cb",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/build-provenance.json",
+    "archive": "build-provenance.json",
+    "source_bytes": 60723,
+    "source_sha256": "a11f3eb1641269e1b03f019049485a92ec9b901e389f01f8792f0d397f874db6",
+    "archive_sha256": "a11f3eb1641269e1b03f019049485a92ec9b901e389f01f8792f0d397f874db6",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/check_guardian.py",
+    "archive": "check_guardian.py",
+    "source_bytes": 3303,
+    "source_sha256": "c61973e9e1ea69b0b00c6874677d705a854e5e67bff9381d03b272490c249469",
+    "archive_sha256": "c61973e9e1ea69b0b00c6874677d705a854e5e67bff9381d03b272490c249469",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/common.py",
+    "archive": "common.py",
+    "source_bytes": 1016,
+    "source_sha256": "a08e5881a63622f70b4d7eecea83a143729b6f91fc9ba9b45e3fa00675f6a35a",
+    "archive_sha256": "a08e5881a63622f70b4d7eecea83a143729b6f91fc9ba9b45e3fa00675f6a35a",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/counter-cli-build-audit.json",
+    "archive": "counter-cli-build-audit.json",
+    "source_bytes": 186,
+    "source_sha256": "df902a2e34fe6c177bea89fd71ea3fa6edbd86a01a9884713000e897d8157d5f",
+    "archive_sha256": "df902a2e34fe6c177bea89fd71ea3fa6edbd86a01a9884713000e897d8157d5f",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/counter-cli-build.log",
+    "archive": "counter-cli-build.log",
+    "source_bytes": 473,
+    "source_sha256": "d5a5fc21a998e6f6e2bc1e1d4af897717adb8936f9122a3f6d80a2698d6b182f",
+    "archive_sha256": "d5a5fc21a998e6f6e2bc1e1d4af897717adb8936f9122a3f6d80a2698d6b182f",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/decode_check.cpp",
+    "archive": "decode_check.cpp",
+    "source_bytes": 722,
+    "source_sha256": "b5fae4d0744c022d6061f8dc909274ead267cb7620e72e36ee5bf1ca08e6b2ff",
+    "archive_sha256": "b5fae4d0744c022d6061f8dc909274ead267cb7620e72e36ee5bf1ca08e6b2ff",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/campaign.log",
+    "archive": "functional-01/campaign.log",
+    "source_bytes": 39,
+    "source_sha256": "0b952d71015185615974047e146ca2e3e2d507c84fd5a2bf2f20f05fefd8552c",
+    "archive_sha256": "0b952d71015185615974047e146ca2e3e2d507c84fd5a2bf2f20f05fefd8552c",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/hardware-initial.json",
+    "archive": "functional-01/hardware-initial.json",
+    "source_bytes": 5166,
+    "source_sha256": "c32f21e6e3a118cb3968d4d38c40f2fe3fa15321ac05230e18a0f6a9ee448e89",
+    "archive_sha256": "c32f21e6e3a118cb3968d4d38c40f2fe3fa15321ac05230e18a0f6a9ee448e89",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/pin-command.json",
+    "archive": "functional-01/pin-command.json",
+    "source_bytes": 5480,
+    "source_sha256": "f781a70eddc789d351221d1e698e02593c844b7b17959a0ac3ae5e0c26797678",
+    "archive_sha256": "f781a70eddc789d351221d1e698e02593c844b7b17959a0ac3ae5e0c26797678",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/preflight.json",
+    "archive": "functional-01/preflight.json",
+    "source_bytes": 8959,
+    "source_sha256": "d216c9113fade9b3df981dae74019dedba31ca188fc9ebd585427ed7ff7ad334",
+    "archive_sha256": "d216c9113fade9b3df981dae74019dedba31ca188fc9ebd585427ed7ff7ad334",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/progress.json",
+    "archive": "functional-01/progress.json",
+    "source_bytes": 6160,
+    "source_sha256": "98c994d4c1ef9c978e33cbe337b7ba52675505377cff264f4f05e5e2eacdd7ea",
+    "archive_sha256": "98c994d4c1ef9c978e33cbe337b7ba52675505377cff264f4f05e5e2eacdd7ea",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/protocol.json",
+    "archive": "functional-01/protocol.json",
+    "source_bytes": 2319,
+    "source_sha256": "b8e4eba3737d2f2c83be2ff6d220cb5614018ce6028222e96c9cf4e8ea05b145",
+    "archive_sha256": "b8e4eba3737d2f2c83be2ff6d220cb5614018ce6028222e96c9cf4e8ea05b145",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/reference-gpu.jsonl",
+    "archive": "functional-01/reference-gpu.jsonl",
+    "source_bytes": 10511,
+    "source_sha256": "1e3643f9011b98873b800a2a6285b2ccf1cb4f7e23035722163708c52d79ee8a",
+    "archive_sha256": "1e3643f9011b98873b800a2a6285b2ccf1cb4f7e23035722163708c52d79ee8a",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/reference-host-cpu.jsonl",
+    "archive": "functional-01/reference-host-cpu.jsonl",
+    "source_bytes": 928646,
+    "source_sha256": "e896d2f8169d28543d79bb6321eed7f89bd76092c80e88d8701000c0ec274001",
+    "archive_sha256": "e896d2f8169d28543d79bb6321eed7f89bd76092c80e88d8701000c0ec274001",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/reference-processes.jsonl",
+    "archive": "functional-01/reference-processes.jsonl",
+    "source_bytes": 2073,
+    "source_sha256": "0d30823e442a4eeff924cc1976c14bc79a8390e010ae59317be42f7f634ff6f9",
+    "archive_sha256": "0d30823e442a4eeff924cc1976c14bc79a8390e010ae59317be42f7f634ff6f9",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/restore-precheck.json",
+    "archive": "functional-01/restore-precheck.json",
+    "source_bytes": 8125,
+    "source_sha256": "7435d85acc56fe6e1b6504ea4e978df3a83853eed1106cef4304105702738f01",
+    "archive_sha256": "7435d85acc56fe6e1b6504ea4e978df3a83853eed1106cef4304105702738f01",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/runs/block-00.json",
+    "archive": "functional-01/runs/block-00.json",
+    "source_bytes": 407,
+    "source_sha256": "d5c1d49bfc520e8dd24577a85e304878d363cd2fa031f890fc186e11cbfe8e0d",
+    "archive_sha256": "d5c1d49bfc520e8dd24577a85e304878d363cd2fa031f890fc186e11cbfe8e0d",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/runs/block-00.log",
+    "archive": "functional-01/runs/block-00.log",
+    "source_bytes": 0,
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "archive_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/runs/block-00.records.json",
+    "archive": "functional-01/runs/block-00.records.json",
+    "source_bytes": 52172,
+    "source_sha256": "60bac3499b718f1f0eef8d22f892bcb6314447a5fd8701f96137bc564eb87887",
+    "archive_sha256": "60bac3499b718f1f0eef8d22f892bcb6314447a5fd8701f96137bc564eb87887",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/functional-01/runs/block-00.server.log",
+    "archive": "functional-01/runs/block-00.server.log",
+    "source_bytes": 6647,
+    "source_sha256": "b60955688f808927fc0f0c12dc55b254be606a72b238b1e1985c73ec7a63af69",
+    "archive_sha256": "b60955688f808927fc0f0c12dc55b254be606a72b238b1e1985c73ec7a63af69",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/gpu-inventory-midrun.txt",
+    "archive": "gpu-inventory-midrun.txt",
+    "source_bytes": 1873,
+    "source_sha256": "e8a5be456aca50b1ad55915d4045cfa84527e6bfad37a46acb446c9eef68ac63",
+    "archive_sha256": "e8a5be456aca50b1ad55915d4045cfa84527e6bfad37a46acb446c9eef68ac63",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/gpu-screening-scope.json",
+    "archive": "gpu-screening-scope.json",
+    "source_bytes": 743,
+    "source_sha256": "6c1a1388f4ea6ac85f16893ce2fd7d57af4748ab2d3f5c41acb4c75527f77230",
+    "archive_sha256": "6c1a1388f4ea6ac85f16893ce2fd7d57af4748ab2d3f5c41acb4c75527f77230",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/guardian-tests.json",
+    "archive": "guardian-tests.json",
+    "source_bytes": 504,
+    "source_sha256": "c05f37fc9094dcb96611eb76f8eb4c96f44e0377494f1b0a392eaebf16b6c585",
+    "archive_sha256": "c05f37fc9094dcb96611eb76f8eb4c96f44e0377494f1b0a392eaebf16b6c585",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/guardian.py",
+    "archive": "guardian.py",
+    "source_bytes": 5242,
+    "source_sha256": "54e64373fb420d5dc259abb4a83507b9841b467d7630f7dae4673bd7f9454d44",
+    "archive_sha256": "54e64373fb420d5dc259abb4a83507b9841b467d7630f7dae4673bd7f9454d44",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/campaign.log",
+    "archive": "initial/campaign.log",
+    "source_bytes": 958,
+    "source_sha256": "3e956254b0ee1ff9040b3b85c0144f7bc56ff5803ff47d079f604507cdfd269b",
+    "archive_sha256": "3e956254b0ee1ff9040b3b85c0144f7bc56ff5803ff47d079f604507cdfd269b",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/hardware-initial.json",
+    "archive": "initial/hardware-initial.json",
+    "source_bytes": 5166,
+    "source_sha256": "c32f21e6e3a118cb3968d4d38c40f2fe3fa15321ac05230e18a0f6a9ee448e89",
+    "archive_sha256": "c32f21e6e3a118cb3968d4d38c40f2fe3fa15321ac05230e18a0f6a9ee448e89",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/pin-command.json",
+    "archive": "initial/pin-command.json",
+    "source_bytes": 5480,
+    "source_sha256": "f781a70eddc789d351221d1e698e02593c844b7b17959a0ac3ae5e0c26797678",
+    "archive_sha256": "f781a70eddc789d351221d1e698e02593c844b7b17959a0ac3ae5e0c26797678",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/preflight.json",
+    "archive": "initial/preflight.json",
+    "source_bytes": 9001,
+    "source_sha256": "b56c68066d4419bebb426ea8bbf461a03c0c778c4dafa212ecdd4917d7be9284",
+    "archive_sha256": "b56c68066d4419bebb426ea8bbf461a03c0c778c4dafa212ecdd4917d7be9284",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/progress.json",
+    "archive": "initial/progress.json",
+    "source_bytes": 6058,
+    "source_sha256": "768a7ccc1f5ee4146fedcbf2d0f86c3711b726b81a7da5df1bb1c966ad27b1d8",
+    "archive_sha256": "768a7ccc1f5ee4146fedcbf2d0f86c3711b726b81a7da5df1bb1c966ad27b1d8",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/protocol.json",
+    "archive": "initial/protocol.json",
+    "source_bytes": 7812,
+    "source_sha256": "6d357f88d326046ca7527b596fc770675c6298b4a58834554752ed5454500ab7",
+    "archive_sha256": "6d357f88d326046ca7527b596fc770675c6298b4a58834554752ed5454500ab7",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/reference-gpu.jsonl",
+    "archive": "initial/reference-gpu.jsonl",
+    "source_bytes": 14091,
+    "source_sha256": "3b42488b11be30fa103c36092dac16ac47f12d488bebae29bfd6d6f042cf03c3",
+    "archive_sha256": "3b42488b11be30fa103c36092dac16ac47f12d488bebae29bfd6d6f042cf03c3",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/reference-host-cpu.jsonl",
+    "archive": "initial/reference-host-cpu.jsonl",
+    "source_bytes": 1229182,
+    "source_sha256": "fe63d384b1c018f45d387297ad4fb7b58823eed2696fa16dd07aed737c7d4f5e",
+    "archive_sha256": "fe63d384b1c018f45d387297ad4fb7b58823eed2696fa16dd07aed737c7d4f5e",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/reference-processes.jsonl",
+    "archive": "initial/reference-processes.jsonl",
+    "source_bytes": 2805,
+    "source_sha256": "5bd28444d6f81d5f505f011cfd30291798a3bd7ccc6adf8521a86c1109de0167",
+    "archive_sha256": "5bd28444d6f81d5f505f011cfd30291798a3bd7ccc6adf8521a86c1109de0167",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/restore-precheck.json",
+    "archive": "initial/restore-precheck.json",
+    "source_bytes": 8125,
+    "source_sha256": "7435d85acc56fe6e1b6504ea4e978df3a83853eed1106cef4304105702738f01",
+    "archive_sha256": "7435d85acc56fe6e1b6504ea4e978df3a83853eed1106cef4304105702738f01",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/runs/block-00.json",
+    "archive": "initial/runs/block-00.json",
+    "source_bytes": 473,
+    "source_sha256": "1e1f62e330b483c414c2282024475172c9914894433f22e467e617e1c1e1ea64",
+    "archive_sha256": "1e1f62e330b483c414c2282024475172c9914894433f22e467e617e1c1e1ea64",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/runs/block-00.log",
+    "archive": "initial/runs/block-00.log",
+    "source_bytes": 1210,
+    "source_sha256": "7fb28eb5941716644e81c813b26e21f323f608effed47b430e6389c878da1471",
+    "archive_sha256": "7fb28eb5941716644e81c813b26e21f323f608effed47b430e6389c878da1471",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/runs/block-00.records.json",
+    "archive": "initial/runs/block-00.records.json",
+    "source_bytes": 22756,
+    "source_sha256": "acca2c5da7ce6be83ea1d87a7226ce64e9e0444869b8e21e397fd3b64ac0aadc",
+    "archive_sha256": "acca2c5da7ce6be83ea1d87a7226ce64e9e0444869b8e21e397fd3b64ac0aadc",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial/runs/block-00.server.log",
+    "archive": "initial/runs/block-00.server.log",
+    "source_bytes": 2898,
+    "source_sha256": "b9e7ede40daa0f36e413ea84ffe67a6362293106dcc406ed84c39e725254e1f6",
+    "archive_sha256": "b9e7ede40daa0f36e413ea84ffe67a6362293106dcc406ed84c39e725254e1f6",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/campaign.log",
+    "archive": "initial-resumed/campaign.log",
+    "source_bytes": 293,
+    "source_sha256": "baaab480b2b73d9a6ad44f2a8de5188081b675c7850a3f0eb7f754577fbe5e9f",
+    "archive_sha256": "baaab480b2b73d9a6ad44f2a8de5188081b675c7850a3f0eb7f754577fbe5e9f",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/hardware-initial.json",
+    "archive": "initial-resumed/hardware-initial.json",
+    "source_bytes": 5166,
+    "source_sha256": "c32f21e6e3a118cb3968d4d38c40f2fe3fa15321ac05230e18a0f6a9ee448e89",
+    "archive_sha256": "c32f21e6e3a118cb3968d4d38c40f2fe3fa15321ac05230e18a0f6a9ee448e89",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/interruption-audit.json",
+    "archive": "initial-resumed/interruption-audit.json",
+    "source_bytes": 996,
+    "source_sha256": "ba2889601a615d0b9ac7a96284686adfe8c0f7c6c31aba580876e1be43905eae",
+    "archive_sha256": "ba2889601a615d0b9ac7a96284686adfe8c0f7c6c31aba580876e1be43905eae",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/pin-command.json",
+    "archive": "initial-resumed/pin-command.json",
+    "source_bytes": 5480,
+    "source_sha256": "f781a70eddc789d351221d1e698e02593c844b7b17959a0ac3ae5e0c26797678",
+    "archive_sha256": "f781a70eddc789d351221d1e698e02593c844b7b17959a0ac3ae5e0c26797678",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/preflight.json",
+    "archive": "initial-resumed/preflight.json",
+    "source_bytes": 8901,
+    "source_sha256": "f377e92d7f5df9c29c1832c5ab6dd3ca809d8e1b50cfa82622f0de80693e2f78",
+    "archive_sha256": "f377e92d7f5df9c29c1832c5ab6dd3ca809d8e1b50cfa82622f0de80693e2f78",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/progress.json",
+    "archive": "initial-resumed/progress.json",
+    "source_bytes": 2090,
+    "source_sha256": "10f7fce54715468fd72ed91596485c1510ad3895d7e9f5ecbb21959391497860",
+    "archive_sha256": "10f7fce54715468fd72ed91596485c1510ad3895d7e9f5ecbb21959391497860",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/protocol.json",
+    "archive": "initial-resumed/protocol.json",
+    "source_bytes": 7927,
+    "source_sha256": "8522ef64def6c0df58a2c4b2321549ce5a0c07ffdb578e274fd12a42c771453e",
+    "archive_sha256": "8522ef64def6c0df58a2c4b2321549ce5a0c07ffdb578e274fd12a42c771453e",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/reference-gpu.jsonl",
+    "archive": "initial-resumed/reference-gpu.jsonl",
+    "source_bytes": 2718003,
+    "source_sha256": "25ad97ce5dd1e8e700eaa6250faaef6c25acee443703c97fcd164dcac69bda23",
+    "archive_sha256": "25ad97ce5dd1e8e700eaa6250faaef6c25acee443703c97fcd164dcac69bda23",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/reference-host-cpu.jsonl",
+    "archive": "initial-resumed/reference-host-cpu.jsonl.gz",
+    "source_bytes": 227388038,
+    "source_sha256": "f0ca5ab0d0fa821e052c43c3481e12ef636f36b8be840a9a2df1ff4937ffd6be",
+    "archive_sha256": "74fb95fd25ff61918dc04f41d6ca0f3fc38c8614d50aed51b19a06a8fd5e9eb5",
+    "gzip": true
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/reference-processes.jsonl",
+    "archive": "initial-resumed/reference-processes.jsonl",
+    "source_bytes": 591264,
+    "source_sha256": "c199a55a33bb1f567e45957f0b9fef6115deb879fecef83ad9f027ea29791325",
+    "archive_sha256": "c199a55a33bb1f567e45957f0b9fef6115deb879fecef83ad9f027ea29791325",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/restore-precheck.json",
+    "archive": "initial-resumed/restore-precheck.json",
+    "source_bytes": 8125,
+    "source_sha256": "7435d85acc56fe6e1b6504ea4e978df3a83853eed1106cef4304105702738f01",
+    "archive_sha256": "7435d85acc56fe6e1b6504ea4e978df3a83853eed1106cef4304105702738f01",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-00.json",
+    "archive": "initial-resumed/runs/block-00.json",
+    "source_bytes": 473,
+    "source_sha256": "1e1f62e330b483c414c2282024475172c9914894433f22e467e617e1c1e1ea64",
+    "archive_sha256": "1e1f62e330b483c414c2282024475172c9914894433f22e467e617e1c1e1ea64",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-00.log",
+    "archive": "initial-resumed/runs/block-00.log",
+    "source_bytes": 0,
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "archive_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-00.records.json",
+    "archive": "initial-resumed/runs/block-00.records.json",
+    "source_bytes": 313989,
+    "source_sha256": "baf11ec80d075418c3029643dccae1bf6ceae655af4001b822f7c1f5d2169710",
+    "archive_sha256": "baf11ec80d075418c3029643dccae1bf6ceae655af4001b822f7c1f5d2169710",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-00.server.log",
+    "archive": "initial-resumed/runs/block-00.server.log",
+    "source_bytes": 33912,
+    "source_sha256": "2536673f8791b40999ba32e1be8f74374993d02ada58fb5d98d5bdeffc9a7e7a",
+    "archive_sha256": "2536673f8791b40999ba32e1be8f74374993d02ada58fb5d98d5bdeffc9a7e7a",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-01.json",
+    "archive": "initial-resumed/runs/block-01.json",
+    "source_bytes": 483,
+    "source_sha256": "621fa04a81e7a378355a6587e9b634ee6c57f00f4e400e5afc429cadb1d8c79d",
+    "archive_sha256": "621fa04a81e7a378355a6587e9b634ee6c57f00f4e400e5afc429cadb1d8c79d",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-01.log",
+    "archive": "initial-resumed/runs/block-01.log",
+    "source_bytes": 0,
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "archive_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-01.records.json",
+    "archive": "initial-resumed/runs/block-01.records.json",
+    "source_bytes": 314044,
+    "source_sha256": "e23c169910ecac67c7ba5a00866a61fd115581152bfd7836a611fc4a547732c2",
+    "archive_sha256": "e23c169910ecac67c7ba5a00866a61fd115581152bfd7836a611fc4a547732c2",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-01.server.log",
+    "archive": "initial-resumed/runs/block-01.server.log",
+    "source_bytes": 33912,
+    "source_sha256": "b43746f0b9f17f3039a5dc6ca7077af7818113ac52c122730e00dfb89b3f0aee",
+    "archive_sha256": "b43746f0b9f17f3039a5dc6ca7077af7818113ac52c122730e00dfb89b3f0aee",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-02.json",
+    "archive": "initial-resumed/runs/block-02.json",
+    "source_bytes": 483,
+    "source_sha256": "b744ec94ed5cef234ba246c6d8a2cab1287ca19469497915249c25da0e65ae10",
+    "archive_sha256": "b744ec94ed5cef234ba246c6d8a2cab1287ca19469497915249c25da0e65ae10",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-02.log",
+    "archive": "initial-resumed/runs/block-02.log",
+    "source_bytes": 0,
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "archive_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-02.records.json",
+    "archive": "initial-resumed/runs/block-02.records.json",
+    "source_bytes": 313772,
+    "source_sha256": "c558d556d94b73ba04c6675f3bb349a94bb2fc103b2f3eccfa2581240be41db6",
+    "archive_sha256": "c558d556d94b73ba04c6675f3bb349a94bb2fc103b2f3eccfa2581240be41db6",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-02.server.log",
+    "archive": "initial-resumed/runs/block-02.server.log",
+    "source_bytes": 33912,
+    "source_sha256": "f352f0f83e70bd6008782fa56fb80daf0912b0b527598902f9791796a7b76943",
+    "archive_sha256": "f352f0f83e70bd6008782fa56fb80daf0912b0b527598902f9791796a7b76943",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-03.json",
+    "archive": "initial-resumed/runs/block-03.json",
+    "source_bytes": 483,
+    "source_sha256": "5aa37cc291ccfbfeff7f727ebba5ae7c83cde4a731e941baef95e04a7f9f5871",
+    "archive_sha256": "5aa37cc291ccfbfeff7f727ebba5ae7c83cde4a731e941baef95e04a7f9f5871",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-03.log",
+    "archive": "initial-resumed/runs/block-03.log",
+    "source_bytes": 0,
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "archive_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-03.records.json",
+    "archive": "initial-resumed/runs/block-03.records.json",
+    "source_bytes": 313779,
+    "source_sha256": "00eb9a65e7a5f3fb7511bb938e0ee234b5c193b3c411db801c2efc391af5ed88",
+    "archive_sha256": "00eb9a65e7a5f3fb7511bb938e0ee234b5c193b3c411db801c2efc391af5ed88",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-03.server.log",
+    "archive": "initial-resumed/runs/block-03.server.log",
+    "source_bytes": 33912,
+    "source_sha256": "8e43b9d08e8551a74ecc3ad0042bfaffbfbd9ad25f0e5a653e2b9724fb82f84a",
+    "archive_sha256": "8e43b9d08e8551a74ecc3ad0042bfaffbfbd9ad25f0e5a653e2b9724fb82f84a",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-04.json",
+    "archive": "initial-resumed/runs/block-04.json",
+    "source_bytes": 483,
+    "source_sha256": "b794ca1a678c5e57e37561f20ac9b4a0b9b92ba62a7c3b13cbf0918950c897fb",
+    "archive_sha256": "b794ca1a678c5e57e37561f20ac9b4a0b9b92ba62a7c3b13cbf0918950c897fb",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-04.log",
+    "archive": "initial-resumed/runs/block-04.log",
+    "source_bytes": 0,
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "archive_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-04.records.json",
+    "archive": "initial-resumed/runs/block-04.records.json",
+    "source_bytes": 313770,
+    "source_sha256": "c8ad82376c7114e647860ea2dda254d825fa9c2070f26012bd2985a29fc919ce",
+    "archive_sha256": "c8ad82376c7114e647860ea2dda254d825fa9c2070f26012bd2985a29fc919ce",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-04.server.log",
+    "archive": "initial-resumed/runs/block-04.server.log",
+    "source_bytes": 33912,
+    "source_sha256": "7034235ad361f0aee38c085411c8286914930800d2c6b44dbde6cc4dd649dbc2",
+    "archive_sha256": "7034235ad361f0aee38c085411c8286914930800d2c6b44dbde6cc4dd649dbc2",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-05.json",
+    "archive": "initial-resumed/runs/block-05.json",
+    "source_bytes": 483,
+    "source_sha256": "b710b412a7ec57efeca429e95cad8468573cc72acbfdb2aa16a7c7c44c3bc6ad",
+    "archive_sha256": "b710b412a7ec57efeca429e95cad8468573cc72acbfdb2aa16a7c7c44c3bc6ad",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-05.log",
+    "archive": "initial-resumed/runs/block-05.log",
+    "source_bytes": 0,
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "archive_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-05.records.json",
+    "archive": "initial-resumed/runs/block-05.records.json",
+    "source_bytes": 313839,
+    "source_sha256": "0c5c2cbc2f4ee1ddcb633f11a27333409db56dbb3ca0a09c8e20738607426365",
+    "archive_sha256": "0c5c2cbc2f4ee1ddcb633f11a27333409db56dbb3ca0a09c8e20738607426365",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-05.server.log",
+    "archive": "initial-resumed/runs/block-05.server.log",
+    "source_bytes": 33984,
+    "source_sha256": "d4cc8fa23f0e6cc97939a5b0054cd3701f69716cbc3e0b260df4827d2b970506",
+    "archive_sha256": "d4cc8fa23f0e6cc97939a5b0054cd3701f69716cbc3e0b260df4827d2b970506",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-06.json",
+    "archive": "initial-resumed/runs/block-06.json",
+    "source_bytes": 483,
+    "source_sha256": "4730d8f29bbda93c6a5c1abcbf989de2180a01498eb90db0f8cc024eb038a214",
+    "archive_sha256": "4730d8f29bbda93c6a5c1abcbf989de2180a01498eb90db0f8cc024eb038a214",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-06.log",
+    "archive": "initial-resumed/runs/block-06.log",
+    "source_bytes": 0,
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "archive_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-06.records.json",
+    "archive": "initial-resumed/runs/block-06.records.json",
+    "source_bytes": 313722,
+    "source_sha256": "b36b95a21131f13ca8fb6f06da6ca391b74f167a1954cfd9540b3c956541c10d",
+    "archive_sha256": "b36b95a21131f13ca8fb6f06da6ca391b74f167a1954cfd9540b3c956541c10d",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-06.server.log",
+    "archive": "initial-resumed/runs/block-06.server.log",
+    "source_bytes": 33912,
+    "source_sha256": "c426393db2e4b7499f3ec606a5c68ee9a10a74b02d57d694a39e1377afdb2222",
+    "archive_sha256": "c426393db2e4b7499f3ec606a5c68ee9a10a74b02d57d694a39e1377afdb2222",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-07.json",
+    "archive": "initial-resumed/runs/block-07.json",
+    "source_bytes": 483,
+    "source_sha256": "db715793d20b5a22b6640f954aa8b89fecd4fb6ce5cc1cd17d7cc9255f987d6d",
+    "archive_sha256": "db715793d20b5a22b6640f954aa8b89fecd4fb6ce5cc1cd17d7cc9255f987d6d",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-07.log",
+    "archive": "initial-resumed/runs/block-07.log",
+    "source_bytes": 0,
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "archive_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-07.records.json",
+    "archive": "initial-resumed/runs/block-07.records.json",
+    "source_bytes": 313771,
+    "source_sha256": "db1699a9bf65f2fef660ca2622bb97fba8e15181204bbec0d758b04fe145f395",
+    "archive_sha256": "db1699a9bf65f2fef660ca2622bb97fba8e15181204bbec0d758b04fe145f395",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-07.server.log",
+    "archive": "initial-resumed/runs/block-07.server.log",
+    "source_bytes": 33912,
+    "source_sha256": "68702bda1534130db61cad20f86714d38f4bce1160b94c7e4eb946c1d3e64246",
+    "archive_sha256": "68702bda1534130db61cad20f86714d38f4bce1160b94c7e4eb946c1d3e64246",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/launch_detached.py",
+    "archive": "launch_detached.py",
+    "source_bytes": 2065,
+    "source_sha256": "d84f27640e5378351c9174e1bd15a9070508906631bf3e37fbb1bf68a51740c5",
+    "archive_sha256": "d84f27640e5378351c9174e1bd15a9070508906631bf3e37fbb1bf68a51740c5",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/lease_guard.py",
+    "archive": "lease_guard.py",
+    "source_bytes": 2587,
+    "source_sha256": "d4fa354a972152ccae7d8d7ff187681d12053d9a02e59fd828db80780d6d84c6",
+    "archive_sha256": "d4fa354a972152ccae7d8d7ff187681d12053d9a02e59fd828db80780d6d84c6",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/measurement-source-audit.json",
+    "archive": "measurement-source-audit.json",
+    "source_bytes": 1369,
+    "source_sha256": "813c678035ca117a32875899f626899fddcc9cf395877d6667384a8839ed09b5",
+    "archive_sha256": "813c678035ca117a32875899f626899fddcc9cf395877d6667384a8839ed09b5",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/native-component-tests.txt",
+    "archive": "native-component-tests.txt",
+    "source_bytes": 5417,
+    "source_sha256": "9523ad55ed191e06791fda77fde844222a3faa45f7a69cb32d6f9f0df4d09730",
+    "archive_sha256": "9523ad55ed191e06791fda77fde844222a3faa45f7a69cb32d6f9f0df4d09730",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/native-pixel-equality.json",
+    "archive": "native-pixel-equality.json",
+    "source_bytes": 32326,
+    "source_sha256": "05f6f1f9e26216211808b705a0d3ec88cba2bfef009077c2c1dee5cb5126958f",
+    "archive_sha256": "05f6f1f9e26216211808b705a0d3ec88cba2bfef009077c2c1dee5cb5126958f",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/native-stage-hook.patch",
+    "archive": "native-stage-hook.patch",
+    "source_bytes": 18643,
+    "source_sha256": "0fba732f77ddd396e24cfbb1aa8479f1b183b6d3af4c8c7b605d2aa9b91e62bc",
+    "archive_sha256": "0fba732f77ddd396e24cfbb1aa8479f1b183b6d3af4c8c7b605d2aa9b91e62bc",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/png-structure.json",
+    "archive": "png-structure.json",
+    "source_bytes": 102056,
+    "source_sha256": "fb0549915d41664eb93b7477c237bc5146d3219310ff7bac8b0a2c226f75b92b",
+    "archive_sha256": "fb0549915d41664eb93b7477c237bc5146d3219310ff7bac8b0a2c226f75b92b",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/png_structure.py",
+    "archive": "png_structure.py",
+    "source_bytes": 2697,
+    "source_sha256": "b63dd433e6328e1c9fa7e8955998b524df6dfc69c528e8410c79d5148ba7489b",
+    "archive_sha256": "b63dd433e6328e1c9fa7e8955998b524df6dfc69c528e8410c79d5148ba7489b",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/protocol-template.json",
+    "archive": "protocol-template.json",
+    "source_bytes": 7535,
+    "source_sha256": "b7dc8f9a5ac7254918440a886b22b200acecb1798b43ddafec9ffe19b85a9487",
+    "archive_sha256": "b7dc8f9a5ac7254918440a886b22b200acecb1798b43ddafec9ffe19b85a9487",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/render.py",
+    "archive": "render.py",
+    "source_bytes": 5999,
+    "source_sha256": "b6e1eab6f4b1c20764add0f920d9af65a386acd8b4dc735eaa90adcc5c634d39",
+    "archive_sha256": "b6e1eab6f4b1c20764add0f920d9af65a386acd8b4dc735eaa90adcc5c634d39",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/run_block.py",
+    "archive": "run_block.py",
+    "source_bytes": 9684,
+    "source_sha256": "7eb8185ccf06775b5498c652b8d15d10d973dbe2b42bb3e015d676bcea89672e",
+    "archive_sha256": "7eb8185ccf06775b5498c652b8d15d10d973dbe2b42bb3e015d676bcea89672e",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/run_campaign-first-version.py",
+    "archive": "run_campaign-first-version.py",
+    "source_bytes": 9197,
+    "source_sha256": "aa66e4af2f1407ffe42f6fd5381f067bb89952e2696a2e08b31b4a1768f0357e",
+    "archive_sha256": "aa66e4af2f1407ffe42f6fd5381f067bb89952e2696a2e08b31b4a1768f0357e",
+    "gzip": false
+  },
+  {
+    "source": "/home/pulak/Desktop/issue7-stage-timing-20261219/run_campaign.py",
+    "archive": "run_campaign.py",
+    "source_bytes": 10607,
+    "source_sha256": "ba441606c8609c4c2819cd78e7477918d1cb032d86c257be2bb2ee11c2e17769",
+    "archive_sha256": "ba441606c8609c4c2819cd78e7477918d1cb032d86c257be2bb2ee11c2e17769",
+    "gzip": false
+  }
+]
