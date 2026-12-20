@@ -48,8 +48,9 @@ cells (GPU busy, no time left before --max-minutes, or an MPS partition this
 GPU cannot hold), so a wrapper can rerun
 just those; 1 if the run stopped on an error; 2 for a usage error (argparse).
 
-Power modes and co-runners are later extensions. The config loader refuses a
-cell that asks for either, so a run never silently lacks what it was meant to have.
+Named power modes use verified nvpmodel transitions and restore the original
+mode on exit. A transition requires noninteractive permission for nvpmodel;
+reboot requests are declined. Dedicated co-runners remain a later extension.
 
 The engine (the server: start, readiness, endpoint, shutdown) and the client
 (request bodies, the transport session, reply timing) are chosen separately, in
@@ -97,6 +98,7 @@ from harness.device import (
 from harness.engines.base import NO_REPLY, RequestClient, ServingEngine
 from harness.feeder import MailboxRun, run_closed_loop_frames, run_mailbox
 from harness.mailbox import Frame
+from harness.power import transition as power_transition
 from harness.preflight import BUSY, GpuBusy, PreflightFailed, require, wait_for_quiet_gpu
 from harness.records import RequestRecord, write_records
 from harness.report import report
@@ -324,7 +326,7 @@ def run_cell(
         "co_runner": cell.co_runner,
         "power_mode_requested": cell.power_mode,
         "power_mode_before": mode_before,
-        "power_mode_during": mode_before,  # the controller cannot change it yet
+        "power_mode_during": mode_before,  # verified again after any requested transition
         "warmup_frames": config.harness.warmup_frames,
         "frames_requested": cell.frames,
         "wall_start": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -342,6 +344,7 @@ def run_cell(
     processes = None
     run = MailboxRun()
     functional_failures: list[str] = []
+    power_changes: dict = {}
     try:
         if does_not_fit is not None:  # found before the run: no preflight, no tenant
             raise mps.DoesNotFit(does_not_fit["why"])
@@ -364,9 +367,13 @@ def run_cell(
                 require(preflight)
         monitors = config.harness.monitors
         with (
+            power_transition(cell.power_mode, power_changes)
+            if cell.power_mode != "current"
+            else nullcontext(),
             Tegrastats(cell_dir / "tegrastats.log") if "tegrastats" in monitors else nullcontext(),
             GpuUtilization(cell_dir / "gpu_util.csv") if "gpu_util" in monitors else nullcontext(),
         ):
+            manifest["power_mode_during"] = power_mode()
             with sampler if "device" in monitors else nullcontext(), tenants:
                 manifest["tenancy"] = tenants.describe()
                 engine = make_engine(
@@ -385,7 +392,10 @@ def run_cell(
                     with (
                         ProcessSampler(engine.pids()) if "processes" in monitors else nullcontext()
                     ) as processes:
-                        asyncio.run(measure(engine, client, config, cell, inputs, run, stop_at))
+                        try:
+                            asyncio.run(measure(engine, client, config, cell, inputs, run, stop_at))
+                        finally:
+                            manifest["measurement_end_monotonic"] = time.monotonic()
     except GpuBusy:
         manifest["skipped"] = "gpu_busy"  # no tenant started, no frame sent
         raise
@@ -439,6 +449,8 @@ def run_cell(
         manifest["emitter_faults"] = [
             {"frame_id": f.frame_id, "late_s": round(f.late_s, 6)} for f in run.emitter_faults
         ]
+        if power_changes:
+            manifest["power_transition"] = power_changes
         manifest["power_mode_after"] = power_mode()
         write_records(cell_dir / "records.jsonl", run.records)
         manifest["sensor_read_failures"] = sampler.read_failures

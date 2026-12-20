@@ -17,11 +17,10 @@ from pathlib import Path
 
 from harness.engines.dummy import SleepDistribution
 
-# What the controller can do today. Co-runners and power-mode changes are
-# later extensions; a config that asks for them is refused up front rather
-# than silently run without them.
+# Supported axes. Explicit power profiles are resolved against nvpmodel at runtime.
+# Unsupported co-runners are refused rather than silently omitted.
 CO_RUNNERS = ("none",)
-POWER_MODES = ("current",)
+POWER_MODES = ("current", "MAXN", "120W", "90W", "70W")
 
 # Multi-tenant cells: what the background tenants do, how the GPU is shared,
 # and where the measured tenant runs. See harness/background.py and harness/mps.py.
@@ -285,8 +284,8 @@ def _cell(raw: dict) -> CellConfig:
         )
     if cell.power_mode not in POWER_MODES:
         raise NotImplementedError(
-            f"cell {cell.id}: power_mode {cell.power_mode!r} needs sudo for nvpmodel, "
-            f"which the controller does not have yet (have {POWER_MODES})"
+            f"cell {cell.id}: unknown power_mode {cell.power_mode!r}; "
+            f"choose one of {POWER_MODES}"
         )
     return cell
 

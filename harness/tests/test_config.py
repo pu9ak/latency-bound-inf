@@ -39,7 +39,7 @@ def test_minimal_config_gets_defaults(tmp_path):
         loaded.cell("missing")
 
 
-@pytest.mark.parametrize("setting", ['"device"', '["missing"]', '["device", "device"]', '[1]'])
+@pytest.mark.parametrize("setting", ['"device"', '["missing"]', '["device", "device"]', "[1]"])
 def test_invalid_observer_selection_is_refused(tmp_path, setting):
     path = tmp_path / "bad.toml"
     path.write_text(MINIMAL.replace("[harness]", f"[harness]\nmonitors = {setting}"))
@@ -53,7 +53,7 @@ def test_empty_observer_selection_is_preserved(tmp_path):
     assert config.load(path).harness.monitors == ()
 
 
-@pytest.mark.parametrize("field,value", [("co_runner", "light"), ("power_mode", "70W")])
+@pytest.mark.parametrize("field,value", [("co_runner", "light"), ("power_mode", "unavailable")])
 def test_unimplemented_axes_are_refused_up_front(tmp_path, field, value):
     path = tmp_path / "c.toml"
     path.write_text(MINIMAL + f'{field} = "{value}"\n')
@@ -101,3 +101,10 @@ def test_bad_closed_loop_configs_are_refused(tmp_path, cell_toml, match):
     path.write_text(base + "[[cells]]\n" + cell_toml)
     with pytest.raises(ValueError, match=match):
         config.load(path)
+
+
+@pytest.mark.parametrize("mode", ["MAXN", "120W", "90W", "70W"])
+def test_explicit_power_profiles_are_verified_at_runtime(tmp_path, mode):
+    path = tmp_path / "mode.toml"
+    path.write_text(MINIMAL + f'power_mode = "{mode}"\n')
+    assert config.load(path).cell("c").power_mode == mode

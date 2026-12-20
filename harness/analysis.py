@@ -778,12 +778,64 @@ def summarize(
     return summary
 
 
+def workload_energy(manifest: dict, records: list[RequestRecord], device: DeviceTrace) -> dict:
+    """Whole measured workload energy, including idle gaps and unsuccessful requests."""
+    answered = sum(r.outcome == "ok" for r in records)
+    result = {
+        "inputs_emitted": len(records),
+        "answers": answered,
+        "unanswered_emitted": len(records) - answered,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+            rail: {"energy_j": None, "mean_w": None, "energy_per_answer_j": None}
+            for rail in ("gpu", "board")
+        },
+    }
+    end = manifest.get("measurement_end_monotonic")
+    if not records or end is None:
+        result["unavailable"] = "missing release or measurement-end event"
+        return result
+    start = min(r.t_origin for r in records)
+    result.update(start=start, end=end, duration_s=end - start)
+    if end <= start:
+        result["unavailable"] = "invalid measurement window"
+        return result
+    first = int(np.searchsorted(device.t, start, side="right")) - 1
+    last = int(np.searchsorted(device.t, end, side="left"))
+    for rail in ("gpu", "board"):
+        values = {"energy_j": None, "mean_w": None, "energy_per_answer_j": None}
+        result["rails"][rail] = values
+        if first < 0 or last >= len(device.t):
+            values["unavailable"] = "power samples do not bracket the measurement window"
+            continue
+        times = device.t[first : last + 1]
+        watts = device.power_w[rail][first : last + 1]
+        if len(times) < 2 or not np.isfinite(watts).all() or np.any(np.diff(times) <= 0):
+            values["unavailable"] = "missing, duplicate or invalid power samples"
+            continue
+        interior = (times > start) & (times < end)
+        edges = np.array([start, end])
+        edge_watts = np.interp(edges, times, watts)
+        t = np.concatenate(([start], times[interior], [end]))
+        w = np.concatenate(([edge_watts[0]], watts[interior], [edge_watts[1]]))
+        energy = float(np.trapezoid(w, t))
+        values.update(
+            energy_j=round(energy, 6),
+            mean_w=round(energy / (end - start), 6),
+            energy_per_answer_j=round(energy / answered, 6) if answered else None,
+            maximum_sample_gap_s=float(np.max(np.diff(times))),
+        )
+    return result
+
+
 def cell_metrics(
     manifest: dict, records: list[RequestRecord], device: DeviceTrace, cut: list[int]
 ) -> dict:
     """Report startup separately and score refills against individual queue cutoffs."""
     measured = [r for r in records if r.control_tick != 0]
     summary = summarize(measured, device, cut)
+    summary["workload_energy"] = workload_energy(manifest, records, device)
     summary["timing"] = manifest.get("timing", "arrival")
     if "process_monitor" in manifest:
         samples = manifest["process_monitor"]["samples"]
