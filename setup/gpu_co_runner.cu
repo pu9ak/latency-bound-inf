@@ -1,6 +1,7 @@
 // Standalone resource loads. Build: nvcc -O3 -arch=sm_110 gpu_co_runner.cu -lcublas -o gpu-co-runner
 #include <cuda_runtime.h>
 #include <cublas_v2.h>
+#include <nvtx3/nvToolsExt.h>
 #include <csignal>
 #include <cstdint>
 #include <cstdio>
@@ -39,7 +40,7 @@ struct Row { int64_t start, end; float gpu_ms; };
 int main(int argc, char ** argv) {
     try {
         std::string mode, ready;
-        int n = 4096, memory_mib = 512, batch = 1;
+        int n = 4096, memory_mib = 512, batch = 1, iterations = 0;
         double pause_ms = 0;
         for (int i = 1; i < argc; i += 2) {
             if (i + 1 == argc) throw std::runtime_error("missing argument value");
@@ -49,12 +50,14 @@ int main(int argc, char ** argv) {
             else if (key == "--size") n = std::stoi(val);
             else if (key == "--memory-mib") memory_mib = std::stoi(val);
             else if (key == "--batch") batch = std::stoi(val);
+            else if (key == "--iterations") iterations = std::stoi(val);
             else if (key == "--pause-ms") pause_ms = std::stod(val);
             else throw std::runtime_error("unknown option " + key);
         }
         if ((mode != "compute" && mode != "memory") || ready.empty() ||
             n < 128 || n > 16384 || memory_mib < 16 || memory_mib > 8192 ||
-            batch < 1 || batch > 100 || !(pause_ms >= 0 && pause_ms <= 10000))
+            batch < 1 || batch > 100 || iterations < 0 || iterations > 10000000 ||
+            !(pause_ms >= 0 && pause_ms <= 10000))
             throw std::runtime_error("invalid mode, ready path or load setting");
         std::signal(SIGINT, stop);
         std::signal(SIGTERM, stop);
@@ -110,15 +113,18 @@ int main(int argc, char ** argv) {
         if (std::rename(temporary.c_str(), ready.c_str())) throw std::runtime_error("cannot publish readiness");
         std::vector<Row> rows;
         rows.reserve(100000);
-        while (!stopped) {
+        const bool mark = std::getenv("LBI_CORUNNER_NVTX") != nullptr;
+        while (!stopped && (!iterations || rows.size() < size_t(iterations))) {
             Row row;
             row.start = now_ns();
+            if (mark) nvtxRangePushA("timed");
             check(cudaEventRecord(begin, stream));
             iteration();
             check(cudaEventRecord(end, stream));
             check(cudaEventSynchronize(end));
             row.end = now_ns();
             check(cudaEventElapsedTime(&row.gpu_ms, begin, end));
+            if (mark) nvtxRangePop();
             rows.push_back(row);
             if (pause_ms > 0) {
                 timespec delay{time_t(pause_ms / 1000), long((pause_ms - int(pause_ms / 1000) * 1000) * 1000000)};
