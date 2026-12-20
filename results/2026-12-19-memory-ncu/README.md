@@ -25,19 +25,22 @@ counts every client, so those numbers are not tenant 0's own.
 | **E4** Busy MPS neighbours lower the L2 hit rate; memory-bound kernels slow more. | **L2 half: not measurable with Nsight Compute under MPS.** With busy neighbours the two rounds disagree by up to ±36 points (`cpy_scalar` L2 hit 17.7% and 90.3%; `mul_mat_vec_q` memory stalls 17.3% and 53.8%), and two values were impossible (shown unknown). Under MPS ncu counts every client, and the neighbours run different work in each replay pass. Alone and with idle neighbours the rounds agree within ±0–1.6 points. **Time half:** yes, from the captures: [E4 row of 2026-12-18-memory-first-look](../2026-12-18-memory-first-look/README.md) (busy neighbours: small memory-bound groups +7–13%, attention +0.6%). Time-sliced neighbours, measured from inside tenant 0's own slices, do raise its DRAM traffic 4.1×: [2026-12-19-memory-e5-e6-overhead](../2026-12-19-memory-e5-e6-overhead/README.md). | [`spread.txt`](command-output/spread.txt) lines 13–36 |
 
 **L2 hit rate in the two sharing modes (#43 "L2 comparison"), warm, busy neighbours:**
-time-sliced (one repeat, `timeslice-busy-r1`, application replay, no cache flush) against the
-6-SM MPS partition (two repeats). Under time-slicing tenant 0's L2 hit rates fall to the values it
-has alone with the cache flushed: `k_bin_bcast` 20480×128 50.1% (alone, flushed 50.1%),
-`norm_f32` 0.0% (0.2%), `mul_mat_vec_q` 4.1% (4.3%), and `flash_attn_tile` 91.5%, lower than
-flushed alone (97.0–97.1%). In plain words: when tenant 0 gets the GPU back, the neighbours' turns
+time-sliced (two repeats, `timeslice-busy-r1` 2026-12-19 07:08 and `timeslice-busy-r2` 2026-12-20
+00:55 EST, application replay, no cache flush) against the 6-SM MPS partition (two repeats). Under
+time-slicing tenant 0's L2 hit rates fall to the values it has alone with the cache flushed, in
+both repeats: `k_bin_bcast` 20480×128 50.1% and 50.1% (alone, flushed 50.1%), `norm_f32` 0.0% and
+0.2% (0.2–0.3%), `mul_mat_vec_q` 4.1% and 4.1% (4.3%), and `flash_attn_tile` 91.5% and 91.0%,
+lower than flushed alone (97.0–97.1%): it loses data during the kernel too, not only before it. In plain words: when tenant 0 gets the GPU back, the neighbours' turns
 have emptied the L2 of its data, so every turn starts cold; that is the 4.1× DRAM traffic measured
 in its own time slices
 ([E5/E6](../2026-12-19-memory-e5-e6-overhead/README.md)). Memory stalls rise with it
 (`k_bin_bcast` 78.0% against 58.6–61.8% alone). The MPS values do not repeat (above), so the two
 modes can only be compared for direction. Scope: time-sliced, ncu's counters cover the GPU while
 tenant 0's context holds it; a neighbour's turn can fall inside a long kernel
-(`flash_attn_tile`, 47.6 ms). One time-sliced repeat (a second would have taken ~45 min, past the
-GPU handover). [`spread.txt`](command-output/spread.txt) lines 1–12 and 37–48.
+(`flash_attn_tile` took 47.6 ms in one repeat and 117.8 ms in the other: the kernel interval
+includes whatever neighbour turns fall inside it). The two time-sliced repeats agree within
+±0.3 points in L2 hit rate for all 10 kernel groups (memory stalls within ±3.3 points).
+[`spread.txt`](command-output/spread.txt) lines 1–12 and 37–48.
 
 **Checks (#19):**
 
