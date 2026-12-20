@@ -19,7 +19,7 @@ from harness.engines.dummy import SleepDistribution
 
 # Supported axes. Explicit power profiles are resolved against nvpmodel at runtime.
 # Unsupported co-runners are refused rather than silently omitted.
-CO_RUNNERS = ("none",)
+CO_RUNNERS = ("none", "compute", "memory")
 POWER_MODES = ("current", "MAXN", "120W", "90W", "70W")
 
 # Multi-tenant cells: what the background tenants do, how the GPU is shared,
@@ -166,6 +166,11 @@ class CellConfig:
     schedule: str = "mailbox"  # "mailbox" (fixed-rate, depth-1) or "closed-loop" (back-to-back)
     duration_s: float | None = None  # closed-loop: stop emitting after this many seconds
     co_runner: str = "none"
+    co_runner_bin: str | None = None
+    co_runner_size: int = 4096
+    co_runner_memory_mib: int = 512
+    co_runner_batch: int = 1
+    co_runner_pause_ms: float = 0.0
     power_mode: str = "current"
     tenants: int = 1  # VLM servers on the GPU, the measured one included
     load: str = "none"  # what each background tenant does
@@ -249,6 +254,11 @@ def _cell(raw: dict) -> CellConfig:
         cadence_s=cadence_s,
         frames=frames,
         co_runner=raw.get("co_runner", "none"),
+        co_runner_bin=raw.get("co_runner_bin"),
+        co_runner_size=int(raw.get("co_runner_size", 4096)),
+        co_runner_memory_mib=int(raw.get("co_runner_memory_mib", 512)),
+        co_runner_batch=int(raw.get("co_runner_batch", 1)),
+        co_runner_pause_ms=float(raw.get("co_runner_pause_ms", 0.0)),
         power_mode=raw.get("power_mode", "current"),
         tenants=int(raw.get("tenants", 1)),
         load=raw.get("load", "none"),
@@ -282,6 +292,18 @@ def _cell(raw: dict) -> CellConfig:
             f"cell {cell.id}: co_runner {cell.co_runner!r} is not implemented yet "
             f"(have {CO_RUNNERS})"
         )
+    if cell.co_runner != "none":
+        if not cell.co_runner_bin:
+            raise ValueError(f"cell {cell.id}: co_runner_bin is required for a resource load")
+        if cell.sharing != "timeslice":
+            raise ValueError(f"cell {cell.id}: resource co-runners currently require timeslice")
+        if not (
+            128 <= cell.co_runner_size <= 16384
+            and 16 <= cell.co_runner_memory_mib <= 8192
+            and 1 <= cell.co_runner_batch <= 100
+            and 0 <= cell.co_runner_pause_ms <= 10000
+        ):
+            raise ValueError(f"cell {cell.id}: invalid co-runner load settings")
     if cell.power_mode not in POWER_MODES:
         raise NotImplementedError(
             f"cell {cell.id}: unknown power_mode {cell.power_mode!r}; "

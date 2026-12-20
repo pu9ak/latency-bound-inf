@@ -50,7 +50,8 @@ just those; 1 if the run stopped on an error; 2 for a usage error (argparse).
 
 Named power modes use verified nvpmodel transitions and restore the original
 mode on exit. A transition requires noninteractive permission for nvpmodel;
-reboot requests are declined. Dedicated co-runners remain a later extension.
+reboot requests are declined. Resource co-runners use a separate CUDA process;
+the controller verifies readiness and owns cleanup through each cell's exit.
 
 The engine (the server: start, readiness, endpoint, shutdown) and the client
 (request bodies, the transport session, reply timing) are chosen separately, in
@@ -84,6 +85,7 @@ from harness import config as config_module
 from harness import mps
 from harness.action_queue import ActionQueue, run_control
 from harness.analysis import stop_reason
+from harness.co_runner import CoRunner
 from harness.config import CellConfig, Config
 from harness.device import (
     POWER_CSV,
@@ -345,6 +347,7 @@ def run_cell(
     run = MailboxRun()
     functional_failures: list[str] = []
     power_changes: dict = {}
+    co_runner = CoRunner(cell, cell_dir)
     try:
         if does_not_fit is not None:  # found before the run: no preflight, no tenant
             raise mps.DoesNotFit(does_not_fit["why"])
@@ -374,7 +377,7 @@ def run_cell(
             GpuUtilization(cell_dir / "gpu_util.csv") if "gpu_util" in monitors else nullcontext(),
         ):
             manifest["power_mode_during"] = power_mode()
-            with sampler if "device" in monitors else nullcontext(), tenants:
+            with sampler if "device" in monitors else nullcontext(), tenants, co_runner:
                 manifest["tenancy"] = tenants.describe()
                 engine = make_engine(
                     serving, config, cell_dir, tenant0_container, tenants.tenant0_env(), cell
@@ -451,6 +454,7 @@ def run_cell(
         ]
         if power_changes:
             manifest["power_transition"] = power_changes
+        manifest["resource_co_runner"] = co_runner.describe()
         manifest["power_mode_after"] = power_mode()
         write_records(cell_dir / "records.jsonl", run.records)
         manifest["sensor_read_failures"] = sampler.read_failures
