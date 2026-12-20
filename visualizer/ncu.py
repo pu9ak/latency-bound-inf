@@ -14,8 +14,11 @@ repeat.json plus one <group>.raw.csv per kernel group (ncu --page raw --csv).
 - memory stall share: warps stalled on the global memory path (long_scoreboard, lg_throttle,
   tex_throttle, drain) as a share of all warp states per issue cycle (WarpStateStats). A stalled
   warp does not mean an idle SM, so this is an upper bound on memory's share of the time.
-- L2-miss sectors: the counter when recorded; else sectors x (1 - hit rate), which matched the
-  counter within 3% in the 10 kernel groups of 2026-12-19 (different replay passes).
+- L2-miss sectors: the counter when recorded; else sectors x (1 - hit rate) for cold repeats
+  (caches flushed), which matched the counter within -3.0% to +4.1% over 20 cold launches on
+  2026-12-19. In warm repeats the cache state changes between the replay passes that count hits
+  and sectors, and the estimate was off by -217% to +1,507% over 30 warm launches, so a warm
+  repeat without the counter has no miss bytes (unknown) and no expected time.
 """
 
 import csv
@@ -196,6 +199,10 @@ def read_repeats(bundle_dir: Path) -> list[dict]:
             launches = read_group(path) if path.exists() else []
             if launches:
                 g = summary(launches[0]) | {"launches": len(launches)}
+                if meta["mode"] != "cold" and not g["miss_from_counter"] and not g["l2_invalid"]:
+                    why = "warm repeat without the L2-miss counter: the estimate is unusable there"
+                    g |= {"miss_mb": None, "expected_ms": None, "bound": None, "dram_gbps": None,
+                          "expected_why": why}  # fmt: skip
                 if g["l2_invalid"]:
                     g |= {"l2_mb": None, "miss_mb": None, "expected_ms": None, "bound": None,
                           "dram_gbps": None, "expected_why": g["l2_invalid"]}  # fmt: skip

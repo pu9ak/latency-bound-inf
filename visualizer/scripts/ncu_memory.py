@@ -49,11 +49,16 @@ def main() -> None:
         d = derived(r)
         part = "encoder" if r["stream_label"] == "vision encoder" else "LM"
         mem = f"{d['memory_stall_pct']:11.1f}" if d["memory_stall_pct"] is not None else f"{'':11}"
+        # a warm repeat without the miss counter: the estimate is unusable (visualizer/ncu.py)
+        unknown = r["mode"] != "cold" and r["l2_miss_sectors"] is None
+        exp = f"{'?':>7} {'?':>4}" if unknown else f"{d['expected_ms']:7.3f} {d['bound']:>4}"
+        miss = (
+            f"{'?':>7} {'?':>9}" if unknown else f"{d['miss_mb']:7.1f} {d['dram_gbps'] or 0:9.1f}"
+        )
         print(f"{r['repeat'][:38]:38} {r['group'][:34]:34} {part:8} {d['sms']:3.0f} "
-              f"{d['clock_mhz']:5.0f} {d['time_ms']:8.3f} {d['expected_ms']:7.3f} {d['bound']:>4} "
+              f"{d['clock_mhz']:5.0f} {d['time_ms']:8.3f} {exp} "
               f"{r['l1_hit_pct'] or 0:5.1f} {r['l2_hit_pct'] or 0:5.1f} {d['l2_mb']:7.1f} "
-              f"{d['miss_mb']:7.1f} {d['dram_gbps'] or 0:9.1f} {mem}  "
-              f"{d['top_stall']}")  # fmt: skip
+              f"{miss} {mem}  {d['top_stall']}")  # fmt: skip
     if args.weights:
         weighted(rows, args.weights)
 

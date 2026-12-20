@@ -1,0 +1,122 @@
+{
+  "processes": {
+    "p1": {
+      "pid": 1974621,
+      "kernels": 4,
+      "ranges": 4,
+      "launches": [
+        {
+          "kernel": "produce",
+          "stream": 13,
+          "grid": 64,
+          "block": 256,
+          "step": 1,
+          "matched_by": "marker",
+          "buffer": "unknown from the trace"
+        },
+        {
+          "kernel": "consume",
+          "stream": 14,
+          "grid": 64,
+          "block": 256,
+          "step": 2,
+          "matched_by": "marker",
+          "buffer": "unknown from the trace"
+        },
+        {
+          "kernel": "consume",
+          "stream": 13,
+          "grid": 64,
+          "block": 256,
+          "step": null,
+          "matched_by": "ambiguous: 3 expected launches share name and shape",
+          "buffer": "unknown from the trace"
+        },
+        {
+          "kernel": "consume",
+          "stream": 14,
+          "grid": 64,
+          "block": 256,
+          "step": 5,
+          "matched_by": "marker",
+          "buffer": "unknown from the trace"
+        }
+      ],
+      "missing_steps": [],
+      "steps_found_twice": [],
+      "streams_consistent": true,
+      "ambiguous": 1,
+      "dropped_marker": 3,
+      "allocation": {
+        "x_address_events": [
+          "alloc",
+          "free",
+          "alloc"
+        ],
+        "z_reuses_x": true,
+        "step5_in_generation": 2
+      },
+      "pass": true
+    },
+    "p2": {
+      "pid": 1974622,
+      "kernels": 4,
+      "ranges": 5,
+      "launches": [
+        {
+          "kernel": "produce",
+          "stream": 13,
+          "grid": 64,
+          "block": 256,
+          "step": 1,
+          "matched_by": "marker",
+          "buffer": "unknown from the trace"
+        },
+        {
+          "kernel": "consume",
+          "stream": 14,
+          "grid": 64,
+          "block": 256,
+          "step": 2,
+          "matched_by": "marker",
+          "buffer": "unknown from the trace"
+        },
+        {
+          "kernel": "consume",
+          "stream": 13,
+          "grid": 64,
+          "block": 256,
+          "step": 3,
+          "matched_by": "marker",
+          "buffer": "unknown from the trace"
+        },
+        {
+          "kernel": "consume",
+          "stream": 14,
+          "grid": 64,
+          "block": 256,
+          "step": 5,
+          "matched_by": "marker",
+          "buffer": "unknown from the trace"
+        }
+      ],
+      "missing_steps": [],
+      "steps_found_twice": [],
+      "streams_consistent": true,
+      "ambiguous": 0,
+      "dropped_marker": 0,
+      "allocation": {
+        "x_address_events": [
+          "alloc",
+          "free",
+          "alloc"
+        ],
+        "z_reuses_x": true,
+        "step5_in_generation": 2
+      },
+      "pass": true
+    }
+  },
+  "cross_process": 0,
+  "pass": true
+}

@@ -20,9 +20,24 @@ counts every client, so those numbers are not tenant 0's own.
 
 | Prediction | Observation (round 1) | Evidence |
 |---|---|---|
-| **E1** Alone, the vision encoder runs close to its expected time; memory adds less than 10%. | Yes for the kernel that is the encoder's time: `flash_attn_tile` 4.0% memory stalls in both rounds (an upper bound on memory's share), 46.6 and 47.8 ms measured against 2.3 ms expected from its bytes. The encoder as a whole, time-weighted: 8.5% and 8.6%. Its element-wise groups are memory-bound (58.6–82.2% stalls) but run 0.2–0.9 ms per launch. | [`ncu-memory.txt`](command-output/ncu-memory.txt) lines 4–13, 24, 66 and 72; [`spread.txt`](command-output/spread.txt) lines 1–12 |
-| **E2** The language model and copy/convert kernels wait more for memory than the encoder. | Yes, time-weighted: language model 19.0% and 18.9%, encoder 8.5% and 8.6% (cold, alone, two rounds). Copy `cpy_scalar` 14.5% and 14.2%. Per kernel group the encoder's element-wise kernels wait the most (up to 82.2%). `mul_mat_vec_q` misses L2 95.7% and reads 127 GB/s from DRAM. | same, lines 66–67, 72–73 |
+| **E1** Alone, the vision encoder runs close to its expected time; memory adds less than 10%. | Yes for the kernel that is the encoder's time: `flash_attn_tile` 4.0% memory stalls in both rounds (an upper bound on memory's share), 46.6 and 47.8 ms measured against 2.3 ms expected from its bytes. The encoder as a whole, time-weighted: 8.5% and 8.6%. Its element-wise groups are memory-bound (58.6–82.2% stalls) but run 0.2–0.9 ms per launch. | [`ncu-memory.txt`](command-output/ncu-memory.txt) lines 4–13, 24, 76 and 82; [`spread.txt`](command-output/spread.txt) lines 1–12 |
+| **E2** The language model and copy/convert kernels wait more for memory than the encoder. | Yes, time-weighted: language model 19.0% and 18.9%, encoder 8.5% and 8.6% (cold, alone, two rounds). Copy `cpy_scalar` 14.5% and 14.2%. Per kernel group the encoder's element-wise kernels wait the most (up to 82.2%). `mul_mat_vec_q` misses L2 95.7% and reads 127 GB/s from DRAM. | same, lines 76–77, 82–83 |
 | **E4** Busy MPS neighbours lower the L2 hit rate; memory-bound kernels slow more. | **L2 half: not measurable with Nsight Compute under MPS.** With busy neighbours the two rounds disagree by up to ±36 points (`cpy_scalar` L2 hit 17.7% and 90.3%; `mul_mat_vec_q` memory stalls 17.3% and 53.8%), and two values were impossible (shown unknown). Under MPS ncu counts every client, and the neighbours run different work in each replay pass. Alone and with idle neighbours the rounds agree within ±0–1.6 points. **Time half:** yes, from the captures: [E4 row of 2026-12-18-memory-first-look](../2026-12-18-memory-first-look/README.md) (busy neighbours: small memory-bound groups +7–13%, attention +0.6%). Time-sliced neighbours, measured from inside tenant 0's own slices, do raise its DRAM traffic 4.1×: [2026-12-19-memory-e5-e6-overhead](../2026-12-19-memory-e5-e6-overhead/README.md). | [`spread.txt`](command-output/spread.txt) lines 13–36 |
+
+**L2 hit rate in the two sharing modes (#43 "L2 comparison"), warm, busy neighbours:**
+time-sliced (one repeat, `timeslice-busy-r1`, application replay, no cache flush) against the
+6-SM MPS partition (two repeats). Under time-slicing tenant 0's L2 hit rates fall to the values it
+has alone with the cache flushed: `k_bin_bcast` 20480×128 50.1% (alone, flushed 50.1%),
+`norm_f32` 0.0% (0.2%), `mul_mat_vec_q` 4.1% (4.3%), and `flash_attn_tile` 91.5%, lower than
+flushed alone (97.0–97.1%). In plain words: when tenant 0 gets the GPU back, the neighbours' turns
+have emptied the L2 of its data, so every turn starts cold; that is the 4.1× DRAM traffic measured
+in its own time slices
+([E5/E6](../2026-12-19-memory-e5-e6-overhead/README.md)). Memory stalls rise with it
+(`k_bin_bcast` 78.0% against 58.6–61.8% alone). The MPS values do not repeat (above), so the two
+modes can only be compared for direction. Scope: time-sliced, ncu's counters cover the GPU while
+tenant 0's context holds it; a neighbour's turn can fall inside a long kernel
+(`flash_attn_tile`, 47.6 ms). One time-sliced repeat (a second would have taken ~45 min, past the
+GPU handover). [`spread.txt`](command-output/spread.txt) lines 1–12 and 37–48.
 
 **Checks (#19):**
 
@@ -31,10 +46,12 @@ counts every client, so those numbers are not tenant 0's own.
   141.03 MB. `mul_mat_vec_q` moves 15.48 MB through L2 against its 14.75 MB weight matrix (+5.0%);
   its L2 misses (DRAM side) are 14.82 MB (+0.5%), so the extra traffic is L2 hits.
   [`bytes-check.txt`](command-output/bytes-check.txt) lines 1–6.
-- **L2 misses estimated as sectors × (1 − hit rate)**, used where the miss counter was not
-  recorded: within −3.02% to +0.87% of the counter for all 10 groups
-  ([`bytes-check.txt`](command-output/bytes-check.txt) lines 8–19). The metric list now records the
-  counter, so round 2 does not need the estimate.
+- **L2 misses estimated as sectors × (1 − hit rate)**, for a repeat without the miss counter:
+  within −3.02% to +4.11% of the counter over the 20 cold launches (caches flushed), but off by
+  −217% to +1,507% over the 30 warm launches, where the cache state changes between the replay
+  passes that count hits and sectors ([`bytes-check.txt`](command-output/bytes-check.txt) lines
+  8–59). So the estimate is used only for cold repeats: round 1's warm repeats, which lacked the
+  counter, show their miss bytes and expected time as unknown ("?"); round 2 recorded the counter.
 
 ## How it was measured
 

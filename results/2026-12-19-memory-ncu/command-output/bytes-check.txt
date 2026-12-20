@@ -47,3 +47,13 @@ repeat                             group                           counter   est
 20261219-065705-busy-r2-warm       k_bin_bcast|69632|128           2312453    2603251 +12.58%
 20261219-065705-busy-r2-warm       mul_mat_vec_q|5120|128           485914     217506 -55.24%
 20261219-065705-busy-r2-warm       mul_mat_q|80|256                1876976    -858147 -145.72%
+20261219-070853-timeslice-busy-r1- flash_attn_tile|4096|256        4067085    7310817 +79.76%
+20261219-070853-timeslice-busy-r1- mul_mat_q|160|256                568674     569549  +0.15%
+20261219-070853-timeslice-busy-r1- k_bin_bcast|20480|128            590788     590749  -0.01%
+20261219-070853-timeslice-busy-r1- norm_f32|4096|1024              1180760    1180722  -0.00%
+20261219-070853-timeslice-busy-r1- cpy_scalar|73728|64              747095     747182  +0.01%
+20261219-070853-timeslice-busy-r1- mul_mat_q|40|256                 133775     139402  +4.21%
+20261219-070853-timeslice-busy-r1- unary_op_kernel|68864|256       2204683    2200987  -0.17%
+20261219-070853-timeslice-busy-r1- k_bin_bcast|69632|128           2205321    2204251  -0.05%
+20261219-070853-timeslice-busy-r1- mul_mat_vec_q|5120|128           462464     462565  +0.02%
+20261219-070853-timeslice-busy-r1- mul_mat_q|80|256                 489312     489987  +0.14%
