@@ -32,7 +32,7 @@ Real data (Sentinel-2, LIBERO sim), co-located load and power-mode sweeps come l
 - [x] Reporter: latency p50, p99, p99/p50, miss rate, Wilson CI, CDF plot; throughput in requests/s; energy per request
 - [x] Run 100 synthetic requests at T = 30 s, GPU idle; reproduce report from log alone (2026-10-12; latency inflated ~27 ms by sleep overshoot, since fixed)
 - [x] Re-run the 100-request A1 run with the sleep fix (a1-latency-20261012-210527: p50 1659 ms, p99 1670 ms, 0/100 missed)
-- [ ] Investigate idle-gap slowdown: SmolVLA 289 ms at 1 Hz vs 188 ms back to back (GPU clocks?)
+- [x] Investigate idle-gap slowdown: [matched clock-policy experiment](results/2026-12-19-smolvla-idle-gap/README.md), 800 measured requests. Default-clock slowdown confirms at 78.42 ms; fixed-clock residual is unconfirmed. Pinning changes CPU/GPU/EMC together; historical clocks were not recorded.
   - [x] Sample the GPU clock every 10 ms and, optionally, the memory clock (`power.csv`)
   - [x] Report: stages per frame, slowest-1% delta by stage, GPU clock at send and during each frame
   - [x] `harness/sweep.py`: controller cells at several frame periods (`configs/period_sweep.toml`)

@@ -1,0 +1,10 @@
+{
+  "block": 1,
+  "clock_regime": "pinned",
+  "arm_order": [
+    "one-hz",
+    "back-to-back"
+  ],
+  "seed": 20262220,
+  "target_requests_per_arm": 10
+}
