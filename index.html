@@ -36,6 +36,12 @@
     <section aria-labelledby="results">
       <h2 id="results">Results</h2>
 
+      <figure>
+        <figcaption>What slowed each model, and what did not</figcaption>
+        <img src="assets/results.png" width="2100" height="1110" style="width:100%;height:auto" alt="Bar chart of slowdowns. Gemma: taking turns with one program 114%, with two 200%, half of the cores 92%, a neighbour on its own half 2.7%, two on their own partitions 0.2%, CPU memory copies 6.0%. SmolVLA: taking turns 16.3%, half of the cores 6.8%, a neighbour on its own half 9.7%, CPU memory copies 12.5%, CPU arithmetic 2.3%, idle gaps with clocks free to drop 42%, with clocks pinned 1.1%.">
+        <p class="note">GPU program A is the model I measure. Each bar compares it with a control that differs only in that setup. Black bars are partition walls.</p>
+      </figure>
+
       <section class="question" id="cpu">
         <h3>1. CPU memory traffic slows the model</h3>
         <div class="answer">
@@ -49,7 +55,35 @@
             </dl>
             <p class="note">Ten replayed robot episodes, 90 action chunks per bar, all clocks pinned. The 8.7% compares matched chunks, so it is smaller than the gap between these overall medians.</p>
           </figure>
-          <p>The GPU’s work slowed too. SmolVLA’s large matrix multiplies took 30 to 50% longer in three traced runs. The thread that launches the GPU’s work also used more CPU time, so protecting the GPU’s memory alone may not be enough.</p>
+<figure>
+<figcaption>What the robot’s controller saw</figcaption>
+<table>
+<thead><tr><th scope="col">CPU cores</th><th scope="col">Median</th><th scope="col">p99</th><th scope="col">Older commands</th><th scope="col">Missed deadlines</th></tr></thead>
+<tbody>
+<tr><th scope="row">Idle</th><td>179.0 ms</td><td>198.6 ms</td><td>451</td><td>0 of 90</td></tr>
+<tr><th scope="row">Arithmetic</th><td>182.2 ms</td><td>202.0 ms</td><td>455</td><td>0 of 90</td></tr>
+<tr><th scope="row">Copying memory</th><td>204.4 ms</td><td>230.8 ms</td><td>499</td><td>0 of 90</td></tr>
+</tbody>
+</table>
+<p class="note">Older commands are control steps, out of 2,250, that used an observation from before the current window.</p>
+</figure>
+          <h4>The slowdown depends on the kernel</h4>
+          <p>In three traced runs, SmolVLA’s large matrix multiplies took 50%, 45% and 30% longer with the copies, while its many small element-wise kernels changed by less than 3%. Gemma was the other way round. Its attention kernels barely slowed, and because they are most of the frame, the whole frame slowed by only 6%.</p>
+<figure>
+<figcaption>How much CPU memory copies slowed Gemma’s kernels</figcaption>
+<table>
+<thead><tr><th scope="col">Kernel</th><th scope="col">Share of kernel time</th><th scope="col">Slowdown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Attention</th><td>73%</td><td>0.5%</td></tr>
+<tr><th scope="row">Matrix multiply</th><td>11%</td><td>16%</td></tr>
+<tr><th scope="row">Element-wise</th><td>6%</td><td>25%</td></tr>
+<tr><th scope="row">Copy</th><td>5%</td><td>36%</td></tr>
+</tbody>
+</table>
+<p class="note">One trace of four frames per condition.</p>
+</figure>
+
+          <p>The CPU side took longer too. The thread that launches the GPU’s work used 15.7 ms more CPU time per action chunk, so protecting the GPU’s memory alone may not be enough.</p>
 
           <h4>It gets worse when the GPU is shared</h4>
           <p>I then fixed SmolVLA on half of the GPU’s cores and added a second robot policy on the other half. Each slowdown was small alone, and they were largest together.</p>
@@ -75,7 +109,34 @@
             <picture class="plot"><source media="(max-width: 600px)" srcset="assets/capacity-phone.svg"><img src="assets/capacity.svg" width="784" height="360" alt="First chart: Gemma's median frame time falls from 6.5 seconds on 4 SMs to 2.4 seconds on 12, on a fitted curve that also passes through the held-out 20-SM point. Second chart: share of frames missed against the deadline. At 5 seconds the 6-SM partition misses none, while the equal partition and time-slicing miss all."></picture>
             <p class="note">60 frames per point and line, except the 20-SM prediction (120). The second chart is on 12 SMs. The deadline was applied to the saved frame times.</p>
           </figure>
-          <p>This has a cost. The neighbour left with 2 SMs went from 6.5 to 12.9 seconds per answer.</p>
+<figure>
+<figcaption>What the 5-second deadline costs</figcaption>
+<table>
+<thead><tr><th scope="col">12 SMs, three programs</th><th scope="col">Gemma’s median</th><th scope="col">Missed at 5 s</th><th scope="col">Missed at 7 s</th><th scope="col">Third program’s median</th></tr></thead>
+<tbody>
+<tr><th scope="row">6, 4 and 2 SMs</th><td>4.44 s</td><td>0 of 60</td><td>0 of 60</td><td>12.87 s</td></tr>
+<tr><th scope="row">4, 4 and 4 SMs</th><td>6.54 s</td><td>60 of 60</td><td>0 of 60</td><td>6.52 s</td></tr>
+<tr><th scope="row">Time-slicing</th><td>7.13 s</td><td>60 of 60</td><td>47 of 60</td><td>6.23 s</td></tr>
+</tbody>
+</table>
+<p class="note">The third program gives up two SMs, and its median nearly doubles. At 7 seconds, equal partitions are already enough.</p>
+</figure>
+
+          <h4>The two models need different things</h4>
+          <p>Losing half of the cores nearly doubled Gemma’s time but cost SmolVLA only 6.8%. A neighbour on the other half cost SmolVLA more than it cost Gemma.</p>
+<figure>
+<figcaption>Typical slowdown from sharing, 20 SMs</figcaption>
+<table>
+<thead><tr><th scope="col">Setup</th><th scope="col">Gemma</th><th scope="col">SmolVLA</th></tr></thead>
+<tbody>
+<tr><th scope="row">Takes turns with one other program</th><td>114%</td><td>16.3%</td></tr>
+<tr><th scope="row">Gets half of the cores, alone</th><td>91.5%</td><td>6.8%</td></tr>
+<tr><th scope="row">Neighbour joins on the other half</th><td>2.7%</td><td>9.7%</td></tr>
+</tbody>
+</table>
+<p class="note">Matched inputs over nine or ten fresh starts. The last row is against having half of the cores alone.</p>
+</figure>
+
           <p>Frameglass, the profiler I built for this project, shows why time-slicing missed. Gemma held the GPU for only about a third of its own frame.</p>
           <figure>
             <figcaption>Who holds the GPU during one Gemma frame</figcaption>
@@ -91,20 +152,38 @@
           <p>When SmolVLA ran once a second, the clocks dropped between requests and its median rose from 189.6 to 269.4 ms, or 42%. With the clocks pinned, the difference was about 1 to 2 ms.</p>
         </div>
       </section>
+
+      <section class="question" id="more">
+        <h3>4. Other results</h3>
+        <div class="answer">
+          <h4>Frames that arrive too fast all miss</h4>
+          <p>Gemma takes about 2.34 seconds per image on 12 SMs. Once images arrived faster than that, every frame missed, and the counts matched a prediction I committed before the run.</p>
+          <figure>
+            <figcaption>Gemma alone on 12 SMs, 60 frames per row</figcaption>
+            <table>
+              <thead><tr><th scope="col">A frame every</th><th scope="col">On time</th><th scope="col">Late</th><th scope="col">Replaced</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">20 s</th><td>60</td><td>0</td><td>0</td></tr>
+                <tr><th scope="row">5 s</th><td>60</td><td>0</td><td>0</td></tr>
+                <tr><th scope="row">2 s</th><td>0</td><td>52</td><td>8</td></tr>
+                <tr><th scope="row">1.5 s</th><td>0</td><td>40</td><td>20</td></tr>
+              </tbody>
+            </table>
+            <p class="note">The deadline is the next frame’s arrival. A frame that is replaced by a newer one before the model sees it counts as a miss.</p>
+          </figure>
+          <h4>A newer kernel halved the frame, but changed some answers</h4>
+          <p>A newer llama.cpp build runs Gemma’s attention on the GPU’s tensor cores and cut the median frame from 1,536 to 788 ms. It agreed with the old build on 57 of 60 images, one fewer than the 58 I had set as the bar, so I have not switched to it.</p>
+          <h4>Neighbours push data out of the cache</h4>
+          <p>Under time-slicing, 4.0% of the reads by Gemma’s attention kernel missed the L2 cache when its neighbours did nothing, 6.5% when they did arithmetic, and 9.4% when they ran Gemma.</p>
+          <h4>Measuring has a cost too</h4>
+          <p>Tracing with Frameglass slowed Gemma by 0.3%. The optional monitors in my harness slowed SmolVLA by 6%, so I kept them off in these comparisons.</p>
+        </div>
+      </section>
     </section>
 
     <section aria-labelledby="next">
       <h2 id="next">What comes next</h2>
       <p>I expect memory interference to matter most when memory traffic nears its peak and when more programs share the GPU. I will study both, starting with a model whose partition only just meets its deadline, with and without the operating system limiting the CPU’s memory traffic.</p>
-    </section>
-
-    <section aria-labelledby="limits">
-      <h2 id="limits">Limits</h2>
-      <ul>
-        <li>Everything here ran on one Jetson AGX Thor, which I shared with other users.</li>
-        <li>Each Gemma partition layout was run once, for 60 frames, and the pilot with a second policy has four episodes.</li>
-        <li>The CPU load was synthetic and used about half of the memory’s peak bandwidth. A real camera pipeline would use far less.</li>
-      </ul>
     </section>
 
     <footer>
