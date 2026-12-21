@@ -37,9 +37,9 @@
       <h2 id="results">Results</h2>
 
       <figure>
-        <figcaption>What slowed each model, and what did not</figcaption>
-        <img src="assets/results.png" width="2100" height="1110" style="width:100%;height:auto" alt="Bar chart of slowdowns. Gemma: taking turns with one program 114%, with two 200%, half of the cores 92%, a neighbour on its own half 2.7%, two on their own partitions 0.2%, CPU memory copies 6.0%. SmolVLA: taking turns 16.3%, half of the cores 6.8%, a neighbour on its own half 9.7%, CPU memory copies 12.5%, CPU arithmetic 2.3%, idle gaps with clocks free to drop 42%, with clocks pinned 1.1%.">
-        <p class="note">GPU program A is the model I measure. Each bar compares it with a control that differs only in that setup. Black bars are partition walls.</p>
+        <figcaption>How much each change slowed the two models</figcaption>
+        <picture class="plot"><source media="(max-width: 600px)" srcset="assets/results-phone.svg"><img src="assets/results.svg" width="784" height="350" alt="Paired columns of slowdown. Taking turns with another program: Gemma 114%, SmolVLA 16.3%. Half of the cores: 92% and 6.8%. A neighbour on the other half: 2.7% and 9.7%. CPU memory copies: 6.0% and 12.5%."></picture>
+        <p class="note">Median slowdown against the same model without that change. Gemma lost most when it lost cores. SmolVLA lost less, and the CPU slowed it about twice as much as it slowed Gemma.</p>
       </figure>
 
       <section class="question" id="cpu">
@@ -48,11 +48,7 @@
           <p><strong>Copying memory on four CPU cores slowed SmolVLA in all ten robot episodes. Arithmetic on the same cores made much less difference.</strong> Compared with arithmetic, the copies typically cost 8.7%.</p>
           <figure>
             <figcaption>SmolVLA median time per action chunk</figcaption>
-            <dl class="bars">
-              <div><dt>CPU cores idle</dt><dd><span class="track base" aria-hidden="true"><span style="--share:87.6%"></span></span><strong>179.0 ms</strong></dd></div>
-              <div><dt>Doing arithmetic</dt><dd><span class="track base" aria-hidden="true"><span style="--share:89.1%"></span></span><strong>182.2 ms</strong></dd></div>
-              <div><dt>Copying memory</dt><dd><span class="track" aria-hidden="true"><span style="--share:100%"></span></span><strong>204.4 ms</strong></dd></div>
-            </dl>
+            <picture class="plot"><source media="(max-width: 600px)" srcset="assets/cpu-load-phone.svg"><img src="assets/cpu-load.svg" width="784" height="290" alt="Three columns. SmolVLA takes 179 ms per action chunk with the CPU idle, 182 ms with CPU arithmetic and 204 ms with CPU memory copies."></picture>
             <p class="note">Ten replayed robot episodes, 90 action chunks per bar, all clocks pinned. The 8.7% compares matched chunks, so it is smaller than the gap between these overall medians.</p>
           </figure>
 <figure>
@@ -89,12 +85,8 @@
           <p>I then fixed SmolVLA on half of the GPU’s cores and added a second robot policy on the other half. Each slowdown was small alone, and they were largest together.</p>
           <figure>
             <figcaption>SmolVLA’s slowdown on its own partition</figcaption>
-            <dl class="bars">
-              <div><dt>CPU copies memory</dt><dd><span class="track" aria-hidden="true"><span style="--share:10.1%"></span></span><strong>2.3%</strong></dd></div>
-              <div><dt>Second policy runs</dt><dd><span class="track" aria-hidden="true"><span style="--share:28.2%"></span></span><strong>6.4%</strong></dd></div>
-              <div><dt>Both</dt><dd><span class="track" aria-hidden="true"><span style="--share:100%"></span></span><strong>22.7%</strong></dd></div>
-            </dl>
-            <p class="note">Pilot, median of four episodes, compared with SmolVLA alone next to CPU arithmetic. With the second policy already running, the copies cost 16.5%.</p>
+            <picture class="plot"><source media="(max-width: 600px)" srcset="assets/pilot-phone.svg"><img src="assets/pilot.svg" width="784" height="290" alt="Three columns. On its own partition, SmolVLA slows by 2.3% with CPU copies, 6.4% with a second policy, and 22.7% with both."></picture>
+            <p class="note">Pilot. Columns are the median of four episodes and circles are the episodes, compared with SmolVLA alone next to CPU arithmetic. With the second policy already running, the copies cost 16.5%.</p>
           </figure>
           <p>No deadline was missed, because the robot keeps a buffer of actions. It did act on older observations more often.</p>
         </div>
