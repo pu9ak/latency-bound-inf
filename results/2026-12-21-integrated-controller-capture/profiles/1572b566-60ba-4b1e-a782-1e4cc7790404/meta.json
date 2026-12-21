@@ -1,0 +1,87 @@
+{
+  "name": "integrated-a-functional",
+  "run_id": "1572b566-60ba-4b1e-a782-1e4cc7790404",
+  "controller_run_id": "1572b566-60ba-4b1e-a782-1e4cc7790404",
+  "record_schema_version": 1,
+  "created": "2026-12-21T10:42:28-05:00",
+  "harness_commit": "99b4f22",
+  "stack": "A",
+  "serving": {
+    "engine": "llama",
+    "client": "openai-chat",
+    "protocol": "openai-chat-sse"
+  },
+  "tenants": 1,
+  "load": "none",
+  "sharing": "timeslice",
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": null,
+    "burst_size": null,
+    "placement": "host",
+    "image": null,
+    "compute_neighbour": null,
+    "sharing": "timeslice",
+    "sms_per_tenant": null,
+    "sms_requested": null,
+    "sms_planned": null,
+    "sms_verified": null,
+    "gpu_sms": null,
+    "sms_per_chunk": null,
+    "partitions": [],
+    "lspart": null,
+    "other_mps_at_start": null
+  },
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Mon Dec 21 10:42:28 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    Off |   00000000:01:00.0 Off |                  N/A |\n| N/A   45C  N/A              11W /  N/A  | Not Supported          |     28%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2335      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2413      G   /usr/bin/gnome-shell                      5MiB |\n|    0   N/A  N/A         1389804      C   python                                 5440MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "config": "/home/pulak/Desktop/wrapup-viewer-20261221/fresh-03/config.toml",
+  "cell": "integrated-a-functional",
+  "frames": 2,
+  "period_s": 0.2,
+  "deadline_s": 20.0,
+  "deadline_origin": "scheduled release",
+  "preflight": {},
+  "valid_for_timing": false,
+  "device_samples": {
+    "run_id": "1572b566-60ba-4b1e-a782-1e4cc7790404",
+    "producer": "harness.controller, same run",
+    "clock": "CLOCK_MONOTONIC"
+  },
+  "controller_schedule": "mailbox",
+  "engine_pid": 1392471,
+  "viewer_index_to_controller_request": [
+    0,
+    2
+  ],
+  "measurement_role": "Separate profiling diagnostic, not a primary unprofiled timing run",
+  "trace_scope": {
+    "original_sqlite": "/home/pulak/Desktop/wrapup-viewer-20261221/fresh-03/profile.sqlite",
+    "original_sha256": "085566868b41e17fe88ac9985432bdcb844f7eae4309c538a4f86e6eea12f8bf",
+    "displayed_gpu_records": "measured engine PID only; original trace is preserved",
+    "removed_from_display": {
+      "CUPTI_ACTIVITY_KIND_KERNEL": {
+        "total": 7142,
+        "target": 7142,
+        "other": 0
+      },
+      "CUPTI_ACTIVITY_KIND_MEMCPY": {
+        "total": 428,
+        "target": 428,
+        "other": 0
+      }
+    }
+  },
+  "resource_co_runner": {
+    "mode": "none",
+    "started": false,
+    "stopped": false
+  },
+  "notes": "The actual controller drove this capture. Viewer indices enumerate served requests; the mapping preserves original request IDs. Displayed client latency uses scheduled release through result availability; GPU matching uses actual send windows. All outcomes, including overwrites, remain in records.jsonl. Queue-refill deadlines remain in the controller records, not a constant viewer deadline."
+}

@@ -1,0 +1,25 @@
+{
+  "command": [
+    "nsys",
+    "launch",
+    "--session-new=codexwrap104020",
+    "--wait=all",
+    "--trace=cuda-sw,nvtx,osrt",
+    "--sample=none",
+    "--cpuctxsw=none",
+    "/home/pulak/Desktop/latency-bound-inf-phase4/.venv/bin/python",
+    "/home/pulak/Desktop/issue3-controller-capture-20261220/controller_capture.py",
+    "/home/pulak/Desktop/wrapup-viewer-20261221/fresh-01/config.toml",
+    "--out",
+    "/home/pulak/Desktop/wrapup-viewer-20261221/fresh-01/events",
+    "--nvtx-library",
+    "/home/pulak/Desktop/issue3-controller-capture-20261220/libcontroller_nvtx.so",
+    "--functional",
+    "--nsys-session",
+    "codexwrap104020",
+    "--trace-output",
+    "/home/pulak/Desktop/wrapup-viewer-20261221/fresh-01/profile"
+  ],
+  "returncode": 1,
+  "runtime_commit": "52d0af6350a0e455f8378753e1430ea2016fa503"
+}

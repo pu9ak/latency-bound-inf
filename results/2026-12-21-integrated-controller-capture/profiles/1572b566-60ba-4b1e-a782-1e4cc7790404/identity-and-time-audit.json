@@ -1,0 +1,80 @@
+{
+  "run_id": "1572b566-60ba-4b1e-a782-1e4cc7790404",
+  "engine_pid": 1392471,
+  "marker_ids": [
+    0,
+    2
+  ],
+  "overwritten_ids": [
+    1
+  ],
+  "all_submissions_have_one_marker": true,
+  "overwritten_have_no_submission_marker": true,
+  "clock_map": {
+    "session_start_ns": 317677258787056,
+    "trace_minus_host_lower_ns": -317677258789439,
+    "trace_minus_host_upper_ns": -317677258779439,
+    "width_ns": 10000,
+    "validated_independently_by_nvtx_brackets": true
+  },
+  "rows": [
+    {
+      "req_id": 0,
+      "input_id": "00000",
+      "outcome": "ok",
+      "bootstrap": false,
+      "marker_ms": 1971.834977,
+      "kernel_interval_union_ms": 154.093753,
+      "transfer_interval_union_ms": 0.967135,
+      "joint_gpu_interval_union_ms": 155.060888,
+      "transfer_outside_kernel_spans_ms": 0.967135,
+      "non_gpu_interval_ms": 1816.774089,
+      "overlapping_gpu_interval_ms": 0.0,
+      "target_kernel_records": 3571,
+      "target_transfer_records": 180,
+      "boundary_crossing_gpu_records": 0,
+      "observed_target_context_ms": null,
+      "kernel_span_within_target_context_ms": null,
+      "kernel_span_over_other_context_ms": null,
+      "controller_process_cpu_ms": 147.280249,
+      "engine_process_cpu_ms": 247.348896,
+      "engine_ready_after_gpu_ns": 1583276,
+      "mailbox_wait_ms": 0.21881499560549855,
+      "feeder_lateness_ms": 0.7413459825329483,
+      "engine_interval_ms": 1829.9074200331233,
+      "usable_ms": 1972.725716943387,
+      "deadline_slack_ms": 18027.274283056613
+    },
+    {
+      "req_id": 2,
+      "input_id": "00002",
+      "outcome": "ok",
+      "bootstrap": false,
+      "marker_ms": 2139.877467,
+      "kernel_interval_union_ms": 202.747943,
+      "transfer_interval_union_ms": 1.568094,
+      "joint_gpu_interval_union_ms": 204.301829,
+      "transfer_outside_kernel_spans_ms": 1.553886,
+      "non_gpu_interval_ms": 1935.575638,
+      "overlapping_gpu_interval_ms": 0.014208,
+      "target_kernel_records": 3571,
+      "target_transfer_records": 248,
+      "boundary_crossing_gpu_records": 0,
+      "observed_target_context_ms": null,
+      "kernel_span_within_target_context_ms": null,
+      "kernel_span_over_other_context_ms": null,
+      "controller_process_cpu_ms": 164.195517,
+      "engine_process_cpu_ms": 203.952065,
+      "engine_ready_after_gpu_ns": 1324456,
+      "mailbox_wait_ms": 1571.592096996028,
+      "feeder_lateness_ms": 1.2359069660305977,
+      "engine_interval_ms": 2014.9616249836981,
+      "usable_ms": 3712.623665924184,
+      "deadline_slack_ms": 16287.376334075816
+    }
+  ],
+  "problems": [],
+  "gpu_context_switches_available": false,
+  "open_context_brackets": [],
+  "limitation": "CUPTI kernel intervals are reported spans. Context residency uses restore-start through save-end and includes switching overhead; it is not a hardware SM-active counter. Missing or open residency brackets leave scheduling attribution incomplete. CPU counters overlap GPU spans. Runnable delay versus blocking remains unknown without CPU scheduler state. An overwritten release can coincide with an older frame on the GPU; it did not submit its own work."
+}

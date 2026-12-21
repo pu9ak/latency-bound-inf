@@ -1,0 +1,30 @@
+{
+  "config": "/home/pulak/Desktop/wrapup-viewer-20261221/fresh-02/config.toml",
+  "runtime_commit": "99b4f22",
+  "controller_pid": 1389505,
+  "requests": [],
+  "policy_calls": [],
+  "source": "actual harness.controller; scheduling functions unchanged",
+  "complete": false,
+  "engine_pid": 1389619,
+  "collector_start": {
+    "command": [
+      "nsys",
+      "start",
+      "--session=codexwrap104110",
+      "--gpuctxsw=true",
+      "--sample=none",
+      "--cpuctxsw=none",
+      "--output=/home/pulak/Desktop/wrapup-viewer-20261221/fresh-02/profile"
+    ],
+    "before_ns": 317599388372918,
+    "after_ns": 317610086228679,
+    "returncode": -11,
+    "stdout": "",
+    "stderr": ""
+  },
+  "error": "RuntimeError('Nsight collection did not start; preserve the attempt')",
+  "created_cells": [
+    "/home/pulak/Desktop/wrapup-viewer-20261221/fresh-02/cells/integrated-a-functional-20261221-104111"
+  ]
+}

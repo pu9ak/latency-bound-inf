@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "/home/pulak/Desktop/wrapup-viewer-20261221/controller_capture.py", line 183, in <module>
+    main()
+  File "/home/pulak/Desktop/wrapup-viewer-20261221/controller_capture.py", line 179, in main
+    raise failure
+  File "/home/pulak/Desktop/wrapup-viewer-20261221/controller_capture.py", line 162, in main
+    cell = controller.run_cell(cfg, cfg.cells[0], selection, None, None,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/controller.py", line 406, in run_cell
+    asyncio.run(measure(engine, client, config, cell, inputs, run, stop_at))
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/controller.py", line 226, in measure
+    await run_mailbox(
+  File "/home/pulak/Desktop/wrapup-viewer-20261221/controller_capture.py", line 133, in mailbox
+    begin_capture()
+  File "/home/pulak/Desktop/wrapup-viewer-20261221/controller_capture.py", line 64, in begin_capture
+    raise RuntimeError('Nsight collection did not start; preserve the attempt')
+RuntimeError: Nsight collection did not start; preserve the attempt
+Collecting data...
+Generating '/home/pulak/Desktop/wrapup-viewer-20261221/fresh-02/nsys-tmp/nsys-pulak/nsys-report-69b4.qdstrm'
+[1/1] [0%                          ] profile.nsys-rep[1/1] [0%                          ] profile.nsys-rep[1/1] [5%                          ] profile.nsys-rep[1/1] [6%                          ] profile.nsys-rep[1/1] [7%                          ] profile.nsys-rep[1/1] [=17%                        ] profile.nsys-rep[1/1] [==19%                       ] profile.nsys-rep[1/1] [==20%                       ] profile.nsys-rep[1/1] [====================83%     ] profile.nsys-rep[1/1] [====================85%     ] profile.nsys-rep[1/1] [=====================87%    ] profile.nsys-rep[1/1] [=======================96%  ] profile.nsys-rep[1/1] [========================98% ] profile.nsys-rep[1/1] [========================100%] profile.nsys-rep[1/1] [========================100%] profile.nsys-rep[1/1] [========================100%] profile.nsys-rep
+Generated:
+	/home/pulak/Desktop/wrapup-viewer-20261221/fresh-02/profile.nsys-rep

@@ -1,0 +1,27 @@
+[harness]
+runs_dir = "/home/pulak/Desktop/wrapup-viewer-20261221/fresh-01/cells"
+monitors = ["device", "gpu_util"]
+warmup_frames = 1
+start_delay_s = 0
+sampler_interval_s = 0.01
+preflight_window_s = 2
+preflight_wait_s = 0
+[model]
+name = "gemma-3-4b-it"
+quant = "QAT Q4_0"
+prompt = "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop."
+max_tokens = 1
+labels = ["keep", "drop"]
+[llama_server]
+server_bin = "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server"
+model = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf"
+mmproj = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf"
+port = 18431
+request_timeout_s = 90
+[tiles]
+dir = "/data/projects/rohan/tiles"
+[[cells]]
+id = "integrated-a-functional"
+cadence_s = 0.2
+deadline_s = 20
+frames = 3
