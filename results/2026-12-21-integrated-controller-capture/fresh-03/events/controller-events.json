@@ -1,0 +1,76 @@
+{
+  "config": "/home/pulak/Desktop/wrapup-viewer-20261221/fresh-03/config.toml",
+  "runtime_commit": "99b4f22",
+  "controller_pid": 1392352,
+  "requests": [
+    {
+      "req_id": 0,
+      "input_id": "00000",
+      "scheduled": 317677.478417034,
+      "deadline": 317697.478417034,
+      "pid": 1392352,
+      "tid": 1392352,
+      "push_before_ns": 317677479322556,
+      "push_after_ns": 317677479360482,
+      "outcome": "ok",
+      "error": null,
+      "pop_before_ns": 317679451178167,
+      "pop_after_ns": 317679451192917,
+      "engine_process_cpu_ns": 247348896,
+      "controller_process_cpu_ns": 147280249
+    },
+    {
+      "req_id": 2,
+      "input_id": "00002",
+      "scheduled": 317677.87841703405,
+      "deadline": 317697.87841703405,
+      "pid": 1392352,
+      "tid": 1392352,
+      "push_before_ns": 317679451229621,
+      "push_after_ns": 317679451240028,
+      "outcome": "ok",
+      "error": null,
+      "pop_before_ns": 317681591092098,
+      "pop_after_ns": 317681591120080,
+      "engine_process_cpu_ns": 203952065,
+      "controller_process_cpu_ns": 164195517
+    }
+  ],
+  "policy_calls": [],
+  "source": "actual harness.controller; scheduling functions unchanged",
+  "complete": true,
+  "engine_pid": 1392471,
+  "collector_start": {
+    "command": [
+      "nsys",
+      "start",
+      "--session=codexwrap104227",
+      "--gpuctxsw=false",
+      "--sample=none",
+      "--cpuctxsw=none",
+      "--output=/home/pulak/Desktop/wrapup-viewer-20261221/fresh-03/profile"
+    ],
+    "before_ns": 317676809342266,
+    "after_ns": 317677278378831,
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "collector_stop": {
+    "command": [
+      "nsys",
+      "stop",
+      "--session=codexwrap104227"
+    ],
+    "before_ns": 317681591987116,
+    "after_ns": 317683643491289,
+    "returncode": 0,
+    "stdout": "Generating '/home/pulak/Desktop/wrapup-viewer-20261221/fresh-03/nsys-tmp/nsys-pulak/nsys-report-b56a.qdstrm'\n\n[1/1] [0%                          ] profile.nsys-rep\n[1/1] [0%                          ] profile.nsys-rep\n[1/1] [5%                          ] profile.nsys-rep\n[1/1] [6%                          ] profile.nsys-rep\n[1/1] [13%                         ] profile.nsys-rep\n[1/1] [==19%                       ] profile.nsys-rep\n[1/1] [==20%                       ] profile.nsys-rep\n[1/1] [=====================88%    ] profile.nsys-rep\n[1/1] [=====================89%    ] profile.nsys-rep\n[1/1] [=======================96%  ] profile.nsys-rep\n[1/1] [========================98% ] profile.nsys-rep\n[1/1] [========================100%] profile.nsys-rep\n[1/1] [========================100%] profile.nsys-rep\n[1/1] [========================100%] profile.nsys-rep\nGenerated:\n\t/home/pulak/Desktop/wrapup-viewer-20261221/fresh-03/profile.nsys-rep\n",
+    "stderr": ""
+  },
+  "cell_directory": "/home/pulak/Desktop/wrapup-viewer-20261221/fresh-03/cells/integrated-a-functional-20261221-104228",
+  "run_id": "1572b566-60ba-4b1e-a782-1e4cc7790404",
+  "created_cells": [
+    "/home/pulak/Desktop/wrapup-viewer-20261221/fresh-03/cells/integrated-a-functional-20261221-104228"
+  ]
+}
