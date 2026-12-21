@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "run_id": "a08b9bde-50b8-4118-8df8-45c606bafe66",
+      "frames": 5,
+      "frame_match": {
+        "method": "time",
+        "source": "client send-to-finish times (CLOCK_MONOTONIC) on the trace clock via nsys's session start",
+        "kernels_outside": 0,
+        "agrees_with_order": false
+      },
+      "viewer_opened": true,
+      "original_audit_valid": true,
+      "source_schema_version": null
+    },
+    {
+      "run_id": "b63040b1-6aef-41be-8e03-64f10f29cbf8",
+      "frames": 10,
+      "frame_match": {
+        "method": "time",
+        "source": "client send-to-finish times (CLOCK_MONOTONIC) on the trace clock via nsys's session start",
+        "kernels_outside": 0,
+        "agrees_with_order": true
+      },
+      "viewer_opened": true,
+      "original_audit_valid": true,
+      "source_schema_version": null
+    }
+  ],
+  "page_errors": []
+}

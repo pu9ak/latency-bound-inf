@@ -1,0 +1,154 @@
+{
+  "run_id": "a08b9bde-50b8-4118-8df8-45c606bafe66",
+  "valid": true,
+  "gaps": [],
+  "requests": [
+    {
+      "tenant": 0,
+      "req_id": 0,
+      "kernel_union_ms": 138.266866,
+      "kernel_count": 3571,
+      "marker_ms": 1421.682508,
+      "background_context_overlap_ms": 91.222723,
+      "background_pids": [
+        251244
+      ],
+      "background_owners": [
+        "yihan"
+      ],
+      "note": "Kernel spans include descheduling; gaps can include CPU and copy work."
+    },
+    {
+      "tenant": 0,
+      "req_id": 1,
+      "kernel_union_ms": 138.099537,
+      "kernel_count": 3571,
+      "marker_ms": 1424.555527,
+      "background_context_overlap_ms": 94.896389,
+      "background_pids": [
+        251244
+      ],
+      "background_owners": [
+        "yihan"
+      ],
+      "note": "Kernel spans include descheduling; gaps can include CPU and copy work."
+    },
+    {
+      "tenant": 0,
+      "req_id": 2,
+      "kernel_union_ms": 138.137204,
+      "kernel_count": 3571,
+      "marker_ms": 1417.339543,
+      "background_context_overlap_ms": 87.43885,
+      "background_pids": [
+        251244
+      ],
+      "background_owners": [
+        "yihan"
+      ],
+      "note": "Kernel spans include descheduling; gaps can include CPU and copy work."
+    },
+    {
+      "tenant": 0,
+      "req_id": 3,
+      "kernel_union_ms": 138.270868,
+      "kernel_count": 3571,
+      "marker_ms": 1551.109155,
+      "background_context_overlap_ms": 193.015053,
+      "background_pids": [
+        251244
+      ],
+      "background_owners": [
+        "yihan"
+      ],
+      "note": "Kernel spans include descheduling; gaps can include CPU and copy work."
+    },
+    {
+      "tenant": 0,
+      "req_id": 4,
+      "kernel_union_ms": 146.881974,
+      "kernel_count": 3571,
+      "marker_ms": 1542.227843,
+      "background_context_overlap_ms": 184.990826,
+      "background_pids": [
+        251244
+      ],
+      "background_owners": [
+        "yihan"
+      ],
+      "note": "Kernel spans include descheduling; gaps can include CPU and copy work."
+    }
+  ],
+  "kernel_launches": 17855,
+  "open_context_slices": 1,
+  "tables": [
+    "ANALYSIS_DETAILS",
+    "ANALYSIS_FILE",
+    "CUDA_GRAPH_EVENTS",
+    "CUPTI_ACTIVITY_KIND_GRAPH_TRACE",
+    "CUPTI_ACTIVITY_KIND_KERNEL",
+    "CUPTI_ACTIVITY_KIND_MEMCPY",
+    "CUPTI_ACTIVITY_KIND_RUNTIME",
+    "CUPTI_ACTIVITY_KIND_SYNCHRONIZATION",
+    "DIAGNOSTIC_EVENT",
+    "ENUM_CUDA_DEV_MEM_EVENT_OPER",
+    "ENUM_CUDA_FUNC_CACHE_CONFIG",
+    "ENUM_CUDA_KERNEL_LAUNCH_TYPE",
+    "ENUM_CUDA_MEMCPY_OPER",
+    "ENUM_CUDA_MEMPOOL_OPER",
+    "ENUM_CUDA_MEMPOOL_TYPE",
+    "ENUM_CUDA_MEM_KIND",
+    "ENUM_CUDA_SHARED_MEM_LIMIT_CONFIG",
+    "ENUM_CUDA_UNIF_MEM_ACCESS_TYPE",
+    "ENUM_CUDA_UNIF_MEM_MIGRATION",
+    "ENUM_CUPTI_JIT_ENTRY_TYPE",
+    "ENUM_CUPTI_JIT_OPERATION_TYPE",
+    "ENUM_CUPTI_OVERHEAD_TYPE",
+    "ENUM_CUPTI_STREAM_TYPE",
+    "ENUM_CUPTI_SYNC_TYPE",
+    "ENUM_DIAGNOSTIC_SEVERITY_LEVEL",
+    "ENUM_DIAGNOSTIC_SOURCE_TYPE",
+    "ENUM_DIAGNOSTIC_TIMESTAMP_SOURCE",
+    "ENUM_GPU_CTX_SWITCH",
+    "ENUM_NSYS_EVENT_CLASS",
+    "ENUM_NSYS_EVENT_TYPE",
+    "ENUM_NSYS_GENERIC_EVENT_FIELD_ETW_FLAGS",
+    "ENUM_NSYS_GENERIC_EVENT_FIELD_ETW_PROPERTY",
+    "ENUM_NSYS_GENERIC_EVENT_FIELD_ETW_TYPE",
+    "ENUM_NSYS_GENERIC_EVENT_FIELD_TYPE",
+    "ENUM_NSYS_GENERIC_EVENT_GROUP",
+    "ENUM_NSYS_GENERIC_EVENT_SOURCE",
+    "ENUM_OSRT_FILE_ACCESS_EVENT_TYPE",
+    "ENUM_SAMPLING_THREAD_STATE",
+    "ENUM_SCHEDULING_THREAD_BLOCK",
+    "ENUM_STACK_UNWIND_METHOD",
+    "GENERIC_EVENTS",
+    "GENERIC_EVENT_SOURCES",
+    "GENERIC_EVENT_TYPES",
+    "GENERIC_EVENT_TYPE_FIELDS",
+    "GPU_CONTEXT_SWITCH_EVENTS",
+    "GPU_METRICS",
+    "META_DATA_CAPTURE",
+    "META_DATA_EXPORT",
+    "NVTX_EVENTS",
+    "OSRT_API",
+    "OSRT_CALLCHAINS",
+    "OSRT_FILE_ACCESS_DESCRIPTORS",
+    "OSRT_FILE_ACCESS_EVENTS",
+    "PROCESSES",
+    "PROFILER_OVERHEAD",
+    "ProcessStreams",
+    "SCHED_EVENTS",
+    "SOC_METRICS",
+    "StringIds",
+    "TARGET_INFO_CUDA_CONTEXT_INFO",
+    "TARGET_INFO_CUDA_DEVICE",
+    "TARGET_INFO_CUDA_STREAM",
+    "TARGET_INFO_GPU",
+    "TARGET_INFO_GPU_METRICS",
+    "TARGET_INFO_SESSION_START_TIME",
+    "TARGET_INFO_SOC_METRICS",
+    "TARGET_INFO_SYSTEM_ENV",
+    "ThreadNames"
+  ]
+}
