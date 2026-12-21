@@ -48,3 +48,11 @@ validity failure, a conclusion-sensitive observer effect or a changed contract.
 The decision does not establish a universal 2 ms overhead bound or resolve
 population p99 precision. Preserve the open issue criteria and user closure
 control. The next work is controlled research, with claim-specific checks.
+
+## Evidence reuse,21 December2026
+
+[Reconciliation and reproduction](results/2026-12-21-wrapup-reconciliation/README.md) incorporates the remote Frameglass merge without rewriting its research work. The integrated checkout passes450 tests. Existing A/B controller captures open in Chromium with matching UUIDs and request-kernel counts. Their original schema versions remain unrecorded. A new integrated-controller capture is being checked separately.
+
+The profiler check was regenerated from eight original starts. The nsys difference is4.355ms against1417.194ms; it does not approve individual harness samplers. CPU follow-up outputs reproduce byte-for-byte. An independent oracle validates8250 nominal action dispatches. The background-observational campaign retains its scope and does not replace isolated controls.
+
+Remaining hard prerequisites include uninterrupted GPU measurement windows, the existing power-mode permission requirement for#10, and Pulak's own pre-repeat numerical predictions for#14. Do not invent predictions, bypass permissions, relabel shared-host evidence, or close issues automatically.
