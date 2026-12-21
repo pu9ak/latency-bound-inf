@@ -1,0 +1,19 @@
+{
+  "tool": "frameglass-adr",
+  "nvbit": "1.8.2",
+  "sector_bytes": 32,
+  "arm_file": "/tmp/claude-1001/s/055150168196/scratchpad/adr-arm5-armed",
+  "kernel_regex": "",
+  "t_open_ns": 207576415515690,
+  "t_close_ns": 207576533513253,
+  "close_reason": "arm file removed",
+  "launches": 1,
+  "launches_traced": 1,
+  "graph_node_launches_while_armed_not_traced": 0,
+  "records_pushed": 65536,
+  "records_received": 65536,
+  "records_window_process_total": 65536,
+  "records_lost": 0,
+  "drained": true,
+  "clock": "CLOCK_MONOTONIC"
+}

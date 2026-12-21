@@ -1,0 +1,69 @@
+group                        estimate MB          ncu L2 MB    diff  what
+mul_mat_vec_q|5120|128             14.75       15.48, 15.48   +5.0%  reads one Q4_0 FFN weight matrix 10240 x 2560 (one token)
+norm_f32|4096|1024                 37.75       37.88, 37.98   +0.5%  reads and writes 4096 x 1152 f32
+k_bin_bcast|20480|128              37.75       37.95, 37.95   +0.5%  reads and writes 4096 x 1152 f32 (plus a 1152 vector)
+unary_op_kernel|68864|256         141.03     141.17, 141.15   +0.1%  reads and writes 4096 x 4304 f32 (GELU)
+k_bin_bcast|69632|128             141.03     141.89, 141.82   +0.6%  reads and writes 4096 x 4304 f32 (plus a 4304 vector)
+
+L2 misses: counter against sectors x (1 - hit rate)
+repeat                             group                           counter   estimate    diff
+20261219-041354-alone-r1-cold      flash_attn_tile|4096|256        2234470    2253839  +0.87%
+20261219-041354-alone-r1-cold      mul_mat_q|160|256                569878     559113  -1.89%
+20261219-041354-alone-r1-cold      k_bin_bcast|20480|128            591894     592165  +0.05%
+20261219-041354-alone-r1-cold      norm_f32|4096|1024              1182089    1181978  -0.01%
+20261219-041354-alone-r1-cold      cpy_scalar|73728|64              747843     746943  -0.12%
+20261219-041354-alone-r1-cold      mul_mat_q|40|256                 134984     130914  -3.02%
+20261219-041354-alone-r1-cold      unary_op_kernel|68864|256       2205842    2206475  +0.03%
+20261219-041354-alone-r1-cold      k_bin_bcast|69632|128           2209122    2207607  -0.07%
+20261219-041354-alone-r1-cold      mul_mat_vec_q|5120|128           463038     463075  +0.01%
+20261219-041354-alone-r1-cold      mul_mat_q|80|256                 490132     490060  -0.01%
+20261219-064850-alone-r2-cold      flash_attn_tile|4096|256        2235954    2327893  +4.11%
+20261219-064850-alone-r2-cold      mul_mat_q|160|256                569885     588557  +3.28%
+20261219-064850-alone-r2-cold      k_bin_bcast|20480|128            592237     591866  -0.06%
+20261219-064850-alone-r2-cold      norm_f32|4096|1024              1181909    1183417  +0.13%
+20261219-064850-alone-r2-cold      cpy_scalar|73728|64              747758     752538  +0.64%
+20261219-064850-alone-r2-cold      mul_mat_q|40|256                 135146     137621  +1.83%
+20261219-064850-alone-r2-cold      unary_op_kernel|68864|256       2207183    2205464  -0.08%
+20261219-064850-alone-r2-cold      k_bin_bcast|69632|128           2206547    2206876  +0.01%
+20261219-064850-alone-r2-cold      mul_mat_vec_q|5120|128           462977     463079  +0.02%
+20261219-064850-alone-r2-cold      mul_mat_q|80|256                 489773     491829  +0.42%
+20261219-065303-idle-r2-warm       flash_attn_tile|4096|256        2376982    2154231  -9.37%
+20261219-065303-idle-r2-warm       mul_mat_q|160|256                571160     458447 -19.73%
+20261219-065303-idle-r2-warm       k_bin_bcast|20480|128            592488       1049 -99.82%
+20261219-065303-idle-r2-warm       norm_f32|4096|1024              1185786     597082 -49.65%
+20261219-065303-idle-r2-warm       cpy_scalar|73728|64              760469     594529 -21.82%
+20261219-065303-idle-r2-warm       mul_mat_q|40|256                 137467       7419 -94.60%
+20261219-065303-idle-r2-warm       unary_op_kernel|68864|256       2206839    2222937  +0.73%
+20261219-065303-idle-r2-warm       k_bin_bcast|69632|128           2207485    2208871  +0.06%
+20261219-065303-idle-r2-warm       mul_mat_vec_q|5120|128           465821       4193 -99.10%
+20261219-065303-idle-r2-warm       mul_mat_q|80|256                 492691       4630 -99.06%
+20261219-065705-busy-r2-warm       flash_attn_tile|4096|256       35723811   25351772 -29.03%
+20261219-065705-busy-r2-warm       mul_mat_q|160|256                691090    -805216 -216.51%
+20261219-065705-busy-r2-warm       k_bin_bcast|20480|128           2166722     478642 -77.91%
+20261219-065705-busy-r2-warm       norm_f32|4096|1024              1317895    1321923  +0.31%
+20261219-065705-busy-r2-warm       cpy_scalar|73728|64             3258548     346473 -89.37%
+20261219-065705-busy-r2-warm       mul_mat_q|40|256                 162081    2605059 +1507.26%
+20261219-065705-busy-r2-warm       unary_op_kernel|68864|256       6452024    3971151 -38.45%
+20261219-065705-busy-r2-warm       k_bin_bcast|69632|128           2312453    2603251 +12.58%
+20261219-065705-busy-r2-warm       mul_mat_vec_q|5120|128           485914     217506 -55.24%
+20261219-065705-busy-r2-warm       mul_mat_q|80|256                1876976    -858147 -145.72%
+20261219-070853-timeslice-busy-r1- flash_attn_tile|4096|256        4067085    7310817 +79.76%
+20261219-070853-timeslice-busy-r1- mul_mat_q|160|256                568674     569549  +0.15%
+20261219-070853-timeslice-busy-r1- k_bin_bcast|20480|128            590788     590749  -0.01%
+20261219-070853-timeslice-busy-r1- norm_f32|4096|1024              1180760    1180722  -0.00%
+20261219-070853-timeslice-busy-r1- cpy_scalar|73728|64              747095     747182  +0.01%
+20261219-070853-timeslice-busy-r1- mul_mat_q|40|256                 133775     139402  +4.21%
+20261219-070853-timeslice-busy-r1- unary_op_kernel|68864|256       2204683    2200987  -0.17%
+20261219-070853-timeslice-busy-r1- k_bin_bcast|69632|128           2205321    2204251  -0.05%
+20261219-070853-timeslice-busy-r1- mul_mat_vec_q|5120|128           462464     462565  +0.02%
+20261219-070853-timeslice-busy-r1- mul_mat_q|80|256                 489312     489987  +0.14%
+20261220-005555-timeslice-busy-r2- flash_attn_tile|4096|256        7698200    7736177  +0.49%
+20261220-005555-timeslice-busy-r2- mul_mat_q|160|256                568677     553375  -2.69%
+20261220-005555-timeslice-busy-r2- k_bin_bcast|20480|128            590768     591015  +0.04%
+20261220-005555-timeslice-busy-r2- norm_f32|4096|1024              1183831    1179367  -0.38%
+20261220-005555-timeslice-busy-r2- cpy_scalar|73728|64              747159     753620  +0.86%
+20261220-005555-timeslice-busy-r2- mul_mat_q|40|256                 134963     139956  +3.70%
+20261220-005555-timeslice-busy-r2- unary_op_kernel|68864|256       2204672    2201495  -0.14%
+20261220-005555-timeslice-busy-r2- k_bin_bcast|69632|128           2208469    2204390  -0.18%
+20261220-005555-timeslice-busy-r2- mul_mat_vec_q|5120|128           462464     462539  +0.02%
+20261220-005555-timeslice-busy-r2- mul_mat_q|80|256                 490329     489755  -0.12%

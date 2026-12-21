@@ -9,16 +9,21 @@ for the length of a `with` block:
 3. one load-generator process per background tenant (harness.background),
    after every server is healthy.
 
+A cell with load = "compute" starts neither: each background tenant is one
+harness.compute_neighbour process, busy on the GPU with almost no memory traffic.
+
 On exit it stops them in reverse order, whatever happened inside the block.
 Each background tenant's requests are logged to background-<i>.jsonl in the
 cell directory and its server log to llama-server-<i>.log.
 """
 
+import os
 import subprocess
 import sys
 from contextlib import ExitStack
 from pathlib import Path
 
+from harness import compute_neighbour
 from harness.config import CellConfig, Config
 from harness.engines import llama_server
 from harness.mps import Mps
@@ -92,6 +97,11 @@ class Tenants:
     def __enter__(self) -> "Tenants":
         try:
             self._stack.enter_context(self.mps)
+            if self.cell.load == "compute":
+                for i in range(1, self.cell.tenants):
+                    self._start_compute(i)
+                self._stack.callback(self._stop_generators)
+                return self
             ports = []
             for i in range(1, self.cell.tenants):
                 port = self.config.llama_server.port + i
@@ -135,6 +145,17 @@ class Tenants:
         ]
         self._generators.append(subprocess.Popen(command))
 
+    def _start_compute(self, i: int) -> None:
+        """Background tenant i as a compute neighbour; its kernels go to background-<i>.jsonl."""
+        out = self.cell_dir / f"background-{i}.jsonl"
+        with (self.cell_dir / f"compute-neighbour-{i}.log").open("w") as log:
+            self._generators.append(
+                subprocess.Popen(
+                    compute_neighbour.command(out), stdout=log, stderr=subprocess.STDOUT,
+                    env=os.environ | self.mps.env(i),
+                )
+            )  # fmt: skip
+
     def _stop_generators(self) -> None:
         for i, process in enumerate(self._generators, start=1):
             code = process.poll()
@@ -161,6 +182,14 @@ class Tenants:
             "burst_size": tenancy.burst_size if tenancy else None,
             "placement": self.cell.placement,
             "image": self.config.container.image if self.config.container else None,
+            "compute_neighbour": (
+                {
+                    "binary": str(compute_neighbour.binary()),
+                    "kernel_ms": compute_neighbour.KERNEL_MS,
+                }
+                if self.cell.load == "compute"
+                else None
+            ),
         } | self.mps.describe()
 
     def __exit__(self, *exc) -> None:

@@ -1,0 +1,14 @@
+20261219-070221-e5-n1-pinned-b -> 20261219-061754-e6-hog-pinned; memory stalls from repeats matching 'alone'
+group                                  A ms     B ms  slowdown mem stall %  repeats
+unary_op_kernel|68864|256              17.2     24.6    +42.7%        82.1  2
+k_bin_bcast|69632|128                  18.0     25.5    +41.5%        72.3  2
+mul_mat_vec_q|5120|128                 14.9     16.5    +10.8%        38.8  2
+mul_mat_q|80|256                        9.9     10.8     +8.5%        31.3  2
+mul_mat_q|160|256                      35.9     38.1     +6.2%        10.5  2
+mul_mat_q|40|256                       20.7     21.6     +4.5%        14.5  2
+norm_f32|4096|1024                     26.8     27.4     +2.4%        21.5  2
+k_bin_bcast|20480|128                  34.8     35.4     +1.7%        60.2  2
+cpy_scalar|73728|64                    26.9     27.2     +1.0%        14.3  2
+flash_attn_tile|4096|256              956.3    957.5     +0.1%         4.0  2
+
+Spearman rank correlation (slowdown, memory stall share): +0.72, n = 10

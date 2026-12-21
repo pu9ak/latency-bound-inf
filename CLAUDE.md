@@ -28,7 +28,7 @@ The older runners (`run_a1.py`, `run_b1.py`, `runner.py`) are gone: the controll
 - `configs/` — TOML cell matrices; every tunable lives here, not in code.
 - `setup/` — scripts that build engines and envs, and cut Sentinel-2 tiles.
 - `results/` — one folder per question: raw measurements as tidy CSV, figures, README (`results/README.md`).
-- `visualizer/` — kernel-level frame profiles (nsys, later ncu) saved as bundles, and a local viewer. Starter code; see `visualizer/README.md`.
+- `visualizer/` — Frameglass: kernel-level frame profiles (nsys, later ncu) saved as bundles, a local viewer, a two-capture compare view and static reports; see `visualizer/README.md`.
 - `scripts/` — standalone analyses that are not part of the harness, run as files (`python scripts/quantile_precision.py`).
 - `archive/` — superseded documents kept for reference and not maintained (the Nov 2026 code review).
 - Heavy artifacts never go in git. On the Thor they live under `/data/projects/rohan/{models,src,runs,tiles}`
@@ -57,7 +57,12 @@ uv run python -m harness.collect <cell dirs...> -o results/<date>-<question>  # 
 uv run python -m harness.compare results/<date>-<question>           # table + miss-rate curves from results
 uv run python -m harness.sweep run configs/period_sweep.toml --figures DIR  # one cell per frame period T
 uv run python -m visualizer.capture configs/space_multitenancy.toml --name alone  # profile 5 frames
+uv run python -m visualizer.capture configs/stack_b.toml --cell smolvla-T1-repeat --name smolvla --python /data/projects/pulak/envs/lerobot/bin/python  # Stack B
 uv run python -m visualizer.serve                                    # browse saved profiles
+uv run python -m visualizer.compare <bundle A> <bundle B>           # two captures, B - A
+uv run python -m visualizer.export --out DIR <bundles...>          # static report, opens offline
+uv run python -m visualizer.adr CONFIG --into BUNDLE --cell CELL --frame 2 --kernel-regex RE  # address-trace replay (NVBit)
+uv run python -m visualizer.lab run lab/<id>.toml                    # pre-registered lab trial (commit it first)
 ```
 
 `test_sleep_until_wakes_on_time_after_a_long_wait` can fail on macOS (timer jitter); it is a Linux check.

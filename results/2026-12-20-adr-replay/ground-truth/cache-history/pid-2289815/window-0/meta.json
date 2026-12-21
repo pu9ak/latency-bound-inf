@@ -1,0 +1,19 @@
+{
+  "tool": "frameglass-adr",
+  "nvbit": "1.8.2",
+  "sector_bytes": 32,
+  "arm_file": "",
+  "kernel_regex": "",
+  "t_open_ns": 207586310265836,
+  "t_close_ns": 207595600631113,
+  "close_reason": "context ended",
+  "launches": 28,
+  "launches_traced": 28,
+  "graph_node_launches_while_armed_not_traced": 0,
+  "records_pushed": 4587528,
+  "records_received": 4587528,
+  "records_window_process_total": 4587528,
+  "records_lost": 0,
+  "drained": true,
+  "clock": "CLOCK_MONOTONIC"
+}

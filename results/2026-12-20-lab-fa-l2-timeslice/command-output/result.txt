@@ -1,0 +1,9 @@
+trial fa-l2-timeslice: l2_hit_pct of flash_attn_tile|4096|256, 3 repeats
+  treatment            [90.74, 90.92, 90.11]  mean 90.59
+  control-idle         [97.14, 93.71, 97.11]  mean 95.99
+  control-compute      [93.75, 93.12, 93.55]  mean 93.47
+  P1 treatment repeats the earlier value: mean treatment = 90.59 (registered 89.5 to 93.0): met
+  P2 idle neighbours leave it at the alone value: mean control-idle = 95.99 (registered 96.0 to 98.5): not met
+  P3 busy neighbours lower it (idle - treatment): mean control-idle - mean treatment = 5.40 (registered 3.0 to 100.0): met
+  P4 data: compute neighbours do not lower it as much (compute - treatment): mean control-compute - mean treatment = 2.88 (registered 3.0 to 100.0): not met
+  P5 data: compute neighbours leave it where idle ones do (compute - idle): mean control-compute - mean control-idle = -2.51 (registered -1.0 to 1.0): not met

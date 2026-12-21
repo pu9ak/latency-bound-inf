@@ -1,0 +1,81 @@
+# Input period and deadline (#43, #17 "Input period and deadline miss rate", #16).
+# Tenant 0 alone on the whole Thor GPU (20 SMs), one timed cell per input period T, run twice
+# (independent repeats). Each cell records D = T; a fixed D is applied to the same records
+# afterwards (DESIGN: the miss rate at D is computed from the log), so one set of runs gives
+# both the fixed-D comparison and the D = T series. Service time alone is about 1.42 s, so
+# T = 1.0 s is overloaded, 1.5 s is near the edge, 2.0 and 5.0 s leave the GPU idle.
+#   uv run python -m harness.controller configs/frameglass_period_20sm.toml --runs-dir DIR
+
+[harness]
+runs_dir = "/data/projects/rohan/runs/frameglass-demo"
+warmup_frames = 5
+start_delay_s = 1.0
+emitter_max_late_fraction = 0.10
+sampler_interval_s = 0.01
+memory_clock_interval_s = 0.1
+gpu_load_limit_pct = 100.0  # shared GPU allowed (2026-12-19); records list co-tenants
+preflight_window_s = 20.0
+preflight_wait_s = 600.0
+
+[model]
+name = "gemma-3-4b-it"
+quant = "QAT Q4_0"
+prompt = "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop."
+max_tokens = 1
+labels = ["keep", "drop"]
+
+[llama_server]
+server_bin = "/data/projects/rohan/src/llama.cpp/build/bin/llama-server"
+model = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf"
+mmproj = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf"
+port = 8091                 # tenant i listens on port + i
+request_timeout_s = 300
+
+[container]
+image = "lbi-llama-server:v1"   # setup/containers/llama-server.Dockerfile
+cuda_dir = "/usr/local/cuda-13.2"
+
+[tenancy]
+mps_dir = "~/.lbi-mps"      # short on purpose: MPS socket paths are limited to 108 bytes
+background_period_s = 3.0
+burst_size = 5
+
+[dummy]
+kind = "uniform"
+low_s = 0.2
+high_s = 2.0
+seed = 0
+
+[tiles]
+dir = "/data/projects/rohan/tiles"
+synthetic_count = 64
+image_size = 896
+
+
+[[cells]]
+id = "period-T1.0"
+cadence_s = 1.0
+frames = 40
+tenants = 1
+sharing = "timeslice"
+
+[[cells]]
+id = "period-T1.5"
+cadence_s = 1.5
+frames = 40
+tenants = 1
+sharing = "timeslice"
+
+[[cells]]
+id = "period-T2.0"
+cadence_s = 2.0
+frames = 40
+tenants = 1
+sharing = "timeslice"
+
+[[cells]]
+id = "period-T5.0"
+cadence_s = 5.0
+frames = 30
+tenants = 1
+sharing = "timeslice"

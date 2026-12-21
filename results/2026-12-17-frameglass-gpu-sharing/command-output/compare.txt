@@ -1,0 +1,53 @@
+A: fg-6sm-busy  (mps-partitioned, 6 SMs)
+B: fg-timeslice-busy  (timeslice, 20 SMs)
+warning: A: under MPS, clients share the MPS server's context, so GPU time slices do not show exclusive use; read 'other processes on the GPU' as residency
+A: misses 3 of 4 at D = 4500 ms from request send
+B: misses 4 of 4 at D = 4500 ms from request send
+
+metric                         A           B       B - A
+frame_ms                 4,528.7     4,564.9        36.2
+gpu_span_ms              4,381.0     4,357.1       -24.0
+busy_ms                  4,361.4     4,129.8      -231.6
+idle_ms                     19.6       219.2       199.6
+outside_gpu_ms             148.7       198.8        50.1
+tenant0_on_gpu_ms        unknown     1,453.3     unknown
+others_on_gpu_ms             0.0     2,751.5     2,751.5
+gpu_slices_tenant0           0.0       713.0       713.0
+kernels                  5,542.0     5,475.0       -67.0
+memcpy_mb                   77.4        77.4         0.0
+
+family (ms/frame)              A           B       B - A
+attention                3,255.4     2,946.4      -309.0
+copy / convert             177.1       259.9        82.8
+elementwise                293.7       287.3        -6.4
+matmul                     481.9       516.2        34.3
+normalization              137.7       108.5       -29.2
+other                        0.2         0.1        -0.1
+quantize                    17.2        23.7         6.5
+
+kernel group (ms/frame)                                      A         B     B - A
+flash_attn_tile 4096x256                               3,204.6   2,873.5    -331.1
+convert_unary_cont_vec4 17216x256                         40.5      92.7      52.2
+convert_unary_cont_vec4 4608x256                          41.0      74.0      33.1
+norm_f32 4096x1024                                       108.4      85.2     -23.2
+k_bin_bcast 20480x128                                    125.9     111.6     -14.4
+k_bin_bcast 69632x128                                     55.8      68.8      12.9
+mul_mat_q 160x256                                        120.7     131.6      10.9
+mul_mat_q 80x256                                          33.6      23.7      -9.9
+rms_norm_f32 256x1024                                     14.7       5.7      -9.0
+mul_mat_vec_q 5120x128                                    48.3      40.3      -8.0
+k_bin_bcast 18432x128                                     32.6      39.1       6.6
+cutlass3x_sm100_tensorop_h256x_1... 160x256               44.5      38.9      -5.5
+flash_attn_combine_results 65536x72                       35.8      41.2       5.4
+unary_gated_op_kernel 10240x256                           13.3       8.8      -4.5
+quantize_q8_1 40x256                                       2.2       6.5       4.4
+mul_mat_vec_q 10240x128                                   23.5      19.9      -3.6
+mul_mat_vec_f 262144x256                                  18.4      21.1       2.7
+mul_mat_q 40x256                                          73.3      70.7      -2.5
+unary_op_kernel 68864x256                                 61.5      59.0      -2.5
+mul_mat_vec_q 2048x128                                     2.0       4.4       2.4
+quantize_mmq_q8_1 1280x128                                 5.8       8.1       2.3
+mul_mat_vec_q 512x128                                      6.9       5.0      -1.9
+cpy_scalar 73728x64                                       90.4      88.6      -1.8
+rms_norm_mul_rope_f32 1024x256                             2.8       1.1      -1.7
+quantize_mmq_q8_1 5120x128                                 4.3       6.0       1.7

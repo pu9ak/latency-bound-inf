@@ -1,0 +1,76 @@
+{
+ "url": "file:///tmp/claude-1001/s/055150168196/scratchpad/rep3/index.html#compare=20261219-002803-fg-6sm-idle-pinned,20261218-145336-fg-6sm-busy-soc2&kernel=flash_attn_tile|4096|256&frame=2",
+ "checks": [
+  {
+   "check": "A frame time shown",
+   "ok": true,
+   "detail": "page 4330.0 ms, data 4329.6 ms"
+  },
+  {
+   "check": "A misses shown",
+   "ok": true,
+   "detail": "0 of 4 frames miss D = 4,500 ms (late or unanswered)"
+  },
+  {
+   "check": "B frame time shown",
+   "ok": true,
+   "detail": "page 4510.0 ms, data 4509.9 ms"
+  },
+  {
+   "check": "B misses shown",
+   "ok": true,
+   "detail": "3 of 4 frames miss D = 4,500 ms (late or unanswered)"
+  },
+  {
+   "check": "selected kernel group is listed",
+   "ok": true,
+   "detail": "flash_attn_tile|4096|256"
+  },
+  {
+   "check": "kernel group A and B ms/frame",
+   "ok": true,
+   "detail": "3,185.25 / 3,203.83"
+  },
+  {
+   "check": "memory rows name their source or why they are unknown",
+   "ok": true,
+   "detail": "L2 (Nsight Compute) L2 hit 97.2% (Nsight Compute, 2 separate run(s), one launch of this group in llama-mtmd-cli each; warm cache; the captur | DRAM (SoC metrics) GPU DRAM read: 1.8% of peak (device-wide (every process), samples inside these launches; 440334 samples, frames 1, 2, 3,  | L2 hit of the evidence launch unknown: no counter recorded on this run (the L2 row above is the group's, from a separate run) unknown: no co"
+  },
+  {
+   "check": "an evidence launch without its own L2 counter reads unknown",
+   "ok": true,
+   "detail": "group: L2 (Nsight Compute) L2 hit 97.2% (Nsight Compute, 2 separate run(s), one launch of this gr | launch: L2 hit of the evidence launch unknown: no counter recorded on this run (the L2 row above i"
+  },
+  {
+   "check": "A timeline drawn",
+   "ok": true,
+   "detail": "1050 px"
+  },
+  {
+   "check": "B timeline drawn",
+   "ok": true,
+   "detail": "1050 px"
+  },
+  {
+   "check": "misses follow a new D",
+   "ok": true,
+   "detail": "0 of 4 frames miss D = 1,000,000,000 ms (late or unanswered)"
+  },
+  {
+   "check": "selection survives reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "single capture opens from its link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "console_errors": []
+}

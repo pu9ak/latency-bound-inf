@@ -1,0 +1,135 @@
+# Stack B, model size against deadlines: SmolVLA 450M, SmolVLA 2.25B and pi0.5 on the Thor.
+# Pulak asked (2026-12-20) for the latency side of "bigger model vs control-rate deadline".
+#
+# Run one cell (LeRobot environment's Python: the policy runs in-process):
+#   /data/projects/pulak/envs/lerobot/bin/python -m harness.controller \
+#       configs/stack_b_model_size.toml --cells smolvla-450m-T2 --runs-dir DIR
+#
+# What it measures: each policy's action-chunk latency (preprocess, flow-matching inference,
+# postprocess) on synthetic observations, released at a fixed period into a depth-1 mailbox.
+# T = 2 s leaves every model idle between frames: its log gives the latency distribution,
+# and misses at any deadline D are computed afterwards (DESIGN.md). T = 0.5 s is shorter
+# than at least the larger models' service time: frames are overwritten (misses) and the
+# GPU never idles. Task success is NOT measured (no simulator; synthetic inputs).
+#
+# The models, as shipped:
+#   smolvla-450m  lerobot/smolvla_base: SmolVLM2-500M backbone (16 layers), 0.450 B
+#                 parameters, bf16, PyTorch eager.
+#   smolvla-2b    the SmolVLA paper's 2.25B size, which has no released checkpoint: built by
+#                 setup/build_smolvla_variant.py on SmolVLM2-2.2B (16 layers), 2.237 B
+#                 parameters, bf16, eager. Its action expert is untrained: same computation
+#                 as a trained one, so its latency is real; its actions are meaningless.
+#   pi05          lerobot/pi05_libero_finetuned_v044: PaliGemma 2B + 300M action expert,
+#                 bf16, ships with torch.compile on (compiled during the warm-up frames).
+#   smolvla-450m-compiled, smolvla-2b-compiled
+#                 the two SmolVLAs with torch.compile on, as pi0.5 ships (max-autotune; made
+#                 by setup/make_compiled_checkpoint.py: same weights, only config.json
+#                 changes), so size and compilation can be told apart.
+# All five: 10 flow-matching steps, 50-action chunks.
+
+stack = "B"
+
+[serving]
+engine = "lerobot"
+
+[harness]
+runs_dir = "/data/projects/rohan/runs/stack-b-model-size"
+warmup_frames = 5           # pi0.5 compiles during its first calls; none of these is recorded
+start_delay_s = 1.0
+emitter_max_late_fraction = 0.10
+sampler_interval_s = 0.01
+gpu_load_limit_pct = 10.0
+preflight_window_s = 20.0
+preflight_wait_s = 600.0
+
+[policies.smolvla-450m]
+type = "smolvla"
+checkpoint = "lerobot/smolvla_base"
+
+[policies.smolvla-2b]
+type = "smolvla"
+checkpoint = "/data/projects/rohan/models/smolvla-2.2b-16l-untrained-expert"
+
+[policies.smolvla-450m-compiled]
+type = "smolvla"
+checkpoint = "/data/projects/rohan/models/smolvla-450m-compiled"
+
+[policies.smolvla-2b-compiled]
+type = "smolvla"
+checkpoint = "/data/projects/rohan/models/smolvla-2.2b-16l-untrained-expert-compiled"
+
+[policies.pi05]
+type = "pi05"
+checkpoint = "lerobot/pi05_libero_finetuned_v044"
+
+[observations]
+source = "synthetic"
+pool_size = 64
+first_seed = 0
+task = "put the bowl on the plate"
+
+[dummy]
+kind = "constant"
+low_s = 0.29
+high_s = 0.29
+seed = 0
+
+[[cells]]
+id = "smolvla-450m-T2"
+policy = "smolvla-450m"
+cadence_s = 2.0
+frames = 100
+
+[[cells]]
+id = "smolvla-450m-T0.5"
+policy = "smolvla-450m"
+cadence_s = 0.5
+frames = 100
+
+[[cells]]
+id = "smolvla-2b-T2"
+policy = "smolvla-2b"
+cadence_s = 2.0
+frames = 100
+
+[[cells]]
+id = "smolvla-2b-T0.5"
+policy = "smolvla-2b"
+cadence_s = 0.5
+frames = 100
+
+[[cells]]
+id = "pi05-T2"
+policy = "pi05"
+cadence_s = 2.0
+frames = 100
+
+[[cells]]
+id = "pi05-T0.5"
+policy = "pi05"
+cadence_s = 0.5
+frames = 100
+
+[[cells]]
+id = "smolvla-450m-compiled-T2"
+policy = "smolvla-450m-compiled"
+cadence_s = 2.0
+frames = 100
+
+[[cells]]
+id = "smolvla-450m-compiled-T0.5"
+policy = "smolvla-450m-compiled"
+cadence_s = 0.5
+frames = 100
+
+[[cells]]
+id = "smolvla-2b-compiled-T2"
+policy = "smolvla-2b-compiled"
+cadence_s = 2.0
+frames = 100
+
+[[cells]]
+id = "smolvla-2b-compiled-T0.5"
+policy = "smolvla-2b-compiled"
+cadence_s = 0.5
+frames = 100
