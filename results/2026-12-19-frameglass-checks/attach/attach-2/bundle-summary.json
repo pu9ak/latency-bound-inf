@@ -1,0 +1,94 @@
+{
+ "frame_match": {
+  "method": "time",
+  "source": "client send-to-finish times (CLOCK_MONOTONIC) on the trace clock via nsys's session start",
+  "kernels_outside": 0,
+  "agrees_with_order": true
+ },
+ "frames": 3,
+ "warnings": [
+  "the GPU clock fell to 711 MHz while frames ran (usual 1386; 462 samples)",
+  "OS scheduler records were requested but not collected: Unable to configure the collection of CPU IP/backtrace samples, context switch data, or event sampling data. Try the 'nsys status --environment' command to lear (perf_event_paranoid > 1 needs root)"
+ ],
+ "telemetry": {
+  "overlaid": {
+   "20261219-081230-attach-2|harness.device (DeviceSampler, GpuUtilization)|gpu_w": {
+    "run_id": "20261219-081230-attach-2",
+    "source": "harness.device (DeviceSampler, GpuUtilization)",
+    "metric": "gpu_w",
+    "unit": "W",
+    "clock": "CLOCK_MONOTONIC",
+    "n": 921
+   },
+   "20261219-081230-attach-2|harness.device (DeviceSampler, GpuUtilization)|board_w": {
+    "run_id": "20261219-081230-attach-2",
+    "source": "harness.device (DeviceSampler, GpuUtilization)",
+    "metric": "board_w",
+    "unit": "W",
+    "clock": "CLOCK_MONOTONIC",
+    "n": 921
+   },
+   "20261219-081230-attach-2|harness.device (DeviceSampler, GpuUtilization)|gpu_mhz": {
+    "run_id": "20261219-081230-attach-2",
+    "source": "harness.device (DeviceSampler, GpuUtilization)",
+    "metric": "gpu_mhz",
+    "unit": "MHz",
+    "clock": "CLOCK_MONOTONIC",
+    "n": 921
+   },
+   "20261219-081230-attach-2|harness.device (DeviceSampler, GpuUtilization)|memory_mhz": {
+    "run_id": "20261219-081230-attach-2",
+    "source": "harness.device (DeviceSampler, GpuUtilization)",
+    "metric": "memory_mhz",
+    "unit": "MHz",
+    "clock": "CLOCK_MONOTONIC",
+    "n": 93
+   },
+   "20261219-081230-attach-2|harness.device (DeviceSampler, GpuUtilization)|gpu_util_pct": {
+    "run_id": "20261219-081230-attach-2",
+    "source": "harness.device (DeviceSampler, GpuUtilization)",
+    "metric": "gpu_util_pct",
+    "unit": "%",
+    "clock": "CLOCK_MONOTONIC",
+    "n": 92
+   }
+  },
+  "separate": {
+   "fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00|harness controller (DEV)|gpu_w": {
+    "run_id": "fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00",
+    "source": "harness controller (DEV)",
+    "metric": "gpu_w",
+    "why": "another run (fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00), not this capture (20261219-081230-attach-2)",
+    "n": 21176
+   },
+   "fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00|harness controller (DEV)|board_w": {
+    "run_id": "fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00",
+    "source": "harness controller (DEV)",
+    "metric": "board_w",
+    "why": "another run (fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00), not this capture (20261219-081230-attach-2)",
+    "n": 21176
+   },
+   "fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00|harness controller (DEV)|gpu_mhz": {
+    "run_id": "fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00",
+    "source": "harness controller (DEV)",
+    "metric": "gpu_mhz",
+    "why": "another run (fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00), not this capture (20261219-081230-attach-2)",
+    "n": 21176
+   },
+   "fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00|harness controller (DEV)|memory_mhz": {
+    "run_id": "fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00",
+    "source": "harness controller (DEV)",
+    "metric": "memory_mhz",
+    "why": "another run (fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00), not this capture (20261219-081230-attach-2)",
+    "n": 2118
+   },
+   "fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00|harness controller (DEV)|gpu_util_pct": {
+    "run_id": "fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00",
+    "source": "harness controller (DEV)",
+    "metric": "gpu_util_pct",
+    "why": "another run (fg-n1-alone-unprofiled@2026-12-19T06:20:40-05:00), not this capture (20261219-081230-attach-2)",
+    "n": 2116
+   }
+  }
+ }
+}

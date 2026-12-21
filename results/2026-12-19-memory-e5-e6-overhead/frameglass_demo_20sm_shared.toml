@@ -1,0 +1,124 @@
+# Frameglass GPU sharing comparison demo (#17): the two captures from GPU partition
+# size and frame time (#14 step 8) on the 20-SM boot of the Thor.
+#
+# Three busy tenants. Tenant 0 is traced by visualizer.capture (host llama-server
+# under nsys); tenants 1 and 2 run saturating requests in their own containers.
+#   - fg-n3-6sm-busy:       every tenant on its own 6-SM MPS partition (18 of 20 SMs)
+#   - fg-n3-timeslice-busy: the three tenants time-slice the whole GPU
+#   - fg-n1-alone:          tenant 0 alone on the whole GPU, no MPS (#19 E1, E2 under ncu).
+#   - fg-n3-6sm-idle:       as fg-n3-6sm-busy, but the neighbours are idle. With --soc-metrics
+#                           the device's GPU DRAM traffic is then tenant 0's alone, which
+#                           compares with tenant 0's own time slices in fg-n3-timeslice-busy.
+# Both captures use the software CUDA trace (--cuda-trace software), so kernel
+# times are comparable. T = 10 s exceeds the slowest service time (~4.5 s on 20 SMs
+# in the pilot), so frames do not queue. D = 4.5 s, from request send.
+#
+#   uv run python -m visualizer.capture configs/frameglass_demo_20sm.toml \
+#       --cell fg-n3-6sm-busy --name fg-6sm-busy --period 10 --deadline 4.5 --cuda-trace software
+#   uv run python -m visualizer.capture configs/frameglass_demo_20sm.toml \
+#       --cell fg-n3-timeslice-busy --name fg-timeslice-busy --period 10 --deadline 4.5 --cuda-trace software
+
+[harness]
+runs_dir = "/data/projects/rohan/runs/frameglass-demo"
+warmup_frames = 5
+start_delay_s = 1.0
+emitter_max_late_fraction = 0.10
+sampler_interval_s = 0.01
+memory_clock_interval_s = 0.1
+gpu_load_limit_pct = 100.0  # shared GPU allowed (2026-12-19 overhead test); records list co-tenants
+preflight_window_s = 20.0
+preflight_wait_s = 600.0
+
+[model]
+name = "gemma-3-4b-it"
+quant = "QAT Q4_0"
+prompt = "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop."
+max_tokens = 1
+labels = ["keep", "drop"]
+
+[llama_server]
+server_bin = "/data/projects/rohan/src/llama.cpp/build/bin/llama-server"
+model = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf"
+mmproj = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf"
+port = 8091                 # tenant i listens on port + i
+request_timeout_s = 300
+
+[container]
+image = "lbi-llama-server:v1"   # setup/containers/llama-server.Dockerfile
+cuda_dir = "/usr/local/cuda-13.2"
+
+[tenancy]
+mps_dir = "~/.lbi-mps"      # short on purpose: MPS socket paths are limited to 108 bytes
+background_period_s = 3.0
+burst_size = 5
+
+[dummy]
+kind = "uniform"
+low_s = 0.2
+high_s = 2.0
+seed = 0
+
+[tiles]
+dir = "/data/projects/rohan/tiles"
+synthetic_count = 64
+image_size = 896
+
+# ---- three busy tenants: partition against time-slicing (#14 step 8) ----
+
+[[cells]]
+id = "fg-n3-6sm-busy"
+cadence_s = 10.0
+frames = 5
+tenants = 3
+load = "saturating"
+sharing = "mps-partitioned"
+sms_per_tenant = 6
+placement = "container"
+
+[[cells]]
+id = "fg-n3-timeslice-busy"
+cadence_s = 10.0
+frames = 5
+tenants = 3
+load = "saturating"
+sharing = "timeslice"
+placement = "container"
+
+[[cells]]
+id = "fg-n3-6sm-idle"
+cadence_s = 10.0
+frames = 5
+tenants = 3
+load = "idle"
+sharing = "mps-partitioned"
+sms_per_tenant = 6
+placement = "container"
+
+# Tenant 0 alone on the whole GPU, no MPS (#19 E1, E2: Nsight Compute on the kernels alone;
+# ncu supports every replay mode without MPS).
+[[cells]]
+id = "fg-n1-alone"
+cadence_s = 10.0
+frames = 5
+tenants = 1
+sharing = "timeslice"
+
+# Five tenants time-slicing the whole GPU, four busy neighbours (#19 E5: memory and DRAM
+# traffic against the number of tenants, with fg-n1-alone and fg-n3-timeslice-busy).
+[[cells]]
+id = "fg-n5-timeslice-busy"
+cadence_s = 10.0
+frames = 5
+tenants = 5
+load = "saturating"
+sharing = "timeslice"
+placement = "container"
+
+# fg-n1-alone with 20 frames, for the harness controller: the unprofiled frame times that the
+# profiled captures are compared with (#19 Tier-1 overhead, #43 step 3 SoC overhead).
+[[cells]]
+id = "fg-n1-alone-unprofiled"
+cadence_s = 10.0
+frames = 20
+tenants = 1
+sharing = "timeslice"

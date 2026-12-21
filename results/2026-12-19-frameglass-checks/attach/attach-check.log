@@ -1,0 +1,15 @@
+[08:11:30] === serve
+service fg-svc: pid 1780164, http://127.0.0.1:8091, session lbi-svc-fg-svc
+[08:11:34] === attach 1
+bundle: /data/projects/rohan/profiles/20261219-081155-attach-1
+attach-1: frames 3 match time scheduler None telemetry overlaid 0 separate 0
+[08:12:10] service pid 1780164 still running after attach 1
+[08:12:10] === attach 2
+bundle: /data/projects/rohan/profiles/20261219-081230-attach-2
+attach-2: frames 3 match time scheduler None telemetry overlaid 5 separate 0
+1 import(s) recorded in /data/projects/rohan/profiles/20261219-081230-attach-2/telemetry-imports.json; rebuild the bundle to apply
+1 import(s) recorded in /data/projects/rohan/profiles/20261219-081230-attach-2/telemetry-imports.json; rebuild the bundle to apply
+after importing a harness cell twice: overlaid 5 separate 5 ['another run (fg-n1-alone-unpro']
+[08:12:45] service pid 1780164 still running after attach 2
+[08:12:51] service still running after --stop
+[08:12:51] ALL DONE

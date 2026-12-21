@@ -1,0 +1,67 @@
+0.01.691.612 I allocdebug_plan: galloc=0xaaaae947c920 nodes=867 leafs=440 buffer=0 type=CUDA0 peak=127139840 no_alloc=0
+0.01.691.617 I allocdebug_plan: galloc=0xaaaae947c920 nodes=867 leafs=440 buffer=1 type=CPU peak=9633792 no_alloc=0
+0.08.639.345 I sched_reserve: reserving ...
+0.08.681.201 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=219701376 no_alloc=0
+0.08.681.203 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=156790816 no_alloc=0
+0.09.469.837 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=1355776 no_alloc=0
+0.09.469.838 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=306496 no_alloc=0
+0.09.495.702 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=219701376 no_alloc=0
+0.09.495.704 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=156790816 no_alloc=0
+0.09.496.080 I sched_reserve:      CUDA0 compute buffer size =   209.52 MiB
+0.09.496.082 I sched_reserve:  CUDA_Host compute buffer size =   149.53 MiB
+0.09.496.085 I sched_reserve: graph: nodes = 1370, splits = 2, input objects = 4, input tensors = 13
+0.09.496.087 I sched_reserve: reserve took 856.74 ms, sched copies = 1
+0.09.497.852 I cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+0.12.903.601 I get_dummy_batch: warmup with image size = 896 x 896
+0.12.907.363 I get_dummy_batch: warmup with image size = 896 x 896
+0.12.949.144 I allocdebug_plan: galloc=0xaaaaebbc2700 nodes=867 leafs=440 buffer=0 type=CUDA0 peak=127139840 no_alloc=0
+0.12.949.146 I allocdebug_plan: galloc=0xaaaaebbc2700 nodes=867 leafs=440 buffer=1 type=CPU peak=9633792 no_alloc=0
+0.12.952.776 I reserve_compute_meta:      CUDA0 compute buffer size =   121.25 MiB
+0.12.952.785 I reserve_compute_meta:        CPU compute buffer size =     9.19 MiB
+0.12.952.789 I reserve_compute_meta: graph splits = 1, nodes = 865
+0.13.911.598 I slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 131072, n_keep = 0, task.n_tokens = 301
+0.13.911.634 I slot   operator(): id  0 | task 0 | cached n_tokens = 0, memory_seq_rm [0, end)
+0.13.967.564 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=165760 no_alloc=0
+0.13.967.566 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=42272 no_alloc=0
+0.14.007.757 I slot   operator(): id  0 | task 0 | cached n_tokens = 1, memory_seq_rm [1, end)
+0.14.096.592 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=660352 no_alloc=0
+0.14.096.594 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=168224 no_alloc=0
+0.14.125.007 I slot   operator(): id  0 | task 0 | cached n_tokens = 5, memory_seq_rm [5, end)
+0.14.125.342 I slot encode_mtmd_: id  0 | task 0 | encoding mtmd batch from idx = 5, n_chunks = 1
+0.14.162.661 I allocdebug_plan: galloc=0xaaaaebbc2700 nodes=867 leafs=440 buffer=0 type=CUDA0 peak=127139840 no_alloc=0
+0.14.162.663 I allocdebug_plan: galloc=0xaaaaebbc2700 nodes=867 leafs=440 buffer=1 type=CPU peak=9633792 no_alloc=0
+0.19.480.619 I decoding image batch 1/1, n_tokens_batch = 256
+0.19.532.793 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=42479616 no_alloc=0
+0.19.532.795 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=11024384 no_alloc=0
+0.19.611.434 I image decoded (batch 1/1) in 131 ms
+0.19.858.818 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=5974400 no_alloc=0
+0.19.858.820 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=1550368 no_alloc=0
+0.19.890.106 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =    297, progress = 0.99, t =   5.98 s / 49.68 tokens per second
+0.19.890.118 I slot   operator(): id  0 | task 0 | cached n_tokens = 297, memory_seq_rm [297, end)
+0.20.000.563 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=1221632 no_alloc=0
+0.20.000.565 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=172352 no_alloc=0
+0.20.080.763 I slot print_timing: id  0 | task 0 | prompt eval time =    6169.09 ms /   301 tokens (   20.50 ms per token,    48.79 tokens per second)
+0.20.080.784 I slot print_timing: id  0 | task 0 |   graph reallocs =          5    /     0        (same size) / (changed size)
+0.20.266.558 I slot   operator(): id  0 | task 5 | new prompt, n_ctx_slot = 131072, n_keep = 0, task.n_tokens = 301
+0.20.267.288 I slot   operator(): id  0 | task 5 | cached n_tokens = 0, memory_seq_rm [0, end)
+0.20.322.722 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=165760 no_alloc=0
+0.20.322.724 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=42272 no_alloc=0
+0.20.356.213 I slot   operator(): id  0 | task 5 | cached n_tokens = 1, memory_seq_rm [1, end)
+0.20.444.602 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=660352 no_alloc=0
+0.20.444.603 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=168224 no_alloc=0
+0.20.469.169 I slot   operator(): id  0 | task 5 | cached n_tokens = 5, memory_seq_rm [5, end)
+0.20.469.362 I slot encode_mtmd_: id  0 | task 5 | encoding mtmd batch from idx = 5, n_chunks = 1
+0.20.505.589 I allocdebug_plan: galloc=0xaaaaebbc2700 nodes=867 leafs=440 buffer=0 type=CUDA0 peak=127139840 no_alloc=0
+0.20.505.590 I allocdebug_plan: galloc=0xaaaaebbc2700 nodes=867 leafs=440 buffer=1 type=CPU peak=9633792 no_alloc=0
+0.23.272.302 I decoding image batch 1/1, n_tokens_batch = 256
+0.23.330.368 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=42479616 no_alloc=0
+0.23.330.371 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=11024384 no_alloc=0
+0.23.366.207 I image decoded (batch 1/1) in 94 ms
+0.23.615.161 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=5974400 no_alloc=0
+0.23.615.164 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=1550368 no_alloc=0
+0.23.645.807 I slot print_timing: id  0 | task 5 | prompt processing, n_tokens =    297, progress = 0.99, t =   3.38 s / 87.89 tokens per second
+0.23.645.819 I slot   operator(): id  0 | task 5 | cached n_tokens = 297, memory_seq_rm [297, end)
+0.23.756.961 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=0 type=CUDA0 peak=1221632 no_alloc=0
+0.23.756.963 I allocdebug_plan: galloc=0xaaaae9480970 nodes=1396 leafs=527 buffer=1 type=CUDA_Host peak=172352 no_alloc=0
+0.23.837.247 I slot print_timing: id  0 | task 5 | prompt eval time =    3570.62 ms /   301 tokens (   11.86 ms per token,    84.30 tokens per second)
+0.23.837.262 I slot print_timing: id  0 | task 5 |   graph reallocs =         10    /     0        (same size) / (changed size)

@@ -1,0 +1,69 @@
+{
+ "checks": [
+  {
+   "check": "threshold 0 ms: no shown group below it",
+   "ok": true,
+   "detail": "83 groups shown, below: []"
+  },
+  {
+   "check": "threshold 1 ms: no shown group below it",
+   "ok": true,
+   "detail": "33 groups shown, below: []"
+  },
+  {
+   "check": "threshold 1 ms: grouped launches above it are shown",
+   "ok": true,
+   "detail": "27 groups, e.g. k_bin_bcast|20480|128 total +75.88 ms, per launch +0.303 ms"
+  },
+  {
+   "check": "threshold 10 ms: no shown group below it",
+   "ok": true,
+   "detail": "21 groups shown, below: []"
+  },
+  {
+   "check": "threshold 10 ms: grouped launches above it are shown",
+   "ok": true,
+   "detail": "19 groups, e.g. mul_mat_q|160|256 total +84.16 ms, per launch +1.256 ms"
+  },
+  {
+   "check": "threshold 100 ms: no shown group below it",
+   "ok": true,
+   "detail": "1 groups shown, below: []"
+  },
+  {
+   "check": "threshold 100 ms: grouped launches above it are shown",
+   "ok": true,
+   "detail": "1 groups, e.g. flash_attn_tile|4096|256 total +1893.85 ms, per launch +70.165 ms"
+  },
+  {
+   "check": "threshold 1000 ms: no shown group below it",
+   "ok": true,
+   "detail": "1 groups shown, below: []"
+  },
+  {
+   "check": "threshold 1000 ms: grouped launches above it are shown",
+   "ok": true,
+   "detail": "1 groups, e.g. flash_attn_tile|4096|256 total +1893.85 ms, per launch +70.165 ms"
+  },
+  {
+   "check": "frame and deadline tiles do not depend on the threshold",
+   "ok": true,
+   "detail": "A: e5-n1-pinned-b 1,421 ms 0 of 4 frames miss D = 4,500 ms (late or unanswered) B: e5-n3-pinned-b 4,340 ms 0 of 4 frames miss D = 4,500 ms (late or unanswered)"
+  },
+  {
+   "check": "a deadline change of +0.5 ms is applied at threshold 0 ms",
+   "ok": true,
+   "detail": "A: e5-n1-pinned-b 1,421 ms 0 of 4 frames miss D = 4,500.5 ms (late or unanswered) B: e5-n3-pinned-b 4,340 ms 0 of 4 frames miss D = 4,500.5 ms (late or unanswer"
+  },
+  {
+   "check": "a deadline change of +0.5 ms is applied at threshold 1000 ms",
+   "ok": true,
+   "detail": "A: e5-n1-pinned-b 1,421 ms 0 of 4 frames miss D = 4,500.5 ms (late or unanswered) B: e5-n3-pinned-b 4,340 ms 0 of 4 frames miss D = 4,500.5 ms (late or unanswer"
+  },
+  {
+   "check": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

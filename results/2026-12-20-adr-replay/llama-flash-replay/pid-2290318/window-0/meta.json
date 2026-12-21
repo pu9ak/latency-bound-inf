@@ -1,0 +1,19 @@
+{
+  "tool": "frameglass-adr",
+  "nvbit": "1.8.2",
+  "sector_bytes": 32,
+  "arm_file": "/data/projects/rohan/profiles/20261219-223432-oh-B-r3b/adr/20261220-040801-adr-fa-frame2/armed",
+  "kernel_regex": "flash_attn",
+  "t_open_ns": 207647221550395,
+  "t_close_ns": 207949505736880,
+  "close_reason": "arm file removed",
+  "launches": 5475,
+  "launches_traced": 360,
+  "graph_node_launches_while_armed_not_traced": 0,
+  "records_pushed": 164978400,
+  "records_received": 164978400,
+  "records_window_process_total": 150595232,
+  "records_lost": 0,
+  "drained": true,
+  "clock": "CLOCK_MONOTONIC"
+}

@@ -1,0 +1,66 @@
+{
+  "name": "cache-history",
+  "program": "/home/pulak/.cache/lbi-cache-history/cache_history-41aeee16bbd9",
+  "args": "5 8388608 0 16777216 25165824 29360128 33554432 50331648",
+  "env": [
+    "CACHE_HISTORY_MARK=1"
+  ],
+  "nvtx_include": "regex:^timed/",
+  "metrics": [
+    "gpu__time_duration.sum",
+    "lts__t_sector_hit_rate.pct",
+    "lts__t_sectors.sum",
+    "lts__t_sectors_lookup_miss.sum",
+    "lts__t_sectors_lookup_hit.sum",
+    "dram__bytes_read.sum",
+    "gpc__cycles_elapsed.avg.per_second"
+  ],
+  "replay": "application",
+  "cache_control": "none",
+  "clock_control": "none",
+  "exit": 0,
+  "created": "2026-12-20T01:45:51-05:00",
+  "harness_commit": "6fd77b0-dirty",
+  "ncu_command": [
+    "/opt/nvidia/nsight-compute/2026.1.1/ncu",
+    "--target-processes",
+    "all",
+    "--replay-mode",
+    "application",
+    "--cache-control",
+    "none",
+    "--clock-control",
+    "none",
+    "--nvtx",
+    "--nvtx-include",
+    "regex:^timed/",
+    "--metrics",
+    "gpu__time_duration.sum,lts__t_sector_hit_rate.pct,lts__t_sectors.sum,lts__t_sectors_lookup_miss.sum,lts__t_sectors_lookup_hit.sum,dram__bytes_read.sum,gpc__cycles_elapsed.avg.per_second",
+    "--force-overwrite",
+    "--export",
+    "/data/projects/rohan/profiles/20261220-014522-ncu-cache-history/report",
+    "/home/pulak/.cache/lbi-cache-history/cache_history-41aeee16bbd9",
+    "5",
+    "8388608",
+    "0",
+    "16777216",
+    "25165824",
+    "29360128",
+    "33554432",
+    "50331648"
+  ],
+  "gpu_clock_limits": {
+    "governor": "nvhost_podgov",
+    "min_freq": 315.0,
+    "max_freq": 1386.0,
+    "cur_freq": 315.0
+  },
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Sun Dec 20 01:45:51 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    Off |   00000000:01:00.0 Off |                  N/A |\n| N/A   44C  N/A               2W /  N/A  | Not Supported          |      4%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2335      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2413      G   /usr/bin/gnome-shell                      5MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  }
+}

@@ -1,0 +1,38 @@
+== vectoradd
+launch 0: ok read [(13549699072, 13550499072), (13550499328, 13551299328)] write [(13551796224, 13552596224)]
+records pushed 9375, received 9375, lost 0
+vectoradd: all 1 launches match
+== cache-history (consumer 8 MiB, N = 0, 16 MiB)
+launch 0: ok read [(13658750976, 13927186432)] write []
+launch 1: ok read [(13549699072, 13558087680)] write []
+launch 2: ok read [(13549699072, 13558087680)] write [(13583253504, 13583253536)]
+launch 3: ok read [(13658750976, 13927186432)] write []
+launch 4: ok read [(13549699072, 13558087680)] write []
+launch 5: ok read [(13549699072, 13566476288)] write []
+launch 6: ok read [(13549699072, 13558087680)] write [(13583253504, 13583253536)]
+launch 7: ok read [(13658750976, 13927186432)] write []
+launch 8: ok read [(13549699072, 13558087680)] write []
+launch 9: ok read [(13549699072, 13558087680)] write [(13583253504, 13583253536)]
+launch 10: ok read [(13658750976, 13927186432)] write []
+launch 11: ok read [(13549699072, 13558087680)] write []
+launch 12: ok read [(13566476288, 13583253504)] write []
+launch 13: ok read [(13549699072, 13558087680)] write [(13583253504, 13583253536)]
+launch 14: ok read [(13658750976, 13927186432)] write []
+launch 15: ok read [(13549699072, 13558087680)] write []
+launch 16: ok read [(13549699072, 13558087680)] write [(13583253504, 13583253536)]
+launch 17: ok read [(13658750976, 13927186432)] write []
+launch 18: ok read [(13549699072, 13558087680)] write []
+launch 19: ok read [(13549699072, 13566476288)] write []
+launch 20: ok read [(13549699072, 13558087680)] write [(13583253504, 13583253536)]
+launch 21: ok read [(13658750976, 13927186432)] write []
+launch 22: ok read [(13549699072, 13558087680)] write []
+launch 23: ok read [(13549699072, 13558087680)] write [(13583253504, 13583253536)]
+launch 24: ok read [(13658750976, 13927186432)] write []
+launch 25: ok read [(13549699072, 13558087680)] write []
+launch 26: ok read [(13566476288, 13583253504)] write []
+launch 27: ok read [(13549699072, 13558087680)] write [(13583253504, 13583253536)]
+records pushed 4587528, received 4587528, lost 0
+cache-history: all 28 launches match
+== cache-history, negative control: claimed N = 24 MiB (must fail)
+mismatching launches: 4
+exit 1

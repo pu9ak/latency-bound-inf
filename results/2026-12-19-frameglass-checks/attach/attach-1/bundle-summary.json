@@ -1,0 +1,16 @@
+{
+ "frame_match": {
+  "method": "time",
+  "source": "client send-to-finish times (CLOCK_MONOTONIC) on the trace clock via nsys's session start",
+  "kernels_outside": 0,
+  "agrees_with_order": true
+ },
+ "frames": 3,
+ "warnings": [
+  "the GPU clock fell to 720 MHz while frames ran (usual 1386; 229 samples)"
+ ],
+ "telemetry": {
+  "overlaid": {},
+  "separate": {}
+ }
+}

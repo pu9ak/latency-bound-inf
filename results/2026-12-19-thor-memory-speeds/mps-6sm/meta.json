@@ -1,0 +1,54 @@
+{
+  "created": "2026-12-19T06:47:23-05:00",
+  "harness_commit": "4d4f0a7",
+  "source_sha256": "e6b64aa718a82a8ab54fe76a1819718b260c076fb8665a56f253e73690f9b928",
+  "binary": "thor_memory_speeds-e6b64aa718a8",
+  "reps": 5,
+  "line_bytes": 128,
+  "preflight": {
+    "verdict": "pass",
+    "peak_pct": 1.0
+  },
+  "gpu_clock_limits_before": {
+    "governor": "nvhost_podgov",
+    "min_freq": 1386.0,
+    "max_freq": 1386.0,
+    "cur_freq": 1386.0
+  },
+  "gpu_clock_limits_after": {
+    "governor": "nvhost_podgov",
+    "min_freq": 1386.0,
+    "max_freq": 1386.0,
+    "cur_freq": 1386.0
+  },
+  "valid_for_timing": true,
+  "mps": {
+    "sharing": "mps-partitioned",
+    "sms_per_tenant": 6,
+    "sms_requested": [
+      6
+    ],
+    "sms_planned": [
+      6
+    ],
+    "sms_verified": [
+      6
+    ],
+    "gpu_sms": 20,
+    "sms_per_chunk": 2,
+    "partitions": [
+      "GPU-a7c66ad2-6dbb-0ab8-c1a2-37ba6dba3600/EQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    ],
+    "lspart": "GPU                  Partition                            free     used     free   used   clients\n                                                          chunks   chunks   SM     SM           \nGPU-a7                                                    7        3        14     6     \nGPU-a7               EQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA          3               6      No    \n",
+    "other_mps_at_start": ""
+  },
+  "notes": "clocks pinned; L2 scaling check",
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Sat Dec 19 06:47:23 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    On  |   00000000:01:00.0 Off |                  N/A |\n| N/A   41C  N/A               5W /  N/A  | Not Supported          |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2335      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2413      G   /usr/bin/gnome-shell                      5MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  }
+}

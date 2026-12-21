@@ -1,0 +1,18 @@
+mode                       run                                          frames  median ms      min      max  shared
+unprofiled                 fg-n1-alone-unprofiled-20261219-062040           19     1418.4   1412.1   1434.2  -
+unprofiled                 fg-n1-alone-unprofiled-20261219-064202           19     1416.0   1410.0   1422.9  -
+unprofiled                 fg-n1-alone-unprofiled-20261219-224231           19     1416.5   1411.8   1421.9  -
+nsys                       20261219-062452-oh-B-r1                           9     1421.0   1420.1   1422.7  -
+nsys + SoC metrics         20261219-062655-oh-C-r1                           9     1421.2   1419.7   1424.2  -
+nsys + CUDA memory usage   20261219-063134-oh-D-r1                           9     1421.3   1421.0   1422.0  -
+nsys + CUDA memory usage   20261219-063337-oh-D-r2                           9     1421.4   1420.4   1422.7  -
+nsys + SoC metrics         20261219-063540-oh-C-r2                           9     1421.8   1420.7   1423.0  -
+nsys                       20261219-064017-oh-B-r2                           9     1422.1   1421.5   1423.8  -
+nsys                       20261219-223432-oh-B-r3b                          9     1422.4   1421.3   1425.4  -
+nsys + CUDA memory usage   20261219-223634-oh-D-r3b                          9     1422.0   1421.0   1423.7  -
+nsys + SoC metrics         20261219-223837-oh-C-r3b                          9     1420.7   1420.1   1433.9  -
+
+overhead against unprofiled (mean of run medians 1417.0 ms, runs 1416.0-1418.4):
+  nsys                           +4.9 ms (+0.34%), runs 1421.0-1422.4 ms, n = 3 runs
+  nsys + SoC metrics             +4.3 ms (+0.30%), runs 1420.7-1421.8 ms, n = 3 runs
+  nsys + CUDA memory usage       +4.6 ms (+0.32%), runs 1421.3-1422.0 ms, n = 3 runs

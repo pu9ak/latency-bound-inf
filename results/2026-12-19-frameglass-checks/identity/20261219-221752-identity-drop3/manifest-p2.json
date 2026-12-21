@@ -1,0 +1,7 @@
+{"tag": "p2", "pid": 1974622, "dropped_marker": 0, "bytes": 8388608,
+ "x": 13600030720, "y": 13608419328, "z": 13600030720, "z_reuses_x": true,
+ "launches": [
+  {"step": 1, "kernel": "produce", "stream": "A", "buffer": "x", "offset": 0},
+  {"step": 2, "kernel": "consume", "stream": "B", "buffer": "x", "offset": 0},
+  {"step": 3, "kernel": "consume", "stream": "A", "buffer": "y", "offset": 1048576},
+  {"step": 5, "kernel": "consume", "stream": "B", "buffer": "z", "offset": 0}]}
