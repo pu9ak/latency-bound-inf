@@ -8,8 +8,8 @@ Report latency percentiles (p50, p99) and throughput (requests/s, a plain rate; 
 Real data (Sentinel-2, LIBERO sim), co-located load and power-mode sweeps come later.
 
 ## Step 0: blockers (people, not code)
-- [ ] Agree GPU booking convention: `/data/gpu-lock` (owner, purpose, ETA) + post in `#latency-bound-inf`
-- [ ] Ask admin for sudo on `nvpmodel`, `jetson_clocks`, MIG (or a booked window)
+- [x] GPU booking convention: not needed, labmates coordinate fine (2026-11-19)
+- [x] sudo on the Thor: `nvpmodel`, `jetson_clocks`, ncu (2026-11-19)
 - [x] `hf auth login` with a token that has Gemma 3 access
 - [x] Fix the two command bugs in the plan (`--no-cont-batching`; no `pip install --user`)
 
@@ -32,20 +32,20 @@ Real data (Sentinel-2, LIBERO sim), co-located load and power-mode sweeps come l
 - [x] Reporter: latency p50, p99, p99/p50, miss rate, Wilson CI, CDF plot; throughput in requests/s; energy per request
 - [x] Run 100 synthetic requests at T = 30 s, GPU idle; reproduce report from log alone (2026-10-12; latency inflated ~27 ms by sleep overshoot, since fixed)
 - [x] Re-run the 100-request A1 run with the sleep fix (a1-latency-20261012-210527: p50 1659 ms, p99 1670 ms, 0/100 missed)
-- [ ] Investigate idle-gap slowdown: SmolVLA 289 ms at 1 Hz vs 188 ms back to back (GPU clocks?)
-  - [x] Sample GPU and memory clocks from sysfs every 10 ms (`device.csv`)
-  - [x] Report: per-stage breakdown, slowest-1% attribution by stage, GPU clock at send and during
-  - [x] `harness/sweep.py`: periods per model, waits for an idle GPU before each step
-  - [ ] Sweeps: smolvla, pi05 (back to back, 0.2, 0.5, 1, 3 s x 1000), a1 (back to back, 3, 10, 30 s)
-  - [ ] If clocks explain it: confirm with a short GPU warm-up burst before each arrival
-- [x] Throughput run at saturation; report requests/s (0.62 requests/s, a1-throughput-20261012-193543)
+- [x] Investigate idle-gap slowdown: [matched clock-policy experiment](results/2026-12-19-smolvla-idle-gap/README.md), 800 measured requests. Default-clock slowdown confirms at 78.42 ms; fixed-clock residual is unconfirmed. Pinning changes CPU/GPU/EMC together; historical clocks were not recorded.
+  - [x] Sample the GPU clock every 10 ms and, optionally, the memory clock (`power.csv`)
+  - [x] Report: stages per frame, slowest-1% delta by stage, GPU clock at send and during each frame
+  - [x] `harness/sweep.py`: controller cells at several frame periods (`configs/period_sweep.toml`)
+  - [ ] Stack A period sweep on the Thor, on a quiet GPU
+  - [ ] SmolVLA period sweep through the controller (#6); the old `run_b1.py` runner is removed (git history)
+- [ ] Throughput run at saturation (`schedule = "closed-loop"`); report requests/s
 
 ## Step 4: B1 LeRobot on synthetic observations
 - [x] Decide torch 2.10 vs 2.11: torch 2.10, no `dataset` extra, so no torchcodec
 - [x] pi0.5 LeRobot checkpoint: `lerobot/pi05_libero_finetuned_v044` (old name `lerobot/pi05_libero` redirects)
 - [x] Synthetic observation generator (camera images + state, shapes from the policy config, seeded)
 - [x] In-process policy adapter (preprocess, predict chunk, postprocess; per-stage timings)
-- [x] Shared run plumbing (`harness/runner.py`) used by both stacks
+- [x] Shared run plumbing (`harness/runner.py`, since removed) used by both stacks
 - [x] LeRobot env: `setup/b1_lerobot.sh` (lerobot 0.6.1, torch 2.10.0+cu130, sm_110 OK)
 - [x] Run unit tests, lint, re-check A1 after the runner refactor (short A1 run)
 - [x] SmolVLA: short latency and throughput runs
@@ -75,5 +75,5 @@ Real data (Sentinel-2, LIBERO sim), co-located load and power-mode sweeps come l
 
 ## Step 3: A1 under load (slide 7)
 - [ ] Same run with co-located load
-- [ ] Same run at 70 W (needs sudo)
+- [ ] Same run at 70 W (`sudo nvpmodel`)
 - [ ] Three CDFs on shared axes

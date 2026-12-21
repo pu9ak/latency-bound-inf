@@ -1,0 +1,144 @@
+{
+  "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/satellite-functional.toml",
+  "warmup_calls": 3,
+  "reference_scope": "CPU meters fixed in both monitor arms; no per-call writes",
+  "client_calls": [
+    {
+      "call": 0,
+      "pid": 1376458,
+      "start_ns": 123543434547301,
+      "end_ns": 123545136678895,
+      "process_cpu_ns": 127928365
+    },
+    {
+      "call": 1,
+      "pid": 1376458,
+      "start_ns": 123545136702358,
+      "end_ns": 123546676995346,
+      "process_cpu_ns": 60760646
+    },
+    {
+      "call": 2,
+      "pid": 1376458,
+      "start_ns": 123546677021846,
+      "end_ns": 123548204887764,
+      "process_cpu_ns": 61840483
+    },
+    {
+      "call": 3,
+      "pid": 1376458,
+      "start_ns": 123568205409364,
+      "end_ns": 123569780371169,
+      "process_cpu_ns": 64023768
+    },
+    {
+      "call": 4,
+      "pid": 1376458,
+      "start_ns": 123588205396475,
+      "end_ns": 123589777355650,
+      "process_cpu_ns": 60089066
+    },
+    {
+      "call": 5,
+      "pid": 1376458,
+      "start_ns": 123608205376604,
+      "end_ns": 123609770806222,
+      "process_cpu_ns": 65206344
+    },
+    {
+      "call": 6,
+      "pid": 1376458,
+      "start_ns": 123628205429492,
+      "end_ns": 123629766245338,
+      "process_cpu_ns": 61491826
+    }
+  ],
+  "policy_calls": [],
+  "server_calls": [
+    {
+      "call": 0,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 123543633845005,
+        "start_ns": 123543633845005,
+        "ready_ns": 123545134425073,
+        "process_cpu_ns": 171351687,
+        "pid": 1376486
+      }
+    },
+    {
+      "call": 1,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 123545279983382,
+        "start_ns": 123545279983382,
+        "ready_ns": 123546674779005,
+        "process_cpu_ns": 87588260,
+        "pid": 1376486
+      }
+    },
+    {
+      "call": 2,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 123546814334333,
+        "start_ns": 123546814334333,
+        "ready_ns": 123548202893822,
+        "process_cpu_ns": 66972215,
+        "pid": 1376486
+      }
+    },
+    {
+      "call": 3,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 123568346918953,
+        "start_ns": 123568346918953,
+        "ready_ns": 123569778213440,
+        "process_cpu_ns": 72921375,
+        "pid": 1376486
+      }
+    },
+    {
+      "call": 4,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 123588347808083,
+        "start_ns": 123588347808083,
+        "ready_ns": 123589775084624,
+        "process_cpu_ns": 64609912,
+        "pid": 1376486
+      }
+    },
+    {
+      "call": 5,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 123608340603297,
+        "start_ns": 123608340603297,
+        "ready_ns": 123609768835224,
+        "process_cpu_ns": 72373596,
+        "pid": 1376486
+      }
+    },
+    {
+      "call": 6,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 123628342985931,
+        "start_ns": 123628342985931,
+        "ready_ns": 123629764014377,
+        "process_cpu_ns": 68385502,
+        "pid": 1376486
+      }
+    }
+  ],
+  "cell_directory": "/home/pulak/Desktop/phase4-20261219-engine-boundary/satellite/satellite-engine-functional-20261219-044657"
+}

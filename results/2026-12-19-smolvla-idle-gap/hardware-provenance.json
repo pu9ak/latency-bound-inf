@@ -1,0 +1,11 @@
+{
+  "recorded": "2026-12-19T12:07:37.473910-05:00",
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": null,
+    "CUDA_MPS_PIPE_DIRECTORY": null,
+    "CUDA_MPS_ACTIVE_THREAD_PERCENTAGE": null,
+    "CUDA_MPS_SM_PARTITION": null
+  },
+  "gpu_pg_mask": "512",
+  "nvpmodel_query": "NV Power Mode: 120W\n1\n"
+}

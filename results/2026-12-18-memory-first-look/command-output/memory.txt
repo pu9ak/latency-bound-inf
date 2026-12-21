@@ -1,0 +1,88 @@
+== 20261217-010105-fg-6sm-busy: mps-partitioned, saturating neighbours, 6 SMs
+E8 host pinning (one row per frame; times in ms)
+  frame     pin   unpin    pin at  kernels  GPU gap  idle in frame  outside GPU
+      0   3.093   0.044    4298.7        0     7.46          20.01        136.6
+      1   3.114   0.048    4287.1        0     7.63          19.33        148.6
+      2   3.106   0.043    4334.6        0     7.68          19.89        146.7
+      3   3.135   0.044    4268.1        0     7.77          22.27        150.6
+      4   3.162   0.042    4340.1        0     7.87          18.52        148.8
+  pin at = ms after the frame's first kernel; GPU gap = last kernel before the pin
+  to first kernel after it; kernels = launches running during the pin
+E3: not time-sliced, no context switches recorded, or too few launches
+E2: no SoC DRAM samples in this capture (capture with --soc-metrics)
+
+== 20261217-010301-fg-timeslice-busy: timeslice, saturating neighbours, 20 SMs
+E8 host pinning (one row per frame; times in ms)
+  frame     pin   unpin    pin at  kernels  GPU gap  idle in frame  outside GPU
+      0   3.205   0.058    4159.9        0    55.84         192.87        206.3
+      1   3.111   0.058    4290.0        0    48.11         167.53        192.3
+      2   3.174   0.049    4200.1        0    55.96         211.12        190.6
+      3   3.173   0.048    4239.8        0    56.01         227.31        205.3
+      4   3.207   0.047    4224.2        0    55.91         227.25        210.3
+  pin at = ms after the frame's first kernel; GPU gap = last kernel before the pin
+  to first kernel after it; kernels = launches running during the pin
+E3 switch-back: launches inside one tenant-0 slice, started in the first 100 us (early) or later (late); used frames
+  kernel group                         early n   med us  late n   med us  ratio  extra ms
+  quantize_q8_1 40x256                      53      4.5    1423      4.3   1.03     0.007
+  rms_norm_f32 4x1024                       27      5.4    1036      6.0   0.91    -0.015
+  mul_mat_q 20x256                          29     60.7    1020     41.7   1.46     0.552
+  quantize_mmq_q8_1 180x128                 24      3.1     647      2.7   1.15     0.010
+  quantize_q8_1 10x256                      25      4.3     518      5.6   0.76    -0.034
+  k_set_rows 16x256                         29      3.0     514      3.0   0.99    -0.001
+  mul_mat_vec_q 1024x128                    24     14.1     516     25.5   0.55    -0.274
+  mul_mat_vec_q 512x128                     25     14.7     514     14.7   1.00     0.001
+  extra ms = (early median - late median) x early launches; sum 0.246 ms
+  over 4 used frames
+E2: no SoC DRAM samples in this capture (capture with --soc-metrics)
+
+== 20261218-145336-fg-6sm-busy-soc2: mps-partitioned, saturating neighbours, 6 SMs
+E8 host pinning (one row per frame; times in ms)
+  frame     pin   unpin    pin at  kernels  GPU gap  idle in frame  outside GPU
+      0   3.169   0.038    4276.0        0     7.72          22.45        146.1
+      1   3.212   0.060    4297.7        0     8.42          22.87        148.4
+      2   3.142   0.039    4265.5        0     7.65          21.02        146.5
+      3   3.137   0.038    4284.9        0     7.84          22.44        147.8
+      4   3.089   0.041    4331.4        0     7.51          22.16        148.0
+  pin at = ms after the frame's first kernel; GPU gap = last kernel before the pin
+  to first kernel after it; kernels = launches running during the pin
+E3: not time-sliced, no context switches recorded, or too few launches
+E2 GPU DRAM by kernel family, % of peak, device-wide (every process)
+  family              read   write   samples
+  attention           8.86    7.29    450115
+  matmul              8.12    6.30     66529
+  elementwise         8.97    7.47     39905
+  copy / convert      8.72    7.33     24203
+  normalization       9.04    7.18     18907
+  quantize            7.65    6.14      2410
+  other              21.18   10.50        28
+
+== 20261218-151118-fg-timeslice-busy-soc2: timeslice, saturating neighbours, 20 SMs
+E8 host pinning (one row per frame; times in ms)
+  frame     pin   unpin    pin at  kernels  GPU gap  idle in frame  outside GPU
+      0   3.166   0.049    4184.7        0    56.09         227.61        205.5
+      1   3.101   0.056    4249.8        0    55.92         222.67        199.8
+      2   3.149   0.063    4268.9        0    48.09         200.68        208.1
+      3   3.178   0.066    4228.2        0    56.16         171.99        182.2
+      4   3.190   0.048    4174.7        0    55.92         227.44        208.0
+  pin at = ms after the frame's first kernel; GPU gap = last kernel before the pin
+  to first kernel after it; kernels = launches running during the pin
+E3 switch-back: launches inside one tenant-0 slice, started in the first 100 us (early) or later (late); used frames
+  kernel group                         early n   med us  late n   med us  ratio  extra ms
+  quantize_q8_1 40x256                      38      4.4    1442      4.3   1.03     0.004
+  rms_norm_f32 4x1024                       20      5.3    1043      6.0   0.89    -0.013
+  mul_mat_q 20x256                          27     44.0    1021     42.1   1.04     0.051
+  k_bin_bcast 20480x128                     22    195.9     889    141.8   1.38     1.191
+  quantize_q8_1 10x256                      21      4.3     521      5.4   0.79    -0.024
+  mul_mat_vec_q 1024x128                    21     14.9     520     26.0   0.58    -0.232
+  extra ms = (early median - late median) x early launches; sum 0.977 ms
+  over 4 used frames
+E2 GPU DRAM by kernel family, % of peak, tenant 0's own time slices
+  family              read   write   samples
+  attention           9.71    9.27    143349
+  matmul              8.99   10.09     25496
+  elementwise        10.95   11.22     14254
+  copy / convert     11.98   11.54     12469
+  normalization       9.94   10.65      5777
+  quantize            8.30   10.00      1118
+  other               1.00    1.00         8
+

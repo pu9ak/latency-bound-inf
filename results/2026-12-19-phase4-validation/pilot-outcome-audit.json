@@ -1,0 +1,149 @@
+{
+  "satellite_requests": 200,
+  "robot_predictions": 200,
+  "robot_dispatch_ticks": 5500,
+  "source_selection_horizon_and_finiteness_passed": true,
+  "cells": [
+    {
+      "cell": "pilot-b-00-on-20261219-045457",
+      "condition": "on",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-00-off-20261219-045558",
+      "condition": "off",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-01-off-20261219-045702",
+      "condition": "off",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-01-on-20261219-045801",
+      "condition": "on",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-02-on-20261219-045903",
+      "condition": "on",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-02-off-20261219-050004",
+      "condition": "off",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-03-on-20261219-050104",
+      "condition": "on",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-03-off-20261219-050205",
+      "condition": "off",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-04-on-20261219-050305",
+      "condition": "on",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-04-off-20261219-050407",
+      "condition": "off",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-05-on-20261219-050506",
+      "condition": "on",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-05-off-20261219-050608",
+      "condition": "off",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-06-on-20261219-050709",
+      "condition": "on",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-06-off-20261219-050811",
+      "condition": "off",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-07-off-20261219-050912",
+      "condition": "off",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-07-on-20261219-051013",
+      "condition": "on",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-08-on-20261219-051115",
+      "condition": "on",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-08-off-20261219-051217",
+      "condition": "off",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-09-off-20261219-051317",
+      "condition": "off",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    },
+    {
+      "cell": "pilot-b-09-on-20261219-051417",
+      "condition": "on",
+      "ticks": 275,
+      "empty": 0,
+      "passed": true
+    }
+  ],
+  "limit": "Does not independently verify policy quality, physical control safety, or vector equality against unrecorded full prediction tensors."
+}

@@ -1,5 +1,7 @@
 from harness.records import RequestRecord, read_records, write_records
 
+STATIC_FIELDS = {"engine": "e", "model": "m", "quant": "q", "power_mode": "p"}
+
 
 def test_records_round_trip_through_jsonl(tmp_path):
     original = [
@@ -92,3 +94,51 @@ def test_engine_total_prefers_named_stages():
         engine_stages_ms={"preprocess": 5.0, "inference": 180.0, "postprocess": 1.0},
     )
     assert record.engine_total_ms == 186.0
+
+
+def test_overwritten_record_is_a_miss_with_no_timings(tmp_path):
+    record = RequestRecord.overwritten(
+        3, 10.0, 11.0, "tile-3", engine="e", model="m", quant="q", power_mode="p"
+    )
+    assert record.outcome == "overwritten"
+    assert record.t_send is None and record.latency_s is None and record.waiting_s is None
+    assert record.missed is True
+    path = tmp_path / "records.jsonl"
+    write_records(path, [record])
+    assert read_records(path) == [record]
+
+
+def test_an_error_sets_the_outcome_and_old_lines_without_outcome_load():
+    record = RequestRecord(
+        req_id=0,
+        t_arrival=0.0,
+        t_send=0.0,
+        t_first_token=None,
+        t_last_token=None,
+        deadline=None,
+        n_prompt_tokens=None,
+        n_output_tokens=None,
+        output_text="",
+        engine_prompt_ms=None,
+        engine_decode_ms=None,
+        engine="e",
+        model="m",
+        quant="q",
+        power_mode="p",
+        error="boom",
+    )
+    assert record.outcome == "error"
+
+
+def test_feeder_lateness_is_arrival_minus_schedule_and_old_lines_still_load(tmp_path):
+    late = RequestRecord.overwritten(
+        3, t_arrival=10.002, deadline=11.0, tile_id="t", t_scheduled=10.0, **STATIC_FIELDS
+    )
+    assert abs(late.feeder_late_s - 0.002) < 1e-9
+
+    path = tmp_path / "records.jsonl"
+    write_records(path, [late])
+    assert read_records(path) == [late]
+
+    old = RequestRecord.overwritten(4, t_arrival=11.0, deadline=12.0, tile_id="t", **STATIC_FIELDS)
+    assert old.t_scheduled is None and old.feeder_late_s is None

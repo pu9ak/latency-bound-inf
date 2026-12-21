@@ -1,0 +1,1305 @@
+{
+  "cell_id": "pilot-a-02-on",
+  "timing": "scheduled",
+  "stack": "A",
+  "config_path": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-02-on.toml",
+  "config_sha256": "752e5424587f60e76b6ae4f915f1f7540b7020601b8f0d707175a11aa02b03e7",
+  "config_text": "# Stack A deadline-miss cells on the Thor. Every tunable lives here.\n# Run one cell:   uv run python -m harness.controller configs/stack_a.toml --cells alone-T20\n# Dry run (sleeps instead of a model):  ... --engine dummy\n\n[harness]\nmonitors = [\"device\", \"tegrastats\", \"gpu_util\", \"processes\"]\nruns_dir = \"/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/runs\"\nwarmup_frames = 20          # sent before the emitter starts; not recorded\nstart_delay_s = 1.0\nemitter_max_late_fraction = 0.10   # a tick later than this fraction of T is an emitter fault\nsampler_interval_s = 0.01\n# Preflight (harness/preflight.py): before anything starts, sample total GPU load\n# for preflight_window_s; any sample above gpu_load_limit_pct means the GPU is busy.\n# The window must be longer than the period of the longest known periodic labmate\n# job: run_formal_robotwin.py bursts ~1 s every ~14 s, which a 10 s window catches\n# only ~79% of the time. Both the window and the 10% limit still need calibrating\n# on the Thor (idle nvidia-smi samples on a quiet GPU).\ngpu_load_limit_pct = 10.0\npreflight_window_s = 20.0\n# While the GPU is busy, check again (a fresh window, a short pause between) for up\n# to preflight_wait_s, then skip the cell and go on to the next one, so one labmate\n# job does not stop an overnight run. 10 minutes rides out a short job; the wait\n# counts against --max-minutes. 0 (the default) checks once and skips at once.\npreflight_wait_s = 600.0\n\n[model]\nname = \"gemma-3-4b-it\"\nquant = \"QAT Q4_0\"\n# One-token answer, so each request is pure prefill. The label words must be\n# checked on the device (DESIGN.md section 2, task 3) before the real cells run.\nprompt = \"Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.\"\nmax_tokens = 1\nlabels = [\"keep\", \"drop\"]\n\n[llama_server]\nserver_bin = \"/home/pulak/Desktop/phase4-llama-source/build-phase4/bin/llama-server\"\nmodel = \"/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf\"\nmmproj = \"/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf\"\nport = 18340\nrequest_timeout_s = 300\n\n[dummy]                     # only used with --engine dummy\nkind = \"uniform\"\nlow_s = 0.2\nhigh_s = 2.0\nseed = 0\n\n[tiles]\ndir = \"/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/tiles/pair-02\"   # PNGs + index.csv; if absent, synthetic noise is used\nsynthetic_count = 64\nimage_size = 896\n\n# DESIGN.md section 4: 500 frames at 1.5 s and 5 s, 200 at 20 s.\n# 2 s is added because the model alone takes about 1.66 s per frame, so 1.5 s\n# misses everything and 5 s misses nothing; 2 s sits where the tail matters.\n\n[[cells]]\nid = \"pilot-a-02-on\"\ncadence_s = 20.0\ndeadline_s = 20.0\nframes = 10\n",
+  "harness_commit": "dd0bb9f",
+  "performance_eligible": true,
+  "measurement_scope": "observed-contention",
+  "engine_kind": "llama",
+  "serving": {
+    "engine": "llama",
+    "client": "openai-chat",
+    "protocol": "openai-chat-sse"
+  },
+  "client": {
+    "name": "openai-chat",
+    "protocol": "openai-chat-sse",
+    "request_timeout_s": 300.0,
+    "stream": true,
+    "temperature": 0,
+    "ignore_eos": true,
+    "cache_prompt": false
+  },
+  "monitors": [
+    "device",
+    "tegrastats",
+    "gpu_util",
+    "processes"
+  ],
+  "model": "gemma-3-4b-it",
+  "quant": "QAT Q4_0",
+  "model_file_sha256": "76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2",
+  "prompt": "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.",
+  "max_tokens": 1,
+  "labels": [
+    "keep",
+    "drop"
+  ],
+  "tiles": "sentinel2:/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/tiles/pair-02",
+  "n_tiles": 10,
+  "schedule": "mailbox",
+  "cadence_s": 20.0,
+  "deadline_s": 20.0,
+  "duration_s": null,
+  "co_runner": "none",
+  "power_mode_requested": "current",
+  "power_mode_before": "120W",
+  "power_mode_during": "120W",
+  "warmup_frames": 20,
+  "frames_requested": 10,
+  "wall_start": "2026-12-19T05:32:58-05:00",
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Sat Dec 19 05:32:58 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    Off |   00000000:01:00.0 Off |                  N/A |\n| N/A   39C  N/A               5W /  N/A  | Not Supported          |      1%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2335      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2413      G   /usr/bin/gnome-shell                      5MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "start_wait_s": 20.0,
+  "sensors": {
+    "gpu_power": true,
+    "board_power": true,
+    "gpu_clock": true,
+    "memory_clock": false,
+    "memory_clock_interval_s": 0.0
+  },
+  "preflight": {
+    "gpu_load_limit_pct": 10.0,
+    "window_s": 20.0,
+    "wait_s": 0.0,
+    "stopped_waiting": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "verdict": "pass"
+      }
+    ]
+  },
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": null,
+    "burst_size": null,
+    "placement": "host",
+    "image": null,
+    "sharing": "timeslice",
+    "sms_per_tenant": null,
+    "sms_requested": null,
+    "sms_planned": null,
+    "sms_verified": null,
+    "gpu_sms": null,
+    "sms_per_chunk": null,
+    "partitions": [],
+    "lspart": null,
+    "other_mps_at_start": null
+  },
+  "engine": {
+    "name": "llama.cpp",
+    "version": "bee23322f1baa3d2dd16b8339bed6aff4a8eb663+phase4-f03ea20ff5a9",
+    "protocol": "openai-chat-sse",
+    "endpoint": "http://127.0.0.1:18340",
+    "command": [
+      "/home/pulak/Desktop/phase4-llama-source/build-phase4/bin/llama-server",
+      "--model",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+      "--mmproj",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf",
+      "--n-gpu-layers",
+      "99",
+      "--port",
+      "18340",
+      "--parallel",
+      "1",
+      "--no-cont-batching"
+    ],
+    "env": {},
+    "container": null
+  },
+  "co_tenants_excluded_pids": [
+    1706221
+  ],
+  "wall_end": "2026-12-19T05:37:14-05:00",
+  "complete": true,
+  "stop_reason": "completed",
+  "process_monitor": {
+    "interval_s": 1.0,
+    "samples": [
+      {
+        "start": 126324.031764883,
+        "processes": [],
+        "end": 126324.050957409
+      },
+      {
+        "start": 126325.031897624,
+        "processes": [],
+        "end": 126325.050399335
+      },
+      {
+        "start": 126326.031878241,
+        "processes": [],
+        "end": 126326.049106813
+      },
+      {
+        "start": 126327.031875575,
+        "processes": [],
+        "end": 126327.049358443
+      },
+      {
+        "start": 126328.031871796,
+        "processes": [],
+        "end": 126328.051284673
+      },
+      {
+        "start": 126329.031874101,
+        "processes": [],
+        "end": 126329.050834072
+      },
+      {
+        "start": 126330.031872228,
+        "processes": [],
+        "end": 126330.049874244
+      },
+      {
+        "start": 126331.031867648,
+        "processes": [],
+        "end": 126331.049239563
+      },
+      {
+        "start": 126332.031873118,
+        "processes": [],
+        "end": 126332.052176135
+      },
+      {
+        "start": 126333.031871671,
+        "processes": [],
+        "end": 126333.050539816
+      },
+      {
+        "start": 126334.031878881,
+        "processes": [],
+        "end": 126334.053221778
+      },
+      {
+        "start": 126335.031879089,
+        "processes": [],
+        "end": 126335.050188596
+      },
+      {
+        "start": 126336.031880113,
+        "processes": [],
+        "end": 126336.051216121
+      },
+      {
+        "start": 126337.032060054,
+        "processes": [],
+        "end": 126337.050472135
+      },
+      {
+        "start": 126338.031874635,
+        "processes": [],
+        "end": 126338.049248882
+      },
+      {
+        "start": 126339.031874973,
+        "processes": [],
+        "end": 126339.052522592
+      },
+      {
+        "start": 126340.0318806,
+        "processes": [],
+        "end": 126340.049019282
+      },
+      {
+        "start": 126341.031872994,
+        "processes": [],
+        "end": 126341.053089733
+      },
+      {
+        "start": 126342.031877167,
+        "processes": [],
+        "end": 126342.050689147
+      },
+      {
+        "start": 126343.031874265,
+        "processes": [],
+        "end": 126343.051962615
+      },
+      {
+        "start": 126344.03187933,
+        "processes": [],
+        "end": 126344.05397958
+      },
+      {
+        "start": 126345.031878693,
+        "processes": [],
+        "end": 126345.050736634
+      },
+      {
+        "start": 126346.031843848,
+        "processes": [],
+        "end": 126346.052067392
+      },
+      {
+        "start": 126347.031837473,
+        "processes": [],
+        "end": 126347.049653822
+      },
+      {
+        "start": 126348.031839988,
+        "processes": [],
+        "end": 126348.053043117
+      },
+      {
+        "start": 126349.031839099,
+        "processes": [],
+        "end": 126349.051145301
+      },
+      {
+        "start": 126350.031840014,
+        "processes": [],
+        "end": 126350.049601067
+      },
+      {
+        "start": 126351.031847057,
+        "processes": [],
+        "end": 126351.051893341
+      },
+      {
+        "start": 126352.031858736,
+        "processes": [],
+        "end": 126352.050303344
+      },
+      {
+        "start": 126353.031874875,
+        "processes": [],
+        "end": 126353.053181049
+      },
+      {
+        "start": 126354.031922697,
+        "processes": [],
+        "end": 126354.051535574
+      },
+      {
+        "start": 126355.031882143,
+        "processes": [],
+        "end": 126355.051571361
+      },
+      {
+        "start": 126356.031882992,
+        "processes": [],
+        "end": 126356.053269582
+      },
+      {
+        "start": 126357.031849261,
+        "processes": [],
+        "end": 126357.055378102
+      },
+      {
+        "start": 126358.03187563,
+        "processes": [],
+        "end": 126358.058257788
+      },
+      {
+        "start": 126359.031876104,
+        "processes": [],
+        "end": 126359.056933648
+      },
+      {
+        "start": 126360.031880029,
+        "processes": [],
+        "end": 126360.055381879
+      },
+      {
+        "start": 126361.03186715,
+        "processes": [],
+        "end": 126361.055365518
+      },
+      {
+        "start": 126362.031869741,
+        "processes": [],
+        "end": 126362.057196703
+      },
+      {
+        "start": 126363.031860382,
+        "processes": [],
+        "end": 126363.055844277
+      },
+      {
+        "start": 126364.031859382,
+        "processes": [],
+        "end": 126364.055442407
+      },
+      {
+        "start": 126365.031868458,
+        "processes": [],
+        "end": 126365.05774417
+      },
+      {
+        "start": 126366.031877976,
+        "processes": [],
+        "end": 126366.057431124
+      },
+      {
+        "start": 126367.031871853,
+        "processes": [],
+        "end": 126367.057881575
+      },
+      {
+        "start": 126368.031869891,
+        "processes": [],
+        "end": 126368.061431667
+      },
+      {
+        "start": 126369.031868574,
+        "processes": [],
+        "end": 126369.056526563
+      },
+      {
+        "start": 126370.031869778,
+        "processes": [],
+        "end": 126370.056954879
+      },
+      {
+        "start": 126371.03186636,
+        "processes": [],
+        "end": 126371.0556767
+      },
+      {
+        "start": 126372.031863676,
+        "processes": [],
+        "end": 126372.052516126
+      },
+      {
+        "start": 126373.031865722,
+        "processes": [],
+        "end": 126373.055618136
+      },
+      {
+        "start": 126374.03187401,
+        "processes": [],
+        "end": 126374.055763481
+      },
+      {
+        "start": 126375.031875564,
+        "processes": [],
+        "end": 126375.05114269
+      },
+      {
+        "start": 126376.031874214,
+        "processes": [],
+        "end": 126376.049388284
+      },
+      {
+        "start": 126377.03187514,
+        "processes": [],
+        "end": 126377.052350294
+      },
+      {
+        "start": 126378.031873077,
+        "processes": [],
+        "end": 126378.053334287
+      },
+      {
+        "start": 126379.031872168,
+        "processes": [],
+        "end": 126379.055339138
+      },
+      {
+        "start": 126380.031872555,
+        "processes": [],
+        "end": 126380.057006988
+      },
+      {
+        "start": 126381.032056268,
+        "processes": [],
+        "end": 126381.056350728
+      },
+      {
+        "start": 126382.031862711,
+        "processes": [],
+        "end": 126382.056641532
+      },
+      {
+        "start": 126383.031872905,
+        "processes": [],
+        "end": 126383.058340302
+      },
+      {
+        "start": 126384.031851923,
+        "processes": [],
+        "end": 126384.055711225
+      },
+      {
+        "start": 126385.031871682,
+        "processes": [],
+        "end": 126385.057781374
+      },
+      {
+        "start": 126386.031871349,
+        "processes": [],
+        "end": 126386.059189253
+      },
+      {
+        "start": 126387.031868684,
+        "processes": [],
+        "end": 126387.055425005
+      },
+      {
+        "start": 126388.031864302,
+        "processes": [],
+        "end": 126388.056205245
+      },
+      {
+        "start": 126389.031883979,
+        "processes": [],
+        "end": 126389.056337754
+      },
+      {
+        "start": 126390.031867605,
+        "processes": [],
+        "end": 126390.05803177
+      },
+      {
+        "start": 126391.031875733,
+        "processes": [],
+        "end": 126391.056072173
+      },
+      {
+        "start": 126392.031862489,
+        "processes": [],
+        "end": 126392.055294605
+      },
+      {
+        "start": 126393.031869681,
+        "processes": [],
+        "end": 126393.057767048
+      },
+      {
+        "start": 126394.031860297,
+        "processes": [],
+        "end": 126394.054958294
+      },
+      {
+        "start": 126395.03186662,
+        "processes": [],
+        "end": 126395.051937874
+      },
+      {
+        "start": 126396.031866895,
+        "processes": [],
+        "end": 126396.049783445
+      },
+      {
+        "start": 126397.032057357,
+        "processes": [],
+        "end": 126397.05110176
+      },
+      {
+        "start": 126398.032051067,
+        "processes": [],
+        "end": 126398.05579924
+      },
+      {
+        "start": 126399.031879885,
+        "processes": [],
+        "end": 126399.056316798
+      },
+      {
+        "start": 126400.031872373,
+        "processes": [],
+        "end": 126400.056013194
+      },
+      {
+        "start": 126401.032053694,
+        "processes": [],
+        "end": 126401.056869757
+      },
+      {
+        "start": 126402.03186834,
+        "processes": [],
+        "end": 126402.056843142
+      },
+      {
+        "start": 126403.032048152,
+        "processes": [],
+        "end": 126403.05773149
+      },
+      {
+        "start": 126404.032047409,
+        "processes": [],
+        "end": 126404.055368034
+      },
+      {
+        "start": 126405.03187298,
+        "processes": [],
+        "end": 126405.053082161
+      },
+      {
+        "start": 126406.031881396,
+        "processes": [],
+        "end": 126406.05582505
+      },
+      {
+        "start": 126407.032054374,
+        "processes": [],
+        "end": 126407.056140315
+      },
+      {
+        "start": 126408.031878366,
+        "processes": [],
+        "end": 126408.056326481
+      },
+      {
+        "start": 126409.031843762,
+        "processes": [],
+        "end": 126409.05531498
+      },
+      {
+        "start": 126410.031838716,
+        "processes": [],
+        "end": 126410.057693833
+      },
+      {
+        "start": 126411.03187364,
+        "processes": [],
+        "end": 126411.055079757
+      },
+      {
+        "start": 126412.031870632,
+        "processes": [],
+        "end": 126412.055111507
+      },
+      {
+        "start": 126413.031877864,
+        "processes": [],
+        "end": 126413.055386146
+      },
+      {
+        "start": 126414.032220616,
+        "processes": [],
+        "end": 126414.057915825
+      },
+      {
+        "start": 126415.031868422,
+        "processes": [],
+        "end": 126415.051843434
+      },
+      {
+        "start": 126416.032050335,
+        "processes": [],
+        "end": 126416.050994451
+      },
+      {
+        "start": 126417.031876484,
+        "processes": [],
+        "end": 126417.05028634
+      },
+      {
+        "start": 126418.032047159,
+        "processes": [],
+        "end": 126418.058149025
+      },
+      {
+        "start": 126419.031872781,
+        "processes": [],
+        "end": 126419.055097841
+      },
+      {
+        "start": 126420.031873622,
+        "processes": [],
+        "end": 126420.055300683
+      },
+      {
+        "start": 126421.031863994,
+        "processes": [],
+        "end": 126421.055236368
+      },
+      {
+        "start": 126422.031855541,
+        "processes": [],
+        "end": 126422.058233536
+      },
+      {
+        "start": 126423.031880053,
+        "processes": [],
+        "end": 126423.057664086
+      },
+      {
+        "start": 126424.031874738,
+        "processes": [],
+        "end": 126424.05323327
+      },
+      {
+        "start": 126425.031875112,
+        "processes": [],
+        "end": 126425.055491987
+      },
+      {
+        "start": 126426.032053058,
+        "processes": [],
+        "end": 126426.055051396
+      },
+      {
+        "start": 126427.0318671,
+        "processes": [],
+        "end": 126427.056044549
+      },
+      {
+        "start": 126428.032054944,
+        "processes": [],
+        "end": 126428.054036745
+      },
+      {
+        "start": 126429.031872573,
+        "processes": [],
+        "end": 126429.055793505
+      },
+      {
+        "start": 126430.031875507,
+        "processes": [],
+        "end": 126430.057548169
+      },
+      {
+        "start": 126431.031876606,
+        "processes": [],
+        "end": 126431.056333083
+      },
+      {
+        "start": 126432.03204573,
+        "processes": [],
+        "end": 126432.057997226
+      },
+      {
+        "start": 126433.031883492,
+        "processes": [],
+        "end": 126433.058411358
+      },
+      {
+        "start": 126434.032052859,
+        "processes": [],
+        "end": 126434.055722482
+      },
+      {
+        "start": 126435.03184376,
+        "processes": [],
+        "end": 126435.05134031
+      },
+      {
+        "start": 126436.031879794,
+        "processes": [],
+        "end": 126436.050494214
+      },
+      {
+        "start": 126437.031871695,
+        "processes": [],
+        "end": 126437.051840736
+      },
+      {
+        "start": 126438.031885082,
+        "processes": [],
+        "end": 126438.055053085
+      },
+      {
+        "start": 126439.031875318,
+        "processes": [],
+        "end": 126439.057292377
+      },
+      {
+        "start": 126440.031872186,
+        "processes": [],
+        "end": 126440.055392765
+      },
+      {
+        "start": 126441.032043572,
+        "processes": [],
+        "end": 126441.056233539
+      },
+      {
+        "start": 126442.032048432,
+        "processes": [],
+        "end": 126442.055662019
+      },
+      {
+        "start": 126443.031873485,
+        "processes": [],
+        "end": 126443.057181664
+      },
+      {
+        "start": 126444.0320493,
+        "processes": [],
+        "end": 126444.056237036
+      },
+      {
+        "start": 126445.032051595,
+        "processes": [],
+        "end": 126445.056442478
+      },
+      {
+        "start": 126446.031877855,
+        "processes": [],
+        "end": 126446.057387497
+      },
+      {
+        "start": 126447.031874955,
+        "processes": [],
+        "end": 126447.057227847
+      },
+      {
+        "start": 126448.032046847,
+        "processes": [],
+        "end": 126448.054493035
+      },
+      {
+        "start": 126449.032051097,
+        "processes": [],
+        "end": 126449.056562211
+      },
+      {
+        "start": 126450.031879528,
+        "processes": [],
+        "end": 126450.055151931
+      },
+      {
+        "start": 126451.031879336,
+        "processes": [],
+        "end": 126451.054807533
+      },
+      {
+        "start": 126452.031881668,
+        "processes": [],
+        "end": 126452.056553559
+      },
+      {
+        "start": 126453.03204667,
+        "processes": [],
+        "end": 126453.055219682
+      },
+      {
+        "start": 126454.031874956,
+        "processes": [],
+        "end": 126454.053043959
+      },
+      {
+        "start": 126455.031871377,
+        "processes": [],
+        "end": 126455.05109848
+      },
+      {
+        "start": 126456.031881951,
+        "processes": [],
+        "end": 126456.050752768
+      },
+      {
+        "start": 126457.031868232,
+        "processes": [],
+        "end": 126457.052344967
+      },
+      {
+        "start": 126458.031871827,
+        "processes": [],
+        "end": 126458.057814026
+      },
+      {
+        "start": 126459.031876656,
+        "processes": [],
+        "end": 126459.057541974
+      },
+      {
+        "start": 126460.0318789,
+        "processes": [],
+        "end": 126460.057244736
+      },
+      {
+        "start": 126461.031872776,
+        "processes": [],
+        "end": 126461.059618771
+      },
+      {
+        "start": 126462.031870141,
+        "processes": [],
+        "end": 126462.055221506
+      },
+      {
+        "start": 126463.031879217,
+        "processes": [],
+        "end": 126463.057199035
+      },
+      {
+        "start": 126464.031865943,
+        "processes": [],
+        "end": 126464.060749076
+      },
+      {
+        "start": 126465.032051994,
+        "processes": [],
+        "end": 126465.05606107
+      },
+      {
+        "start": 126466.032052675,
+        "processes": [],
+        "end": 126466.055522614
+      },
+      {
+        "start": 126467.031863105,
+        "processes": [],
+        "end": 126467.055298497
+      },
+      {
+        "start": 126468.031877261,
+        "processes": [],
+        "end": 126468.05559041
+      },
+      {
+        "start": 126469.032055776,
+        "processes": [],
+        "end": 126469.055119648
+      },
+      {
+        "start": 126470.032055664,
+        "processes": [],
+        "end": 126470.056513814
+      },
+      {
+        "start": 126471.031859216,
+        "processes": [],
+        "end": 126471.054645179
+      },
+      {
+        "start": 126472.032041641,
+        "processes": [],
+        "end": 126472.055632671
+      },
+      {
+        "start": 126473.032052496,
+        "processes": [],
+        "end": 126473.057531063
+      },
+      {
+        "start": 126474.032059465,
+        "processes": [],
+        "end": 126474.057246633
+      },
+      {
+        "start": 126475.032059784,
+        "processes": [],
+        "end": 126475.049269294
+      },
+      {
+        "start": 126476.031875771,
+        "processes": [],
+        "end": 126476.050151328
+      },
+      {
+        "start": 126477.031872081,
+        "processes": [],
+        "end": 126477.051975435
+      },
+      {
+        "start": 126478.031874654,
+        "processes": [],
+        "end": 126478.056628961
+      },
+      {
+        "start": 126479.031874698,
+        "processes": [],
+        "end": 126479.055250347
+      },
+      {
+        "start": 126480.031876948,
+        "processes": [],
+        "end": 126480.055230441
+      },
+      {
+        "start": 126481.032073622,
+        "processes": [],
+        "end": 126481.056231866
+      },
+      {
+        "start": 126482.031871406,
+        "processes": [],
+        "end": 126482.057065538
+      },
+      {
+        "start": 126483.031874294,
+        "processes": [],
+        "end": 126483.055550944
+      },
+      {
+        "start": 126484.031877339,
+        "processes": [],
+        "end": 126484.055205756
+      },
+      {
+        "start": 126485.031877894,
+        "processes": [],
+        "end": 126485.054218081
+      },
+      {
+        "start": 126486.031873059,
+        "processes": [],
+        "end": 126486.056126756
+      },
+      {
+        "start": 126487.031872496,
+        "processes": [],
+        "end": 126487.056349368
+      },
+      {
+        "start": 126488.031864624,
+        "processes": [],
+        "end": 126488.056119644
+      },
+      {
+        "start": 126489.031874433,
+        "processes": [],
+        "end": 126489.055916628
+      },
+      {
+        "start": 126490.031877331,
+        "processes": [],
+        "end": 126490.056186111
+      },
+      {
+        "start": 126491.031865798,
+        "processes": [],
+        "end": 126491.054970874
+      },
+      {
+        "start": 126492.031873791,
+        "processes": [],
+        "end": 126492.054460228
+      },
+      {
+        "start": 126493.031860953,
+        "processes": [],
+        "end": 126493.055970122
+      },
+      {
+        "start": 126494.03186204,
+        "processes": [],
+        "end": 126494.055853106
+      },
+      {
+        "start": 126495.0318873,
+        "processes": [],
+        "end": 126495.04993434
+      },
+      {
+        "start": 126496.031869625,
+        "processes": [],
+        "end": 126496.050531209
+      },
+      {
+        "start": 126497.031872706,
+        "processes": [],
+        "end": 126497.050900643
+      },
+      {
+        "start": 126498.03186937,
+        "processes": [],
+        "end": 126498.053077289
+      },
+      {
+        "start": 126499.031881635,
+        "processes": [],
+        "end": 126499.055992942
+      },
+      {
+        "start": 126500.031881078,
+        "processes": [],
+        "end": 126500.054900606
+      },
+      {
+        "start": 126501.031871038,
+        "processes": [],
+        "end": 126501.057693297
+      },
+      {
+        "start": 126502.031807158,
+        "processes": [],
+        "end": 126502.056196178
+      },
+      {
+        "start": 126503.031868349,
+        "processes": [],
+        "end": 126503.055730425
+      },
+      {
+        "start": 126504.031871397,
+        "processes": [],
+        "end": 126504.053568407
+      },
+      {
+        "start": 126505.031870396,
+        "processes": [],
+        "end": 126505.057008814
+      },
+      {
+        "start": 126506.031865528,
+        "processes": [],
+        "end": 126506.05381839
+      },
+      {
+        "start": 126507.031866038,
+        "processes": [],
+        "end": 126507.057539937
+      },
+      {
+        "start": 126508.031860912,
+        "processes": [],
+        "end": 126508.05708131
+      },
+      {
+        "start": 126509.03186897,
+        "processes": [],
+        "end": 126509.055103118
+      },
+      {
+        "start": 126510.031865364,
+        "processes": [],
+        "end": 126510.055692254
+      },
+      {
+        "start": 126511.031862302,
+        "processes": [],
+        "end": 126511.056719561
+      },
+      {
+        "start": 126512.031884386,
+        "processes": [],
+        "end": 126512.056861461
+      },
+      {
+        "start": 126513.03186053,
+        "processes": [],
+        "end": 126513.064658624
+      },
+      {
+        "start": 126514.031875523,
+        "processes": [],
+        "end": 126514.05735395
+      },
+      {
+        "start": 126515.03186772,
+        "processes": [],
+        "end": 126515.052909229
+      },
+      {
+        "start": 126516.031878076,
+        "processes": [],
+        "end": 126516.04905866
+      },
+      {
+        "start": 126517.031877596,
+        "processes": [],
+        "end": 126517.052095014
+      },
+      {
+        "start": 126518.03187382,
+        "processes": [],
+        "end": 126518.055474951
+      },
+      {
+        "start": 126519.031862158,
+        "processes": [],
+        "end": 126519.058267185
+      },
+      {
+        "start": 126520.031862401,
+        "processes": [],
+        "end": 126520.057878151
+      },
+      {
+        "start": 126521.031869306,
+        "processes": [],
+        "end": 126521.055438389
+      },
+      {
+        "start": 126522.031875087,
+        "processes": [],
+        "end": 126522.056382486
+      },
+      {
+        "start": 126523.031868483,
+        "processes": [],
+        "end": 126523.056088973
+      },
+      {
+        "start": 126524.031864692,
+        "processes": [],
+        "end": 126524.056858414
+      },
+      {
+        "start": 126525.031867201,
+        "processes": [],
+        "end": 126525.059668081
+      },
+      {
+        "start": 126526.031870078,
+        "processes": [],
+        "end": 126526.057724708
+      },
+      {
+        "start": 126527.031867773,
+        "processes": [],
+        "end": 126527.056870069
+      },
+      {
+        "start": 126528.031862958,
+        "processes": [],
+        "end": 126528.059352938
+      },
+      {
+        "start": 126529.031875293,
+        "processes": [],
+        "end": 126529.059101571
+      },
+      {
+        "start": 126530.031877136,
+        "processes": [],
+        "end": 126530.055434071
+      },
+      {
+        "start": 126531.031889579,
+        "processes": [],
+        "end": 126531.053643116
+      },
+      {
+        "start": 126532.03186971,
+        "processes": [],
+        "end": 126532.05689758
+      },
+      {
+        "start": 126533.03187246,
+        "processes": [],
+        "end": 126533.057457663
+      },
+      {
+        "start": 126534.031870436,
+        "processes": [],
+        "end": 126534.057052844
+      },
+      {
+        "start": 126535.031870363,
+        "processes": [],
+        "end": 126535.050480946
+      },
+      {
+        "start": 126536.03187998,
+        "processes": [],
+        "end": 126536.049682461
+      },
+      {
+        "start": 126537.031884743,
+        "processes": [],
+        "end": 126537.053289195
+      },
+      {
+        "start": 126538.03205561,
+        "processes": [],
+        "end": 126538.05774174
+      },
+      {
+        "start": 126539.032054179,
+        "processes": [],
+        "end": 126539.057762541
+      },
+      {
+        "start": 126540.031881178,
+        "processes": [],
+        "end": 126540.055100567
+      },
+      {
+        "start": 126541.031869315,
+        "processes": [],
+        "end": 126541.05676336
+      },
+      {
+        "start": 126542.031877503,
+        "processes": [],
+        "end": 126542.057816548
+      },
+      {
+        "start": 126543.031870077,
+        "processes": [],
+        "end": 126543.057391946
+      },
+      {
+        "start": 126544.031872814,
+        "processes": [],
+        "end": 126544.053423324
+      },
+      {
+        "start": 126545.031848939,
+        "processes": [],
+        "end": 126545.057434671
+      },
+      {
+        "start": 126546.031839234,
+        "processes": [],
+        "end": 126546.057213817
+      },
+      {
+        "start": 126547.031840286,
+        "processes": [],
+        "end": 126547.056486451
+      },
+      {
+        "start": 126548.031833709,
+        "processes": [],
+        "end": 126548.057547718
+      },
+      {
+        "start": 126549.031837722,
+        "processes": [],
+        "end": 126549.059876044
+      },
+      {
+        "start": 126550.031834922,
+        "processes": [],
+        "end": 126550.055428013
+      },
+      {
+        "start": 126551.031836256,
+        "processes": [],
+        "end": 126551.056087856
+      },
+      {
+        "start": 126552.031842084,
+        "processes": [],
+        "end": 126552.054833889
+      },
+      {
+        "start": 126553.031873491,
+        "processes": [],
+        "end": 126553.05569637
+      },
+      {
+        "start": 126554.031865196,
+        "processes": [],
+        "end": 126554.057229981
+      },
+      {
+        "start": 126555.031857806,
+        "processes": [],
+        "end": 126555.049427362
+      }
+    ]
+  },
+  "frames_emitted": 10,
+  "frames_served": 10,
+  "frames_overwritten": 0,
+  "frames_error": 0,
+  "emitter_faults": [],
+  "power_mode_after": "120W",
+  "sensor_read_failures": {
+    "gpu_power": 0,
+    "board_power": 0,
+    "gpu_clock": 0,
+    "memory_clock": 0
+  }
+}

@@ -1,0 +1,79 @@
+# Period sweep (issue #4): does idle time between frames change how long a frame takes?
+# The model alone, one cell per frame period T; harness/sweep.py refuses cells
+# that differ in anything but id, cadence_s and frames. Every other setting is the
+# same as configs/stack_a.toml (checked by harness/tests/test_sweep.py).
+#   uv run python -m harness.sweep run configs/period_sweep.toml --figures <dir>
+#   uv run python -m harness.sweep run configs/period_sweep.toml --engine dummy   # no GPU
+# About 2 h 10 min on the Thor at ~1.66 s per frame, if the GPU is quiet throughout.
+
+[harness]
+runs_dir = "/data/projects/rohan/runs"   # the sweep makes sweep-period_sweep-<time>/ here
+warmup_frames = 20          # sent back to back before the emitter starts; not recorded
+start_delay_s = 1.0         # the first frame waits max(start_delay_s, T) after warm-up
+emitter_max_late_fraction = 0.10
+sampler_interval_s = 0.01   # power and GPU clock (power.csv)
+# The memory clock, read every 0.1 s: ~145 us per read on the Thor, too slow for every
+# 10 ms row. Whether it should be on in every config is a question for #8.
+memory_clock_interval_s = 0.1
+gpu_load_limit_pct = 10.0   # as configs/stack_a.toml
+preflight_window_s = 20.0
+preflight_wait_s = 600.0
+
+[model]
+name = "gemma-3-4b-it"
+quant = "QAT Q4_0"
+prompt = "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop."
+max_tokens = 1
+labels = ["keep", "drop"]
+
+[llama_server]
+server_bin = "/data/projects/rohan/src/llama.cpp/build/bin/llama-server"
+model = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf"
+mmproj = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf"
+port = 8081
+request_timeout_s = 300
+
+[dummy]                     # only used with --engine dummy
+kind = "uniform"
+low_s = 0.2
+high_s = 2.0
+seed = 0
+
+[tiles]
+dir = "/data/projects/rohan/tiles"
+synthetic_count = 64
+image_size = 896
+
+# T = 1 s is shorter than a frame (~1.66 s), so the GPU never idles: the
+# back-to-back reference. The longer periods give the GPU 0.3 s to 28 s of idle
+# time per frame. Frame counts keep each cell under about 50 minutes; 100
+# frames at 30 s puts the p99 on the slowest frame, so read it as a max.
+[[cells]]
+id = "sweep-T1"
+cadence_s = 1.0
+frames = 300
+
+[[cells]]
+id = "sweep-T2"
+cadence_s = 2.0
+frames = 300
+
+[[cells]]
+id = "sweep-T3"
+cadence_s = 3.0
+frames = 300
+
+[[cells]]
+id = "sweep-T5"
+cadence_s = 5.0
+frames = 200
+
+[[cells]]
+id = "sweep-T10"
+cadence_s = 10.0
+frames = 150
+
+[[cells]]
+id = "sweep-T30"
+cadence_s = 30.0
+frames = 100

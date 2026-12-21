@@ -1,0 +1,40 @@
+# Each cell replays the start of one SO-100 episode in recorded order.
+# Observation zero primes the queue. frames counts subsequent dispatch ticks.
+stack = "B"
+
+[serving]
+engine = "lerobot"
+
+[harness]
+monitors = []
+runs_dir = "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/runs"
+warmup_frames = 3
+start_delay_s = 1.0
+preflight_window_s = 20
+preflight_wait_s = 600
+gpu_load_limit_pct = 10
+
+[policies.smolvla]
+type = "smolvla"
+checkpoint = "lerobot/smolvla_base"
+state_dim = 6
+# Checkpoint declarations. Replay supplies only the two physical camera views.
+[policies.smolvla.cameras]
+"observation.images.camera1" = [3, 256, 256]
+"observation.images.camera2" = [3, 256, 256]
+"observation.images.camera3" = [3, 256, 256]
+
+[observations]
+source = "so100"
+
+[dummy]
+kind = "constant"
+low_s = 0.285
+high_s = 0.285
+
+
+[[cells]]
+id = "pilot-b-06-off"
+policy = "smolvla"
+frames = 275
+control = { hz = 30, chunk = 50, refill = 25, dim = 6, episode = 6 }

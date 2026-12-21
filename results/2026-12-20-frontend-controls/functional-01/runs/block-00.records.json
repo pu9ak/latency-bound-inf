@@ -1,0 +1,1303 @@
+{
+  "job": {
+    "block": 0,
+    "arms": [
+      "compressed-base64",
+      "uncompressed-base64",
+      "uncompressed-binary"
+    ],
+    "input_indices": [
+      0
+    ],
+    "cadence_s": 2,
+    "deadline_s": 20.0,
+    "warmups": 1,
+    "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+    "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+    "port": 18417,
+    "timeout_s": 240
+  },
+  "inputs": [
+    {
+      "index": 0,
+      "tile_id": "00000",
+      "source": "sentinel2:/data/projects/rohan/tiles",
+      "width": 896,
+      "height": 896,
+      "compressed_sha256": "683be5532c84b4aa23c3861fd7aec5f569d073af969ee0f535ac1169b976ab69",
+      "uncompressed_sha256": "f924521621eb740468a3de0dd6fbb071ac33b59748533734e87a7abeea8bc7f0",
+      "rgb_sha256": "6b3849c0fd27aa151d8c1f1e08d0d722fe712b52a5d8ad3acf4e9601b1b842e7",
+      "compressed_bytes": 1657539,
+      "uncompressed_bytes": 2410189
+    }
+  ],
+  "arms": [
+    {
+      "name": "compressed-base64",
+      "records": [
+        {
+          "request_id": "b00-compressed-base64-i000",
+          "due_ns": 189161952451412,
+          "sent_ns": 189161953078696,
+          "end_ns": 189163365357765,
+          "first_token_ns": 189163365057645,
+          "last_token_ns": 189163365057645,
+          "text": "keep",
+          "client_process_cpu_ns": 7728910,
+          "server_process_cpu_ns": 125609677,
+          "cpu_reference_scope": "client request interval; server clock read immediately before and after",
+          "server_cpu_reads_end_ns": 189163365375385,
+          "body_bytes": 2210517,
+          "body_sha256": "7e93bc52a4e515a1e75cee9f9b58fc6bcf3114b93ac4cbc58fd2f9f4a23a03e5",
+          "before": {
+            "gpu_hz": 1386000000,
+            "memory_hz": 4266000000,
+            "cpu0_khz": 2601000,
+            "read_start_ns": 189161952546309,
+            "read_end_ns": 189161953065446
+          },
+          "after": {
+            "gpu_hz": 1386000000,
+            "memory_hz": 4266000000,
+            "cpu0_khz": 2601000,
+            "read_start_ns": 189163366731381,
+            "read_end_ns": 189163367125862
+          },
+          "chunks": [
+            {
+              "choices": [
+                {
+                  "finish_reason": null,
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": null
+                  }
+                }
+              ],
+              "created": 1797739241,
+              "id": "chatcmpl-29YYngMw7gVYemYMBR7KH2TImTJkEnTb",
+              "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+              "system_fingerprint": "b12099-bee23322f",
+              "object": "chat.completion.chunk"
+            },
+            {
+              "choices": [
+                {
+                  "finish_reason": null,
+                  "index": 0,
+                  "delta": {
+                    "content": "keep"
+                  }
+                }
+              ],
+              "created": 1797739241,
+              "id": "chatcmpl-29YYngMw7gVYemYMBR7KH2TImTJkEnTb",
+              "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+              "system_fingerprint": "b12099-bee23322f",
+              "object": "chat.completion.chunk"
+            },
+            {
+              "choices": [
+                {
+                  "finish_reason": "length",
+                  "index": 0,
+                  "delta": {}
+                }
+              ],
+              "created": 1797739241,
+              "id": "chatcmpl-29YYngMw7gVYemYMBR7KH2TImTJkEnTb",
+              "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+              "system_fingerprint": "b12099-bee23322f",
+              "object": "chat.completion.chunk"
+            },
+            {
+              "choices": [],
+              "created": 1797739241,
+              "id": "chatcmpl-29YYngMw7gVYemYMBR7KH2TImTJkEnTb",
+              "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+              "system_fingerprint": "b12099-bee23322f",
+              "object": "chat.completion.chunk",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 301,
+                "total_tokens": 302,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 301,
+                "prompt_ms": 1323.406,
+                "prompt_per_token_ms": 4.396697674418604,
+                "prompt_per_second": 227.44343005850058,
+                "predicted_n": 1,
+                "predicted_ms": 0.001,
+                "predicted_per_token_ms": 0.0,
+                "predicted_per_second": 0.0
+              },
+              "engine_boundary": {
+                "version": "decoded-rgb-v1",
+                "clock": "CLOCK_MONOTONIC",
+                "submit_ns": 189162036760843,
+                "start_ns": 189162036760843,
+                "ready_ns": 189163364717267,
+                "process_cpu_ns": 43002018,
+                "pid": 2003682
+              },
+              "bench_stages": {
+                "version": "frontend-stages-v1",
+                "clock": "CLOCK_MONOTONIC",
+                "events": {
+                  "chat_begin_thread_cpu_ns": 18742951,
+                  "chat_begin_wall_ns": 189161973196587,
+                  "chat_end_thread_cpu_ns": 53507346,
+                  "chat_end_wall_ns": 189162008063799,
+                  "image_decode_begin_thread_cpu_ns": 53525661,
+                  "image_decode_begin_wall_ns": 189162008082947,
+                  "image_decode_end_thread_cpu_ns": 82157040,
+                  "image_decode_end_wall_ns": 189162036755658,
+                  "json_begin_thread_cpu_ns": 2022583,
+                  "json_begin_wall_ns": 189161956444039,
+                  "json_end_thread_cpu_ns": 18734664,
+                  "json_end_wall_ns": 189161973187560,
+                  "media_decode_begin_thread_cpu_ns": 18953220,
+                  "media_decode_begin_wall_ns": 189161973405179,
+                  "media_decode_end_thread_cpu_ns": 52896569,
+                  "media_decode_end_wall_ns": 189162007444320,
+                  "route_entry_thread_cpu_ns": 2020527,
+                  "route_entry_wall_ns": 189161956440585
+                },
+                "formatted_prompt": "<bos><start_of_turn> user\n<start_of_image><end_of_image> Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.<end_of_turn> \n<start_of_turn> model\n",
+                "prompt_tokens": 301,
+                "output_ready_ns": 189163364717267,
+                "task_id": 5,
+                "pid": 2003682
+              }
+            }
+          ],
+          "error": null,
+          "bench_stages": {
+            "version": "frontend-stages-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "events": {
+              "chat_begin_thread_cpu_ns": 18742951,
+              "chat_begin_wall_ns": 189161973196587,
+              "chat_end_thread_cpu_ns": 53507346,
+              "chat_end_wall_ns": 189162008063799,
+              "image_decode_begin_thread_cpu_ns": 53525661,
+              "image_decode_begin_wall_ns": 189162008082947,
+              "image_decode_end_thread_cpu_ns": 82157040,
+              "image_decode_end_wall_ns": 189162036755658,
+              "json_begin_thread_cpu_ns": 2022583,
+              "json_begin_wall_ns": 189161956444039,
+              "json_end_thread_cpu_ns": 18734664,
+              "json_end_wall_ns": 189161973187560,
+              "media_decode_begin_thread_cpu_ns": 18953220,
+              "media_decode_begin_wall_ns": 189161973405179,
+              "media_decode_end_thread_cpu_ns": 52896569,
+              "media_decode_end_wall_ns": 189162007444320,
+              "route_entry_thread_cpu_ns": 2020527,
+              "route_entry_wall_ns": 189161956440585
+            },
+            "formatted_prompt": "<bos><start_of_turn> user\n<start_of_image><end_of_image> Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.<end_of_turn> \n<start_of_turn> model\n",
+            "prompt_tokens": 301,
+            "output_ready_ns": 189163364717267,
+            "task_id": 5,
+            "pid": 2003682
+          },
+          "engine_boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 189162036760843,
+            "start_ns": 189162036760843,
+            "ready_ns": 189163364717267,
+            "process_cpu_ns": 43002018,
+            "pid": 2003682
+          },
+          "usage": {
+            "completion_tokens": 1,
+            "prompt_tokens": 301,
+            "total_tokens": 302,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 301,
+            "prompt_ms": 1323.406,
+            "prompt_per_token_ms": 4.396697674418604,
+            "prompt_per_second": 227.44343005850058,
+            "predicted_n": 1,
+            "predicted_ms": 0.001,
+            "predicted_per_token_ms": 0.0,
+            "predicted_per_second": 0.0
+          },
+          "input_index": 0,
+          "arm": "compressed-base64",
+          "deadline_ns": 189181952451412
+        }
+      ]
+    },
+    {
+      "name": "uncompressed-base64",
+      "records": [
+        {
+          "request_id": "b00-uncompressed-base64-i000",
+          "due_ns": 189166792411856,
+          "sent_ns": 189166792875761,
+          "end_ns": 189168211474510,
+          "first_token_ns": 189168211199381,
+          "last_token_ns": 189168211199381,
+          "text": "keep",
+          "client_process_cpu_ns": 3194503,
+          "server_process_cpu_ns": 121507784,
+          "cpu_reference_scope": "client request interval; server clock read immediately before and after",
+          "server_cpu_reads_end_ns": 189168211490584,
+          "body_bytes": 3214053,
+          "body_sha256": "67256318d8fd3a7cf490ff3dd78a6d49adbaf27960e78f18b01c3abaf19af8f8",
+          "before": {
+            "gpu_hz": 1386000000,
+            "memory_hz": 4266000000,
+            "cpu0_khz": 2601000,
+            "read_start_ns": 189166792500382,
+            "read_end_ns": 189166792863640
+          },
+          "after": {
+            "gpu_hz": 1386000000,
+            "memory_hz": 4266000000,
+            "cpu0_khz": 2601000,
+            "read_start_ns": 189168213465088,
+            "read_end_ns": 189168214204346
+          },
+          "chunks": [
+            {
+              "choices": [
+                {
+                  "finish_reason": null,
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": null
+                  }
+                }
+              ],
+              "created": 1797739246,
+              "id": "chatcmpl-w1oq7jl4FIYvQpTfUtKpxuvBU7N7E09m",
+              "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+              "system_fingerprint": "b12099-bee23322f",
+              "object": "chat.completion.chunk"
+            },
+            {
+              "choices": [
+                {
+                  "finish_reason": null,
+                  "index": 0,
+                  "delta": {
+                    "content": "keep"
+                  }
+                }
+              ],
+              "created": 1797739246,
+              "id": "chatcmpl-w1oq7jl4FIYvQpTfUtKpxuvBU7N7E09m",
+              "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+              "system_fingerprint": "b12099-bee23322f",
+              "object": "chat.completion.chunk"
+            },
+            {
+              "choices": [
+                {
+                  "finish_reason": "length",
+                  "index": 0,
+                  "delta": {}
+                }
+              ],
+              "created": 1797739246,
+              "id": "chatcmpl-w1oq7jl4FIYvQpTfUtKpxuvBU7N7E09m",
+              "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+              "system_fingerprint": "b12099-bee23322f",
+              "object": "chat.completion.chunk"
+            },
+            {
+              "choices": [],
+              "created": 1797739246,
+              "id": "chatcmpl-w1oq7jl4FIYvQpTfUtKpxuvBU7N7E09m",
+              "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+              "system_fingerprint": "b12099-bee23322f",
+              "object": "chat.completion.chunk",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 301,
+                "total_tokens": 302,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 301,
+                "prompt_ms": 1322.245,
+                "prompt_per_token_ms": 4.392840531561461,
+                "prompt_per_second": 227.64313724007278,
+                "predicted_n": 1,
+                "predicted_ms": 0.001,
+                "predicted_per_token_ms": 0.0,
+                "predicted_per_second": 0.0
+              },
+              "engine_boundary": {
+                "version": "decoded-rgb-v1",
+                "clock": "CLOCK_MONOTONIC",
+                "submit_ns": 189166884468085,
+                "start_ns": 189166884468085,
+                "ready_ns": 189168210862725,
+                "process_cpu_ns": 31013932,
+                "pid": 2003682
+              },
+              "bench_stages": {
+                "version": "frontend-stages-v1",
+                "clock": "CLOCK_MONOTONIC",
+                "events": {
+                  "chat_begin_thread_cpu_ns": 27363870,
+                  "chat_begin_wall_ns": 189166821689269,
+                  "chat_end_thread_cpu_ns": 73487999,
+                  "chat_end_wall_ns": 189166867865314,
+                  "image_decode_begin_thread_cpu_ns": 73506943,
+                  "image_decode_begin_wall_ns": 189166867885860,
+                  "image_decode_end_thread_cpu_ns": 90064704,
+                  "image_decode_end_wall_ns": 189166884462206,
+                  "json_begin_thread_cpu_ns": 3088603,
+                  "json_begin_wall_ns": 189166797379212,
+                  "json_end_thread_cpu_ns": 27354880,
+                  "json_end_wall_ns": 189166821679269,
+                  "media_decode_begin_thread_cpu_ns": 27679528,
+                  "media_decode_begin_wall_ns": 189166822002592,
+                  "media_decode_end_thread_cpu_ns": 72817869,
+                  "media_decode_end_wall_ns": 189166867194287,
+                  "route_entry_thread_cpu_ns": 3085890,
+                  "route_entry_wall_ns": 189166797374638
+                },
+                "formatted_prompt": "<bos><start_of_turn> user\n<start_of_image><end_of_image> Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.<end_of_turn> \n<start_of_turn> model\n",
+                "prompt_tokens": 301,
+                "output_ready_ns": 189168210862725,
+                "task_id": 15,
+                "pid": 2003682
+              }
+            }
+          ],
+          "error": null,
+          "bench_stages": {
+            "version": "frontend-stages-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "events": {
+              "chat_begin_thread_cpu_ns": 27363870,
+              "chat_begin_wall_ns": 189166821689269,
+              "chat_end_thread_cpu_ns": 73487999,
+              "chat_end_wall_ns": 189166867865314,
+              "image_decode_begin_thread_cpu_ns": 73506943,
+              "image_decode_begin_wall_ns": 189166867885860,
+              "image_decode_end_thread_cpu_ns": 90064704,
+              "image_decode_end_wall_ns": 189166884462206,
+              "json_begin_thread_cpu_ns": 3088603,
+              "json_begin_wall_ns": 189166797379212,
+              "json_end_thread_cpu_ns": 27354880,
+              "json_end_wall_ns": 189166821679269,
+              "media_decode_begin_thread_cpu_ns": 27679528,
+              "media_decode_begin_wall_ns": 189166822002592,
+              "media_decode_end_thread_cpu_ns": 72817869,
+              "media_decode_end_wall_ns": 189166867194287,
+              "route_entry_thread_cpu_ns": 3085890,
+              "route_entry_wall_ns": 189166797374638
+            },
+            "formatted_prompt": "<bos><start_of_turn> user\n<start_of_image><end_of_image> Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.<end_of_turn> \n<start_of_turn> model\n",
+            "prompt_tokens": 301,
+            "output_ready_ns": 189168210862725,
+            "task_id": 15,
+            "pid": 2003682
+          },
+          "engine_boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 189166884468085,
+            "start_ns": 189166884468085,
+            "ready_ns": 189168210862725,
+            "process_cpu_ns": 31013932,
+            "pid": 2003682
+          },
+          "usage": {
+            "completion_tokens": 1,
+            "prompt_tokens": 301,
+            "total_tokens": 302,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 301,
+            "prompt_ms": 1322.245,
+            "prompt_per_token_ms": 4.392840531561461,
+            "prompt_per_second": 227.64313724007278,
+            "predicted_n": 1,
+            "predicted_ms": 0.001,
+            "predicted_per_token_ms": 0.0,
+            "predicted_per_second": 0.0
+          },
+          "input_index": 0,
+          "arm": "uncompressed-base64",
+          "deadline_ns": 189186792411856
+        }
+      ]
+    },
+    {
+      "name": "uncompressed-binary",
+      "records": [
+        {
+          "request_id": "b00-uncompressed-binary-i000",
+          "due_ns": 189171565779563,
+          "sent_ns": 189171566247899,
+          "end_ns": 189172915365103,
+          "first_token_ns": 189172915017539,
+          "last_token_ns": 189172915017539,
+          "text": "keep",
+          "client_process_cpu_ns": 1844601,
+          "server_process_cpu_ns": 53769693,
+          "cpu_reference_scope": "client request interval; server clock read immediately before and after",
+          "server_cpu_reads_end_ns": 189172915377427,
+          "body_bytes": 2410652,
+          "body_sha256": "512901a0b1e0a0cfcff113e7f2e839b0ff7751fef0032edccba44fa23535de68",
+          "before": {
+            "gpu_hz": 1386000000,
+            "memory_hz": 4266000000,
+            "cpu0_khz": 2601000,
+            "read_start_ns": 189171565867687,
+            "read_end_ns": 189171566235436
+          },
+          "after": {
+            "gpu_hz": 1386000000,
+            "memory_hz": 4266000000,
+            "cpu0_khz": 2601000,
+            "read_start_ns": 189172916860238,
+            "read_end_ns": 189172917747106
+          },
+          "chunks": [
+            {
+              "choices": [
+                {
+                  "finish_reason": null,
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": null
+                  }
+                }
+              ],
+              "created": 1797739250,
+              "id": "chatcmpl-j7dA5h1FAezxnB1INFghpcoWSnOAQ7U9",
+              "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+              "system_fingerprint": "b12099-bee23322f",
+              "object": "chat.completion.chunk"
+            },
+            {
+              "choices": [
+                {
+                  "finish_reason": null,
+                  "index": 0,
+                  "delta": {
+                    "content": "keep"
+                  }
+                }
+              ],
+              "created": 1797739250,
+              "id": "chatcmpl-j7dA5h1FAezxnB1INFghpcoWSnOAQ7U9",
+              "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+              "system_fingerprint": "b12099-bee23322f",
+              "object": "chat.completion.chunk"
+            },
+            {
+              "choices": [
+                {
+                  "finish_reason": "length",
+                  "index": 0,
+                  "delta": {}
+                }
+              ],
+              "created": 1797739250,
+              "id": "chatcmpl-j7dA5h1FAezxnB1INFghpcoWSnOAQ7U9",
+              "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+              "system_fingerprint": "b12099-bee23322f",
+              "object": "chat.completion.chunk"
+            },
+            {
+              "choices": [],
+              "created": 1797739250,
+              "id": "chatcmpl-j7dA5h1FAezxnB1INFghpcoWSnOAQ7U9",
+              "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+              "system_fingerprint": "b12099-bee23322f",
+              "object": "chat.completion.chunk",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 301,
+                "total_tokens": 302,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "timings": {
+                "cache_n": 0,
+                "prompt_n": 301,
+                "prompt_ms": 1321.132,
+                "prompt_per_token_ms": 4.389142857142858,
+                "prompt_per_second": 227.83491732847287,
+                "predicted_n": 1,
+                "predicted_ms": 0.001,
+                "predicted_per_token_ms": 0.0,
+                "predicted_per_second": 0.0
+              },
+              "engine_boundary": {
+                "version": "decoded-rgb-v1",
+                "clock": "CLOCK_MONOTONIC",
+                "submit_ns": 189171589221977,
+                "start_ns": 189171589221977,
+                "ready_ns": 189172914720476,
+                "process_cpu_ns": 31224676,
+                "pid": 2003682
+              },
+              "bench_stages": {
+                "version": "frontend-stages-v1",
+                "clock": "CLOCK_MONOTONIC",
+                "events": {
+                  "chat_begin_thread_cpu_ns": 3101368,
+                  "chat_begin_wall_ns": 189171570104435,
+                  "chat_end_thread_cpu_ns": 4361294,
+                  "chat_end_wall_ns": 189171571363432,
+                  "image_decode_begin_thread_cpu_ns": 4376701,
+                  "image_decode_begin_wall_ns": 189171571380034,
+                  "image_decode_end_thread_cpu_ns": 22186138,
+                  "image_decode_end_wall_ns": 189171589216310,
+                  "json_begin_thread_cpu_ns": 2301035,
+                  "json_begin_wall_ns": 189171569304641,
+                  "json_end_thread_cpu_ns": 3091461,
+                  "json_end_wall_ns": 189171570094158,
+                  "media_decode_begin_thread_cpu_ns": 3120526,
+                  "media_decode_begin_wall_ns": 189171570123463,
+                  "media_decode_end_thread_cpu_ns": 3855035,
+                  "media_decode_end_wall_ns": 189171570856322,
+                  "route_entry_thread_cpu_ns": 2298424,
+                  "route_entry_wall_ns": 189171569300178
+                },
+                "formatted_prompt": "<bos><start_of_turn> user\n<start_of_image><end_of_image> Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.<end_of_turn> \n<start_of_turn> model\n",
+                "prompt_tokens": 301,
+                "output_ready_ns": 189172914720476,
+                "task_id": 25,
+                "pid": 2003682
+              }
+            }
+          ],
+          "error": null,
+          "bench_stages": {
+            "version": "frontend-stages-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "events": {
+              "chat_begin_thread_cpu_ns": 3101368,
+              "chat_begin_wall_ns": 189171570104435,
+              "chat_end_thread_cpu_ns": 4361294,
+              "chat_end_wall_ns": 189171571363432,
+              "image_decode_begin_thread_cpu_ns": 4376701,
+              "image_decode_begin_wall_ns": 189171571380034,
+              "image_decode_end_thread_cpu_ns": 22186138,
+              "image_decode_end_wall_ns": 189171589216310,
+              "json_begin_thread_cpu_ns": 2301035,
+              "json_begin_wall_ns": 189171569304641,
+              "json_end_thread_cpu_ns": 3091461,
+              "json_end_wall_ns": 189171570094158,
+              "media_decode_begin_thread_cpu_ns": 3120526,
+              "media_decode_begin_wall_ns": 189171570123463,
+              "media_decode_end_thread_cpu_ns": 3855035,
+              "media_decode_end_wall_ns": 189171570856322,
+              "route_entry_thread_cpu_ns": 2298424,
+              "route_entry_wall_ns": 189171569300178
+            },
+            "formatted_prompt": "<bos><start_of_turn> user\n<start_of_image><end_of_image> Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.<end_of_turn> \n<start_of_turn> model\n",
+            "prompt_tokens": 301,
+            "output_ready_ns": 189172914720476,
+            "task_id": 25,
+            "pid": 2003682
+          },
+          "engine_boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 189171589221977,
+            "start_ns": 189171589221977,
+            "ready_ns": 189172914720476,
+            "process_cpu_ns": 31224676,
+            "pid": 2003682
+          },
+          "usage": {
+            "completion_tokens": 1,
+            "prompt_tokens": 301,
+            "total_tokens": 302,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 301,
+            "prompt_ms": 1321.132,
+            "prompt_per_token_ms": 4.389142857142858,
+            "prompt_per_second": 227.83491732847287,
+            "predicted_n": 1,
+            "predicted_ms": 0.001,
+            "predicted_per_token_ms": 0.0,
+            "predicted_per_second": 0.0
+          },
+          "input_index": 0,
+          "arm": "uncompressed-binary",
+          "deadline_ns": 189191565779563
+        }
+      ]
+    }
+  ],
+  "warmups": [
+    {
+      "arm": "compressed-base64",
+      "record": {
+        "request_id": "warmup-compressed-base64-0",
+        "due_ns": null,
+        "sent_ns": 189158497741651,
+        "end_ns": 189159950615121,
+        "first_token_ns": 189159950319715,
+        "last_token_ns": 189159950319715,
+        "text": "keep",
+        "client_process_cpu_ns": 2443857,
+        "server_process_cpu_ns": 168463508,
+        "cpu_reference_scope": "client request interval; server clock read immediately before and after",
+        "server_cpu_reads_end_ns": 189159950633112,
+        "body_bytes": 2210517,
+        "body_sha256": "7e93bc52a4e515a1e75cee9f9b58fc6bcf3114b93ac4cbc58fd2f9f4a23a03e5",
+        "before": {
+          "gpu_hz": 1386000000,
+          "memory_hz": 4266000000,
+          "cpu0_khz": 2601000,
+          "read_start_ns": 189158497413912,
+          "read_end_ns": 189158497728818
+        },
+        "after": {
+          "gpu_hz": 1386000000,
+          "memory_hz": 4266000000,
+          "cpu0_khz": 2601000,
+          "read_start_ns": 189159952021358,
+          "read_end_ns": 189159952393468
+        },
+        "chunks": [
+          {
+            "choices": [
+              {
+                "finish_reason": null,
+                "index": 0,
+                "delta": {
+                  "role": "assistant",
+                  "content": null
+                }
+              }
+            ],
+            "created": 1797739237,
+            "id": "chatcmpl-6he9rMBs2sfXeCGKCnLiswQMaDdEAmzG",
+            "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+            "system_fingerprint": "b12099-bee23322f",
+            "object": "chat.completion.chunk"
+          },
+          {
+            "choices": [
+              {
+                "finish_reason": null,
+                "index": 0,
+                "delta": {
+                  "content": "keep"
+                }
+              }
+            ],
+            "created": 1797739237,
+            "id": "chatcmpl-6he9rMBs2sfXeCGKCnLiswQMaDdEAmzG",
+            "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+            "system_fingerprint": "b12099-bee23322f",
+            "object": "chat.completion.chunk"
+          },
+          {
+            "choices": [
+              {
+                "finish_reason": "length",
+                "index": 0,
+                "delta": {}
+              }
+            ],
+            "created": 1797739237,
+            "id": "chatcmpl-6he9rMBs2sfXeCGKCnLiswQMaDdEAmzG",
+            "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+            "system_fingerprint": "b12099-bee23322f",
+            "object": "chat.completion.chunk"
+          },
+          {
+            "choices": [],
+            "created": 1797739237,
+            "id": "chatcmpl-6he9rMBs2sfXeCGKCnLiswQMaDdEAmzG",
+            "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+            "system_fingerprint": "b12099-bee23322f",
+            "object": "chat.completion.chunk",
+            "usage": {
+              "completion_tokens": 1,
+              "prompt_tokens": 301,
+              "total_tokens": 302,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 301,
+              "prompt_ms": 1364.541,
+              "prompt_per_token_ms": 4.533358803986711,
+              "prompt_per_second": 220.58699592023984,
+              "predicted_n": 1,
+              "predicted_ms": 0.001,
+              "predicted_per_token_ms": 0.0,
+              "predicted_per_second": 0.0
+            },
+            "engine_boundary": {
+              "version": "decoded-rgb-v1",
+              "clock": "CLOCK_MONOTONIC",
+              "submit_ns": 189158580899624,
+              "start_ns": 189158580899624,
+              "ready_ns": 189159949925697,
+              "process_cpu_ns": 86154270,
+              "pid": 2003682
+            },
+            "bench_stages": {
+              "version": "frontend-stages-v1",
+              "clock": "CLOCK_MONOTONIC",
+              "events": {
+                "chat_begin_thread_cpu_ns": 18511508,
+                "chat_begin_wall_ns": 189158517379683,
+                "chat_end_thread_cpu_ns": 53165497,
+                "chat_end_wall_ns": 189158552186470,
+                "image_decode_begin_thread_cpu_ns": 53184552,
+                "image_decode_begin_wall_ns": 189158552207081,
+                "image_decode_end_thread_cpu_ns": 81843599,
+                "image_decode_end_wall_ns": 189158580895773,
+                "json_begin_thread_cpu_ns": 2006859,
+                "json_begin_wall_ns": 189158500852143,
+                "json_end_thread_cpu_ns": 18494962,
+                "json_end_wall_ns": 189158517361970,
+                "media_decode_begin_thread_cpu_ns": 18714221,
+                "media_decode_begin_wall_ns": 189158517581396,
+                "media_decode_end_thread_cpu_ns": 52519061,
+                "media_decode_end_wall_ns": 189158551534685,
+                "route_entry_thread_cpu_ns": 2005276,
+                "route_entry_wall_ns": 189158500848912
+              },
+              "formatted_prompt": "<bos><start_of_turn> user\n<start_of_image><end_of_image> Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.<end_of_turn> \n<start_of_turn> model\n",
+              "prompt_tokens": 301,
+              "output_ready_ns": 189159949925697,
+              "task_id": 0,
+              "pid": 2003682
+            }
+          }
+        ],
+        "error": null,
+        "bench_stages": {
+          "version": "frontend-stages-v1",
+          "clock": "CLOCK_MONOTONIC",
+          "events": {
+            "chat_begin_thread_cpu_ns": 18511508,
+            "chat_begin_wall_ns": 189158517379683,
+            "chat_end_thread_cpu_ns": 53165497,
+            "chat_end_wall_ns": 189158552186470,
+            "image_decode_begin_thread_cpu_ns": 53184552,
+            "image_decode_begin_wall_ns": 189158552207081,
+            "image_decode_end_thread_cpu_ns": 81843599,
+            "image_decode_end_wall_ns": 189158580895773,
+            "json_begin_thread_cpu_ns": 2006859,
+            "json_begin_wall_ns": 189158500852143,
+            "json_end_thread_cpu_ns": 18494962,
+            "json_end_wall_ns": 189158517361970,
+            "media_decode_begin_thread_cpu_ns": 18714221,
+            "media_decode_begin_wall_ns": 189158517581396,
+            "media_decode_end_thread_cpu_ns": 52519061,
+            "media_decode_end_wall_ns": 189158551534685,
+            "route_entry_thread_cpu_ns": 2005276,
+            "route_entry_wall_ns": 189158500848912
+          },
+          "formatted_prompt": "<bos><start_of_turn> user\n<start_of_image><end_of_image> Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.<end_of_turn> \n<start_of_turn> model\n",
+          "prompt_tokens": 301,
+          "output_ready_ns": 189159949925697,
+          "task_id": 0,
+          "pid": 2003682
+        },
+        "engine_boundary": {
+          "version": "decoded-rgb-v1",
+          "clock": "CLOCK_MONOTONIC",
+          "submit_ns": 189158580899624,
+          "start_ns": 189158580899624,
+          "ready_ns": 189159949925697,
+          "process_cpu_ns": 86154270,
+          "pid": 2003682
+        },
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 301,
+          "total_tokens": 302,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 301,
+          "prompt_ms": 1364.541,
+          "prompt_per_token_ms": 4.533358803986711,
+          "prompt_per_second": 220.58699592023984,
+          "predicted_n": 1,
+          "predicted_ms": 0.001,
+          "predicted_per_token_ms": 0.0,
+          "predicted_per_second": 0.0
+        }
+      }
+    },
+    {
+      "arm": "uncompressed-base64",
+      "record": {
+        "request_id": "warmup-uncompressed-base64-0",
+        "due_ns": null,
+        "sent_ns": 189163367421917,
+        "end_ns": 189164790010436,
+        "first_token_ns": 189164789639660,
+        "last_token_ns": 189164789639660,
+        "text": "keep",
+        "client_process_cpu_ns": 3042729,
+        "server_process_cpu_ns": 126851530,
+        "cpu_reference_scope": "client request interval; server clock read immediately before and after",
+        "server_cpu_reads_end_ns": 189164790027047,
+        "body_bytes": 3214053,
+        "body_sha256": "67256318d8fd3a7cf490ff3dd78a6d49adbaf27960e78f18b01c3abaf19af8f8",
+        "before": {
+          "gpu_hz": 1386000000,
+          "memory_hz": 4266000000,
+          "cpu0_khz": 2601000,
+          "read_start_ns": 189163367198584,
+          "read_end_ns": 189163367415547
+        },
+        "after": {
+          "gpu_hz": 1386000000,
+          "memory_hz": 4266000000,
+          "cpu0_khz": 2601000,
+          "read_start_ns": 189164791980385,
+          "read_end_ns": 189164792370921
+        },
+        "chunks": [
+          {
+            "choices": [
+              {
+                "finish_reason": null,
+                "index": 0,
+                "delta": {
+                  "role": "assistant",
+                  "content": null
+                }
+              }
+            ],
+            "created": 1797739242,
+            "id": "chatcmpl-dTmEYRDyKamvS6ld1wLt08UuKf6Z1vyG",
+            "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+            "system_fingerprint": "b12099-bee23322f",
+            "object": "chat.completion.chunk"
+          },
+          {
+            "choices": [
+              {
+                "finish_reason": null,
+                "index": 0,
+                "delta": {
+                  "content": "keep"
+                }
+              }
+            ],
+            "created": 1797739242,
+            "id": "chatcmpl-dTmEYRDyKamvS6ld1wLt08UuKf6Z1vyG",
+            "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+            "system_fingerprint": "b12099-bee23322f",
+            "object": "chat.completion.chunk"
+          },
+          {
+            "choices": [
+              {
+                "finish_reason": "length",
+                "index": 0,
+                "delta": {}
+              }
+            ],
+            "created": 1797739242,
+            "id": "chatcmpl-dTmEYRDyKamvS6ld1wLt08UuKf6Z1vyG",
+            "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+            "system_fingerprint": "b12099-bee23322f",
+            "object": "chat.completion.chunk"
+          },
+          {
+            "choices": [],
+            "created": 1797739242,
+            "id": "chatcmpl-dTmEYRDyKamvS6ld1wLt08UuKf6Z1vyG",
+            "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+            "system_fingerprint": "b12099-bee23322f",
+            "object": "chat.completion.chunk",
+            "usage": {
+              "completion_tokens": 1,
+              "prompt_tokens": 301,
+              "total_tokens": 302,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 301,
+              "prompt_ms": 1320.093,
+              "prompt_per_token_ms": 4.385691029900332,
+              "prompt_per_second": 228.01423839078004,
+              "predicted_n": 1,
+              "predicted_ms": 0.001,
+              "predicted_per_token_ms": 0.0,
+              "predicted_per_second": 0.0
+            },
+            "engine_boundary": {
+              "version": "decoded-rgb-v1",
+              "clock": "CLOCK_MONOTONIC",
+              "submit_ns": 189163458335585,
+              "start_ns": 189163458335585,
+              "ready_ns": 189164789303670,
+              "process_cpu_ns": 37336186,
+              "pid": 2003682
+            },
+            "bench_stages": {
+              "version": "frontend-stages-v1",
+              "clock": "CLOCK_MONOTONIC",
+              "events": {
+                "chat_begin_thread_cpu_ns": 26730535,
+                "chat_begin_wall_ns": 189163395921120,
+                "chat_end_thread_cpu_ns": 72598536,
+                "chat_end_wall_ns": 189163441845980,
+                "image_decode_begin_thread_cpu_ns": 72615054,
+                "image_decode_begin_wall_ns": 189163441864082,
+                "image_decode_end_thread_cpu_ns": 89068638,
+                "image_decode_end_wall_ns": 189163458332122,
+                "json_begin_thread_cpu_ns": 2776303,
+                "json_begin_wall_ns": 189163371930405,
+                "json_end_thread_cpu_ns": 26721387,
+                "json_end_wall_ns": 189163395910675,
+                "media_decode_begin_thread_cpu_ns": 27031813,
+                "media_decode_begin_wall_ns": 189163396226748,
+                "media_decode_end_thread_cpu_ns": 71925841,
+                "media_decode_end_wall_ns": 189163441172334,
+                "route_entry_thread_cpu_ns": 2774006,
+                "route_entry_wall_ns": 189163371926109
+              },
+              "formatted_prompt": "<bos><start_of_turn> user\n<start_of_image><end_of_image> Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.<end_of_turn> \n<start_of_turn> model\n",
+              "prompt_tokens": 301,
+              "output_ready_ns": 189164789303670,
+              "task_id": 10,
+              "pid": 2003682
+            }
+          }
+        ],
+        "error": null,
+        "bench_stages": {
+          "version": "frontend-stages-v1",
+          "clock": "CLOCK_MONOTONIC",
+          "events": {
+            "chat_begin_thread_cpu_ns": 26730535,
+            "chat_begin_wall_ns": 189163395921120,
+            "chat_end_thread_cpu_ns": 72598536,
+            "chat_end_wall_ns": 189163441845980,
+            "image_decode_begin_thread_cpu_ns": 72615054,
+            "image_decode_begin_wall_ns": 189163441864082,
+            "image_decode_end_thread_cpu_ns": 89068638,
+            "image_decode_end_wall_ns": 189163458332122,
+            "json_begin_thread_cpu_ns": 2776303,
+            "json_begin_wall_ns": 189163371930405,
+            "json_end_thread_cpu_ns": 26721387,
+            "json_end_wall_ns": 189163395910675,
+            "media_decode_begin_thread_cpu_ns": 27031813,
+            "media_decode_begin_wall_ns": 189163396226748,
+            "media_decode_end_thread_cpu_ns": 71925841,
+            "media_decode_end_wall_ns": 189163441172334,
+            "route_entry_thread_cpu_ns": 2774006,
+            "route_entry_wall_ns": 189163371926109
+          },
+          "formatted_prompt": "<bos><start_of_turn> user\n<start_of_image><end_of_image> Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.<end_of_turn> \n<start_of_turn> model\n",
+          "prompt_tokens": 301,
+          "output_ready_ns": 189164789303670,
+          "task_id": 10,
+          "pid": 2003682
+        },
+        "engine_boundary": {
+          "version": "decoded-rgb-v1",
+          "clock": "CLOCK_MONOTONIC",
+          "submit_ns": 189163458335585,
+          "start_ns": 189163458335585,
+          "ready_ns": 189164789303670,
+          "process_cpu_ns": 37336186,
+          "pid": 2003682
+        },
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 301,
+          "total_tokens": 302,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 301,
+          "prompt_ms": 1320.093,
+          "prompt_per_token_ms": 4.385691029900332,
+          "prompt_per_second": 228.01423839078004,
+          "predicted_n": 1,
+          "predicted_ms": 0.001,
+          "predicted_per_token_ms": 0.0,
+          "predicted_per_second": 0.0
+        }
+      }
+    },
+    {
+      "arm": "uncompressed-binary",
+      "record": {
+        "request_id": "warmup-uncompressed-binary-0",
+        "due_ns": null,
+        "sent_ns": 189168215175344,
+        "end_ns": 189169563876661,
+        "first_token_ns": 189169563482857,
+        "last_token_ns": 189169563482857,
+        "text": "keep",
+        "client_process_cpu_ns": 1846763,
+        "server_process_cpu_ns": 52441166,
+        "cpu_reference_scope": "client request interval; server clock read immediately before and after",
+        "server_cpu_reads_end_ns": 189169563893263,
+        "body_bytes": 2410652,
+        "body_sha256": "512901a0b1e0a0cfcff113e7f2e839b0ff7751fef0032edccba44fa23535de68",
+        "before": {
+          "gpu_hz": 1386000000,
+          "memory_hz": 4266000000,
+          "cpu0_khz": 2601000,
+          "read_start_ns": 189168214264725,
+          "read_end_ns": 189168215168029
+        },
+        "after": {
+          "gpu_hz": 1386000000,
+          "memory_hz": 4266000000,
+          "cpu0_khz": 2601000,
+          "read_start_ns": 189169565377658,
+          "read_end_ns": 189169565735990
+        },
+        "chunks": [
+          {
+            "choices": [
+              {
+                "finish_reason": null,
+                "index": 0,
+                "delta": {
+                  "role": "assistant",
+                  "content": null
+                }
+              }
+            ],
+            "created": 1797739247,
+            "id": "chatcmpl-EoUsRnN9dcSCfZvFgz0NIpXysYp37z8r",
+            "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+            "system_fingerprint": "b12099-bee23322f",
+            "object": "chat.completion.chunk"
+          },
+          {
+            "choices": [
+              {
+                "finish_reason": null,
+                "index": 0,
+                "delta": {
+                  "content": "keep"
+                }
+              }
+            ],
+            "created": 1797739247,
+            "id": "chatcmpl-EoUsRnN9dcSCfZvFgz0NIpXysYp37z8r",
+            "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+            "system_fingerprint": "b12099-bee23322f",
+            "object": "chat.completion.chunk"
+          },
+          {
+            "choices": [
+              {
+                "finish_reason": "length",
+                "index": 0,
+                "delta": {}
+              }
+            ],
+            "created": 1797739247,
+            "id": "chatcmpl-EoUsRnN9dcSCfZvFgz0NIpXysYp37z8r",
+            "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+            "system_fingerprint": "b12099-bee23322f",
+            "object": "chat.completion.chunk"
+          },
+          {
+            "choices": [],
+            "created": 1797739247,
+            "id": "chatcmpl-EoUsRnN9dcSCfZvFgz0NIpXysYp37z8r",
+            "model": "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+            "system_fingerprint": "b12099-bee23322f",
+            "object": "chat.completion.chunk",
+            "usage": {
+              "completion_tokens": 1,
+              "prompt_tokens": 301,
+              "total_tokens": 302,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 301,
+              "prompt_ms": 1320.933,
+              "prompt_per_token_ms": 4.388481727574751,
+              "prompt_per_second": 227.86924090775233,
+              "predicted_n": 1,
+              "predicted_ms": 0.001,
+              "predicted_per_token_ms": 0.0,
+              "predicted_per_second": 0.0
+            },
+            "engine_boundary": {
+              "version": "decoded-rgb-v1",
+              "clock": "CLOCK_MONOTONIC",
+              "submit_ns": 189168237798496,
+              "start_ns": 189168237798496,
+              "ready_ns": 189169563177764,
+              "process_cpu_ns": 30309244,
+              "pid": 2003682
+            },
+            "bench_stages": {
+              "version": "frontend-stages-v1",
+              "clock": "CLOCK_MONOTONIC",
+              "events": {
+                "chat_begin_thread_cpu_ns": 2849673,
+                "chat_begin_wall_ns": 189168218745778,
+                "chat_end_thread_cpu_ns": 3957460,
+                "chat_end_wall_ns": 189168219852858,
+                "image_decode_begin_thread_cpu_ns": 3971960,
+                "image_decode_begin_wall_ns": 189168219867840,
+                "image_decode_end_thread_cpu_ns": 21736915,
+                "image_decode_end_wall_ns": 189168237794922,
+                "json_begin_thread_cpu_ns": 2173479,
+                "json_begin_wall_ns": 189168218069873,
+                "json_end_thread_cpu_ns": 2841932,
+                "json_end_wall_ns": 189168218737482,
+                "media_decode_begin_thread_cpu_ns": 2862154,
+                "media_decode_begin_wall_ns": 189168218757750,
+                "media_decode_end_thread_cpu_ns": 3482590,
+                "media_decode_end_wall_ns": 189168219377897,
+                "route_entry_thread_cpu_ns": 2171321,
+                "route_entry_wall_ns": 189168218065919
+              },
+              "formatted_prompt": "<bos><start_of_turn> user\n<start_of_image><end_of_image> Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.<end_of_turn> \n<start_of_turn> model\n",
+              "prompt_tokens": 301,
+              "output_ready_ns": 189169563177764,
+              "task_id": 20,
+              "pid": 2003682
+            }
+          }
+        ],
+        "error": null,
+        "bench_stages": {
+          "version": "frontend-stages-v1",
+          "clock": "CLOCK_MONOTONIC",
+          "events": {
+            "chat_begin_thread_cpu_ns": 2849673,
+            "chat_begin_wall_ns": 189168218745778,
+            "chat_end_thread_cpu_ns": 3957460,
+            "chat_end_wall_ns": 189168219852858,
+            "image_decode_begin_thread_cpu_ns": 3971960,
+            "image_decode_begin_wall_ns": 189168219867840,
+            "image_decode_end_thread_cpu_ns": 21736915,
+            "image_decode_end_wall_ns": 189168237794922,
+            "json_begin_thread_cpu_ns": 2173479,
+            "json_begin_wall_ns": 189168218069873,
+            "json_end_thread_cpu_ns": 2841932,
+            "json_end_wall_ns": 189168218737482,
+            "media_decode_begin_thread_cpu_ns": 2862154,
+            "media_decode_begin_wall_ns": 189168218757750,
+            "media_decode_end_thread_cpu_ns": 3482590,
+            "media_decode_end_wall_ns": 189168219377897,
+            "route_entry_thread_cpu_ns": 2171321,
+            "route_entry_wall_ns": 189168218065919
+          },
+          "formatted_prompt": "<bos><start_of_turn> user\n<start_of_image><end_of_image> Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.<end_of_turn> \n<start_of_turn> model\n",
+          "prompt_tokens": 301,
+          "output_ready_ns": 189169563177764,
+          "task_id": 20,
+          "pid": 2003682
+        },
+        "engine_boundary": {
+          "version": "decoded-rgb-v1",
+          "clock": "CLOCK_MONOTONIC",
+          "submit_ns": 189168237798496,
+          "start_ns": 189168237798496,
+          "ready_ns": 189169563177764,
+          "process_cpu_ns": 30309244,
+          "pid": 2003682
+        },
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 301,
+          "total_tokens": 302,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 301,
+          "prompt_ms": 1320.933,
+          "prompt_per_token_ms": 4.388481727574751,
+          "prompt_per_second": 227.86924090775233,
+          "predicted_n": 1,
+          "predicted_ms": 0.001,
+          "predicted_per_token_ms": 0.0,
+          "predicted_per_second": 0.0
+        }
+      }
+    }
+  ],
+  "complete": true,
+  "server": {
+    "name": "llama.cpp",
+    "version": "bee23322f1baa3d2dd16b8339bed6aff4a8eb663",
+    "protocol": "openai-chat-sse",
+    "endpoint": "http://127.0.0.1:18417",
+    "command": [
+      "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "--model",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+      "--mmproj",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf",
+      "--n-gpu-layers",
+      "99",
+      "--port",
+      "18417",
+      "--parallel",
+      "1",
+      "--no-cont-batching"
+    ],
+    "env": {
+      "LLAMA_BENCH_BINARY": "1"
+    },
+    "container": null
+  },
+  "server_pid": 2003682
+}

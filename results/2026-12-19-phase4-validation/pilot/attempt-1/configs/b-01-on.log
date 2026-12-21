@@ -1,0 +1,178 @@
+pilot-b-01-on: preflight busy: GPU load peak 35% over 20 s (mean 1.4%, 13 of 200 samples above the limit); limit 10%
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  91%|█████████▏| 447/489 [00:00<00:00, 4453.59it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 4586.14it/s]
+Reducing the number of VLM layers to 16 ...
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1302.78it/s]
+{
+  "run": "pilot-b-01-on-20261219-045801",
+  "cell_id": "pilot-b-01-on",
+  "n_requests": 9,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 9,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.8,
+    "p99": 0.9,
+    "p99_over_p50": 1.164,
+    "max": 0.9
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 9,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.2992
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 293.8,
+    "p99": 302.5,
+    "p99_over_p50": 1.03,
+    "max": 303.0
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 1.2926,
+  "energy_per_request_j": {
+    "gpu": 1.56,
+    "board": 8.5
+  },
+  "gpu_mhz": {
+    "mean": 640.0,
+    "min": 315.0
+  },
+  "engine_ms": {
+    "p50": 292.1,
+    "p99": 300.7,
+    "p99_over_p50": 1.029,
+    "max": 301.1
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.338,
+      "max": 0.1
+    },
+    "preprocess": {
+      "p50": 7.3,
+      "p99": 7.9,
+      "p99_over_p50": 1.084,
+      "max": 7.9
+    },
+    "inference": {
+      "p50": 284.5,
+      "p99": 293.1,
+      "p99_over_p50": 1.03,
+      "max": 293.5
+    },
+    "postprocess": {
+      "p50": 0.1,
+      "p99": 0.2,
+      "p99_over_p50": 1.191,
+      "max": 0.2
+    },
+    "feeder": {
+      "p50": 0.8,
+      "p99": 0.9,
+      "p99_over_p50": 1.164,
+      "max": 0.9
+    },
+    "publication": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.508,
+      "max": 0.2
+    },
+    "outside_engine": {
+      "p50": 0.6,
+      "p99": 1.1,
+      "p99_over_p50": 1.865,
+      "max": 1.1
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 9.2,
+    "by_stage": {
+      "wait": 0.0,
+      "preprocess": 0.2,
+      "inference": 9.0,
+      "postprocess": 0.0,
+      "feeder": 0.1,
+      "publication": 0.1,
+      "outside_engine": 0.1
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 675.0,
+      "p99": 958.0,
+      "p99_over_p50": 1.419,
+      "max": 963.0,
+      "slowest_1pct_mean": 621.0
+    },
+    "gpu_during": {
+      "p50": 643.5,
+      "p99": 894.6,
+      "p99_over_p50": 1.39,
+      "max": 900.0,
+      "slowest_1pct_mean": 585.0
+    }
+  },
+  "timing": "scheduled",
+  "process_monitor": {
+    "samples": 12,
+    "errors": 0,
+    "sends_without_sample": 0
+  },
+  "complete": true,
+  "stop_reason": "completed",
+  "control": {
+    "ticks": 275,
+    "ticks_requested": 275,
+    "empty_ticks": 0,
+    "stall_ms": 0.0,
+    "observation_age_ms": {
+      "p50": 734.3,
+      "p99": 1575.7,
+      "p99_over_p50": 2.146,
+      "max": 1667.1
+    },
+    "dispatch_late_ms": {
+      "p50": 0.6,
+      "p99": 1.1,
+      "p99_over_p50": 1.852,
+      "max": 1.2
+    },
+    "startup_ms": 273.0
+  },
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 0,
+    "n_over_limit": 0,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no GPU load samples fell between requests"
+  }
+}
+cell directory: /home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/runs/pilot-b-01-on-20261219-045801

@@ -1,0 +1,13 @@
+{
+  "config": "/home/pulak/Desktop/issue3-controller-capture-20261220/a-functional.toml",
+  "runtime_commit": "5ff9c7e",
+  "controller_pid": 2263722,
+  "requests": [],
+  "policy_calls": [],
+  "source": "actual harness.controller; scheduling functions unchanged",
+  "complete": false,
+  "error": "TimeoutExpired(['/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server', '--model', '/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf', '--mmproj', '/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf', '--n-gpu-layers', '99', '--port', '18431', '--parallel', '1', '--no-cont-batching'], 5)",
+  "created_cells": [
+    "/home/pulak/Desktop/issue3-controller-capture-20261220/cells/capture-a-functional-20261220-034440"
+  ]
+}

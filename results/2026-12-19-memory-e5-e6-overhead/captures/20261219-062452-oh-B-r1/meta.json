@@ -1,0 +1,88 @@
+{
+  "name": "oh-B-r1",
+  "notes": "#19, clocks pinned, shared GPU allowed; others at start: []",
+  "created": "2026-12-19T06:24:52-05:00",
+  "harness_commit": "4d4f0a7",
+  "config": "configs/frameglass_demo_20sm.toml",
+  "cell": "fg-n1-alone",
+  "tenants": 1,
+  "load": "none",
+  "sharing": "timeslice",
+  "server_args": [],
+  "frames": 10,
+  "warmup_frames": 3,
+  "period_s": 10.0,
+  "tile": "00000",
+  "tiles": "sentinel2:/data/projects/rohan/tiles",
+  "stack": "A",
+  "serving": {
+    "engine": "llama",
+    "client": "openai-chat",
+    "protocol": "openai-chat-sse"
+  },
+  "measured_tenant": "host server process under nsys",
+  "nsys_version": "NVIDIA Nsight Systems version 2026.3.1.157-263138048394v0",
+  "gpu_metrics": false,
+  "soc_metrics": false,
+  "cuda_memory_usage": false,
+  "memory_history": false,
+  "soc_settle_s": null,
+  "deadline_s": 4.5,
+  "deadline_origin": "request send",
+  "preflight": {
+    "limit_pct": 10.0,
+    "window_s": 20.0,
+    "peak_pct": 0.0,
+    "samples": 200,
+    "verdict": "pass"
+  },
+  "valid_for_timing": true,
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Sat Dec 19 06:24:52 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    On  |   00000000:01:00.0 Off |                  N/A |\n| N/A   43C  N/A               4W /  N/A  | Not Supported          |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2335      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2413      G   /usr/bin/gnome-shell                      5MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": 3.0,
+    "burst_size": 5,
+    "placement": "host",
+    "image": "lbi-llama-server:v1",
+    "sharing": "timeslice",
+    "sms_per_tenant": null,
+    "sms_requested": null,
+    "sms_planned": null,
+    "sms_verified": null,
+    "gpu_sms": null,
+    "sms_per_chunk": null,
+    "partitions": [],
+    "lspart": null,
+    "other_mps_at_start": null
+  },
+  "cuda_trace": "software",
+  "gpu_clock_mhz_before": 1386.0,
+  "gpu_clock_limits_before": {
+    "governor": "nvhost_podgov",
+    "min_freq": 1386.0,
+    "max_freq": 1386.0,
+    "cur_freq": 1386.0
+  },
+  "gpu_apps": [
+    {
+      "pid": 1731111,
+      "process": "/data/projects/rohan/src/llama.cpp/build/bin/llama-server",
+      "used_memory": "7162 MiB"
+    }
+  ],
+  "gpu_clock_mhz_after": 1386.0,
+  "gpu_clock_limits_after": {
+    "governor": "nvhost_podgov",
+    "min_freq": 1386.0,
+    "max_freq": 1386.0,
+    "cur_freq": 1386.0
+  }
+}

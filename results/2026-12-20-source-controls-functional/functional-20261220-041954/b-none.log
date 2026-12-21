@@ -1,0 +1,1133 @@
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  81%|████████  | 397/489 [00:00<00:00, 3968.41it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 4312.41it/s]
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 462.87it/s]
+{
+  "run": "source-b-none-00-off-20261220-042109",
+  "cell_id": "source-b-none-00-off",
+  "n_requests": 4,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 4,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.4,
+    "p99": 0.6,
+    "p99_over_p50": 1.514,
+    "max": 0.6
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 4,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.4899
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "inference_latency_ms": {
+    "p50": 281.4,
+    "p99": 289.2,
+    "p99_over_p50": 1.027,
+    "max": 289.4
+  },
+  "n_inference_intervals": 4,
+  "latency_ms": {
+    "p50": 282.5,
+    "p99": 290.1,
+    "p99_over_p50": 1.027,
+    "max": 290.3
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 1.4387,
+  "energy_per_request_j": {
+    "gpu": NaN,
+    "board": NaN
+  },
+  "engine_ms": {
+    "p50": 281.0,
+    "p99": 288.8,
+    "p99_over_p50": 1.028,
+    "max": 289.0
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.38,
+      "max": 0.1
+    },
+    "preprocess": {
+      "p50": 6.3,
+      "p99": 8.2,
+      "p99_over_p50": 1.314,
+      "max": 8.3
+    },
+    "inference": {
+      "p50": 273.3,
+      "p99": 282.7,
+      "p99_over_p50": 1.034,
+      "max": 283.0
+    },
+    "postprocess": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.177,
+      "max": 0.2
+    },
+    "feeder": {
+      "p50": 0.4,
+      "p99": 0.6,
+      "p99_over_p50": 1.514,
+      "max": 0.6
+    },
+    "publication": {
+      "p50": 0.2,
+      "p99": 0.3,
+      "p99_over_p50": 1.234,
+      "max": 0.3
+    },
+    "outside_engine": {
+      "p50": 0.6,
+      "p99": 1.0,
+      "p99_over_p50": 1.495,
+      "max": 1.0
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 7.8,
+    "by_stage": {
+      "wait": 0.0,
+      "preprocess": -0.5,
+      "inference": 9.6,
+      "postprocess": 0.0,
+      "feeder": 0.0,
+      "publication": -0.0,
+      "outside_engine": -0.0
+    }
+  },
+  "workload_energy": {
+    "inputs_emitted": 5,
+    "answers": 5,
+    "unanswered_emitted": 0,
+    "scope": "scheduled release to measurement return; setup and warmup excluded",
+    "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+    "rails": {
+      "gpu": {
+        "energy_j": null,
+        "mean_w": null,
+        "energy_per_answer_j": null,
+        "unavailable": "power samples do not bracket the measurement window"
+      },
+      "board": {
+        "energy_j": null,
+        "mean_w": null,
+        "energy_per_answer_j": null,
+        "unavailable": "power samples do not bracket the measurement window"
+      }
+    },
+    "start": 208393.02116082702,
+    "end": 208398.24662469,
+    "duration_s": 5.225463862967445
+  },
+  "timing": "scheduled",
+  "complete": true,
+  "stop_reason": "completed",
+  "control": {
+    "ticks": 150,
+    "ticks_requested": 150,
+    "empty_ticks": 0,
+    "stall_ms": 0.0,
+    "observation_age_ms": {
+      "p50": 767.6,
+      "p99": 1617.6,
+      "p99_over_p50": 2.107,
+      "max": 1667.1
+    },
+    "dispatch_late_ms": {
+      "p50": 0.6,
+      "p99": 1.3,
+      "p99_over_p50": 2.105,
+      "max": 2.1
+    },
+    "startup_ms": 224.2
+  },
+  "gpu_load_between_requests": {
+    "limit_pct": null,
+    "n_gap_samples": 0,
+    "n_over_limit": null,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no preflight limit in the manifest"
+  }
+}
+cell directory: /home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/cells/source-b-none-00-off-20261220-042109
+{
+  "run": "source-b-none-00-device-20261220-042116",
+  "cell_id": "source-b-none-00-device",
+  "n_requests": 4,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 4,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.7,
+    "p99": 1.0,
+    "p99_over_p50": 1.389,
+    "max": 1.0
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 4,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.4899
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "inference_latency_ms": {
+    "p50": 261.4,
+    "p99": 296.7,
+    "p99_over_p50": 1.135,
+    "max": 297.1
+  },
+  "n_inference_intervals": 4,
+  "latency_ms": {
+    "p50": 262.4,
+    "p99": 298.3,
+    "p99_over_p50": 1.137,
+    "max": 298.7
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 1.4366,
+  "energy_per_request_j": {
+    "gpu": 1.51,
+    "board": 10.27
+  },
+  "gpu_mhz": {
+    "mean": 830.0,
+    "min": 315.0
+  },
+  "engine_ms": {
+    "p50": 261.0,
+    "p99": 296.4,
+    "p99_over_p50": 1.136,
+    "max": 296.8
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.114,
+      "max": 0.1
+    },
+    "preprocess": {
+      "p50": 7.6,
+      "p99": 8.5,
+      "p99_over_p50": 1.124,
+      "max": 8.6
+    },
+    "inference": {
+      "p50": 253.2,
+      "p99": 288.6,
+      "p99_over_p50": 1.14,
+      "max": 289.0
+    },
+    "postprocess": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.021,
+      "max": 0.1
+    },
+    "feeder": {
+      "p50": 0.7,
+      "p99": 1.0,
+      "p99_over_p50": 1.389,
+      "max": 1.0
+    },
+    "publication": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.117,
+      "max": 0.2
+    },
+    "outside_engine": {
+      "p50": 0.6,
+      "p99": 0.7,
+      "p99_over_p50": 1.19,
+      "max": 0.7
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 36.3,
+    "by_stage": {
+      "wait": 0.0,
+      "preprocess": 0.1,
+      "inference": 35.7,
+      "postprocess": 0.0,
+      "feeder": 0.3,
+      "publication": 0.0,
+      "outside_engine": 0.0
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 787.5,
+      "p99": 1019.0,
+      "p99_over_p50": 1.294,
+      "max": 1026.0,
+      "slowest_1pct_mean": 792.0
+    },
+    "gpu_during": {
+      "p50": 735.8,
+      "p99": 982.4,
+      "p99_over_p50": 1.335,
+      "max": 990.0,
+      "slowest_1pct_mean": 738.0
+    }
+  },
+  "workload_energy": {
+    "inputs_emitted": 5,
+    "answers": 5,
+    "unanswered_emitted": 0,
+    "scope": "scheduled release to measurement return; setup and warmup excluded",
+    "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+    "rails": {
+      "gpu": {
+        "energy_j": 27.358128,
+        "mean_w": 5.232357,
+        "energy_per_answer_j": 5.471626,
+        "maximum_sample_gap_s": 0.016700000007404014
+      },
+      "board": {
+        "energy_j": 158.776024,
+        "mean_w": 30.366581,
+        "energy_per_answer_j": 31.755205,
+        "maximum_sample_gap_s": 0.016700000007404014
+      }
+    },
+    "start": 208398.73167578,
+    "end": 208403.960319186,
+    "duration_s": 5.228643406007905
+  },
+  "timing": "scheduled",
+  "complete": true,
+  "stop_reason": "completed",
+  "control": {
+    "ticks": 150,
+    "ticks_requested": 150,
+    "empty_ticks": 0,
+    "stall_ms": 0.0,
+    "observation_age_ms": {
+      "p50": 766.9,
+      "p99": 1617.6,
+      "p99_over_p50": 2.109,
+      "max": 1667.0
+    },
+    "dispatch_late_ms": {
+      "p50": 0.6,
+      "p99": 1.5,
+      "p99_over_p50": 2.482,
+      "max": 1.7
+    },
+    "startup_ms": 227.0
+  },
+  "gpu_load_between_requests": {
+    "limit_pct": null,
+    "n_gap_samples": 0,
+    "n_over_limit": null,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no preflight limit in the manifest"
+  }
+}
+cell directory: /home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/cells/source-b-none-00-device-20261220-042116
+{
+  "run": "source-b-none-00-device-memory-20261220-042121",
+  "cell_id": "source-b-none-00-device-memory",
+  "n_requests": 4,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 4,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.6,
+    "p99": 0.8,
+    "p99_over_p50": 1.253,
+    "max": 0.8
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 4,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.4899
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "inference_latency_ms": {
+    "p50": 282.5,
+    "p99": 302.3,
+    "p99_over_p50": 1.07,
+    "max": 302.6
+  },
+  "n_inference_intervals": 4,
+  "latency_ms": {
+    "p50": 283.7,
+    "p99": 303.5,
+    "p99_over_p50": 1.07,
+    "max": 303.9
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 1.4628,
+  "energy_per_request_j": {
+    "gpu": 1.55,
+    "board": 9.13
+  },
+  "gpu_mhz": {
+    "mean": 870.0,
+    "min": 315.0
+  },
+  "engine_ms": {
+    "p50": 282.2,
+    "p99": 301.8,
+    "p99_over_p50": 1.069,
+    "max": 302.2
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.143,
+      "max": 0.1
+    },
+    "preprocess": {
+      "p50": 7.9,
+      "p99": 13.7,
+      "p99_over_p50": 1.736,
+      "max": 13.9
+    },
+    "inference": {
+      "p50": 274.5,
+      "p99": 288.0,
+      "p99_over_p50": 1.049,
+      "max": 288.2
+    },
+    "postprocess": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.074,
+      "max": 0.1
+    },
+    "feeder": {
+      "p50": 0.6,
+      "p99": 0.8,
+      "p99_over_p50": 1.253,
+      "max": 0.8
+    },
+    "publication": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.169,
+      "max": 0.2
+    },
+    "outside_engine": {
+      "p50": 0.7,
+      "p99": 0.8,
+      "p99_over_p50": 1.231,
+      "max": 0.8
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 20.2,
+    "by_stage": {
+      "wait": -0.0,
+      "preprocess": 6.0,
+      "inference": 13.7,
+      "postprocess": 0.0,
+      "feeder": -0.0,
+      "publication": 0.0,
+      "outside_engine": 0.2
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 693.0,
+      "p99": 946.7,
+      "p99_over_p50": 1.366,
+      "max": 954.0,
+      "slowest_1pct_mean": 711.0
+    },
+    "gpu_during": {
+      "p50": 648.0,
+      "p99": 901.4,
+      "p99_over_p50": 1.391,
+      "max": 909.0,
+      "slowest_1pct_mean": 657.0
+    },
+    "memory_at_send": {
+      "p50": 2750.0,
+      "p99": 2750.0,
+      "p99_over_p50": 1.0,
+      "max": 2750.0,
+      "slowest_1pct_mean": 2750.0
+    },
+    "memory_during": {
+      "p50": 2750.0,
+      "p99": 2750.0,
+      "p99_over_p50": 1.0,
+      "max": 2750.0,
+      "slowest_1pct_mean": 2750.0
+    }
+  },
+  "workload_energy": {
+    "inputs_emitted": 5,
+    "answers": 5,
+    "unanswered_emitted": 0,
+    "scope": "scheduled release to measurement return; setup and warmup excluded",
+    "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+    "rails": {
+      "gpu": {
+        "energy_j": 27.606297,
+        "mean_w": 5.293652,
+        "energy_per_answer_j": 5.521259,
+        "maximum_sample_gap_s": 0.014766000007512048
+      },
+      "board": {
+        "energy_j": 145.088163,
+        "mean_w": 27.821415,
+        "energy_per_answer_j": 29.017633,
+        "maximum_sample_gap_s": 0.014766000007512048
+      }
+    },
+    "start": 208404.456249912,
+    "end": 208409.671231379,
+    "duration_s": 5.214981466997415
+  },
+  "timing": "scheduled",
+  "complete": true,
+  "stop_reason": "completed",
+  "control": {
+    "ticks": 150,
+    "ticks_requested": 150,
+    "empty_ticks": 0,
+    "stall_ms": 0.0,
+    "observation_age_ms": {
+      "p50": 767.6,
+      "p99": 1617.8,
+      "p99_over_p50": 2.108,
+      "max": 1667.6
+    },
+    "dispatch_late_ms": {
+      "p50": 0.8,
+      "p99": 1.8,
+      "p99_over_p50": 2.33,
+      "max": 3.3
+    },
+    "startup_ms": 212.8
+  },
+  "gpu_load_between_requests": {
+    "limit_pct": null,
+    "n_gap_samples": 0,
+    "n_over_limit": null,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no preflight limit in the manifest"
+  }
+}
+cell directory: /home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/cells/source-b-none-00-device-memory-20261220-042121
+{
+  "run": "source-b-none-00-tegrastats-20261220-042127",
+  "cell_id": "source-b-none-00-tegrastats",
+  "n_requests": 4,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 4,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.9,
+    "p99": 1.2,
+    "p99_over_p50": 1.277,
+    "max": 1.2
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 4,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.4899
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "inference_latency_ms": {
+    "p50": 294.1,
+    "p99": 308.7,
+    "p99_over_p50": 1.049,
+    "max": 308.8
+  },
+  "n_inference_intervals": 4,
+  "latency_ms": {
+    "p50": 295.8,
+    "p99": 309.5,
+    "p99_over_p50": 1.046,
+    "max": 309.6
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 1.4266,
+  "energy_per_request_j": {
+    "gpu": NaN,
+    "board": NaN
+  },
+  "engine_ms": {
+    "p50": 293.7,
+    "p99": 308.2,
+    "p99_over_p50": 1.049,
+    "max": 308.3
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.325,
+      "max": 0.1
+    },
+    "preprocess": {
+      "p50": 7.8,
+      "p99": 8.0,
+      "p99_over_p50": 1.016,
+      "max": 8.0
+    },
+    "inference": {
+      "p50": 285.6,
+      "p99": 300.5,
+      "p99_over_p50": 1.052,
+      "max": 300.7
+    },
+    "postprocess": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.12,
+      "max": 0.2
+    },
+    "feeder": {
+      "p50": 0.9,
+      "p99": 1.2,
+      "p99_over_p50": 1.277,
+      "max": 1.2
+    },
+    "publication": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.086,
+      "max": 0.2
+    },
+    "outside_engine": {
+      "p50": 0.7,
+      "p99": 0.8,
+      "p99_over_p50": 1.17,
+      "max": 0.8
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 13.8,
+    "by_stage": {
+      "wait": -0.0,
+      "preprocess": -0.4,
+      "inference": 15.1,
+      "postprocess": -0.0,
+      "feeder": -0.7,
+      "publication": 0.0,
+      "outside_engine": 0.1
+    }
+  },
+  "workload_energy": {
+    "inputs_emitted": 5,
+    "answers": 5,
+    "unanswered_emitted": 0,
+    "scope": "scheduled release to measurement return; setup and warmup excluded",
+    "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+    "rails": {
+      "gpu": {
+        "energy_j": null,
+        "mean_w": null,
+        "energy_per_answer_j": null,
+        "unavailable": "power samples do not bracket the measurement window"
+      },
+      "board": {
+        "energy_j": null,
+        "mean_w": null,
+        "energy_per_answer_j": null,
+        "unavailable": "power samples do not bracket the measurement window"
+      }
+    },
+    "start": 208410.172760263,
+    "end": 208415.413965692,
+    "duration_s": 5.241205428988906
+  },
+  "timing": "scheduled",
+  "complete": true,
+  "stop_reason": "completed",
+  "control": {
+    "ticks": 150,
+    "ticks_requested": 150,
+    "empty_ticks": 0,
+    "stall_ms": 0.0,
+    "observation_age_ms": {
+      "p50": 787.0,
+      "p99": 1617.7,
+      "p99_over_p50": 2.056,
+      "max": 1667.5
+    },
+    "dispatch_late_ms": {
+      "p50": 0.7,
+      "p99": 1.7,
+      "p99_over_p50": 2.487,
+      "max": 2.5
+    },
+    "startup_ms": 239.5
+  },
+  "gpu_load_between_requests": {
+    "limit_pct": null,
+    "n_gap_samples": 0,
+    "n_over_limit": null,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no preflight limit in the manifest"
+  }
+}
+cell directory: /home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/cells/source-b-none-00-tegrastats-20261220-042127
+{
+  "run": "source-b-none-00-gpu_util-20261220-042133",
+  "cell_id": "source-b-none-00-gpu_util",
+  "n_requests": 4,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 4,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.5,
+    "p99": 1.0,
+    "p99_over_p50": 2.16,
+    "max": 1.0
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 4,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.4899
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "inference_latency_ms": {
+    "p50": 259.1,
+    "p99": 276.0,
+    "p99_over_p50": 1.065,
+    "max": 276.0
+  },
+  "n_inference_intervals": 4,
+  "latency_ms": {
+    "p50": 260.2,
+    "p99": 277.6,
+    "p99_over_p50": 1.067,
+    "max": 277.7
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 1.4571,
+  "energy_per_request_j": {
+    "gpu": NaN,
+    "board": NaN
+  },
+  "engine_ms": {
+    "p50": 258.6,
+    "p99": 275.5,
+    "p99_over_p50": 1.065,
+    "max": 275.6
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.523,
+      "max": 0.1
+    },
+    "preprocess": {
+      "p50": 9.0,
+      "p99": 11.3,
+      "p99_over_p50": 1.255,
+      "max": 11.4
+    },
+    "inference": {
+      "p50": 249.0,
+      "p99": 265.0,
+      "p99_over_p50": 1.064,
+      "max": 265.0
+    },
+    "postprocess": {
+      "p50": 0.1,
+      "p99": 0.2,
+      "p99_over_p50": 1.134,
+      "max": 0.2
+    },
+    "feeder": {
+      "p50": 0.5,
+      "p99": 1.0,
+      "p99_over_p50": 2.16,
+      "max": 1.0
+    },
+    "publication": {
+      "p50": 0.2,
+      "p99": 0.3,
+      "p99_over_p50": 1.086,
+      "max": 0.3
+    },
+    "outside_engine": {
+      "p50": 0.8,
+      "p99": 1.3,
+      "p99_over_p50": 1.659,
+      "max": 1.3
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 17.5,
+    "by_stage": {
+      "wait": -0.0,
+      "preprocess": 2.3,
+      "inference": 15.1,
+      "postprocess": -0.0,
+      "feeder": 0.6,
+      "publication": 0.0,
+      "outside_engine": -0.1
+    }
+  },
+  "workload_energy": {
+    "inputs_emitted": 5,
+    "answers": 5,
+    "unanswered_emitted": 0,
+    "scope": "scheduled release to measurement return; setup and warmup excluded",
+    "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+    "rails": {
+      "gpu": {
+        "energy_j": null,
+        "mean_w": null,
+        "energy_per_answer_j": null,
+        "unavailable": "power samples do not bracket the measurement window"
+      },
+      "board": {
+        "energy_j": null,
+        "mean_w": null,
+        "energy_per_answer_j": null,
+        "unavailable": "power samples do not bracket the measurement window"
+      }
+    },
+    "start": 208415.943885171,
+    "end": 208421.178104736,
+    "duration_s": 5.234219564998057
+  },
+  "timing": "scheduled",
+  "complete": true,
+  "stop_reason": "completed",
+  "control": {
+    "ticks": 150,
+    "ticks_requested": 150,
+    "empty_ticks": 0,
+    "stall_ms": 0.0,
+    "observation_age_ms": {
+      "p50": 767.3,
+      "p99": 1617.3,
+      "p99_over_p50": 2.108,
+      "max": 1667.7
+    },
+    "dispatch_late_ms": {
+      "p50": 0.6,
+      "p99": 1.2,
+      "p99_over_p50": 1.871,
+      "max": 1.9
+    },
+    "startup_ms": 232.3
+  },
+  "gpu_load_between_requests": {
+    "limit_pct": null,
+    "n_gap_samples": 0,
+    "n_over_limit": null,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no preflight limit in the manifest"
+  }
+}
+cell directory: /home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/cells/source-b-none-00-gpu_util-20261220-042133
+{
+  "run": "source-b-none-00-processes-20261220-042139",
+  "cell_id": "source-b-none-00-processes",
+  "n_requests": 4,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 4,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.2,
+    "p99": 0.9,
+    "p99_over_p50": 4.489,
+    "max": 0.9
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 4,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.4899
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "inference_latency_ms": {
+    "p50": 295.7,
+    "p99": 363.0,
+    "p99_over_p50": 1.227,
+    "max": 364.6
+  },
+  "n_inference_intervals": 4,
+  "latency_ms": {
+    "p50": 296.5,
+    "p99": 363.7,
+    "p99_over_p50": 1.227,
+    "max": 365.3
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 1.4387,
+  "energy_per_request_j": {
+    "gpu": NaN,
+    "board": NaN
+  },
+  "engine_ms": {
+    "p50": 295.3,
+    "p99": 362.6,
+    "p99_over_p50": 1.228,
+    "max": 364.2
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.39,
+      "max": 0.1
+    },
+    "preprocess": {
+      "p50": 8.0,
+      "p99": 17.2,
+      "p99_over_p50": 2.149,
+      "max": 17.5
+    },
+    "inference": {
+      "p50": 286.7,
+      "p99": 343.1,
+      "p99_over_p50": 1.197,
+      "max": 344.4
+    },
+    "postprocess": {
+      "p50": 1.3,
+      "p99": 2.6,
+      "p99_over_p50": 2.046,
+      "max": 2.6
+    },
+    "feeder": {
+      "p50": 0.2,
+      "p99": 0.9,
+      "p99_over_p50": 4.489,
+      "max": 0.9
+    },
+    "publication": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.035,
+      "max": 0.2
+    },
+    "outside_engine": {
+      "p50": 0.7,
+      "p99": 0.7,
+      "p99_over_p50": 1.102,
+      "max": 0.7
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 68.8,
+    "by_stage": {
+      "wait": -0.0,
+      "preprocess": 9.5,
+      "inference": 57.7,
+      "postprocess": 1.1,
+      "feeder": -0.0,
+      "publication": 0.0,
+      "outside_engine": -0.0
+    }
+  },
+  "workload_energy": {
+    "inputs_emitted": 5,
+    "answers": 5,
+    "unanswered_emitted": 0,
+    "scope": "scheduled release to measurement return; setup and warmup excluded",
+    "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+    "rails": {
+      "gpu": {
+        "energy_j": null,
+        "mean_w": null,
+        "energy_per_answer_j": null,
+        "unavailable": "power samples do not bracket the measurement window"
+      },
+      "board": {
+        "energy_j": null,
+        "mean_w": null,
+        "energy_per_answer_j": null,
+        "unavailable": "power samples do not bracket the measurement window"
+      }
+    },
+    "start": 208421.765328638,
+    "end": 208427.005517874,
+    "duration_s": 5.2401892360066995
+  },
+  "timing": "scheduled",
+  "process_monitor": {
+    "samples": 6,
+    "errors": 0,
+    "sends_without_sample": 0
+  },
+  "complete": true,
+  "stop_reason": "completed",
+  "control": {
+    "ticks": 150,
+    "ticks_requested": 150,
+    "empty_ticks": 0,
+    "stall_ms": 0.0,
+    "observation_age_ms": {
+      "p50": 800.4,
+      "p99": 1617.8,
+      "p99_over_p50": 2.021,
+      "max": 1667.2
+    },
+    "dispatch_late_ms": {
+      "p50": 0.6,
+      "p99": 1.4,
+      "p99_over_p50": 2.182,
+      "max": 1.5
+    },
+    "startup_ms": 238.7
+  },
+  "gpu_load_between_requests": {
+    "limit_pct": null,
+    "n_gap_samples": 0,
+    "n_over_limit": null,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no preflight limit in the manifest"
+  }
+}
+cell directory: /home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/cells/source-b-none-00-processes-20261220-042139

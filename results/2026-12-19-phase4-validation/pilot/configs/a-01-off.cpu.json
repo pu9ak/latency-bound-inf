@@ -1,0 +1,581 @@
+{
+  "config": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/configs/a-01-off.toml",
+  "warmup_calls": 20,
+  "reference_scope": "CPU meters fixed in both monitor arms; no per-call writes",
+  "client_calls": [
+    {
+      "call": 0,
+      "pid": 1704472,
+      "start_ns": 126067002779636,
+      "end_ns": 126068654772639,
+      "process_cpu_ns": 26532530
+    },
+    {
+      "call": 1,
+      "pid": 1704472,
+      "start_ns": 126068654799029,
+      "end_ns": 126070185974246,
+      "process_cpu_ns": 5345291
+    },
+    {
+      "call": 2,
+      "pid": 1704472,
+      "start_ns": 126070185995839,
+      "end_ns": 126071724288462,
+      "process_cpu_ns": 6596980
+    },
+    {
+      "call": 3,
+      "pid": 1704472,
+      "start_ns": 126071724310175,
+      "end_ns": 126073260342396,
+      "process_cpu_ns": 6528435
+    },
+    {
+      "call": 4,
+      "pid": 1704472,
+      "start_ns": 126073260364896,
+      "end_ns": 126074791393863,
+      "process_cpu_ns": 6824950
+    },
+    {
+      "call": 5,
+      "pid": 1704472,
+      "start_ns": 126074791417836,
+      "end_ns": 126076328104551,
+      "process_cpu_ns": 6631492
+    },
+    {
+      "call": 6,
+      "pid": 1704472,
+      "start_ns": 126076328125858,
+      "end_ns": 126077861107830,
+      "process_cpu_ns": 6361907
+    },
+    {
+      "call": 7,
+      "pid": 1704472,
+      "start_ns": 126077861130098,
+      "end_ns": 126079390015014,
+      "process_cpu_ns": 6511249
+    },
+    {
+      "call": 8,
+      "pid": 1704472,
+      "start_ns": 126079390037319,
+      "end_ns": 126080920338543,
+      "process_cpu_ns": 6545968
+    },
+    {
+      "call": 9,
+      "pid": 1704472,
+      "start_ns": 126080920360293,
+      "end_ns": 126082455519991,
+      "process_cpu_ns": 6339749
+    },
+    {
+      "call": 10,
+      "pid": 1704472,
+      "start_ns": 126082455538427,
+      "end_ns": 126083992714970,
+      "process_cpu_ns": 5928139
+    },
+    {
+      "call": 11,
+      "pid": 1704472,
+      "start_ns": 126083992736877,
+      "end_ns": 126085541864129,
+      "process_cpu_ns": 6648935
+    },
+    {
+      "call": 12,
+      "pid": 1704472,
+      "start_ns": 126085541885814,
+      "end_ns": 126087069293126,
+      "process_cpu_ns": 6479361
+    },
+    {
+      "call": 13,
+      "pid": 1704472,
+      "start_ns": 126087069315839,
+      "end_ns": 126088608951166,
+      "process_cpu_ns": 6641934
+    },
+    {
+      "call": 14,
+      "pid": 1704472,
+      "start_ns": 126088608974676,
+      "end_ns": 126090143466221,
+      "process_cpu_ns": 6729618
+    },
+    {
+      "call": 15,
+      "pid": 1704472,
+      "start_ns": 126090143489184,
+      "end_ns": 126091676209729,
+      "process_cpu_ns": 7194979
+    },
+    {
+      "call": 16,
+      "pid": 1704472,
+      "start_ns": 126091676231923,
+      "end_ns": 126093211487124,
+      "process_cpu_ns": 6305705
+    },
+    {
+      "call": 17,
+      "pid": 1704472,
+      "start_ns": 126093211503958,
+      "end_ns": 126094742425582,
+      "process_cpu_ns": 6349826
+    },
+    {
+      "call": 18,
+      "pid": 1704472,
+      "start_ns": 126094742447675,
+      "end_ns": 126096273202308,
+      "process_cpu_ns": 6576723
+    },
+    {
+      "call": 19,
+      "pid": 1704472,
+      "start_ns": 126096273224400,
+      "end_ns": 126097797483367,
+      "process_cpu_ns": 6601435
+    },
+    {
+      "call": 20,
+      "pid": 1704472,
+      "start_ns": 126117798522819,
+      "end_ns": 126119383239333,
+      "process_cpu_ns": 6809805
+    },
+    {
+      "call": 21,
+      "pid": 1704472,
+      "start_ns": 126137798469983,
+      "end_ns": 126139362238804,
+      "process_cpu_ns": 7565662
+    },
+    {
+      "call": 22,
+      "pid": 1704472,
+      "start_ns": 126157798257737,
+      "end_ns": 126159365601920,
+      "process_cpu_ns": 6390772
+    },
+    {
+      "call": 23,
+      "pid": 1704472,
+      "start_ns": 126177798392985,
+      "end_ns": 126179346636401,
+      "process_cpu_ns": 7242641
+    },
+    {
+      "call": 24,
+      "pid": 1704472,
+      "start_ns": 126197798067217,
+      "end_ns": 126199352524004,
+      "process_cpu_ns": 7530270
+    },
+    {
+      "call": 25,
+      "pid": 1704472,
+      "start_ns": 126217798827638,
+      "end_ns": 126219361533798,
+      "process_cpu_ns": 7415330
+    },
+    {
+      "call": 26,
+      "pid": 1704472,
+      "start_ns": 126237799264423,
+      "end_ns": 126239350472254,
+      "process_cpu_ns": 6113584
+    },
+    {
+      "call": 27,
+      "pid": 1704472,
+      "start_ns": 126257798533995,
+      "end_ns": 126259356151986,
+      "process_cpu_ns": 5321193
+    },
+    {
+      "call": 28,
+      "pid": 1704472,
+      "start_ns": 126277798462383,
+      "end_ns": 126279361105681,
+      "process_cpu_ns": 6232175
+    },
+    {
+      "call": 29,
+      "pid": 1704472,
+      "start_ns": 126297797864659,
+      "end_ns": 126299367670198,
+      "process_cpu_ns": 6499619
+    }
+  ],
+  "policy_calls": [],
+  "server_calls": [
+    {
+      "call": 0,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126067170205416,
+        "start_ns": 126067170205416,
+        "ready_ns": 126068652857368,
+        "process_cpu_ns": 172079858,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 1,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126068791287275,
+        "start_ns": 126068791287275,
+        "ready_ns": 126070183866494,
+        "process_cpu_ns": 87346544,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 2,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126070330997939,
+        "start_ns": 126070330997939,
+        "ready_ns": 126071722047432,
+        "process_cpu_ns": 70373703,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 3,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126071868696610,
+        "start_ns": 126071868696610,
+        "ready_ns": 126073258135310,
+        "process_cpu_ns": 66313648,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 4,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126073402431832,
+        "start_ns": 126073402431832,
+        "ready_ns": 126074789267380,
+        "process_cpu_ns": 64067837,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 5,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126074933432525,
+        "start_ns": 126074933432525,
+        "ready_ns": 126076326025911,
+        "process_cpu_ns": 69779607,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 6,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126076469922959,
+        "start_ns": 126076469922959,
+        "ready_ns": 126077858845669,
+        "process_cpu_ns": 69454541,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 7,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126077994114760,
+        "start_ns": 126077994114760,
+        "ready_ns": 126079388043762,
+        "process_cpu_ns": 68960842,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 8,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126079529283910,
+        "start_ns": 126079529283910,
+        "ready_ns": 126080918134162,
+        "process_cpu_ns": 69653996,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 9,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126081063157171,
+        "start_ns": 126081063157171,
+        "ready_ns": 126082453734684,
+        "process_cpu_ns": 69294821,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 10,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126082600037064,
+        "start_ns": 126082600037064,
+        "ready_ns": 126083990805903,
+        "process_cpu_ns": 70722822,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 11,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126084132702944,
+        "start_ns": 126084132702944,
+        "ready_ns": 126085539541413,
+        "process_cpu_ns": 71617783,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 12,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126085681649245,
+        "start_ns": 126085681649245,
+        "ready_ns": 126087067200087,
+        "process_cpu_ns": 63202835,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 13,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126087212176711,
+        "start_ns": 126087212176711,
+        "ready_ns": 126088606679997,
+        "process_cpu_ns": 70881084,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 14,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126088748953683,
+        "start_ns": 126088748953683,
+        "ready_ns": 126090141431987,
+        "process_cpu_ns": 72278125,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 15,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126090282199000,
+        "start_ns": 126090282199000,
+        "ready_ns": 126091674007134,
+        "process_cpu_ns": 71306873,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 16,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126091817053199,
+        "start_ns": 126091817053199,
+        "ready_ns": 126093209854307,
+        "process_cpu_ns": 72173684,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 17,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126093346945477,
+        "start_ns": 126093346945477,
+        "ready_ns": 126094740366079,
+        "process_cpu_ns": 71362391,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 18,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126094880612815,
+        "start_ns": 126094880612815,
+        "ready_ns": 126096271174119,
+        "process_cpu_ns": 69571120,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 19,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126096408644255,
+        "start_ns": 126096408644255,
+        "ready_ns": 126097795525736,
+        "process_cpu_ns": 63602957,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 20,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126117942169495,
+        "start_ns": 126117942169495,
+        "ready_ns": 126119380912349,
+        "process_cpu_ns": 71601676,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 21,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126137934321172,
+        "start_ns": 126137934321172,
+        "ready_ns": 126139360096107,
+        "process_cpu_ns": 70688736,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 22,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126157937716771,
+        "start_ns": 126157937716771,
+        "ready_ns": 126159363408566,
+        "process_cpu_ns": 71603508,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 23,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126177917780407,
+        "start_ns": 126177917780407,
+        "ready_ns": 126179344601214,
+        "process_cpu_ns": 71507249,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 24,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126197924401586,
+        "start_ns": 126197924401586,
+        "ready_ns": 126199350574326,
+        "process_cpu_ns": 72365115,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 25,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126217936146946,
+        "start_ns": 126217936146946,
+        "ready_ns": 126219359360269,
+        "process_cpu_ns": 71167245,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 26,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126237927477615,
+        "start_ns": 126237927477615,
+        "ready_ns": 126239348479410,
+        "process_cpu_ns": 71765278,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 27,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126257930359066,
+        "start_ns": 126257930359066,
+        "ready_ns": 126259354481670,
+        "process_cpu_ns": 68394023,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 28,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126277933386733,
+        "start_ns": 126277933386733,
+        "ready_ns": 126279358974968,
+        "process_cpu_ns": 72135261,
+        "pid": 1704617
+      }
+    },
+    {
+      "call": 29,
+      "boundary": {
+        "version": "decoded-rgb-v1",
+        "clock": "CLOCK_MONOTONIC",
+        "submit_ns": 126297935857132,
+        "start_ns": 126297935857132,
+        "ready_ns": 126299365695419,
+        "process_cpu_ns": 71986647,
+        "pid": 1704617
+      }
+    }
+  ],
+  "cell_directory": "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/runs/pilot-a-01-off-20261219-052841"
+}

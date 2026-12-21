@@ -1,0 +1,86 @@
+{
+  "calls": [
+    {
+      "index": 0,
+      "push_before_ns": 143934060250479,
+      "push_after_ns": 143934060392098,
+      "done_ns": 143935724334085,
+      "pop_after_ns": 143935724356112
+    },
+    {
+      "index": 1,
+      "push_before_ns": 143935724370677,
+      "push_after_ns": 143935724383918,
+      "done_ns": 143937258639584,
+      "pop_after_ns": 143937258662445
+    },
+    {
+      "index": 2,
+      "push_before_ns": 143937258672537,
+      "push_after_ns": 143937258683695,
+      "done_ns": 143938761322803,
+      "pop_after_ns": 143938761344738
+    },
+    {
+      "index": 3,
+      "push_before_ns": 143959456491267,
+      "push_after_ns": 143959456517119,
+      "done_ns": 143960999255016,
+      "pop_after_ns": 143960999278997
+    },
+    {
+      "index": 4,
+      "push_before_ns": 143978761652988,
+      "push_after_ns": 143978761687209,
+      "done_ns": 143980335502794,
+      "pop_after_ns": 143980335525313
+    }
+  ],
+  "boundaries": [
+    {
+      "version": "decoded-rgb-v1",
+      "clock": "CLOCK_MONOTONIC",
+      "submit_ns": 143934222157017,
+      "start_ns": 143934222157017,
+      "ready_ns": 143935722139977,
+      "process_cpu_ns": 188672093,
+      "pid": 1818356
+    },
+    {
+      "version": "decoded-rgb-v1",
+      "clock": "CLOCK_MONOTONIC",
+      "submit_ns": 143935859399855,
+      "start_ns": 143935859399855,
+      "ready_ns": 143937256932547,
+      "process_cpu_ns": 97799481,
+      "pid": 1818356
+    },
+    {
+      "version": "decoded-rgb-v1",
+      "clock": "CLOCK_MONOTONIC",
+      "submit_ns": 143937371390342,
+      "start_ns": 143937371390342,
+      "ready_ns": 143938758943243,
+      "process_cpu_ns": 75752817,
+      "pid": 1818356
+    },
+    {
+      "version": "decoded-rgb-v1",
+      "clock": "CLOCK_MONOTONIC",
+      "submit_ns": 143959592188366,
+      "start_ns": 143959592188366,
+      "ready_ns": 143960997270426,
+      "process_cpu_ns": 95649042,
+      "pid": 1818356
+    },
+    {
+      "version": "decoded-rgb-v1",
+      "clock": "CLOCK_MONOTONIC",
+      "submit_ns": 143978901244016,
+      "start_ns": 143978901244016,
+      "ready_ns": 143980333422862,
+      "process_cpu_ns": 92456513,
+      "pid": 1818356
+    }
+  ]
+}

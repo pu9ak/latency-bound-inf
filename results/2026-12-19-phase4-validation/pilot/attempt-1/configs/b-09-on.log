@@ -1,0 +1,178 @@
+pilot-b-09-on: preflight busy: GPU load peak 46% over 20 s (mean 1.9%, 10 of 200 samples above the limit); limit 10%
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  73%|███████▎  | 359/489 [00:00<00:00, 3550.94it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 3946.18it/s]
+Reducing the number of VLM layers to 16 ...
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1276.03it/s]
+{
+  "run": "pilot-b-09-on-20261219-051417",
+  "cell_id": "pilot-b-09-on",
+  "n_requests": 9,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 9,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.5,
+    "p99": 1.1,
+    "p99_over_p50": 2.059,
+    "max": 1.1
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 9,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.2992
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 288.6,
+    "p99": 303.9,
+    "p99_over_p50": 1.053,
+    "max": 304.2
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 1.2941,
+  "energy_per_request_j": {
+    "gpu": 1.57,
+    "board": 8.48
+  },
+  "gpu_mhz": {
+    "mean": 637.0,
+    "min": 315.0
+  },
+  "engine_ms": {
+    "p50": 287.1,
+    "p99": 302.6,
+    "p99_over_p50": 1.054,
+    "max": 302.9
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.48,
+      "max": 0.1
+    },
+    "preprocess": {
+      "p50": 7.2,
+      "p99": 7.6,
+      "p99_over_p50": 1.059,
+      "max": 7.6
+    },
+    "inference": {
+      "p50": 283.5,
+      "p99": 294.9,
+      "p99_over_p50": 1.04,
+      "max": 295.2
+    },
+    "postprocess": {
+      "p50": 0.1,
+      "p99": 0.2,
+      "p99_over_p50": 1.138,
+      "max": 0.2
+    },
+    "feeder": {
+      "p50": 0.5,
+      "p99": 1.1,
+      "p99_over_p50": 2.059,
+      "max": 1.1
+    },
+    "publication": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.055,
+      "max": 0.2
+    },
+    "outside_engine": {
+      "p50": 0.5,
+      "p99": 0.7,
+      "p99_over_p50": 1.204,
+      "max": 0.7
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 15.6,
+    "by_stage": {
+      "wait": 0.0,
+      "preprocess": 0.4,
+      "inference": 11.7,
+      "postprocess": 0.0,
+      "feeder": -0.0,
+      "publication": 0.0,
+      "outside_engine": 0.0
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 702.0,
+      "p99": 964.1,
+      "p99_over_p50": 1.373,
+      "max": 972.0,
+      "slowest_1pct_mean": 522.0
+    },
+    "gpu_during": {
+      "p50": 657.0,
+      "p99": 900.4,
+      "p99_over_p50": 1.37,
+      "max": 909.0,
+      "slowest_1pct_mean": 495.0
+    }
+  },
+  "timing": "scheduled",
+  "process_monitor": {
+    "samples": 12,
+    "errors": 0,
+    "sends_without_sample": 0
+  },
+  "complete": true,
+  "stop_reason": "completed",
+  "control": {
+    "ticks": 275,
+    "ticks_requested": 275,
+    "empty_ticks": 0,
+    "stall_ms": 0.0,
+    "observation_age_ms": {
+      "p50": 738.1,
+      "p99": 1575.8,
+      "p99_over_p50": 2.135,
+      "max": 1667.6
+    },
+    "dispatch_late_ms": {
+      "p50": 0.6,
+      "p99": 1.3,
+      "p99_over_p50": 1.989,
+      "max": 1.5
+    },
+    "startup_ms": 270.8
+  },
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 0,
+    "n_over_limit": 0,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no GPU load samples fell between requests"
+  }
+}
+cell directory: /home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/runs/pilot-b-09-on-20261219-051417

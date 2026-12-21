@@ -1,0 +1,2 @@
+#!/bin/sh
+case "$*" in *-lms=*) while true; do echo 0; sleep 0.05; done;; esac

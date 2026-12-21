@@ -1,0 +1,273 @@
+{
+  "cells": [
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "off",
+      "run_id": "ee6698e7-a1b0-4216-bffa-73f641a1e685",
+      "scheduled": 1,
+      "requests_sent": 1,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "device",
+      "run_id": "7a36a687-1aa6-4fe5-98fe-3c4cb2e8b8af",
+      "scheduled": 1,
+      "requests_sent": 1,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "device-memory",
+      "run_id": "57da08b8-39e6-471b-8908-9bf5576dd6c8",
+      "scheduled": 1,
+      "requests_sent": 1,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "tegrastats",
+      "run_id": "9ef7d5ac-9879-41f3-9e3d-de9747643609",
+      "scheduled": 1,
+      "requests_sent": 1,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "gpu_util",
+      "run_id": "6591c69d-47d3-4d91-b9fa-bfc572854513",
+      "scheduled": 1,
+      "requests_sent": 1,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "processes",
+      "run_id": "c9f87c89-740e-4d36-80e1-92871b184e28",
+      "scheduled": 1,
+      "requests_sent": 1,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "off",
+      "run_id": "958b4648-5979-409f-99a6-0429132ce899",
+      "scheduled": 5,
+      "requests_sent": 5,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "device",
+      "run_id": "2523d0b3-4659-4714-b304-bc214c5d99c5",
+      "scheduled": 5,
+      "requests_sent": 5,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "device-memory",
+      "run_id": "c8186e41-5505-439b-b917-0c59e1dc65c5",
+      "scheduled": 5,
+      "requests_sent": 5,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "tegrastats",
+      "run_id": "145b37c6-e27f-41f4-b796-b3ce1be040e1",
+      "scheduled": 5,
+      "requests_sent": 5,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "gpu_util",
+      "run_id": "e546956e-5b0f-493c-b464-dce38cdfca2c",
+      "scheduled": 5,
+      "requests_sent": 5,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "processes",
+      "run_id": "eb99994f-5107-4a0c-b7b9-c0b8073b4801",
+      "scheduled": 5,
+      "requests_sent": 5,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "off",
+      "run_id": "7e26208d-e705-4549-8ff8-866f4d961b1f",
+      "scheduled": 1,
+      "requests_sent": 1,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "device",
+      "run_id": "9bdd5462-dcd8-41dd-acd3-40b94152932f",
+      "scheduled": 1,
+      "requests_sent": 1,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "device-memory",
+      "run_id": "e491b8bc-43da-46ad-9434-017c6862ef00",
+      "scheduled": 1,
+      "requests_sent": 1,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "tegrastats",
+      "run_id": "af293e22-90e4-4ce3-a0a0-718df5f14ea6",
+      "scheduled": 1,
+      "requests_sent": 1,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "gpu_util",
+      "run_id": "19c8dfce-9532-481d-8be5-eb65e499da19",
+      "scheduled": 1,
+      "requests_sent": 1,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "processes",
+      "run_id": "c77fc4e4-a585-4633-b504-ff25aedc4c47",
+      "scheduled": 1,
+      "requests_sent": 1,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "source": "off",
+      "run_id": "8b2998ad-e57a-45dd-95c7-00d817c63f42",
+      "scheduled": 5,
+      "requests_sent": 5,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "source": "device",
+      "run_id": "f554f85a-bb06-4d4a-80dc-48d19d994dd5",
+      "scheduled": 5,
+      "requests_sent": 5,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "source": "device-memory",
+      "run_id": "bbdfa933-b751-4fea-9bd2-b271793b71fe",
+      "scheduled": 5,
+      "requests_sent": 5,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "source": "tegrastats",
+      "run_id": "209e51f8-048b-478d-8224-0d09b17f3709",
+      "scheduled": 5,
+      "requests_sent": 5,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "source": "gpu_util",
+      "run_id": "e1572059-659c-46a6-a15c-a4d2f592228e",
+      "scheduled": 5,
+      "requests_sent": 5,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "source": "processes",
+      "run_id": "8fac014b-6212-42ca-ae42-1a3832619146",
+      "scheduled": 5,
+      "requests_sent": 5,
+      "complete": true,
+      "functional_pass": true,
+      "performance_eligible": false
+    }
+  ],
+  "unique_run_ids": 24,
+  "passed": true,
+  "maximum_observed_thread_minus_process_ns": 2547,
+  "cpu_clock_scope": "Process and thread clocks are read sequentially, not atomically. Their intervals differ slightly; a small thread-minus-process excess is retained rather than clamped. This observed excess is not a calibrated error bound.",
+  "scope": "Functional identity, outcomes, action shapes, CPU counters, co-runner cleanup and device-sample end bracketing. No performance or deadline-rate conclusion."
+}

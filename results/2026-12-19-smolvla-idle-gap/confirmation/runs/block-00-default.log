@@ -1,0 +1,5 @@
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  96%|█████████▋| 471/489 [00:00<00:00, 4659.13it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 4777.69it/s]
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/pulak/Desktop/issue4-idlegap-20261219/run_block.py", line 14, in <module>
+    config=config_module.load('/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_b.toml')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/config.py", line 362, in load
+    data = path.read_bytes()
+           ^^^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'read_bytes'

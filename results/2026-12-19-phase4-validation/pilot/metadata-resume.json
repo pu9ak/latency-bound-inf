@@ -1,0 +1,64 @@
+{
+  "at": "2026-12-19T10:36:03.981938-05:00",
+  "runtime_files": {
+    "libggml-cpu.so.0.28.0": {
+      "size": 1003328,
+      "sha256": "f3a3b1b1c5878701fc0e8768c209986f659aec3dcc2367d00ae7aeca6d7f1970"
+    },
+    "libmtmd.so.0.8.0": {
+      "size": 2414752,
+      "sha256": "90cb6e354e693f1f4c8e1d8da605803927e3b49a792a9dea2316b403ceb89bac"
+    },
+    "libggml-base.so.0.28.0": {
+      "size": 879816,
+      "sha256": "a66684442e63e744117a8541199534fb32675fe4c1d75c647d093afddf0bb530"
+    },
+    "libllama-common.so.0.8.0": {
+      "size": 5720184,
+      "sha256": "ea86d4892fb2327d234cd4d83112358ecf1238e36677e987b0ca19b02c7f41a2"
+    },
+    "libllama-server-impl.so": {
+      "size": 4056328,
+      "sha256": "32abf1d5ebc3ba14b358aa957d3b18fa12897c856e65fc8af43e17e640211a4c"
+    },
+    "libllama.so.0.8.0": {
+      "size": 5198560,
+      "sha256": "d670f848cb77532da389f67c7b3488eb989c8777ef97fdec208532bf1f163299"
+    },
+    "llama-server": {
+      "size": 72456,
+      "sha256": "5df87a1887a58b31dfbf2a5e10c7e539d91d3632bce0aa9a376da2a4d890367b"
+    },
+    "libggml-cuda.so.0.28.0": {
+      "size": 68526872,
+      "sha256": "dec1f5555fa6aee5edec9fad8c7a178ebff382bf3b1dc46a61a0d5ff994eb813"
+    },
+    "libggml.so.0.28.0": {
+      "size": 78104,
+      "sha256": "0d3e81b1bda7d2b592459fd93437f244e896ab899083a8b3c19a5273ec319136"
+    }
+  },
+  "harness_commit": "dd0bb9f4013e3a59cfc6c39e3efef898be859fc0",
+  "validation": "336 harness tests passed; updated test double only, no runtime code change",
+  "scripts": {
+    "run_pilot_cell.py": "99a87cad8f3702e4a921462063e86e5e63e2ba68187fca3b122d2e0396cf4525",
+    "resume_campaign.py": "4a616962e5037fe0f1012f3ad1f05b0f780da8049e2eff75d6ab7e2a2e974182",
+    "lease_guard.py": "fd235629a69c2ac400dfe0675053c929205317fba4a84c19203c5827fe3e2658",
+    "analyse_pilot.py": "1ba52294e26bdc2b8891c03eff08d6168419040581196f6d56f6cba0f0ef9dcd",
+    "render_results.py": "c50076d08bd209b1daa4897034fe0c06ff2bd89d12f02da4daa909d6ef994ed9"
+  },
+  "gpu_processes": "",
+  "note": "Earlier A pairs0\u20134 and B pairs0\u20139 remain observed-background data. Resume A pairs5\u20139; keep era distinction and quarantined attempts.",
+  "gpu-gpc-0": {
+    "min_freq": "315000000",
+    "max_freq": "1386000000",
+    "cur_freq": "315000000",
+    "governor": "nvhost_podgov"
+  },
+  "bwmgr": {
+    "min_freq": "665600000",
+    "max_freq": "4266000000",
+    "cur_freq": "2750000000",
+    "governor": "bpmp-bwmgr"
+  }
+}

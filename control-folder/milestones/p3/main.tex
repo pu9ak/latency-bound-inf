@@ -1,0 +1,222 @@
+% COMS 6998, Fall 2026 -- P3: Evaluation Plan & Initial Results
+% Course template (IEEEtran, two pages excluding references). Build: latexmk -pdf main.tex
+%
+% Numbers come from the repo (deadline-harness @ 21633e3):
+%   results/2026-11-19-space-multitenancy-initial  (Table I, Fig. 1)
+%   results/2026-11-04-gate2-real-model            (96% agreement)
+%   issue #17, visualizer bundles of 2026-11-19     (encoder share, ncu, flash attention off)
+% Lines marked "% CHECK" are claims Pulak should confirm before submitting.
+
+\documentclass[conference,10pt,letterpaper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{flushend}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+
+\title{Where Edge Inference Misses Its Deadline:\\Latency Tails on a Shared Jetson Thor}
+\author{\IEEEauthorblockN{Pulak Mehrotra (pm3371)}
+\IEEEauthorblockA{COMS 6998: AI-Native Computing $\mid$ Fall 2026}}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\pagestyle{plain}
+
+% =====================================================================
+\section{Project Goal and Updates}
+
+\textbf{Goal.} We measure how often quantized vision-language model (VLM)
+inference on an NVIDIA Jetson AGX Thor misses a per-frame deadline, and why.
+The use case is an Earth-observation satellite that labels each image
+\emph{keep} or \emph{drop} before the next one arrives, as NAVI-Orbital did
+with Gemma~3 4B on a Jetson in orbit~\cite{naviorbital}.
+
+\textbf{What changed since P2.} P2 found that the model itself is not the
+source of the tail: alone on the GPU, Gemma's prefill varies by half a percent
+(p99/p50 = 1.005), and the tail appeared only when a labmate's job shared the
+GPU. In P3 we therefore run the other GPU work ourselves, so that we know
+exactly what shares the GPU and how much load it adds. A satellite, or any
+edge box, that hosts more than one model has to share one GPU between them,
+and we want to know whether either of the sharing mechanisms on the Thor can
+keep each model within its deadline. We now run several
+Gemma \emph{tenants}, each its own server in its own container, and compare
+the two mechanisms the Thor offers: the default time-slicing, and NVIDIA MPS
+with static SM partitions~\cite{mps}.
+% CHECK: is this the reason you want to give for the move to multi-tenancy?
+This replaced three P2 next steps that have not run yet: the alone cells at
+$T$ = 20, 5, 2 and 1.5\,s, the synthetic light, heavy and memcpy co-runners,
+and the clock-pinned idle-gap test. The co-runners come back as one ablation
+(\S IV). The main risk in P2 is also gone: we now have sudo on the Thor, so
+clocks can be pinned and power modes changed.
+
+\textbf{Claim.} With three Gemma tenants on the Thor, neither time-slicing nor
+equal MPS partitions lets the measured tenant meet a 3\,s deadline when its
+neighbours are busy. Under time-slicing, a frame's latency depends on how many
+neighbours are busy when it arrives. Under partitions, the latency is stable,
+but it stays high even when the neighbours are idle.
+
+% =====================================================================
+\section{Evaluation Setup}
+
+\textbf{Platform.} One Jetson AGX Thor (JetPack 7, CUDA 13.2, 20 SMs,
+122\,GB unified memory, 120\,W mode). Each tenant runs our sm\_110 build of
+llama.cpp's \texttt{llama-server} with a single slot in its own container.
+MPS runs as a private daemon, so labmates' processes cannot join it.
+
+\textbf{Workload.} Gemma~3 4B QAT Q4\_0~\cite{gemma3} labels 896$\times$896
+Sentinel-2 tiles with a one-token \emph{keep} or \emph{drop}, so every request
+is a single prefill of 301 tokens. Tenant~0 is the one we measure: it receives
+one tile every $T$ seconds through a depth-1 mailbox, and a frame misses
+deadline $D$ if its answer arrives more than $D$ after the tile, or if a newer
+tile replaces it. The other tenants run the same model as \emph{neighbours},
+with one of three loads: \emph{saturating} (the next request as soon as the
+last one returns), \emph{bursty} (five back-to-back requests at random times,
+one burst per 15\,s on average) or \emph{steady} (random arrivals at the same
+mean rate). We vary the number of tenants (1, 2, 3, 5) and $T$.
+\textbf{Held out:} 2 and 5 tenants, which split the 20 SMs exactly, and
+$T$ = 3\,s, where a slow frame also delays or overwrites the next one. None
+of these were used to form the claim.
+
+\textbf{Baselines.} (1) Tenant~0 \emph{alone} on the GPU, which gives the
+lowest latency it can reach.
+(2) \emph{Time-slicing}, the default when nothing is configured: the GPU takes
+turns between the contexts that have work. (3) \emph{MPS partitions}: each
+tenant gets an equal, fixed set of SMs (2-SM chunks), which is the standard
+way to isolate tenants. Plain MPS without partitions is a fourth option we
+will add.
+
+\textbf{Metrics.} For tenant~0: miss rate at any $D$ (applied to the logs
+after the run), p50 and p99 latency, and energy per frame from the 100\,Hz
+power trace. For neighbours: the share of time they were busy, since the load
+we ask for is not always the load we get. Task quality is the agreement of
+the labels with the Sentinel-2 scene classification: 48/50 (96\%) alone in
+gate~2. Every tenant runs the same model at temperature 0, so sharing should
+only delay the answers, and we check that the labels stay the same in every
+cell.
+
+\textbf{Run rules.} Pin the GPU clock (\texttt{jetson\_clocks}), check that no
+labmate job is on the GPU, and run 60 frames per cell (about $\pm$12 points on
+a miss rate, against $\pm$25 at 12 frames), repeated three times.
+
+% =====================================================================
+\section{Initial Results}
+
+\begin{table}[t]
+\caption{Tenant~0 latency, alone and with two Gemma neighbours.
+One run per cell, 12 frames, $T$ = 6\,s, clock not pinned.
+MPS partitions give each tenant 6 SMs (2 of 20 idle).}
+\label{tab:tenancy}
+\centering
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Neighbours & Sharing & p50 (s) & p99 (s) & Miss @ 3\,s \\
+\midrule
+none (alone)  & --             & 1.55 & 1.56 & 0/12 \\
+bursty        & time-slicing   & 2.98 & 4.01 & 6/12 \\
+bursty        & MPS partitions & 4.43 & 4.47 & 12/12 \\
+saturating    & time-slicing   & 4.54 & 4.73 & 12/12 \\
+saturating    & MPS partitions & 4.45 & 4.52 & 12/12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/miss_rate_timeslice_vs_mps.pdf}
+\caption{Deadline misses of Gemma~3 4B tenant~0 on the Jetson Thor, alone and
+with two neighbour tenants sharing the GPU by time-slicing or by equal MPS
+partitions. (a, b) Share of frames that miss deadline $D$ as $D$ tightens, for
+bursty and for saturating neighbours. (c) The share that misses $D$ = 3\,s.
+12 frames per cell, one run each, $T$ = 6\,s.}
+\label{fig:miss}
+\end{figure*}
+
+Table~\ref{tab:tenancy} and Fig.~\ref{fig:miss} are a first, small look: three
+tenants, one run per cell, 12 frames each, with $T$ = 6\,s so that frames
+never queue. Every number is computed from the raw request logs.
+
+\textbf{Do busy neighbours cause misses?} Alone, a frame takes 1.55\,s
+and none miss 3\,s. With two saturating neighbours, frames take about 4.5\,s
+under either kind of sharing and all of them miss. That is 2.9$\times$ the
+alone time, close to the 3$\times$ that fair turn-taking between three tenants
+would give.
+
+\textbf{How does time-slicing behave with bursty neighbours?} The bursty
+neighbours were busy only 38\% of the time, but half the frames still missed
+3\,s: a frame that landed in a burst took 3 to 4\,s, and the rest took the
+alone time of 1.5\,s. Under time-slicing a frame takes roughly the alone time
+$\times$ (1 + busy neighbours), so with a single busy neighbour a frame takes
+about 3.1\,s and already misses a 3\,s deadline.
+
+\textbf{What do MPS partitions change?} With MPS partitions the frame took
+4.43\,s with bursty neighbours and 4.45\,s with saturating ones, so the
+neighbours' load had almost no effect on tenant~0, and the tail was tighter
+(p99 4.52 against 4.73\,s). However, tenant~0 also takes about 4.4\,s when its
+neighbours are idle, whereas under time-slicing it would take the alone time.
+
+\textbf{Why are partitions no faster?} A tenant on 6 of the 20 SMs took about
+as long as one sharing all 20 SMs three ways, so the partitions made latency
+more stable without making it lower. Our profile of one frame alone (nsys and
+ncu) suggests a reason: the vision encoder
+is 89\% of the frame, and one kernel, \texttt{flash\_attn\_tile}, is 69\%. It
+keeps the FMA pipe busy, hits L2 97\% of the time and waits on memory in only
+4\% of its samples, while the tensor pipe sits at 0\%. A kernel that is bound
+by compute on the CUDA cores should slow roughly in proportion to the SMs it
+loses. The same profile showed that turning flash attention off, so attention
+runs as cuBLAS matrix multiplies on the tensor cores, cuts the frame from 1.55
+to 1.17\,s with the same answer.
+% CHECK: "same answer" was one tile only; see S7 in #20.
+
+\textbf{Caveats.} The cells are short (about 80\,s), so a bursty neighbour
+fired only one to five bursts and the achieved load differs between cells. The
+clock was not pinned: the alone cell started its frames at 315\,MHz. The
+results are consistent with the claim, but we treat them as a pilot and will
+rerun every cell under the run rules above.
+
+% =====================================================================
+\section{Planned Ablations and Next Steps}
+
+\textbf{Ablation 1: SM count (is the partition cost just fewer SMs?).}
+Run tenant~0 alone in partitions of 20, 10, 6 and 4 SMs, with no neighbours.
+This needs one new harness setting, since partitions are now always split
+equally. We expect frame time to rise roughly as 20/SMs for the encoder. If
+it does, then for this model partitions can make latency more stable than
+time-slicing, but not lower.
+
+\textbf{Ablation 2: kernel speed (flash attention off).} Repeat the shared
+cells with flash attention off. At 1.17\,s, two frames take 2.34\,s, so one
+busy neighbour should fit inside 3\,s under time-slicing. If this holds, we
+will have to narrow the claim, since a faster kernel would then let two
+tenants meet the deadline where neither sharing mechanism could on its own.
+We will first check that the labels are unchanged on all 50 gate-2
+tiles.
+
+\textbf{Ablation 3: memory contention.} MPS partitions split the SMs but not
+L2 or DRAM. We will record DRAM bandwidth over time (nsys
+\texttt{-{}-soc-metrics}) and the L2 hit rate of the top kernels with busy
+neighbours. We expect the effect to be small, because bursty and saturating
+neighbours gave the same frame time under partitions. A co-runner that only
+uses memory bandwidth will also let us separate bandwidth contention from
+compute contention.
+
+\textbf{Boundary cases.} (1) $T$ = 3\,s, where frames arrive faster than a
+shared frame finishes: one slow frame should cause misses in the frames
+behind it, through the mailbox. (2) Five tenants, where each partition has
+only 4 SMs.
+
+\textbf{Milestone~4 (Dec~7).} Main results: tenant~0's miss rate against $D$
+for 1, 2, 3 and 5 tenants, three loads, and three kinds of sharing, at 60
+frames per cell, clock pinned, three repeats, with Wilson intervals on each
+miss rate and the spread across repeats. Ablation: the SM sweep, then flash
+attention off. Boundary case: $T$ = 3\,s. Energy per frame comes from the
+same runs.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

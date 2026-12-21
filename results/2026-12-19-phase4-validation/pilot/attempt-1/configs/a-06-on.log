@@ -1,0 +1,79 @@
+pilot-a-06-on: preflight busy: GPU load peak 98% over 20 s (mean 97.7%, 200 of 200 samples above the limit); limit 10%
+Traceback (most recent call last):
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpcore/_async/connection.py", line 103, in handle_async_request
+    return await self._connection.handle_async_request(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpcore/_async/http11.py", line 136, in handle_async_request
+    raise exc
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpcore/_async/http11.py", line 106, in handle_async_request
+    ) = await self._receive_response_headers(**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpcore/_async/http11.py", line 177, in _receive_response_headers
+    event = await self._receive_event(timeout=timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpcore/_async/http11.py", line 231, in _receive_event
+    raise RemoteProtocolError(msg)
+httpcore.RemoteProtocolError: Server disconnected without sending a response.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/pulak/Desktop/phase4-20261219-engine-boundary/run_pilot_cell.py", line 72, in <module>
+    result = controller.run_cell(config, config.cells[0], selection, None, model_hash,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/controller.py", line 388, in run_cell
+    asyncio.run(measure(engine, client, config, cell, inputs, run, stop_at))
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/controller.py", line 150, in measure
+    await send(inputs.body(i))
+  File "/home/pulak/Desktop/phase4-20261219-engine-boundary/run_pilot_cell.py", line 51, in metered
+    return await send(body)
+           ^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/engines/openai_chat.py", line 37, in send_body
+    return await send(client, endpoint, body)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/harness/engines/openai_chat.py", line 103, in send
+    async with client.stream(
+  File "/usr/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpx/_client.py", line 1583, in stream
+    response = await self.send(
+               ^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/home/pulak/Desktop/thor-harness-review/dataset-deps/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.RemoteProtocolError: Server disconnected without sending a response.

@@ -1,0 +1,13 @@
+Process / interval,Monitors,N,p50,p95,p99,Max,p99 − p50
+"A · Python client
+send → reply",off,100,6.238,7.421,7.568,7.774,1.330
+"A · Python client
+send → reply",on,100,60.194,66.336,74.044,74.476,13.850
+"A · llama-server
+decoded input → output",off,100,70.911,74.144,74.430,74.494,3.518
+"A · llama-server
+decoded input → output",on,100,70.916,74.774,76.276,76.801,5.360
+"B · Python policy + harness
+send → reply",off,100,286.694,306.090,312.563,313.210,25.870
+"B · Python policy + harness
+send → reply",on,100,313.813,331.308,335.870,339.417,22.057

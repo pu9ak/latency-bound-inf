@@ -1,0 +1,127 @@
+# Neighbour load and deadline misses (S1, #20) on a 12-SM boot of the Thor.
+#
+# The rerun of the Nov 19 first look (results/2026-11-19-space-multitenancy-initial,
+# configs/space_multitenancy_now.toml: 12 frames, unpinned clock) with the #20 run
+# rules that we can meet: 60 frames per cell and the preflight on. Tenant 0 alone,
+# then with 2 neighbours that are busy all the time (saturating) or busy in bursts
+# (bursty), under time-slicing and under MPS partitions.
+#
+# Partitions: the Thor has booted with 12 SMs since 2026-11-30 (power-gating mask
+# 17353). The Nov 19 cells gave each of 3 tenants 6 SMs (of 20); 3 x 6 does not fit
+# 12 SMs, so the partitioned cells here use the equal 12-SM split, 4 SMs each.
+# sms_per_tenant is set, so on a boot with a different SM count --check still
+# reports the size and a 20-SM boot runs 4/4/4 (8 SMs idle) rather than another split.
+#
+# Period and deadline: #20 gives S1 the deadline D = 3 s and no period; the Nov 19
+# cells used T = 6 s. T is NOT a deadline here: it only has to exceed the slowest
+# service time, so frames do not queue and each frame time is one service (frame
+# backlog is S5). On 12 SMs a frame with two busy time-sliced neighbours is
+# expected to take ~7 s (the S4 estimate, configs/s4_12sm.toml), over 6 s, so this
+# config uses T = 10 s, the same as S4: s1-n3-saturating-* then match the S4 cells
+# s4-n3-timeslice-busy and s4-n3-4-4-4-busy and repeat them independently.
+# Apply D = 3 s (and any other D) to the logs afterwards (harness.report).
+#
+# The clock is NOT pinned (no sudo, 2026-12-05). power.csv records the GPU clock
+# every 10 ms and the memory clock every 0.1 s. Alone cells idle ~8 s between
+# frames, so their frames start at a lower clock than cells with busy neighbours.
+#
+# Wall time (harness.controller.cell_estimate_s: 20 s preflight + 120 s engine
+# start + one period + (5 warm-up + 60) frames x T; an upper bound, the warm-up
+# frames go back to back): 5 cells x 13.3 min = about 67 min with a quiet GPU,
+# plus up to 10 min of preflight wait per cell if a labmate job is running.
+#
+#   uv run python -m harness.controller configs/s1_12sm.toml --check
+#   uv run python -m harness.controller configs/s1_12sm.toml --runs-dir /data/projects/rohan/runs/s1-12sm/rep1
+
+[harness]
+runs_dir = "/data/projects/rohan/runs/s1-12sm"
+warmup_frames = 5
+start_delay_s = 1.0         # the first frame waits max(start_delay_s, T) after warm-up
+emitter_max_late_fraction = 0.10
+sampler_interval_s = 0.01
+memory_clock_interval_s = 0.1   # ~145 us per read on the Thor; recorded because the clock is not pinned
+gpu_load_limit_pct = 10.0
+preflight_window_s = 20.0
+preflight_wait_s = 600.0
+
+[model]
+name = "gemma-3-4b-it"
+quant = "QAT Q4_0"
+prompt = "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop."
+max_tokens = 1
+labels = ["keep", "drop"]
+
+[llama_server]
+server_bin = "/data/projects/rohan/src/llama.cpp/build/bin/llama-server"
+model = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf"
+mmproj = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf"
+port = 8091                 # tenant i listens on port + i
+request_timeout_s = 300
+
+[container]
+image = "lbi-llama-server:v1"   # setup/containers/llama-server.Dockerfile
+cuda_dir = "/usr/local/cuda-13.2"
+
+[tenancy]
+mps_dir = "~/.lbi-mps"      # short on purpose: MPS socket paths are limited to 108 bytes
+background_period_s = 3.0  # as Nov 19: steady and bursty send one request per 3 s on average
+burst_size = 5              # bursty: 5 back to back, one burst every 15 s on average
+
+[dummy]
+kind = "uniform"
+low_s = 0.2
+high_s = 2.0
+seed = 0
+
+[tiles]
+dir = "/data/projects/rohan/tiles"
+synthetic_count = 64
+image_size = 896
+
+# ---- tenant 0 alone: the reference ----
+
+[[cells]]
+id = "s1-n1-alone"          # whole GPU, no MPS
+cadence_s = 10.0
+frames = 60
+placement = "container"
+
+# ---- two neighbours, busy all the time ----
+
+[[cells]]
+id = "s1-n3-saturating-timeslice"
+cadence_s = 10.0
+frames = 60
+tenants = 3
+load = "saturating"
+placement = "container"
+
+[[cells]]
+id = "s1-n3-saturating-4sm"  # the equal 12-SM split
+cadence_s = 10.0
+frames = 60
+tenants = 3
+load = "saturating"
+sharing = "mps-partitioned"
+sms_per_tenant = 4
+placement = "container"
+
+# ---- two neighbours, busy in bursts ----
+
+[[cells]]
+id = "s1-n3-bursty-timeslice"
+cadence_s = 10.0
+frames = 60
+tenants = 3
+load = "bursty"
+placement = "container"
+
+[[cells]]
+id = "s1-n3-bursty-4sm"
+cadence_s = 10.0
+frames = 60
+tenants = 3
+load = "bursty"
+sharing = "mps-partitioned"
+sms_per_tenant = 4
+placement = "container"

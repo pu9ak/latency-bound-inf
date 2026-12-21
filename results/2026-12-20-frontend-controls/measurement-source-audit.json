@@ -1,0 +1,37 @@
+{
+  "audited_at": "2026-12-19T23:48:05.994744-05:00",
+  "collection_began": "2026-12-19T23:03:59.877776-05:00",
+  "scope": "Mid-campaign file audit; measurement helpers have not been edited since launch. Analysis and presentation scripts are separate.",
+  "files": {
+    "run_block.py": {
+      "sha256": "7eb8185ccf06775b5498c652b8d15d10d973dbe2b42bb3e015d676bcea89672e",
+      "mtime_ns": 1797738820762062974,
+      "bytes": 9684,
+      "mtime_precedes_campaign_start": true
+    },
+    "run_campaign.py": {
+      "sha256": "aa66e4af2f1407ffe42f6fd5381f067bb89952e2696a2e08b31b4a1768f0357e",
+      "mtime_ns": 1797738978853661218,
+      "bytes": 9197,
+      "mtime_precedes_campaign_start": true
+    },
+    "common.py": {
+      "sha256": "a08e5881a63622f70b4d7eecea83a143729b6f91fc9ba9b45e3fa00675f6a35a",
+      "mtime_ns": 1797738749930239046,
+      "bytes": 1016,
+      "mtime_precedes_campaign_start": true
+    },
+    "lease_guard.py": {
+      "sha256": "d4fa354a972152ccae7d8d7ff187681d12053d9a02e59fd828db80780d6d84c6",
+      "mtime_ns": 1797738749930239046,
+      "bytes": 2587,
+      "mtime_precedes_campaign_start": true
+    },
+    "protocol-template.json": {
+      "sha256": "b7dc8f9a5ac7254918440a886b22b200acecb1798b43ddafec9ffe19b85a9487",
+      "mtime_ns": 1797739018525558818,
+      "bytes": 7535,
+      "mtime_precedes_campaign_start": true
+    }
+  }
+}

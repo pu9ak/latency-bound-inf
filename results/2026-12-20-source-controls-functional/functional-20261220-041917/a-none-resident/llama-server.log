@@ -1,0 +1,12 @@
+0.00.214.475 I srv  llama_server: initializing ...
+0.00.214.496 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.214.696 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.217.509 I srv    load_model: loading model '/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf'
+0.00.814.533 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.291.616 I cmn          init: llama threadpool init, n_threads = 14
+0.02.378.118 W load_tensors: ffn up/down are swapped
+0.02.555.124 I srv    load_model: loaded multimodal model, '/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf'
+0.02.610.230 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 131072, kv_unified = 'false'
+0.02.616.432 I srv  server_run_i: model loaded
+0.02.616.444 I srv  server_on_li: listening on http://127.0.0.1:18418
+0.03.382.365 I srv    operator(): operator(): cleaning up before exit...

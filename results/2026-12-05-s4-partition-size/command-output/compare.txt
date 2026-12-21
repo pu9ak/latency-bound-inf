@@ -1,0 +1,13 @@
+| cell | frames | p50 ms | p99 ms | p99/p50 | miss @ D=T | overwritten | misses by cause | median service > D | wait max ms | prefill mean ms | J/frame GPU | GPU MHz mean | GPU MHz at send p50 | slowest 1% vs p50 ms | tail stage | GPU load | interrupted |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| s4-n1-10sm | 60 | 2771.5 | 2798.0 | 1.01 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 2633.2 | 41.51 | 801.0 | 315.0 | 26.6 | outside_engine +24.1 | clean | no |
+| s4-n1-12sm | 60 | 2370.9 | 2398.4 | 1.012 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 2233.6 | 38.52 | 760.0 | 315.0 | 30.9 | outside_engine +24.1 | clean | no |
+| s4-n1-4sm | 60 | 6512.6 | 6543.9 | 1.005 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 6371.6 | 65.04 | 1191.0 | 333.0 | 31.5 | outside_engine +17.9 | clean | no |
+| s4-n1-6sm | 60 | 4437.7 | 4465.6 | 1.006 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 4295.5 | 52.89 | 978.0 | 315.0 | 31.0 | outside_engine +30.6 | clean | no |
+| s4-n1-alone | 60 | 2373.1 | 2403.4 | 1.013 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 2232.7 | 38.45 | 759.0 | 315.0 | 30.7 | outside_engine +24.7 | clean | no |
+| s4-n3-4-4-4-busy | 60 | 6538.1 | 6611.5 | 1.011 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 6410.0 | 135.16 | 1376.0 | 1386.0 | 75.7 | prompt +49 | n/a | no |
+| s4-n3-6-4-2-busy | 60 | 4444.5 | 4483.7 | 1.009 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 4303.6 | 88.62 | 1376.0 | 1386.0 | 41.7 | outside_engine +28.6 | n/a | no |
+| s4-n3-6-4-2-idle | 60 | 4447.4 | 4496.0 | 1.011 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 4295.0 | 52.74 | 974.0 | 315.0 | 49.9 | outside_engine +36.2 | n/a | no |
+| s4-n3-timeslice-busy | 60 | 7125.8 | 7398.8 | 1.038 | 0.0 | 0 | 0/0/0/0 | False | 0.2 | 6938.4 | 141.82 | 1379.0 | 1386.0 | 399.2 | outside_engine +327.2 | n/a | no |
+
+figure: results/2026-12-05-s4-partition-size/figures/miss_vs_deadline.png

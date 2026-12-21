@@ -1,0 +1,3 @@
+# Preserve captured CSV, trace and patch bytes, including original line endings.
+# Raw evidence can contain generated trailing spaces. Do not reformat it.
+* -text -whitespace

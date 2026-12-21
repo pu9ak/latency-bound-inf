@@ -1,0 +1,27 @@
+{
+  "wall_time": "2026-12-19T04:31:56.715524-05:00",
+  "harness_commit": "651dfcf",
+  "purpose": "new engine boundary functional validation",
+  "performance_eligible": false,
+  "concurrent_private_compile": true,
+  "claude_handoff": "Frameglass GPU released (04:31 EST)",
+  "monotonic_clock": {
+    "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+    "monotonic": true,
+    "adjustable": false,
+    "resolution": 1e-09
+  },
+  "gpu_processes": "1334203, python, 2470 MiB\n",
+  "gpu-gpc-0": {
+    "min_freq": "315000000",
+    "max_freq": "1386000000",
+    "cur_freq": "1386000000",
+    "governor": "nvhost_podgov"
+  },
+  "bwmgr": {
+    "min_freq": "665600000",
+    "max_freq": "4266000000",
+    "cur_freq": "3200000000",
+    "governor": "bpmp-bwmgr"
+  }
+}

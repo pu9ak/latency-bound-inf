@@ -1,0 +1,2 @@
+req_id,tile_id,outcome,cause,budget_ms,late_by_ms,wait_ms,service_ms,median_service_ms,service_minus_median_ms,feeder_late_ms,most_extra_stage,most_extra_ms,gpu_at_send_mhz,gpu_during_mhz,memory_at_send_mhz,memory_during_mhz,gpu_load_max_pct,gpu_load_mean_pct,neighbour_overlap_s,neighbour_overlap_by_tenant,n_co_tenants,co_tenants,in_service_req_id,error
+26,00026,error,unknown,6000.0,,0.1,,1554.2,,0.8,,,315.0,,,,,,,,0,,,ConnectError('All connection attempts failed')

@@ -1,0 +1,41 @@
+{
+  "default": {
+    "initial": {
+      "effect_ms": 80.62017399061006,
+      "exact_two_sided_p": 0.001953125,
+      "assignments": 1024,
+      "holm_adjusted_p": 0.00390625,
+      "confirmation_permitted": true
+    },
+    "confirmation": {
+      "effect_ms": 78.42244202038273,
+      "exact_two_sided_p": 0.001953125,
+      "assignments": 1024,
+      "holm_adjusted_p": 0.00390625,
+      "confirmation_test_significant": true,
+      "additional_sampling_permitted": false
+    },
+    "same_direction": true,
+    "replicated": true
+  },
+  "pinned": {
+    "initial": {
+      "effect_ms": 2.850874516298063,
+      "exact_two_sided_p": 0.044921875,
+      "assignments": 1024,
+      "holm_adjusted_p": 0.044921875,
+      "confirmation_permitted": true
+    },
+    "confirmation": {
+      "effect_ms": 0.9806569869397208,
+      "exact_two_sided_p": 0.5234375,
+      "assignments": 1024,
+      "holm_adjusted_p": 0.5234375,
+      "confirmation_test_significant": false,
+      "additional_sampling_permitted": false
+    },
+    "same_direction": true,
+    "replicated": false
+  }
+}
+Final counts 800 400

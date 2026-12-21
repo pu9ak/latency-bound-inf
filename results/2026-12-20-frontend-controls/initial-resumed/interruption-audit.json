@@ -1,0 +1,29 @@
+{
+  "recorded_at": "2026-12-20T03:27:51.422282-05:00",
+  "status": "collector-disappeared-without-finalization",
+  "suspected_cause": "Frameglass reports an editor-server restart at about00:25; root cause is not independently verified",
+  "last_reference_ns": 194246110494956,
+  "last_completed_request_ns": 194321713301126,
+  "unmonitored_tail_s": 75.60280617,
+  "eligible_blocks": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "quarantined_blocks": [
+    7
+  ],
+  "quarantine_scope": "All30 measured calls in block7, including its monitored portion, are retained as diagnostic data and excluded as one whole matched block. No latency values were used to choose this exclusion.",
+  "requested_recovery_blocks": [
+    7,
+    8,
+    9
+  ],
+  "original_progress_retained": true,
+  "clock_restoration": "Collector did not finalize. Frameglass reports restoring defaults at00:42; verify current policy before any new collection.",
+  "measurement_helpers_match_midrun_fingerprints": true
+}

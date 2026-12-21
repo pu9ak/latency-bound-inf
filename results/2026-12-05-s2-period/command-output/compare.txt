@@ -1,0 +1,8 @@
+| cell | frames | p50 ms | p99 ms | p99/p50 | miss @ D=T | overwritten | misses by cause | median service > D | wait max ms | prefill mean ms | J/frame GPU | GPU MHz mean | GPU MHz at send p50 | slowest 1% vs p50 ms | tail stage | GPU load | interrupted |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| s2-alone-T1.5 | 60 | 3108.7 | 4222.0 | 1.358 | 1.0 | 20 | 20/0/40/0 | True | 2273.9 | 2200.1 | 46.0 | 1363.0 | 1386.0 | 1394.1 | wait +1500.7 | n/a | no |
+| s2-alone-T2 | 60 | 3170.4 | 4237.4 | 1.337 | 1.0 | 8 | 8/0/52/0 | True | 1949.7 | 2200.2 | 45.8 | 1365.0 | 1386.0 | 1140.3 | wait +1074.6 | n/a | no |
+| s2-alone-T20 | 60 | 2375.8 | 2406.0 | 1.013 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 2232.7 | 38.4 | 564.0 | 315.0 | 31.1 | outside_engine +30 | clean | no |
+| s2-alone-T5 | 60 | 2365.4 | 2404.8 | 1.017 | 0.0 | 0 | 0/0/0/0 | False | 0.1 | 2226.6 | 38.57 | 1183.0 | 603.0 | 45.0 | outside_engine +28 | clean | no |
+
+figure: results/2026-12-05-s2-period/figures/miss_vs_deadline.png

@@ -1,0 +1,87 @@
+tools/server/server-context.cpp:869: static int encode_mtmd_chunk(const server_slot & slot, mtmd::batch_ptr & mbatch, size_t idx) {
+tools/server/server-context.cpp:870:     const auto & mctx = slot.mctx;
+tools/server/server-context.cpp:871:     const auto & input_tokens = slot.task->tokens;
+tools/server/server-context.cpp:872:     const auto & chunk = input_tokens.find_chunk(idx);
+tools/server/server-context.cpp:873: 
+tools/server/server-context.cpp:874:     mbatch.reset(mtmd_batch_init(mctx));
+tools/server/server-context.cpp:875:     int32_t res = mtmd_batch_add_chunk(mbatch.get(), chunk.get());
+tools/server/server-context.cpp:876:     GGML_ASSERT(res == 0); // we should never have an empty batch
+tools/server/server-context.cpp:877: 
+tools/server/server-context.cpp:878:     // try batching as much as possible
+tools/server/server-context.cpp:879:     int n_added = 1;
+tools/server/server-context.cpp:880:     size_t idx_cur = idx;
+tools/server/server-context.cpp:881:     while (res == 0) {
+tools/server/server-context.cpp:882:         auto [next_chunk, next_idx] = input_tokens.find_next_media_chunk(idx_cur);
+tools/server/server-context.cpp:883:         if (next_chunk == nullptr) {
+tools/server/server-context.cpp:884:             break;
+tools/server/server-context.cpp:885:         }
+tools/server/server-context.cpp:886:         res = mtmd_batch_add_chunk(mbatch.get(), next_chunk->get());
+tools/server/server-context.cpp:887:         n_added += (res == 0 ? 1 : 0);
+tools/server/server-context.cpp:888:         idx_cur = next_idx;
+tools/server/server-context.cpp:889:         SLT_DBG(slot, "try adding media chunk idx = %zu to batch, res = %d\n", next_idx, res);
+tools/server/server-context.cpp:890:         // if res != 0, batch is full or chunk is not compatible -> this loop breaks
+tools/server/server-context.cpp:891:     }
+tools/server/server-context.cpp:892: 
+tools/server/server-context.cpp:893:     // TODO @ngxson : move this log line to debug when it become more stable
+tools/server/server-context.cpp:894:     SLT_TRC(slot, "encoding mtmd batch from idx = %zu, n_chunks = %d\n", idx, n_added);
+tools/server/server-context.cpp:895: 
+tools/server/server-context.cpp:896:     res = mtmd_batch_encode(mbatch.get());
+tools/server/server-context.cpp:897:     if (res != 0) {
+tools/server/server-context.cpp:898:         SLT_ERR(slot, "failed to encode mtmd batch for chunk idx = %zu, res = %d\n", idx, res);
+tools/server/server-context.cpp:899:         return -1;
+tools/server/server-context.cpp:900:     }
+tools/server/server-context.cpp:901: 
+tools/server/server-context.cpp:902:     return 0;
+tools/server/server-context.cpp:4017:                     const auto n_tokens_prev = batch.size();
+tools/server/server-context.cpp:4018: 
+tools/server/server-context.cpp:4019:                     // TODO: maybe move branch to outside of this loop in the future
+tools/server/server-context.cpp:4020:                     if (slot.state == SLOT_STATE_STARTED) {
+tools/server/server-context.cpp:4021:                         slot.stats.update_prompt_start();
+tools/server/server-context.cpp:4022: 
+tools/server/server-context.cpp:4023:                         slot.state = SLOT_STATE_PROCESSING_PROMPT;
+tools/server/server-context.cpp:4024: 
+tools/server/server-context.cpp:4025:                         SLT_TRC(slot, "new prompt, n_ctx_slot = %d, n_keep = %d, task.n_tokens = %d\n",
+tools/server/server-context.cpp:4026:                                 slot.n_ctx, slot.task->params.n_keep, slot.task->n_tokens());
+tools/server/server-context.cpp:4027: 
+tools/server/server-context.cpp:4028:                         // print prompt tokens (for debugging)
+tools/server/server-context.cpp:4634:             const auto & chunk = input_tokens.find_chunk(cur_token_idx);
+tools/server/server-context.cpp:4635: 
+tools/server/server-context.cpp:4636:             float * embd = slot.mbatch ? mtmd_batch_get_output_embd(slot.mbatch.get(), chunk.get()) : nullptr;
+tools/server/server-context.cpp:4637:             if (!embd) {
+tools/server/server-context.cpp:4638:                 // encode on the worker thread, so we can still handle metrics tasks
+tools/server/server-context.cpp:4639:                 int32_t res = 0;
+tools/server/server-context.cpp:4640:                 queue_tasks.yield_to_queue([&]() {
+tools/server/server-context.cpp:4641:                     res = encode_mtmd_chunk(slot, slot.mbatch, cur_token_idx);
+tools/server/server-context.cpp:4642:                 });
+tools/server/server-context.cpp:4643:                 embd = res == 0 ? mtmd_batch_get_output_embd(slot.mbatch.get(), chunk.get()) : nullptr;
+tools/server/server-context.cpp:4644:             }
+tools/server/server-context.cpp:4645: 
+tools/server/server-context.cpp:4646:             if (!embd || !add_mtmd_chunk(slot, chunk.get(), embd, batch)) {
+tools/server/server-context.cpp:4647:                 SLT_ERR(slot, "%s", "failed to process mtmd chunk\n");
+tools/server/server-context.cpp:4648:                 // the batch must not keep the entries of a released slot
+tools/server/server-context.cpp:4649:                 batch.truncate(n_tokens_prev);
+tools/server/server-context.cpp:4650:                 send_error(slot, "failed to process mtmd chunk", ERROR_TYPE_SERVER);
+tools/server/server-context.cpp:4651:                 slot.release();
+tools/server/server-context.cpp:4652:                 return false;
+tools/server/server-context.cpp:4653:             }
+tools/server/server-context.cpp:5142:         }
+tools/server/server-context.cpp:5143: 
+tools/server/server-context.cpp:5144:         metrics_queue_prompt(n_prompt_tokens);
+tools/server/server-context.cpp:5145: 
+tools/server/server-context.cpp:5146:         if (has_output) {
+tools/server/server-context.cpp:5147:             // the context is already synchronized, so the timings are correct
+tools/server/server-context.cpp:5148:             metrics_flush_prompt();
+tools/server/server-context.cpp:5149:         }
+tools/server/server-context.cpp:5150: 
+tools/server/server-context.cpp:5151:         // advance the prompt timing of the slots that had tokens in this batch
+tools/server/server-context.cpp:5152:         // note: a second pass, it must run after the sync to reflect the compute
+tools/server/server-context.cpp:5153:         const int64_t t_now = ggml_time_us();
+tools/server/server-context.cpp:5154:         for (int i = off; i < off + n_tokens; ++i) {
+tools/server/server-context.cpp:5155:             const auto & t = batch.tokens[i];
+tools/server/server-context.cpp:5156:             auto & slot = slots[t.id_slot];
+tools/server/server-context.cpp:5157:             if (t.is_prompt && slot.stats.is_set()) {
+tools/server/server-context.cpp:5158:                 slot.stats.set_prompt_last(t_now);
+tools/server/server-context.cpp:5159:             }
+tools/server/server-context.cpp:5160:         }
+tools/server/server-context.cpp:5161:     }
+tools/server/server-context.cpp:5162: 

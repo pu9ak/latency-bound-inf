@@ -1,0 +1,13 @@
+[  1%] Built target vendor-hash
+[  4%] Built target ggml-base
+[  6%] Built target llama-common-base
+[  6%] Built target cpp-httplib
+[ 10%] Built target ggml-cpu
+[ 53%] Built target ggml-cuda
+[ 53%] Built target ggml
+[ 65%] Built target llama
+[ 81%] Built target llama-common
+[100%] Built target mtmd
+[100%] Building CXX object tools/mtmd/CMakeFiles/llama-mtmd-cli.dir/mtmd-cli.cpp.o
+[100%] Linking CXX executable ../../bin/llama-mtmd-cli
+[100%] Built target llama-mtmd-cli

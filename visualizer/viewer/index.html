@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frameglass · Thor Run Explorer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="library">
+    <h1>Frameglass</h1>
+    <p class="muted small">Thor Run Explorer. Saved captures, newest first. Tick two to compare.</p>
+    <button id="compare-button" disabled>Compare the two ticked captures</button>
+    <ul id="bundle-list"></ul>
+  </aside>
+
+  <main id="detail">
+    <p class="muted" id="empty">Pick a capture on the left, or tick two and compare them.</p>
+
+    <section id="bundle" hidden>
+      <header>
+        <h2 id="title"></h2>
+        <p class="muted" id="subtitle"></p>
+        <ul class="warnings" id="warnings"></ul>
+      </header>
+
+      <div class="tiles" id="tiles"></div>
+
+      <h3>Where a frame went</h3>
+      <div id="breakdown"></div>
+
+      <h3>Kernel timeline
+        <label class="control">frame <select id="frame-select"></select></label>
+        <span class="muted small">drag to zoom, double-click to reset</span>
+      </h3>
+      <div class="timeline-wrap"><canvas class="timeline" id="timeline"></canvas><div class="tooltip" hidden></div></div>
+      <div class="legend" id="legend"></div>
+
+      <h3>Top kernels <span class="muted small" id="waves-note">(waves = blocks / (SMs × blocks per SM): an estimate from an occupancy model)</span></h3>
+      <table id="kernels">
+        <thead><tr>
+          <th>kernel</th><th>family</th><th>stream</th><th class="num">calls</th>
+          <th class="num">total ms</th><th class="num">% of frame</th><th class="num">mean ms</th>
+          <th class="num">blocks</th><th class="num" title="Estimate from an occupancy model, not a measurement">waves (est.)</th>
+          <th class="num" title="Nsight Compute: SM throughput as % of peak (profiled launches only)">SM % (ncu)</th>
+          <th title="Nsight Compute: the most common reasons warps could not issue">warps mostly (ncu)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <div id="ncumem" hidden>
+        <h3>Memory per kernel group <span class="muted small">(Nsight Compute repeats: separate runs of one llama-mtmd-cli frame, one launch per group; the L2 lane above uses the repeat chosen here)</span></h3>
+        <div class="controls"><label class="control">repeat <select id="ncumem-repeat"></select></label></div>
+        <p class="muted small"><b>measured</b> in this capture: ms/frame · <b>joined</b> from a separate Nsight Compute run, matched by kernel group (name, grid, block): ms (ncu) to warps mostly · <b>modelled</b>: expected memory ms</p>
+        <p class="muted small" id="ncumem-scope"></p>
+        <table id="ncumem-table"><thead><tr>
+          <th>kernel group</th><th>part</th>
+          <th class="num" title="Measured in this capture: the group's launch time per frame, mean of the used frames">ms/frame (capture)</th>
+          <th class="num" title="Nsight Compute: one launch, at the repeat's clock and SM count">ms (ncu)</th>
+          <th class="num">SMs</th><th class="num">MHz</th>
+          <th class="num" title="Modelled lower bound: L2 bytes at the Step 1 L2 read bandwidth measured for this SM count (6 or 20 SMs, linear between; scaled to the clock), or L2-miss bytes at the Step 1 DRAM read bandwidth for this SM count, whichever is longer">expected memory ms (model)</th>
+          <th>bound by</th>
+          <th class="num" title="Registers per thread (ncu launch statistics)">regs</th>
+          <th class="num" title="Shared memory per block, static + dynamic">shared KB</th>
+          <th class="num" title="Local-memory traffic (register spills and local arrays), loads + stores">spills MB</th>
+          <th class="num">L1 hit %</th><th class="num">L2 hit %</th>
+          <th class="num">L2 MB</th><th class="num" title="Counter when recorded; else L2 sectors × (1 − hit rate), within 3% of the counter">L2 miss MB</th>
+          <th class="num" title="Warps stalled on the global memory path (long scoreboard, LG throttle, TEX throttle, drain) as a share of all warp states: an upper bound on memory's share of the time">memory stalls %</th>
+          <th>warps mostly</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+
+      <div id="memplan" hidden>
+        <h3>Memory plan <span class="muted small" id="memplan-source"></span></h3>
+        <div class="controls">
+          <label class="control">graph <select id="memplan-plan"></select></label>
+          <label class="control">buffer <select id="memplan-buffer"></select></label>
+        </div>
+        <div class="tiles" id="memplan-tiles"></div>
+        <div class="timeline-wrap"><canvas class="timeline" id="memplan-map"></canvas><div class="tooltip" hidden></div></div>
+        <div class="legend" id="memplan-legend"></div>
+        <p class="muted small">Per-block verdicts: <b>freed</b> and <b>kept</b> (not freed by the end of the graph) come from the plan. <b>Accessed</b> and <b>accessed but not used</b> are unknown: they need an address trace (NVBit or compute-sanitizer, 100–1,000 times slower), which no capture has yet.</p>
+        <h4>Largest blocks <span class="muted small">(the same data as a table)</span></h4>
+        <table id="memplan-blocks"><thead><tr>
+          <th>tensor (in-place reuse →)</th><th class="num">MiB</th><th class="num">offset MiB</th>
+          <th class="num">allocated at step</th><th class="num">freed at step</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+
+      <h3>Notes <span class="muted small">(saved next to the raw files as notes.md)</span></h3>
+      <textarea id="notes" rows="6" placeholder="What did we learn from this capture?"></textarea>
+      <button id="save-notes">Save notes</button> <span class="muted small" id="notes-status"></span>
+    </section>
+
+    <section id="compare" hidden>
+      <header>
+        <h2>Compare <span class="side-a">A</span> <span id="cmp-a-name"></span> with <span class="side-b">B</span> <span id="cmp-b-name"></span></h2>
+        <p class="muted small">Every difference is B − A: positive means B took longer. The first traced frame of each capture is left out.
+          <button id="swap" class="inline">Swap A and B</button></p>
+        <ul class="warnings" id="cmp-warnings"></ul>
+      </header>
+
+      <h3>Settings <span class="muted small">(rows that differ are in bold)</span></h3>
+      <table id="cmp-settings"><thead><tr><th>setting</th><th>A</th><th>B</th></tr></thead><tbody></tbody></table>
+
+      <h3>Frame time and deadline
+        <label class="control">D <input id="cmp-deadline" type="number" min="0" step="100" style="width: 7em"> ms</label>
+        <span class="muted small" id="cmp-deadline-origin"></span>
+      </h3>
+      <div class="tiles" id="cmp-deadline-tiles"></div>
+      <div id="cmp-frames"></div>
+
+      <h3>Frame, median over frames</h3>
+      <table id="cmp-frame"><thead><tr><th>metric</th><th class="num">A</th><th class="num">B</th><th class="num">B − A</th><th>source · scope</th></tr></thead><tbody></tbody></table>
+
+      <h3>Kernel families <span class="muted small">(ms per frame, union of the family's kernel intervals, median over frames)</span></h3>
+      <table id="cmp-families"><thead><tr><th>family</th><th class="num">A</th><th class="num">B</th><th class="num">B − A</th><th></th></tr></thead><tbody></tbody></table>
+
+      <h3>Kernel groups: one kernel name at one launch shape
+        <label class="control">hide |B − A| below <input id="cmp-threshold" type="number" min="0" step="0.5" value="1" style="width: 5em"> ms</label>
+        <span class="muted small" id="cmp-hidden"></span>
+      </h3>
+      <p class="muted small">Grouped first, then filtered. A group in only one capture has no difference (unknown). Click a row to inspect it.</p>
+      <table id="cmp-kernels"><thead><tr>
+        <th>kernel</th><th class="num">grid × block</th><th>family</th>
+        <th class="num">A ms/frame</th><th class="num">B ms/frame</th><th class="num">B − A</th>
+        <th class="num">launches/frame A · B</th>
+        <th class="num" title="Time-slicing: kernel time while tenant 0's context held the GPU. n/a under MPS, where tenant 0 always has its own SMs.">on the GPU, ms A · B</th>
+      </tr></thead><tbody></tbody></table>
+
+      <div id="cmp-kernel-detail" hidden>
+        <h3 id="cmp-kernel-title"></h3>
+        <table id="cmp-kernel-table"><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody></tbody></table>
+      </div>
+
+      <h3>One frame of each capture, on one time scale
+        <span class="muted small">drag to zoom, double-click to reset; the selected kernel group is outlined</span>
+      </h3>
+      <div class="cmp-timeline">
+        <div class="timeline-head"><span class="side-a">A</span> <span id="cmp-a-sms"></span>
+          <label class="control">frame <select id="cmp-a-frame"></select></label></div>
+        <div class="timeline-wrap"><canvas class="timeline" id="cmp-a-timeline"></canvas><div class="tooltip" hidden></div></div>
+      </div>
+      <div class="cmp-timeline">
+        <div class="timeline-head"><span class="side-b">B</span> <span id="cmp-b-sms"></span>
+          <label class="control">frame <select id="cmp-b-frame"></select></label></div>
+        <div class="timeline-wrap"><canvas class="timeline" id="cmp-b-timeline"></canvas><div class="tooltip" hidden></div></div>
+      </div>
+      <div class="legend" id="cmp-legend"></div>
+
+      <h3>Export</h3>
+      <button id="cmp-export">Download this comparison as JSON</button>
+      <span class="muted small">The numbers above, with their sources, scopes and the raw-row keys of each kernel group.</span>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

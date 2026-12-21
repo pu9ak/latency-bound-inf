@@ -1,0 +1,49 @@
+{
+  "scope": "shared-host functional only",
+  "performance_eligible": false,
+  "clocks_changed": false,
+  "foreign_processes": "2237708, /data/projects/rohan/src/llama.cpp/build/bin/llama-server\n",
+  "cases": [
+    {
+      "mode": "compute",
+      "command": [
+        "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+        "--mode",
+        "compute",
+        "--ready",
+        "/home/pulak/Desktop/issue12-corunner-20261219/functional-shared-20261220-033349/compute-ready.json",
+        "--iterations",
+        "2"
+      ],
+      "returncode": 0,
+      "pid": 2243587,
+      "pid_gone": true,
+      "sms": 20,
+      "batches": 2,
+      "start_ns": 205551926874644,
+      "end_ns": 205552752868055
+    },
+    {
+      "mode": "memory",
+      "command": [
+        "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+        "--mode",
+        "memory",
+        "--ready",
+        "/home/pulak/Desktop/issue12-corunner-20261219/functional-shared-20261220-033349/memory-ready.json",
+        "--iterations",
+        "2"
+      ],
+      "returncode": 0,
+      "pid": 2243666,
+      "pid_gone": true,
+      "sms": 20,
+      "batches": 2,
+      "start_ns": 205552752900000,
+      "end_ns": 205553571726900
+    }
+  ],
+  "binary_sha256": "62fbbdf9dd02dc44a2abfeaab64aa904094d72650d31c8b9ccfce561d909f38b",
+  "source_commit": "d3927f1",
+  "current_boot_id": "76586e28-21e9-438b-a182-af2c6712f3eb"
+}

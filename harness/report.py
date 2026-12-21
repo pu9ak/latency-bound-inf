@@ -1,19 +1,63 @@
-"""Turn a run directory into numbers and a CDF plot, from the logs alone.
+"""Statistics and plots of one cell, computed from its raw logs and never stored with them.
 
-    uv run python -m harness.report /data/projects/pulak/runs/<run>
+    uv run python -m harness.report /data/projects/rohan/runs/<cell> [--figures DIR] [--misses CSV]
 
-Reads records.jsonl, device.csv (power.csv in older runs) and run.json. Writes
-summary.json and latency_cdf.png next to them and prints the summary.
+Reads records.jsonl, power.csv and manifest.json (or run.json from the older
+runner) and prints the summary. With --figures, also draws latency_cdf.png,
+miss_vs_deadline.png and timeline.png (each also as .pdf, in the paper style of
+harness/paper_style.py) into DIR. With --misses, also writes the per-miss table
+(`miss_rows`: one row per missed frame, its cause and the evidence) to CSV.
+Nothing is written into the cell directory: it holds only what was measured.
 
-Besides latency percentiles, the summary answers where the variation comes from:
-- `stages_ms` splits each request into consecutive stages that add up to its latency.
-- `tail_ms` compares the slowest 1% of requests with the median request, stage by stage.
-- `gpu_clock_mhz` gives the GPU clock when requests were sent and while they ran.
+The arithmetic is in harness/analysis.py, shared with harness/compare.py and
+harness/partition.py, so a cell reads the same here and in a results folder.
+This module only reads the cell, and draws and writes what it is asked for.
+
+Use each recorded deadline for scoring. Mailbox cells default to D = T.
+Control refills use the last covered dispatch. An overwritten frame or a
+request with no usable response misses every deadline.
+
+Besides latency percentiles, the summary says where the time goes. These use
+served frames only, since an overwritten frame was never sent:
+- `stages_ms`: each served frame split into consecutive stages that add up to
+  its latency (the function `stages_ms` does one frame).
+- `tail_ms`: the slowest 1% of served frames against the median, stage by
+  stage, so the largest delta names the stage the tail comes from.
+- `clock_mhz`: the GPU and memory clocks when frames were sent and while they
+  ran, matched to each frame by the sampler's timestamps (`request_clocks_mhz`).
+`breakdown` gives one frame's stages and clocks as one flat row.
+
+Each missed frame gets one cause (`miss_cause`: overwritten, queued,
+slow_service or unknown); `deadline_misses.by_cause` counts them, and the
+counts add up to `deadline_misses.missed`. `deadline_misses.
+median_service_exceeds_budget` says whether a typical frame could meet D = T at
+all. The per-miss table reads the neighbours' own request logs
+(background-N.jsonl) for the time each missed frame overlapped them.
+
+A cell the operator stopped (Ctrl-C) has `aborted` in its manifest, and its
+summary has `interrupted` near the top: why it stopped, how many of the requested
+frames were sent, and the frames the interrupt cut short (`cut_short_by_interrupt`).
+Those frames stay in the records and in `outcomes`, but they are not deadline
+misses: they are left out of `deadline_misses`, the miss rate and the per-miss
+table, and `deadline_misses.cut_short_by_interrupt` counts them.
+Every cell also has a `stop_reason`: `completed`, `max_minutes` (the run's time
+limit ended it before all its frames were sent) or `aborted`.
+
+GPU load during the run is checked here too, against the preflight limit in the
+manifest (harness/preflight.py). gpu_util.csv holds total load, so only the gaps
+between our own requests say anything about other jobs: a gap runs from one
+record's last token to the next record's send. nvidia-smi holds each load value
+for a while, so our own request still shows after its last token: on the Thor
+(2026-11-30, 16 gaps in results/2026-11-30-preflight-and-partition-checks) the
+first quiet sample came 0.10 to 0.49 s after it. Samples within GAP_GUARD_S of a
+request's end are skipped.
+A cell with other tenants or a co-runner gets `not applicable`: those
+neighbours are ours, and total load cannot tell them from a labmate's job.
 """
 
 import argparse
+import csv
 import json
-import math
 from pathlib import Path
 
 import matplotlib
@@ -22,225 +66,252 @@ matplotlib.use("Agg")  # file output only; the Thor runs headless
 import matplotlib.pyplot as plt
 import numpy as np
 
-from harness.device import DeviceSample, read_device_samples
-from harness.records import RequestRecord, read_records
+from harness import paper_style as ps
+from harness.analysis import (
+    MISS_COLUMNS,
+    CellData,
+    DeviceTrace,
+    analyze_cell,
+    answered_records,
+    miss_rate_curve,
+    miss_rows,
+)
+from harness.records import RequestRecord
 
 
-class DeviceTrace:
-    """A run's power and clock samples as arrays, for fast lookups by time window."""
-
-    def __init__(self, samples: list[DeviceSample]):
-        self.t = np.array([s.t for s in samples])
-        self.power_w = {
-            "gpu": np.array([s.gpu_w for s in samples]),
-            "board": np.array([s.board_w for s in samples]),
-        }
-        clocks = [s.gpu_mhz for s in samples]
-        self.gpu_mhz = None if None in clocks else np.array(clocks)
-
-    def _window(self, t_start: float, t_end: float) -> slice:
-        first, last = np.searchsorted(self.t, [t_start, t_end], side="left")
-        return slice(first, last)
-
-    def energy_j(self, rail: str, t_start: float, t_end: float) -> float:
-        """Energy on one rail ('gpu' or 'board') between two monotonic times.
-
-        Mean power of the samples in the window times its length. Samples are
-        10 ms apart, so a 200 ms request has about twenty of them.
-        """
-        in_window = self.power_w[rail][self._window(t_start, t_end)]
-        if len(in_window) == 0:
-            return float("nan")
-        return float(in_window.mean()) * (t_end - t_start)
-
-    def gpu_clock_at(self, t: float) -> float:
-        """GPU clock in MHz at the last sample taken at or before t."""
-        index = np.searchsorted(self.t, t, side="right") - 1
-        return float(self.gpu_mhz[index]) if index >= 0 else float("nan")
-
-    def median_gpu_clock(self, t_start: float, t_end: float) -> float:
-        in_window = self.gpu_mhz[self._window(t_start, t_end)]
-        return float(np.median(in_window)) if len(in_window) else float("nan")
+def write_misses_csv(rows: list[dict], path: Path) -> None:
+    """The per-miss table. Derived, so it goes where the user asks, never into a cell."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=MISS_COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: "" if v is None else v for k, v in row.items()})
 
 
-def wilson_interval(successes: int, trials: int, z: float = 1.96) -> tuple[float, float]:
-    """95% confidence interval for a proportion. Stays sensible when the count is 0 or n."""
-    if trials == 0:
-        return (0.0, 1.0)
-    p = successes / trials
-    centre = (p + z**2 / (2 * trials)) / (1 + z**2 / trials)
-    half_width = z * math.sqrt(p * (1 - p) / trials + z**2 / (4 * trials**2)) / (1 + z**2 / trials)
-    return (max(0.0, centre - half_width), min(1.0, centre + half_width))
+def mark_deadline(ax, period_s: float | None, vertical: bool = True) -> None:
+    """The cell's deadline D = T, dotted black, labelled at the axis edge."""
+    if period_s is None:
+        return
+    if vertical:
+        ax.axvline(period_s, color=ps.INK, lw=ps.LW, ls=ps.DEADLINE_LS)
+        ax.text(
+            period_s,
+            1.0,
+            f" $D$ = {period_s:g} s",
+            transform=ax.get_xaxis_transform(),
+            ha="left",
+            va="top",
+            fontsize=ps.F_SMALL,
+            color=ps.INK,
+        )
+    else:
+        ax.axhline(period_s, color=ps.INK, lw=ps.LW, ls=ps.DEADLINE_LS)
+        ax.text(
+            0.0,
+            period_s,
+            f" $D$ = {period_s:g} s",
+            transform=ax.get_yaxis_transform(),
+            ha="left",
+            va="bottom",
+            fontsize=ps.F_SMALL,
+            color=ps.INK,
+        )
 
 
-def percentiles(values: list[float]) -> dict:
-    """p50, p99, their ratio, and the max, in the units given."""
-    values = np.array(values)
-    p50, p99 = np.percentile(values, [50, 99])
-    return {
-        "p50": round(float(p50), 1),
-        "p99": round(float(p99), 1),
-        "p99_over_p50": round(float(p99 / p50), 3) if p50 else None,
-        "max": round(float(values.max()), 1),
-    }
-
-
-def percentiles_ms(values_s: list[float]) -> dict:
-    """`percentiles` of values given in seconds, reported in milliseconds."""
-    return percentiles([v * 1000 for v in values_s])
-
-
-def stages_ms(record: RequestRecord) -> dict[str, float]:
-    """Split one request's latency into consecutive stages that add up to it.
-
-    wait            arrival to send: the feeder's timing, or queueing behind an earlier request
-    engine stages   as the engine reports them: prompt and decode for llama-server
-                    (prompt includes encoding the image), preprocess / inference /
-                    postprocess for a robot policy
-    outside_engine  the rest: transport, server-side queueing, client overhead
-    """
-    stages = {"wait": (record.t_send - record.t_arrival) * 1000}
-    if record.engine_stages_ms:
-        stages |= record.engine_stages_ms
-    elif record.engine_prompt_ms is not None:
-        stages |= {"prompt": record.engine_prompt_ms, "decode": record.engine_decode_ms}
-    engine_ms = record.engine_total_ms or 0.0
-    stages["outside_engine"] = (record.t_last_token - record.t_send) * 1000 - engine_ms
-    return stages
-
-
-def slowest_one_percent(records: list[RequestRecord]) -> list[RequestRecord]:
-    """The slowest 1% of requests by latency, and at least one."""
-    n_slowest = max(1, math.ceil(len(records) / 100))
-    return sorted(records, key=lambda r: r.latency_s)[-n_slowest:]
-
-
-def tail_by_stage(records: list[RequestRecord]) -> dict:
-    """How much longer each stage takes in the slowest 1% of requests than in a median request.
-
-    The stage deltas add up to the gap between the slowest requests' mean latency
-    and the median latency, so the largest delta says where the tail comes from.
-    """
-    slowest_records = slowest_one_percent(records)
-    all_stages = [stages_ms(r) for r in records]
-    slowest_stages = [stages_ms(r) for r in slowest_records]
-
-    def slowest_minus_median(values_all: list[float], values_slowest: list[float]) -> float:
-        return round(float(np.mean(values_slowest)) - float(np.median(values_all)), 1)
-
-    return {
-        "slowest_1pct_mean_minus_median": slowest_minus_median(
-            [r.latency_s * 1000 for r in records], [r.latency_s * 1000 for r in slowest_records]
-        ),
-        "by_stage": {
-            stage: slowest_minus_median(
-                [s[stage] for s in all_stages], [s[stage] for s in slowest_stages]
-            )
-            for stage in all_stages[0]
-        },
-    }
-
-
-def gpu_clocks(records: list[RequestRecord], device: DeviceTrace) -> dict:
-    """The GPU clock when each request was sent and while it ran, in MHz."""
-    at_send = [device.gpu_clock_at(r.t_send) for r in records]
-    during = [device.median_gpu_clock(r.t_send, r.t_last_token) for r in records]
-    slowest_during = [
-        device.median_gpu_clock(r.t_send, r.t_last_token) for r in slowest_one_percent(records)
-    ]
-    return {
-        "at_send": percentiles(at_send),
-        "during_request": percentiles(during),
-        "during_slowest_1pct": round(float(np.mean(slowest_during)), 1),
-    }
-
-
-def summarize(records: list[RequestRecord], device: DeviceTrace) -> dict:
-    answered = [r for r in records if r.error is None]
-    first_send = min(r.t_send for r in answered)
-    last_answer = max(r.t_last_token for r in answered)
-
-    def mean_energy(rail: str) -> float:
-        per_request = [device.energy_j(rail, r.t_send, r.t_last_token) for r in answered]
-        return round(float(np.mean(per_request)), 2)
-
-    summary = {
-        "n_requests": len(records),
-        "n_errors": len(records) - len(answered),
-        "latency_ms": percentiles_ms([r.latency_s for r in answered]),
-        # Requests finished per second while the run was going.
-        # Meaningful in throughput mode; in latency mode it is set by the input period.
-        "throughput_rps": round(len(answered) / (last_answer - first_send), 4),
-        "energy_per_request_j": {"gpu": mean_energy("gpu"), "board": mean_energy("board")},
-    }
-
-    # Only streaming engines have a first token separate from the last.
-    first_token_s = [r.t_first_token - r.t_arrival for r in answered if r.t_first_token is not None]
-    if first_token_s:
-        summary["time_to_first_token_ms"] = percentiles_ms(first_token_s)
-
-    with_engine_timing = [r for r in answered if r.engine_total_ms is not None]
-    if with_engine_timing:
-        summary["engine_ms"] = percentiles([r.engine_total_ms for r in with_engine_timing])
-
-    per_request_stages = [stages_ms(r) for r in answered]
-    summary["stages_ms"] = {
-        stage: percentiles([s[stage] for s in per_request_stages])
-        for stage in per_request_stages[0]
-    }
-    summary["tail_ms"] = tail_by_stage(answered)
-
-    if device.gpu_mhz is not None:
-        summary["gpu_clock_mhz"] = gpu_clocks(answered, device)
-
-    with_deadline = [r for r in records if r.deadline is not None]
-    if with_deadline:
-        n_missed = sum(r.missed for r in with_deadline)
-        low, high = wilson_interval(n_missed, len(with_deadline))
-        summary["deadline_misses"] = {
-            "missed": n_missed,
-            "of": len(with_deadline),
-            "rate": round(n_missed / len(with_deadline), 4),
-            "ci95": [round(low, 4), round(high, 4)],
-        }
-    return summary
+def definitions(period_s: float | None) -> tuple[str, ...]:
+    """What D and T mean, for the figures that show them."""
+    return (ps.D_MEANS, ps.T_MEANS) if period_s is not None else ()
 
 
 def plot_latency_cdf(records: list[RequestRecord], period_s: float | None, path: Path) -> None:
-    """Share of requests finished by each latency, with the deadline marked if there is one."""
-    latencies_ms = np.sort([r.latency_s * 1000 for r in records if r.error is None])
-    share_finished = np.arange(1, len(latencies_ms) + 1) / len(latencies_ms)
+    """Share of all frames finished by each latency, with the deadline marked if there is one.
 
-    fig, ax = plt.subplots(figsize=(6, 4))
-    ax.step(latencies_ms, share_finished, where="post")
-    if period_s is not None:
-        ax.axvline(period_s * 1000, color="red", linestyle="--", label="deadline")
-        ax.legend()
-    ax.set_xlabel("latency, arrival to last token (ms)")
-    ax.set_ylabel("share of requests finished")
-    ax.set_ylim(0, 1.01)
-    ax.grid(alpha=0.3)
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
+    Overwritten and failed frames never finish, so the curve stops below 100 %.
+    """
+    latencies = np.sort([r.latency_s for r in answered_records(records)])
+    share_finished = 100 * np.arange(1, len(latencies) + 1) / len(records)
+    notes = definitions(period_s)
+
+    fig, ax = plt.subplots(figsize=(ps.COLUMN_IN, 2.0 + 0.2 * len(notes)))
+    ax.step(latencies, share_finished, where="post", color=ps.BLUE, lw=1.1)
+    mark_deadline(ax, period_s)
+    ax.set_xlabel(f"latency, {ps.TE} − {ps.TO} (s)")
+    ax.set_ylabel("frames finished (%)")
+    ax.set_ylim(0, 103)
+    ax.grid(axis="y")
+    printed = ps.footnote(fig, *notes) if notes else 0
+    fig.set_figheight(2.0 + 0.11 * printed)
+    fig.tight_layout(rect=(0, 0.11 * printed / fig.get_figheight(), 1, 1))
+    ps.save(fig, path)
 
 
-def report(run_dir: Path) -> dict:
-    """Summarize a run directory, write summary.json and the CDF plot, and return the summary."""
-    config = json.loads((run_dir / "run.json").read_text())
-    records = read_records(run_dir / "records.jsonl")
-    device = DeviceTrace(read_device_samples(run_dir))
+def plot_miss_rate_vs_deadline(
+    records: list[RequestRecord], period_s: float | None, path: Path
+) -> None:
+    """Share of frames (overwritten and failed included) that miss each deadline D."""
+    latencies = [r.latency_s for r in answered_records(records)]
+    longest = max(latencies, default=1.0)
+    max_deadline = max(longest * 1.5, (period_s or 0) * 1.5)
+    deadlines, rates = miss_rate_curve(records, max_deadline)
+    notes = definitions(period_s) or (ps.D_MEANS,)
 
-    summary = {"run": run_dir.name, "mode": config["mode"]} | summarize(records, device)
-    (run_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    plot_latency_cdf(records, config.get("period_s"), run_dir / "latency_cdf.png")
+    fig, ax = plt.subplots(figsize=(ps.COLUMN_IN, 2.0 + 0.2 * len(notes)))
+    ax.step(deadlines, 100 * rates, where="post", color=ps.BLUE, lw=1.1)
+    mark_deadline(ax, period_s)
+    ax.set_xlabel("deadline $D$ (s)")
+    ax.set_ylabel("frames that miss $D$ (%)")
+    ax.set_ylim(-2, 103)
+    ax.grid(axis="y")
+    printed = ps.footnote(fig, *notes)
+    fig.set_figheight(2.0 + 0.11 * printed)
+    fig.tight_layout(rect=(0, 0.11 * printed / fig.get_figheight(), 1, 1))
+    ps.save(fig, path)
+
+
+def plot_timeline(
+    records: list[RequestRecord],
+    device: DeviceTrace,
+    gpu_util: list[tuple[float, float]],
+    period_s: float | None,
+    path: Path,
+) -> None:
+    """Per-frame latency over the cell, with GPU clock and GPU load in panels beneath it.
+
+    A slow frame can be matched by eye to a clock drop or a load spike. Frames
+    later than D = T are orange; overwritten or failed frames are marked at the
+    bottom of panel (a).
+    """
+    t0 = min(r.t_origin for r in records)
+    notes = definitions(period_s)
+    fig, (ax_lat, ax_clock, ax_load) = plt.subplots(
+        3,
+        1,
+        figsize=(ps.WIDTH_IN, 3.6 + 0.15 * len(notes)),
+        sharex=True,
+        gridspec_kw={"height_ratios": [2, 1, 1]},
+    )
+
+    ok = answered_records(records)
+    late = [r for r in ok if r.missed]
+    on_time = [r for r in ok if r not in late]
+    ax_lat.scatter(
+        [r.t_origin - t0 for r in on_time],
+        [r.latency_s for r in on_time],
+        s=7,
+        color=ps.BLUE,
+        lw=0,
+        label="frame, on time",
+        zorder=3,
+    )
+    if late:
+        ax_lat.scatter(
+            [r.t_origin - t0 for r in late],
+            [r.latency_s for r in late],
+            s=7,
+            color=ps.ORANGE,
+            lw=0,
+            label="frame, late",
+            zorder=3,
+        )
+    dropped = [r for r in records if r.outcome != "ok"]
+    if dropped:
+        ax_lat.scatter(
+            [r.t_origin - t0 for r in dropped],
+            [0] * len(dropped),
+            s=12,
+            marker="x",
+            color=ps.ORANGE,
+            lw=0.8,
+            label="overwritten or failed",
+            zorder=3,
+        )
+    mark_deadline(ax_lat, period_s, vertical=False)
+    tallest = max([r.latency_s for r in ok] + [period_s or 0.0])
+    ax_lat.set_ylim(0, 1.18 * tallest)  # room above the deadline for its label
+    ax_lat.set_ylabel("latency (s)")
+    ax_lat.grid(axis="y")
+    ax_lat.legend(loc="upper right", ncol=3, handletextpad=0.3)
+    ps.panel_title(ax_lat, "a", f"every frame, {ps.TE} − {ps.TO}")
+
+    if "gpu" in device.clocks_mhz:
+        ax_clock.plot(device.t - t0, device.clocks_mhz["gpu"], color=ps.INK, lw=0.6)
+    else:
+        ax_clock.text(
+            0.5,
+            0.5,
+            "no GPU clock samples",
+            ha="center",
+            va="center",
+            transform=ax_clock.transAxes,
+            color=ps.MUTED,
+        )
+    ax_clock.set_ylabel("MHz")
+    ax_clock.grid(axis="y")
+    ps.panel_title(ax_clock, "b", "GPU clock")
+
+    if gpu_util:
+        ax_load.plot(
+            [t - t0 for t, _ in gpu_util], [u for _, u in gpu_util], color=ps.MUTED, lw=0.6
+        )
+        ax_load.set_ylim(0, 103)
+    else:
+        ax_load.text(
+            0.5,
+            0.5,
+            "no GPU load samples",
+            ha="center",
+            va="center",
+            transform=ax_load.transAxes,
+            color=ps.MUTED,
+        )
+    ax_load.set_ylabel("%")
+    ax_load.grid(axis="y")
+    ps.panel_title(ax_load, "c", "GPU load, all processes")
+    ax_load.set_xlabel("time since the first frame (s)")
+    printed = ps.footnote(fig, *notes) if notes else 0
+    fig.set_figheight(3.6 + 0.11 * printed)
+    fig.tight_layout(rect=(0, 0.11 * printed / fig.get_figheight(), 1, 1), h_pad=0.4)
+    ps.save(fig, path)
+
+
+def report(run_dir: Path, figures_dir: Path | None = None, misses_csv: Path | None = None) -> dict:
+    """Summarize a directory and return the summary.
+
+    Draws the plots into figures_dir and writes the per-miss table to misses_csv
+    when given.
+    """
+    cell = CellData.from_dir(run_dir)
+    summary = analyze_cell(cell)
+    manifest = cell.manifest
+    period_s = (
+        None if "control" in manifest else manifest.get("deadline_s") or manifest.get("period_s")
+    )
+
+    if misses_csv is not None:
+        write_misses_csv(
+            miss_rows(cell.scored, cell.device, cell.gpu_util, cell.neighbours), misses_csv
+        )
+    if figures_dir is not None and answered_records(cell.measured):
+        figures_dir.mkdir(parents=True, exist_ok=True)
+        ps.apply()
+        plot_latency_cdf(cell.scored, period_s, figures_dir / "latency_cdf.png")
+        plot_miss_rate_vs_deadline(cell.scored, period_s, figures_dir / "miss_vs_deadline.png")
+        plot_timeline(
+            cell.measured, cell.device, cell.gpu_util, period_s, figures_dir / "timeline.png"
+        )
     return summary
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("run_dir", type=Path)
-    print(json.dumps(report(parser.parse_args().run_dir), indent=2))
+    parser.add_argument("--figures", type=Path, metavar="DIR", help="also draw the plots here")
+    parser.add_argument(
+        "--misses", type=Path, metavar="CSV", help="also write one row per missed frame here"
+    )
+    args = parser.parse_args()
+    print(json.dumps(report(args.run_dir, args.figures, args.misses), indent=2))
 
 
 if __name__ == "__main__":

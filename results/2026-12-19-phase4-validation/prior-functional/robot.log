@@ -1,0 +1,178 @@
+serving: engine lerobot, client lerobot (in-process-policy)
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  52%|█████▏    | 252/489 [00:00<00:00, 2517.47it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 2806.00it/s]
+Reducing the number of VLM layers to 16 ...
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1233.07it/s]
+{
+  "run": "smolvla-so100-0-20261219-035436",
+  "cell_id": "smolvla-so100-0",
+  "n_requests": 4,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 4,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.8,
+    "p99": 0.9,
+    "p99_over_p50": 1.219,
+    "max": 0.9
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 4,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.4899
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 281.9,
+    "p99": 296.0,
+    "p99_over_p50": 1.05,
+    "max": 296.2
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 1.4346,
+  "energy_per_request_j": {
+    "gpu": 1.66,
+    "board": 8.78
+  },
+  "gpu_mhz": {
+    "mean": 670.0,
+    "min": 315.0
+  },
+  "engine_ms": {
+    "p50": 280.3,
+    "p99": 294.5,
+    "p99_over_p50": 1.051,
+    "max": 294.8
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.051,
+      "max": 0.1
+    },
+    "preprocess": {
+      "p50": 7.3,
+      "p99": 7.6,
+      "p99_over_p50": 1.039,
+      "max": 7.6
+    },
+    "inference": {
+      "p50": 273.1,
+      "p99": 287.2,
+      "p99_over_p50": 1.051,
+      "max": 287.4
+    },
+    "postprocess": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.113,
+      "max": 0.1
+    },
+    "feeder": {
+      "p50": 0.8,
+      "p99": 0.9,
+      "p99_over_p50": 1.219,
+      "max": 0.9
+    },
+    "publication": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.081,
+      "max": 0.2
+    },
+    "outside_engine": {
+      "p50": 0.5,
+      "p99": 0.6,
+      "p99_over_p50": 1.392,
+      "max": 0.6
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 14.3,
+    "by_stage": {
+      "wait": 0.0,
+      "preprocess": -0.1,
+      "inference": 14.2,
+      "postprocess": 0.0,
+      "feeder": 0.1,
+      "publication": 0.0,
+      "outside_engine": -0.1
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 760.5,
+      "p99": 1062.9,
+      "p99_over_p50": 1.398,
+      "max": 1071.0,
+      "slowest_1pct_mean": 531.0
+    },
+    "gpu_during": {
+      "p50": 875.2,
+      "p99": 1326.5,
+      "p99_over_p50": 1.516,
+      "max": 1336.5,
+      "slowest_1pct_mean": 1336.5
+    }
+  },
+  "timing": "scheduled",
+  "process_monitor": {
+    "samples": 8,
+    "errors": 0,
+    "sends_without_sample": 0
+  },
+  "complete": true,
+  "stop_reason": "completed",
+  "control": {
+    "ticks": 150,
+    "ticks_requested": 150,
+    "empty_ticks": 0,
+    "stall_ms": 0.0,
+    "observation_age_ms": {
+      "p50": 767.7,
+      "p99": 1617.3,
+      "p99_over_p50": 2.107,
+      "max": 1667.7
+    },
+    "dispatch_late_ms": {
+      "p50": 0.6,
+      "p99": 1.2,
+      "p99_over_p50": 1.87,
+      "max": 1.9
+    },
+    "startup_ms": 246.1
+  },
+  "gpu_load_between_requests": {
+    "limit_pct": null,
+    "n_gap_samples": 0,
+    "n_over_limit": null,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no preflight limit in the manifest"
+  }
+}
+cell directory: /home/pulak/Desktop/phase4-20261219/robot/smolvla-so100-0-20261219-035436

@@ -1,0 +1,40 @@
+{
+  "wall_time": "2026-12-19T04:54:56.629467-05:00",
+  "harness_commit": "dd0bb9f4013e3a59cfc6c39e3efef898be859fc0",
+  "purpose": "paired 100-request observed-contention timing pilot",
+  "performance_eligible": true,
+  "concurrent_private_compile": false,
+  "claude_handoff": "Frameglass GPU released (04:31 EST)",
+  "monotonic_clock": {
+    "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+    "monotonic": true,
+    "adjustable": false,
+    "resolution": 1e-09
+  },
+  "gpu_processes": "1334203, python, 2470 MiB\n",
+  "gpu-gpc-0": {
+    "min_freq": "315000000",
+    "max_freq": "1386000000",
+    "cur_freq": "1386000000",
+    "governor": "nvhost_podgov"
+  },
+  "bwmgr": {
+    "min_freq": "665600000",
+    "max_freq": "4266000000",
+    "cur_freq": "3200000000",
+    "governor": "bpmp-bwmgr"
+  },
+  "pilot_source_commit": "dd0bb9f4013e3a59cfc6c39e3efef898be859fc0",
+  "pilot_started": true,
+  "scripts": {
+    "run_pilot_cell.py": "99a87cad8f3702e4a921462063e86e5e63e2ba68187fca3b122d2e0396cf4525",
+    "campaign.py": "51b5102356ff3720dc0e80cc9fd44cdcf3e5e4a5f518a469a8bbeb991d3168f8",
+    "protocol.json": "0cc2c3ef9eb5b7cb276de95c79896cf6687d73a5f739b01aa25ad690eb4db4ee",
+    "analyse_pilot.py": "1ba52294e26bdc2b8891c03eff08d6168419040581196f6d56f6cba0f0ef9dcd"
+  },
+  "measurement_scope": "observed-contention",
+  "pilot_start": "2026-12-19T04:54:56.629467-05:00",
+  "preparation_snapshot_source": "../metadata.json",
+  "environment_note": "Initial process and clock snapshot was recorded during functional preparation. Reference JSONL streams cover the pilot. Codex runs no compiler or profiler alongside pilot cells.",
+  "analysis_revision_note": "Before final collection: added prespecified control outcomes, priming/refill strata and independent-start summaries. Primary test, correction and gate unchanged; no interim significance tests."
+}

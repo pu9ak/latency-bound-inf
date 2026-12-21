@@ -1,0 +1,24 @@
+{
+  "robot": {
+    "requests": 5,
+    "ticks": 150,
+    "empty_ticks": 0,
+    "errors": [],
+    "oracle_passed": true
+  },
+  "robot-injected": {
+    "requests": 5,
+    "ticks": 150,
+    "empty_ticks": 52,
+    "errors": [
+      "ValueError('all predicted actions expired before installation')",
+      "non-finite action"
+    ],
+    "oracle_passed": true
+  },
+  "satellite": {
+    "requests": 4,
+    "valid_labels": 4,
+    "oracle_passed": true
+  }
+}

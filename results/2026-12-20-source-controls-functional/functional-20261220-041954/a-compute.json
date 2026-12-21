@@ -1,0 +1,39 @@
+{
+  "stack": "A",
+  "load": "compute",
+  "block": 0,
+  "seed": 20261221,
+  "arms": [
+    {
+      "source": "off",
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-compute-00-off.toml",
+      "config_sha256": "0e6a35690d2535f38a892f57ad54671d0ad84dea901cc32ce4b7dfb5c10a6e66"
+    },
+    {
+      "source": "device",
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-compute-00-device.toml",
+      "config_sha256": "29d0316c25a5774b29326ed47d8b45bf8d85e5aff66b3a1cf587332c0388ceeb"
+    },
+    {
+      "source": "device-memory",
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-compute-00-device-memory.toml",
+      "config_sha256": "7e452c074780f5db6a9130461a6646c778bb8a555c376bf3f5b336d7bd8294c8"
+    },
+    {
+      "source": "tegrastats",
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-compute-00-tegrastats.toml",
+      "config_sha256": "caf37442db6158f0db537cad1ac0f5dd861029e48177f8a78cdc22261dd516e8"
+    },
+    {
+      "source": "gpu_util",
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-compute-00-gpu_util.toml",
+      "config_sha256": "68cf13da87267d88a4adee8b2e8178053eba4edde8e31e14f7d2a0f1d952f91c"
+    },
+    {
+      "source": "processes",
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/functional-20261220-041954/configs/source-a-compute-00-processes.toml",
+      "config_sha256": "17c412f30b87028e0f8365874416cea43d722b418b816d25df058ed72da6f302"
+    }
+  ],
+  "functional": true
+}

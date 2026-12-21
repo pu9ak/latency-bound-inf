@@ -1,0 +1,26 @@
+{
+ "source": "nsys --cpuctxsw=process-tree (SCHED_EVENTS): OS thread switches, not GPU",
+ "threads": [
+  1974869,
+  1974872,
+  1974873,
+  1974876,
+  1974880,
+  1974888,
+  1974889,
+  1974892,
+  1974894,
+  1974895,
+  1974896,
+  1974907
+ ],
+ "switches": 1368,
+ "intervals_per_frame": {
+  "0": 158,
+  "1": 168,
+  "2": 174
+ },
+ "warnings": [
+  "the GPU clock fell to 828 MHz while frames ran (usual 1386; 227 samples)"
+ ]
+}

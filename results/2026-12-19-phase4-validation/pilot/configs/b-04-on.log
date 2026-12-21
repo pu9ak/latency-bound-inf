@@ -1,0 +1,178 @@
+pilot-b-04-on: preflight busy: GPU load peak 28% over 20 s (mean 1.5%, 10 of 200 samples above the limit); limit 10%
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  85%|████████▌ | 417/489 [00:00<00:00, 4149.96it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 4375.99it/s]
+Reducing the number of VLM layers to 16 ...
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1081.63it/s]
+{
+  "run": "pilot-b-04-on-20261219-050305",
+  "cell_id": "pilot-b-04-on",
+  "n_requests": 9,
+  "n_errors": 0,
+  "outcomes": {
+    "ok": 9,
+    "overwritten": 0,
+    "error": 0
+  },
+  "feeder_late_ms": {
+    "p50": 0.5,
+    "p99": 0.9,
+    "p99_over_p50": 1.898,
+    "max": 0.9
+  },
+  "deadline_misses": {
+    "missed": 0,
+    "of": 9,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.2992
+    ],
+    "by_reason": {
+      "late": 0,
+      "overwritten": 0,
+      "error": 0
+    },
+    "by_cause": {
+      "overwritten": 0,
+      "queued": 0,
+      "slow_service": 0,
+      "unknown": 0
+    },
+    "median_service_exceeds_budget": false
+  },
+  "latency_ms": {
+    "p50": 280.4,
+    "p99": 299.3,
+    "p99_over_p50": 1.067,
+    "max": 300.5
+  },
+  "waiting_ms": {
+    "mean": 0.1,
+    "max": 0.1
+  },
+  "throughput_rps": 1.2957,
+  "energy_per_request_j": {
+    "gpu": 1.56,
+    "board": 8.34
+  },
+  "gpu_mhz": {
+    "mean": 664.0,
+    "min": 315.0
+  },
+  "engine_ms": {
+    "p50": 278.7,
+    "p99": 297.5,
+    "p99_over_p50": 1.067,
+    "max": 298.7
+  },
+  "stages_ms": {
+    "wait": {
+      "p50": 0.1,
+      "p99": 0.1,
+      "p99_over_p50": 1.293,
+      "max": 0.1
+    },
+    "preprocess": {
+      "p50": 6.3,
+      "p99": 7.8,
+      "p99_over_p50": 1.238,
+      "max": 7.9
+    },
+    "inference": {
+      "p50": 271.9,
+      "p99": 290.8,
+      "p99_over_p50": 1.069,
+      "max": 291.8
+    },
+    "postprocess": {
+      "p50": 0.1,
+      "p99": 0.2,
+      "p99_over_p50": 1.202,
+      "max": 0.2
+    },
+    "feeder": {
+      "p50": 0.5,
+      "p99": 0.9,
+      "p99_over_p50": 1.898,
+      "max": 0.9
+    },
+    "publication": {
+      "p50": 0.2,
+      "p99": 0.2,
+      "p99_over_p50": 1.034,
+      "max": 0.2
+    },
+    "outside_engine": {
+      "p50": 0.6,
+      "p99": 0.7,
+      "p99_over_p50": 1.182,
+      "max": 0.7
+    }
+  },
+  "tail_ms": {
+    "n_slowest": 1,
+    "slowest_1pct_mean_minus_median": 20.2,
+    "by_stage": {
+      "wait": 0.0,
+      "preprocess": 0.5,
+      "inference": 19.8,
+      "postprocess": -0.0,
+      "feeder": 0.4,
+      "publication": 0.0,
+      "outside_engine": 0.1
+    }
+  },
+  "clock_mhz": {
+    "gpu_at_send": {
+      "p50": 756.0,
+      "p99": 1053.0,
+      "p99_over_p50": 1.393,
+      "max": 1071.0,
+      "slowest_1pct_mean": 504.0
+    },
+    "gpu_during": {
+      "p50": 747.0,
+      "p99": 1306.8,
+      "p99_over_p50": 1.749,
+      "max": 1332.0,
+      "slowest_1pct_mean": 1332.0
+    }
+  },
+  "timing": "scheduled",
+  "process_monitor": {
+    "samples": 12,
+    "errors": 0,
+    "sends_without_sample": 0
+  },
+  "complete": true,
+  "stop_reason": "completed",
+  "control": {
+    "ticks": 275,
+    "ticks_requested": 275,
+    "empty_ticks": 0,
+    "stall_ms": 0.0,
+    "observation_age_ms": {
+      "p50": 734.1,
+      "p99": 1576.0,
+      "p99_over_p50": 2.147,
+      "max": 1667.6
+    },
+    "dispatch_late_ms": {
+      "p50": 0.7,
+      "p99": 1.2,
+      "p99_over_p50": 1.768,
+      "max": 1.8
+    },
+    "startup_ms": 278.6
+  },
+  "gpu_load_between_requests": {
+    "limit_pct": 10.0,
+    "n_gap_samples": 0,
+    "n_over_limit": 0,
+    "peak_pct": null,
+    "verdict": "not applicable",
+    "reason": "no GPU load samples fell between requests"
+  }
+}
+cell directory: /home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/runs/pilot-b-04-on-20261219-050305

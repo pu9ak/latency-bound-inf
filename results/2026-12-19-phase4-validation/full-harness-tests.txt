@@ -1,0 +1,398 @@
+........................................................................ [ 21%]
+.....................................................F.F...F.F.......... [ 42%]
+........................................................................ [ 64%]
+........................................................................ [ 85%]
+................................................                         [100%]
+=================================== FAILURES ===================================
+___________________ test_when_every_size_fits_the_cells_run ____________________
+
+fake_mps = {'started': 1, 'commands': ['lspart', 'quit']}
+run_controller = <function run_controller.<locals>.run at 0xffff6d028cc0>
+capsys = <_pytest.capture.CaptureFixture object at 0xffff6e118530>
+
+    def test_when_every_size_fits_the_cells_run(fake_mps, run_controller, capsys):
+        cells = {"s4-6": PARTITIONED.format(6), "s4-20": PARTITIONED.format(20), "plain": ""}
+>       assert run_controller(cells) == ["s4-6", "s4-20", "plain"]
+               ^^^^^^^^^^^^^^^^^^^^^
+
+harness/tests/test_partition_check.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+harness/tests/test_partition_check.py:77: in run
+    controller.main()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def main() -> None:
+        parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+        parser.add_argument("config", type=Path)
+        parser.add_argument(
+            "--engine",
+            choices=list(ENGINES),
+            help="replace the config's [serving] selection with this engine and its own client",
+        )
+        parser.add_argument("--cells", nargs="+", metavar="ID", help="cell ids to run (default all)")
+        parser.add_argument(
+            "--max-minutes",
+            type=float,
+            help="stop starting cells, and cut the running one short, after this long",
+        )
+        parser.add_argument("--check", action="store_true", help="check the cells, run none")
+        parser.add_argument(
+            "--functional",
+            action="store_true",
+            help="shared-host functional check: no preflight, performance_eligible false, "
+            "the cell's functional checks must hold (exit 1 if not)",
+        )
+        parser.add_argument(
+            "--observed-contention",
+            action="store_true",
+            help="record a shared-host timing study: retain busy preflight samples, "
+            "do not wait for idle, tag measurement_scope observed-contention",
+        )
+        parser.add_argument(
+            "--runs-dir", type=Path, metavar="DIR", help="put cell directories here, not in runs_dir"
+        )
+        args = parser.parse_args()
+        if args.functional and args.observed_contention:
+            parser.error("--functional and --observed-contention are separate scopes")
+    
+        config = config_module.load(args.config)
+        if args.runs_dir is not None:
+            config = replace(config, harness=replace(config.harness, runs_dir=args.runs_dir))
+        cells = [config.cell(i) for i in args.cells] if args.cells else config.cells
+        if not cells:
+            parser.error(f"{args.config} defines no cells")
+        try:  # before the check and before any server: a pair that cannot talk never starts
+            serving = select(config, args.engine)
+        except IncompatibleSelection as exc:
+            raise SystemExit(f"serving: {exc}") from None
+        print(f"serving: engine {serving.engine}, client {serving.client} ({serving.protocol})")
+        does_not_fit = check_cells(config, cells, serving.engine, args.check)
+    
+        stop_at = time.monotonic() + args.max_minutes * 60 if args.max_minutes else None
+        model_hash = None
+        if serving.engine == "llama" and config.llama_server is not None:
+            model_hash = file_sha256(config.llama_server.model)
+    
+        skipped = []  # (cell id, why): a skipped cell does not stop the run
+        for cell in cells:
+            if cell.id not in does_not_fit and (
+                stop_at is not None and time.monotonic() + cell_estimate_s(config, cell) > stop_at
+            ):
+                print(f"skipping {cell.id}: would exceed --max-minutes")
+                skipped.append((cell.id, "would exceed --max-minutes"))
+                continue
+            try:
+>               run_cell(
+                    config,
+                    cell,
+                    serving,
+                    stop_at,
+                    model_hash,
+                    does_not_fit.get(cell.id),
+                    functional=args.functional,
+                    observed_contention=args.observed_contention,
+                )
+E               TypeError: run_controller.<locals>.run.<locals>.run_cell() got an unexpected keyword argument 'observed_contention'
+
+harness/controller.py:579: TypeError
+----------------------------- Captured stdout call -----------------------------
+serving: engine llama, client openai-chat (openai-chat-sse)
+check: s4-6: partitions of [6] SMs on a 20-SM GPU
+check: s4-20: partitions of [20] SMs on a 20-SM GPU
+_________ test_a_cell_too_big_for_this_gpu_is_skipped_and_the_rest_run _________
+
+fake_mps = {'started': 1, 'commands': ['lspart', 'quit']}
+run_controller = <function run_controller.<locals>.run at 0xffff6c12d260>
+capsys = <_pytest.capture.CaptureFixture object at 0xffff6e11ae10>
+
+    def test_a_cell_too_big_for_this_gpu_is_skipped_and_the_rest_run(fake_mps, run_controller, capsys):
+        # 22 SMs fits no 20-SM GPU, but it may fit another boot: skip it, like a busy GPU.
+        cells = {"s4-6": PARTITIONED.format(6), "s4-22": PARTITIONED.format(22), "plain": ""}
+        with pytest.raises(SystemExit) as exit_info:
+>           run_controller(cells)
+
+harness/tests/test_partition_check.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+harness/tests/test_partition_check.py:77: in run
+    controller.main()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def main() -> None:
+        parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+        parser.add_argument("config", type=Path)
+        parser.add_argument(
+            "--engine",
+            choices=list(ENGINES),
+            help="replace the config's [serving] selection with this engine and its own client",
+        )
+        parser.add_argument("--cells", nargs="+", metavar="ID", help="cell ids to run (default all)")
+        parser.add_argument(
+            "--max-minutes",
+            type=float,
+            help="stop starting cells, and cut the running one short, after this long",
+        )
+        parser.add_argument("--check", action="store_true", help="check the cells, run none")
+        parser.add_argument(
+            "--functional",
+            action="store_true",
+            help="shared-host functional check: no preflight, performance_eligible false, "
+            "the cell's functional checks must hold (exit 1 if not)",
+        )
+        parser.add_argument(
+            "--observed-contention",
+            action="store_true",
+            help="record a shared-host timing study: retain busy preflight samples, "
+            "do not wait for idle, tag measurement_scope observed-contention",
+        )
+        parser.add_argument(
+            "--runs-dir", type=Path, metavar="DIR", help="put cell directories here, not in runs_dir"
+        )
+        args = parser.parse_args()
+        if args.functional and args.observed_contention:
+            parser.error("--functional and --observed-contention are separate scopes")
+    
+        config = config_module.load(args.config)
+        if args.runs_dir is not None:
+            config = replace(config, harness=replace(config.harness, runs_dir=args.runs_dir))
+        cells = [config.cell(i) for i in args.cells] if args.cells else config.cells
+        if not cells:
+            parser.error(f"{args.config} defines no cells")
+        try:  # before the check and before any server: a pair that cannot talk never starts
+            serving = select(config, args.engine)
+        except IncompatibleSelection as exc:
+            raise SystemExit(f"serving: {exc}") from None
+        print(f"serving: engine {serving.engine}, client {serving.client} ({serving.protocol})")
+        does_not_fit = check_cells(config, cells, serving.engine, args.check)
+    
+        stop_at = time.monotonic() + args.max_minutes * 60 if args.max_minutes else None
+        model_hash = None
+        if serving.engine == "llama" and config.llama_server is not None:
+            model_hash = file_sha256(config.llama_server.model)
+    
+        skipped = []  # (cell id, why): a skipped cell does not stop the run
+        for cell in cells:
+            if cell.id not in does_not_fit and (
+                stop_at is not None and time.monotonic() + cell_estimate_s(config, cell) > stop_at
+            ):
+                print(f"skipping {cell.id}: would exceed --max-minutes")
+                skipped.append((cell.id, "would exceed --max-minutes"))
+                continue
+            try:
+>               run_cell(
+                    config,
+                    cell,
+                    serving,
+                    stop_at,
+                    model_hash,
+                    does_not_fit.get(cell.id),
+                    functional=args.functional,
+                    observed_contention=args.observed_contention,
+                )
+E               TypeError: run_controller.<locals>.run.<locals>.run_cell() got an unexpected keyword argument 'observed_contention'
+
+harness/controller.py:579: TypeError
+----------------------------- Captured stdout call -----------------------------
+serving: engine llama, client openai-chat (openai-chat-sse)
+check: s4-6: partitions of [6] SMs on a 20-SM GPU
+check: s4-22: will be skipped, does not fit this GPU: sms_per_tenant [22] needs 22 SMs, 20 are free: this GPU has 20 SMs in chunks of 2
+__________________ test_no_partitioned_cells_start_no_daemon ___________________
+
+fake_mps = {'started': 0, 'commands': []}
+run_controller = <function run_controller.<locals>.run at 0xffff6c12c2c0>
+
+    def test_no_partitioned_cells_start_no_daemon(fake_mps, run_controller):
+        cells = {"alone": "", "mps": 'sharing = "mps"\n'}
+>       assert run_controller(cells) == ["alone", "mps"]
+               ^^^^^^^^^^^^^^^^^^^^^
+
+harness/tests/test_partition_check.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+harness/tests/test_partition_check.py:77: in run
+    controller.main()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def main() -> None:
+        parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+        parser.add_argument("config", type=Path)
+        parser.add_argument(
+            "--engine",
+            choices=list(ENGINES),
+            help="replace the config's [serving] selection with this engine and its own client",
+        )
+        parser.add_argument("--cells", nargs="+", metavar="ID", help="cell ids to run (default all)")
+        parser.add_argument(
+            "--max-minutes",
+            type=float,
+            help="stop starting cells, and cut the running one short, after this long",
+        )
+        parser.add_argument("--check", action="store_true", help="check the cells, run none")
+        parser.add_argument(
+            "--functional",
+            action="store_true",
+            help="shared-host functional check: no preflight, performance_eligible false, "
+            "the cell's functional checks must hold (exit 1 if not)",
+        )
+        parser.add_argument(
+            "--observed-contention",
+            action="store_true",
+            help="record a shared-host timing study: retain busy preflight samples, "
+            "do not wait for idle, tag measurement_scope observed-contention",
+        )
+        parser.add_argument(
+            "--runs-dir", type=Path, metavar="DIR", help="put cell directories here, not in runs_dir"
+        )
+        args = parser.parse_args()
+        if args.functional and args.observed_contention:
+            parser.error("--functional and --observed-contention are separate scopes")
+    
+        config = config_module.load(args.config)
+        if args.runs_dir is not None:
+            config = replace(config, harness=replace(config.harness, runs_dir=args.runs_dir))
+        cells = [config.cell(i) for i in args.cells] if args.cells else config.cells
+        if not cells:
+            parser.error(f"{args.config} defines no cells")
+        try:  # before the check and before any server: a pair that cannot talk never starts
+            serving = select(config, args.engine)
+        except IncompatibleSelection as exc:
+            raise SystemExit(f"serving: {exc}") from None
+        print(f"serving: engine {serving.engine}, client {serving.client} ({serving.protocol})")
+        does_not_fit = check_cells(config, cells, serving.engine, args.check)
+    
+        stop_at = time.monotonic() + args.max_minutes * 60 if args.max_minutes else None
+        model_hash = None
+        if serving.engine == "llama" and config.llama_server is not None:
+            model_hash = file_sha256(config.llama_server.model)
+    
+        skipped = []  # (cell id, why): a skipped cell does not stop the run
+        for cell in cells:
+            if cell.id not in does_not_fit and (
+                stop_at is not None and time.monotonic() + cell_estimate_s(config, cell) > stop_at
+            ):
+                print(f"skipping {cell.id}: would exceed --max-minutes")
+                skipped.append((cell.id, "would exceed --max-minutes"))
+                continue
+            try:
+>               run_cell(
+                    config,
+                    cell,
+                    serving,
+                    stop_at,
+                    model_hash,
+                    does_not_fit.get(cell.id),
+                    functional=args.functional,
+                    observed_contention=args.observed_contention,
+                )
+E               TypeError: run_controller.<locals>.run.<locals>.run_cell() got an unexpected keyword argument 'observed_contention'
+
+harness/controller.py:579: TypeError
+----------------------------- Captured stdout call -----------------------------
+serving: engine llama, client openai-chat (openai-chat-sse)
+_______ test_without_mps_control_a_real_engine_refuses_partitioned_cells _______
+
+fake_mps = {'started': 0, 'commands': []}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff6e11ad20>
+run_controller = <function run_controller.<locals>.run at 0xffff6c12d440>
+capsys = <_pytest.capture.CaptureFixture object at 0xffff6e50ede0>
+
+    def test_without_mps_control_a_real_engine_refuses_partitioned_cells(
+        fake_mps, monkeypatch, run_controller, capsys
+    ):
+        # A Mac: no nvidia-cuda-mps-control on the PATH. The cells would fail at start.
+        monkeypatch.setattr("harness.mps.shutil.which", lambda name: None)
+        with pytest.raises(SystemExit) as mac:
+            run_controller({"a": PARTITIONED.format(6), "b": PARTITIONED.format(4)}, "--check")
+        assert mac.value.code == "check: 1 problem(s); no cell was run"  # a message: status 1
+        assert "cells a, b: mps-partitioned, but no nvidia-cuda-mps-control" in capsys.readouterr().err
+        assert fake_mps["started"] == 0
+        # Cells that need no MPS partitions still run without it.
+>       assert run_controller({"alone": ""}) == ["alone"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+harness/tests/test_partition_check.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+harness/tests/test_partition_check.py:77: in run
+    controller.main()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def main() -> None:
+        parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+        parser.add_argument("config", type=Path)
+        parser.add_argument(
+            "--engine",
+            choices=list(ENGINES),
+            help="replace the config's [serving] selection with this engine and its own client",
+        )
+        parser.add_argument("--cells", nargs="+", metavar="ID", help="cell ids to run (default all)")
+        parser.add_argument(
+            "--max-minutes",
+            type=float,
+            help="stop starting cells, and cut the running one short, after this long",
+        )
+        parser.add_argument("--check", action="store_true", help="check the cells, run none")
+        parser.add_argument(
+            "--functional",
+            action="store_true",
+            help="shared-host functional check: no preflight, performance_eligible false, "
+            "the cell's functional checks must hold (exit 1 if not)",
+        )
+        parser.add_argument(
+            "--observed-contention",
+            action="store_true",
+            help="record a shared-host timing study: retain busy preflight samples, "
+            "do not wait for idle, tag measurement_scope observed-contention",
+        )
+        parser.add_argument(
+            "--runs-dir", type=Path, metavar="DIR", help="put cell directories here, not in runs_dir"
+        )
+        args = parser.parse_args()
+        if args.functional and args.observed_contention:
+            parser.error("--functional and --observed-contention are separate scopes")
+    
+        config = config_module.load(args.config)
+        if args.runs_dir is not None:
+            config = replace(config, harness=replace(config.harness, runs_dir=args.runs_dir))
+        cells = [config.cell(i) for i in args.cells] if args.cells else config.cells
+        if not cells:
+            parser.error(f"{args.config} defines no cells")
+        try:  # before the check and before any server: a pair that cannot talk never starts
+            serving = select(config, args.engine)
+        except IncompatibleSelection as exc:
+            raise SystemExit(f"serving: {exc}") from None
+        print(f"serving: engine {serving.engine}, client {serving.client} ({serving.protocol})")
+        does_not_fit = check_cells(config, cells, serving.engine, args.check)
+    
+        stop_at = time.monotonic() + args.max_minutes * 60 if args.max_minutes else None
+        model_hash = None
+        if serving.engine == "llama" and config.llama_server is not None:
+            model_hash = file_sha256(config.llama_server.model)
+    
+        skipped = []  # (cell id, why): a skipped cell does not stop the run
+        for cell in cells:
+            if cell.id not in does_not_fit and (
+                stop_at is not None and time.monotonic() + cell_estimate_s(config, cell) > stop_at
+            ):
+                print(f"skipping {cell.id}: would exceed --max-minutes")
+                skipped.append((cell.id, "would exceed --max-minutes"))
+                continue
+            try:
+>               run_cell(
+                    config,
+                    cell,
+                    serving,
+                    stop_at,
+                    model_hash,
+                    does_not_fit.get(cell.id),
+                    functional=args.functional,
+                    observed_contention=args.observed_contention,
+                )
+E               TypeError: run_controller.<locals>.run.<locals>.run_cell() got an unexpected keyword argument 'observed_contention'
+
+harness/controller.py:579: TypeError
+----------------------------- Captured stdout call -----------------------------
+serving: engine llama, client openai-chat (openai-chat-sse)
+=========================== short test summary info ============================
+FAILED harness/tests/test_partition_check.py::test_when_every_size_fits_the_cells_run
+FAILED harness/tests/test_partition_check.py::test_a_cell_too_big_for_this_gpu_is_skipped_and_the_rest_run
+FAILED harness/tests/test_partition_check.py::test_no_partitioned_cells_start_no_daemon
+FAILED harness/tests/test_partition_check.py::test_without_mps_control_a_real_engine_refuses_partitioned_cells
+4 failed, 332 passed in 50.02s

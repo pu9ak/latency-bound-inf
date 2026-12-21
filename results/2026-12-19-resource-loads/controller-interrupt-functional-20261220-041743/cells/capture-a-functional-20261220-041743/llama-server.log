@@ -1,0 +1,20 @@
+0.00.023.902 I srv  llama_server: initializing ...
+0.00.023.922 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.024.120 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.026.904 I srv    load_model: loading model '/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf'
+0.00.690.963 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.202.159 I cmn          init: llama threadpool init, n_threads = 14
+0.02.287.261 W load_tensors: ffn up/down are swapped
+0.02.441.735 I srv    load_model: loaded multimodal model, '/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf'
+0.02.496.627 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 131072, kv_unified = 'false'
+0.02.501.539 I srv  server_run_i: model loaded
+0.02.501.551 I srv  server_on_li: listening on http://127.0.0.1:18432
+0.03.465.949 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.03.466.052 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.04.991.807 I slot print_timing: id  0 | task 0 | prompt eval time =    1525.67 ms /   301 tokens (    5.07 ms per token,   197.29 tokens per second)
+0.04.991.814 I slot print_timing: id  0 | task 0 |        eval time =       0.00 ms /     1 tokens (    0.00 ms per token,     0.00 tokens per second)
+0.04.991.815 I slot print_timing: id  0 | task 0 |       total time =    1525.67 ms /   302 tokens
+0.04.991.822 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+0.04.991.823 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.04.991.876 I slot      release: id  0 | task 0 | stop processing: n_tokens = 301, truncated = 0
+0.05.016.143 I srv    operator(): operator(): cleaning up before exit...

@@ -1,0 +1,47 @@
+tools/server/server-common.h:489: 
+tools/server/server-common.h:490: // shared between server_slot and server_task_result_*
+tools/server/server-common.h:491: struct server_slot_stats {
+tools/server/server-common.h:492:     uint64_t n_prompt_cached    = 0;
+tools/server/server-common.h:493:     uint64_t n_prompt_processed = 0;
+tools/server/server-common.h:494:     uint64_t n_gen              = 0;
+tools/server/server-common.h:495: 
+tools/server/server-common.h:496:     // speculative decoding stats
+tools/server/server-common.h:497:     // note: the per-position breakdown lives in server_slot, it is not needed in a task result
+tools/server/server-common.h:498:     uint64_t n_draft_tokens      = 0;
+tools/server/server-common.h:499:     uint64_t n_draft_accepted    = 0;
+tools/server/server-common.h:500:     uint64_t n_draft_verif_steps = 0;
+tools/server/server-common.h:501: 
+tools/server/server-common.h:502:     // these are absolute timestamps (in us)
+tools/server/server-common.h:503:     // note: must be signed - they are subtracted before the later ones are set
+tools/server/server-common.h:504:     int64_t t_start       = 0;
+tools/server/server-common.h:505:     int64_t t_prompt_last = 0;
+tools/server/server-common.h:506:     int64_t t_gen_last    = 0;
+tools/server/server-common.h:507: 
+tools/server/server-common.h:508:     // can only move one direction: start -> prompt -> gen
+tools/server/server-common.h:509:     void update_prompt_start() {
+tools/server/server-common.h:510:         GGML_ASSERT(t_start == 0);
+tools/server/server-common.h:511:         t_start = ggml_time_us();
+tools/server/server-common.h:512:     }
+tools/server/server-common.h:513:     void set_prompt_last(int64_t t_us) {
+tools/server/server-common.h:514:         GGML_ASSERT(t_start > 0);
+tools/server/server-common.h:515:         t_prompt_last = t_us;
+tools/server/server-common.h:516:     }
+tools/server/server-common.h:517:     void update_prompt_last() {
+tools/server/server-common.h:518:         set_prompt_last(ggml_time_us());
+tools/server/server-common.h:519:     }
+tools/server/server-common.h:520:     void update_gen_last() {
+tools/server/server-common.h:521:         GGML_ASSERT(t_prompt_last > 0);
+tools/server/server-common.h:522:         t_gen_last = ggml_time_us();
+tools/server/server-common.h:523:     }
+tools/server/server-common.h:524: 
+tools/server/server-common.h:525:     // these are time durations
+tools/server/server-common.h:526:     int64_t t_elapsed_us() const {
+tools/server/server-common.h:527:         return ggml_time_us() - t_start;
+tools/server/server-common.h:528:     }
+tools/server/server-common.h:529:     double t_prompt_ms() const {
+tools/server/server-common.h:530:         if (t_prompt_last == 0) {
+tools/server/server-common.h:531:             return 0.0; // the prompt is not processed yet
+tools/server/server-common.h:532:         }
+tools/server/server-common.h:533:         return (t_prompt_last - t_start) / 1000.0;
+tools/server/server-common.h:534:     }
+tools/server/server-common.h:535:     int64_t t_gen_us() const {

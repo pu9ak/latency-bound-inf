@@ -1,0 +1,8 @@
+{
+  "written": "2026-12-19T12:05:43.662931-05:00",
+  "note": "Analysis and presentation source prepared before final collection. Primary contrast/test were recorded in protocol before model measurement. Only synthetic analysis tests run; no actual interim effect inspected.",
+  "scripts": {
+    "analyse.py": "5abab30f1dbb5480cbb4f1779c117ab26b2629feaa124328ec08e8bd31f043cc",
+    "render.py": "b757b0923b5a69ddcdb3f4d104bdd619c073c3ae2a1dcc3755b6e731ffdcb327"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "decided": "2026-12-19T11:26:39.210181-05:00",
+  "status": "initial-pilot-complete-stop-at-100",
+  "requests_per_workload_condition": 100,
+  "extension_launched": false,
+  "tests": {
+    "A": {
+      "effect_ms": -172.7229729406829,
+      "exact_two_sided_p": 1.0,
+      "randomizations": 1024,
+      "holm_adjusted_p": 1,
+      "advance_to_200": false
+    },
+    "B": {
+      "effect_ms": 5.640117243601708,
+      "exact_two_sided_p": 0.046875,
+      "randomizations": 1024,
+      "holm_adjusted_p": 0.09375,
+      "advance_to_200": false
+    }
+  },
+  "interpretation": "No corrected significance gate passed. This is not equivalence or a full Phase 4 freeze. No GPU requests beyond the original eligible target."
+}

@@ -1,0 +1,7 @@
+Prepare a run sheet for the experiment cell IDs or results folder supplied by the researcher. Work from the repository root. If no target was supplied, use results/2026-11-19-space-multitenancy-initial and compare the two saturating three-tenant cells as a pilot.
+
+Read control-folder/nov23.md, the cell configuration, and the controller and reporter help. For a completed run, read cells.csv and its manifests. Identify the research question, baseline, measured tenant, input sequence, cadence, deadline and time origin, warm-up, scheduled frames, repeats, and requested device settings. Give the exact controller command for each cell. Show planned and recorded settings separately. Cite file paths. Mark unknown settings and dirty commits explicitly.
+
+Give the commands for collecting the raw records and regenerating the comparison on a copy of the results folder. Execute only the offline report step. Check scheduled counts against the recorded rows. Report misses at the requested deadline, counting unanswered frames. The comparison table uses cadence as its deadline. Evaluate the research deadline separately when it differs.
+
+Return the sheet, the commands actually tested, their outputs, and the smallest missing check for a lab member repeating the experiment. Keep pilot runs labeled. Leave device execution to the researcher.

@@ -1,0 +1,61 @@
+# Stack A deadline-miss cells on the Thor. Every tunable lives here.
+# Run one cell:   uv run python -m harness.controller configs/stack_a.toml --cells alone-T20
+# Dry run (sleeps instead of a model):  ... --engine dummy
+
+[harness]
+monitors = []
+runs_dir = "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/runs"
+warmup_frames = 20          # sent before the emitter starts; not recorded
+start_delay_s = 1.0
+emitter_max_late_fraction = 0.10   # a tick later than this fraction of T is an emitter fault
+sampler_interval_s = 0.01
+# Preflight (harness/preflight.py): before anything starts, sample total GPU load
+# for preflight_window_s; any sample above gpu_load_limit_pct means the GPU is busy.
+# The window must be longer than the period of the longest known periodic labmate
+# job: run_formal_robotwin.py bursts ~1 s every ~14 s, which a 10 s window catches
+# only ~79% of the time. Both the window and the 10% limit still need calibrating
+# on the Thor (idle nvidia-smi samples on a quiet GPU).
+gpu_load_limit_pct = 10.0
+preflight_window_s = 20.0
+# While the GPU is busy, check again (a fresh window, a short pause between) for up
+# to preflight_wait_s, then skip the cell and go on to the next one, so one labmate
+# job does not stop an overnight run. 10 minutes rides out a short job; the wait
+# counts against --max-minutes. 0 (the default) checks once and skips at once.
+preflight_wait_s = 600.0
+
+[model]
+name = "gemma-3-4b-it"
+quant = "QAT Q4_0"
+# One-token answer, so each request is pure prefill. The label words must be
+# checked on the device (DESIGN.md section 2, task 3) before the real cells run.
+prompt = "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop."
+max_tokens = 1
+labels = ["keep", "drop"]
+
+[llama_server]
+server_bin = "/home/pulak/Desktop/phase4-llama-source/build-phase4/bin/llama-server"
+model = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf"
+mmproj = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf"
+port = 18340
+request_timeout_s = 300
+
+[dummy]                     # only used with --engine dummy
+kind = "uniform"
+low_s = 0.2
+high_s = 2.0
+seed = 0
+
+[tiles]
+dir = "/home/pulak/Desktop/phase4-20261219-engine-boundary/pilot/tiles/pair-02"   # PNGs + index.csv; if absent, synthetic noise is used
+synthetic_count = 64
+image_size = 896
+
+# DESIGN.md section 4: 500 frames at 1.5 s and 5 s, 200 at 20 s.
+# 2 s is added because the model alone takes about 1.66 s per frame, so 1.5 s
+# misses everything and 5 s misses nothing; 2 s sits where the tail matters.
+
+[[cells]]
+id = "pilot-a-02-off"
+cadence_s = 20.0
+deadline_s = 20.0
+frames = 10

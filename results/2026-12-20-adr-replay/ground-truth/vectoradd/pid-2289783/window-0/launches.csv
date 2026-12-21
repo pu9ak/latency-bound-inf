@@ -1,0 +1,2 @@
+launch_id,t_ns,kernel,grid_x,grid_y,grid_z,block_x,block_y,block_z,stream,traced,records,lane_accesses,read_bytes,write_bytes
+0,207586009402850,"vecAdd(double*, double*, double*, int)",98,1,1,1024,1,1,0,1,9375,300000,1600000,800000

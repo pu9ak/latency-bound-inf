@@ -1,0 +1,16 @@
+{
+  "A": {
+    "effect_ms": -172.7229729406829,
+    "exact_two_sided_p": 1.0,
+    "randomizations": 1024,
+    "holm_adjusted_p": 1,
+    "advance_to_200": false
+  },
+  "B": {
+    "effect_ms": 5.640117243601708,
+    "exact_two_sided_p": 0.046875,
+    "randomizations": 1024,
+    "holm_adjusted_p": 0.09375,
+    "advance_to_200": false
+  }
+}

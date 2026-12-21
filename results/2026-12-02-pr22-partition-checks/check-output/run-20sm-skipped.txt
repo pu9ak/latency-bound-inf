@@ -1,0 +1,6 @@
+$ uv run python -m harness.controller /data/projects/rohan/runs/pr22-checks-8ac211e/check-output/run-config.toml --cells s4-n1-20sm
+1 cell(s) skipped:
+  s4-n1-20sm: does not fit this GPU: sms_per_tenant [20] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+check: s4-n1-20sm: will be skipped, does not fit this GPU: sms_per_tenant [20] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+skipping s4-n1-20sm before its first frame: does not fit this GPU: sms_per_tenant [20] needs 20 SMs, 12 are free: this GPU has 12 SMs in chunks of 2
+exit=3

@@ -1,0 +1,71 @@
+START b-00-on
+DONE b-00-on 10 requests
+START b-00-off
+DONE b-00-off 10 requests
+START b-01-off
+DONE b-01-off 10 requests
+START b-01-on
+DONE b-01-on 10 requests
+START b-02-on
+DONE b-02-on 10 requests
+START b-02-off
+DONE b-02-off 10 requests
+START b-03-on
+DONE b-03-on 10 requests
+START b-03-off
+DONE b-03-off 10 requests
+START b-04-on
+DONE b-04-on 10 requests
+START b-04-off
+DONE b-04-off 10 requests
+START b-05-on
+DONE b-05-on 10 requests
+START b-05-off
+DONE b-05-off 10 requests
+START b-06-on
+DONE b-06-on 10 requests
+START b-06-off
+DONE b-06-off 10 requests
+START b-07-off
+DONE b-07-off 10 requests
+START b-07-on
+DONE b-07-on 10 requests
+START b-08-on
+DONE b-08-on 10 requests
+START b-08-off
+DONE b-08-off 10 requests
+START b-09-off
+DONE b-09-off 10 requests
+START b-09-on
+DONE b-09-on 10 requests
+START a-00-on
+DONE a-00-on 10 requests
+START a-00-off
+DONE a-00-off 10 requests
+START a-01-on
+DONE a-01-on 10 requests
+START a-01-off
+DONE a-01-off 10 requests
+START a-02-on
+DONE a-02-on 10 requests
+START a-02-off
+DONE a-02-off 10 requests
+START a-03-off
+DONE a-03-off 10 requests
+START a-03-on
+DONE a-03-on 10 requests
+START a-04-off
+DONE a-04-off 10 requests
+START a-04-on
+DONE a-04-on 10 requests
+START a-05-off
+DONE a-05-off 10 requests
+START a-05-on
+DONE a-05-on 10 requests
+START a-06-off
+DONE a-06-off 10 requests
+START a-06-on
+Traceback (most recent call last):
+  File "/home/pulak/Desktop/phase4-20261219-engine-boundary/campaign.py", line 69, in <module>
+    raise RuntimeError(f'{cfg.stem} exited {rc}; inspect its log, do not replace the result silently')
+RuntimeError: a-06-on exited 1; inspect its log, do not replace the result silently

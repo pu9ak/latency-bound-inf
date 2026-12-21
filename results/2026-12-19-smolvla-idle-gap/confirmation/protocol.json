@@ -1,0 +1,254 @@
+{
+  "issue": 4,
+  "purpose": "Controlled diagnosis of historical synthetic SmolVLA 1 Hz versus back-to-back slowdown; not the approved real-robot research workload",
+  "source_harness": "b1bc160989d02383919a5c31e5dccf65076a6b86",
+  "checkpoint": "/home/pulak/.cache/huggingface/hub/models--lerobot--smolvla_base/snapshots/5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6",
+  "synthetic": {
+    "camera_count": 3,
+    "image_shape_chw": [
+      3,
+      256,
+      256
+    ],
+    "state_dim": 6,
+    "pool_size": 64,
+    "first_seed": 0,
+    "task": "put the bowl on the plate"
+  },
+  "warmup_calls_per_arm": 3,
+  "initial_requests_per_clock_and_cadence": 100,
+  "independent_blocks_per_clock": 10,
+  "timing": "existing LeRobotClient decoded submission to complete CPU actions; scheduled and observed events retained separately",
+  "primary": "median engine latency one-hz minus back-to-back, separately for default and pinned platform clocks",
+  "test": "exact two-sided paired-block label randomization, 1024 assignments; Holm correction across two clock-regime contrasts at family alpha0.05",
+  "advance": "Only a significant corrected primary contrast permits a separate100-per-arm confirmation set for that regime, total200. Do not extend for uncertainty alone.",
+  "clock_note": "jetson_clocks pins CPU, GPU and EMC together. A regime interaction cannot identify a GPU-only clock mechanism. Historical logs lack clocks; no retrospective proof is possible.",
+  "deadline_note": "One-hz scheduled-release+1s is diagnostic; back-to-back has no application deadline. This is not action-queue or physical-control validation.",
+  "validity": "Stop and preserve invalid, incomplete, unexpectedly contended or revoked attempts. No effect-based exclusions. Verify output shape and paired stochastic seed; retain complete actions.",
+  "expected_coordination_sha256": "a7ce60f7b511513eefff6c89e8b3745587a3be4ddfdfe34ccbc38c5e5bfde9e7",
+  "lease_expires_at": "2026-12-19T12:40:30.506384-05:00",
+  "jobs": [
+    {
+      "block": 0,
+      "clock_regime": "pinned",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262219,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 0,
+      "clock_regime": "default",
+      "arm_order": [
+        "back-to-back",
+        "one-hz"
+      ],
+      "seed": 20262219,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 1,
+      "clock_regime": "default",
+      "arm_order": [
+        "back-to-back",
+        "one-hz"
+      ],
+      "seed": 20262220,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 1,
+      "clock_regime": "pinned",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262220,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 2,
+      "clock_regime": "default",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262221,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 2,
+      "clock_regime": "pinned",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262221,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 3,
+      "clock_regime": "pinned",
+      "arm_order": [
+        "back-to-back",
+        "one-hz"
+      ],
+      "seed": 20262222,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 3,
+      "clock_regime": "default",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262222,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 4,
+      "clock_regime": "pinned",
+      "arm_order": [
+        "back-to-back",
+        "one-hz"
+      ],
+      "seed": 20262223,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 4,
+      "clock_regime": "default",
+      "arm_order": [
+        "back-to-back",
+        "one-hz"
+      ],
+      "seed": 20262223,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 5,
+      "clock_regime": "pinned",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262224,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 5,
+      "clock_regime": "default",
+      "arm_order": [
+        "back-to-back",
+        "one-hz"
+      ],
+      "seed": 20262224,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 6,
+      "clock_regime": "pinned",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262225,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 6,
+      "clock_regime": "default",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262225,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 7,
+      "clock_regime": "pinned",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262226,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 7,
+      "clock_regime": "default",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262226,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 8,
+      "clock_regime": "pinned",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262227,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 8,
+      "clock_regime": "default",
+      "arm_order": [
+        "back-to-back",
+        "one-hz"
+      ],
+      "seed": 20262227,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 9,
+      "clock_regime": "default",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262228,
+      "target_requests_per_arm": 10
+    },
+    {
+      "block": 9,
+      "clock_regime": "pinned",
+      "arm_order": [
+        "one-hz",
+        "back-to-back"
+      ],
+      "seed": 20262228,
+      "target_requests_per_arm": 10
+    }
+  ],
+  "clock_restore_path": "/home/pulak/.cache/lbi-l4t_dfs.conf",
+  "clock_restore_sha256": "cc85dc8dd206092dc6ef205edeb1adc9cc11b62ae4f97d297750b1018f5a25ec",
+  "clock_restore_check": "All readable saved entries match current settings; root-only fan status is unreadable. Pin command does not use --fan. Existing backup is never overwritten.",
+  "scripts": {
+    "render.py": "a29bb1c17ce2a12548f5608d479f017b73d572197317f91b42fec188e01a1d67",
+    "run_block.py": "6c91a00b8e5720d86abd48fc8173590d0db75788b1bba98a91c0dd7eb023840b",
+    "common.py": "a08e5881a63622f70b4d7eecea83a143729b6f91fc9ba9b45e3fa00675f6a35a",
+    "run_campaign.py": "d3bff0b072ee7c19345544d1923a714e5b740f0a0536a2509c1451a3094b7e06",
+    "lease_guard.py": "d4fa354a972152ccae7d8d7ff187681d12053d9a02e59fd828db80780d6d84c6",
+    "analyse.py": "5abab30f1dbb5480cbb4f1779c117ab26b2629feaa124328ec08e8bd31f043cc"
+  },
+  "preflight": "20second totalGPU load <=10%, no unexpected compute holders; continuous100ms GPU readings and1s process references",
+  "functional_evidence": [
+    "runs/functional-default.records.json",
+    "functional-clock-control.json",
+    "report-sweep-regression.txt"
+  ],
+  "stage": "independent-confirmation",
+  "prior_requests_per_condition": 100,
+  "stage_requests_per_condition": 100,
+  "combined_total_per_condition": 200,
+  "confirmation_rule": "Analyze this100 independently with the same two-sided paired-block median tests and Holm2 correction. Require same direction and significance for replicated claims. Combined200 quantiles are descriptive only; no pooled sequential p-value."
+}
