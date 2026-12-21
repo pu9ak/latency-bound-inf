@@ -87,6 +87,17 @@ Readability matters for `harness/` (reviewed and reused). `setup/` scripts only 
 - Record both client-side and engine-side timings; the gap is the transport/queue/Python share of latency.
 - Git push uses SSH (`git@github.com:pulak999/latency-bound-inf.git`); the HTTPS remote has no credentials.
 
+## Repository workflow
+
+Read `CONTRIBUTING.md` before changing how work is proposed or merged. Agents do not commit directly to `main`. The repository owner may push or merge directly.
+
+- Open an issue when scope, ownership, or the desired outcome needs discussion.
+- Open a pull request directly for a small, clear change. Use a draft pull request for early feedback.
+- Link planned work with `Closes #<issue-number>`.
+- A pull request needs one approval, including code-owner review, resolved conversations, and a squash merge.
+- The assignee finishes the pull request. Request reviewers separately; do not use assignment to mean review.
+- GitHub branch protection enforces these rules for everyone except the repository owner.
+
 ## Tests
 
 Unit tests under `harness/tests/` (`uv run pytest`), run locally. They do not use the GPU.

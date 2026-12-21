@@ -1,5 +1,7 @@
 # Agent instructions
 
+Read and follow [CLAUDE.md](CLAUDE.md). It is the source of truth for this repository.
+
 ## GitHub issues
 
 Use [the research issue template](.github/ISSUE_TEMPLATE/experiment-task.md)
