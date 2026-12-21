@@ -4,7 +4,7 @@ The existing measurements reduce the remaining work. They do not replace missing
 
 | Issue | Reused evidence | Verification here | Still required |
 | --- | --- | --- | --- |
-| #3 | Existing campaign captures carry run UUIDs and actual controller request records. | Original capture acceptance is retained. | Build and open a matching viewer bundle; verify the integration metadata. |
+| #3 | Existing campaign captures carry run UUIDs and actual controller request records. | Original capture acceptance is retained. | Both bundles now open in Chromium with matching UUIDs and kernel counts. Original campaign schema version remains unrecorded; retain that limitation. |
 | #7 | Seventy eligible requests per format; third recovery also stopped on a foreign GPU process. | Original attempts remain on Thor. No new p-value. | Thirty eligible requests per format, then the prespecified test and any permitted confirmation; text control. |
 | #8 | Two starts each: controller baseline, nsys, nsys+SoC, nsys+CUDA memory. | All eight run medians recomputed. Original shared-frame indicators are retained and report none. | Individual harness sources, both stacks, controlled load and feeder effects. |
 | #9 | Fifteen of24 original trace rows accepted. Seven more have narrower within-trace validity. | Original acceptance stays15/24. Three supplementary clock mappings pass held-out checks; four do not. | Missing captures and mappings; do not mix Python and Nsight clocks in rejected traces. |
@@ -33,3 +33,7 @@ From the repository root:
 ```
 
 The CPU check needs the preserved Thor campaign traces. Profiler source paths and SHA-256 hashes are recorded in overhead-audit.json. The original observations, rejected captures, prediction sheets, unrelated research work and user drafts were not modified. No issue is closed.
+
+## Integrated viewer verification
+
+[Browser audit, capture bundles and screenshots](viewer/README.md) verify5 Stack A and10 Stack B requests. The integrated branch passes450 tests. Original record schema metadata and background-activity limitations remain explicit.
