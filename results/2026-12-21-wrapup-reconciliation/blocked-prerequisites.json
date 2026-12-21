@@ -1,0 +1,22 @@
+{
+  "power_mode": {
+    "command": [
+      "sudo",
+      "-n",
+      "/usr/sbin/nvpmodel",
+      "-q"
+    ],
+    "observed": "sudo: a password is required",
+    "mode_changes_attempted": false,
+    "remaining": "An authorized physical power-mode transition and matched measurements. Existing NOPASSWD profiler and clock helpers do not authorize nvpmodel."
+  },
+  "predictions": {
+    "issue": 14,
+    "observed": "Issue14 numerical prediction table remains blank.",
+    "remaining": "Pulak must enter his own predictions before independent repeats. No predictions were invented or reconstructed after viewing measurements."
+  },
+  "gpu": {
+    "observed": "Foreign CUDA work appeared in three prior recovery attempts. Current recovery admission remains bounded and revocable.",
+    "remaining": "Complete the missing original-protocol measurement blocks without admitting interrupted attempts."
+  }
+}
