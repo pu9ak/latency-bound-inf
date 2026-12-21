@@ -1,0 +1,44 @@
+call_ms BC BM means 183.444 200.502 diff mean 17.058 median 14.905 block means 2.47 36.363 19.492 14.181 12.207 35.387 10.211 6.329 13.755 20.186
+thread_ms BC BM means 172.724 188.423 diff mean 15.699 median 13.769 block means 0.694 36.309 18.754 15.036 18.643 32.359 8.838 3.346 12.431 10.578
+off_thread_ms BC BM means 10.721 12.08 diff mean 1.359 median 1.099 block means 1.776 0.054 0.738 -0.855 -6.436 3.028 1.373 2.983 1.323 9.608
+preprocess BC BM means 2.525 3.237 diff mean 0.712 median 0.508 block means 1.437 -0.052 0.455 0.606 -0.118 1.835 0.576 1.09 0.803 0.485
+inference BC BM means 180.686 196.96 diff mean 16.273 median 14.473 block means 1.012 36.32 19.004 13.33 12.389 33.467 9.622 5.182 12.896 19.511
+postprocess BC BM means 0.158 0.212 diff mean 0.055 median 0.031 block means 0.007 0.068 0.031 0.239 -0.083 0.049 0.0 0.029 0.042 0.163
+engine_ms BC BM means 183.594 200.71 diff mean 17.116 median 14.961 block means 2.489 36.424 19.532 14.221 12.36 35.485 10.25 6.369 13.788 20.243
+app_ms BC BM means 184.527 201.752 diff mean 17.226 median 15.647 block means 2.302 36.402 19.448 14.23 12.498 35.722 10.731 6.407 13.84 20.678
+first_use_tick BC BM means 131.056 131.544 diff mean 0.489 median 0.0 block means 0 1 1 0.333 0.333 1 0.444 0.111 0.111 0.556
+outputs equal 90
+first-use change Counter({0: 45, 1: 43, -1: 1, 2: 1})
+wall BC BM means 281.638 295.707 diff mean 14.069 median 14.348 block means 11.506 25.412 5.288
+kernels BC BM means 69.676 76.881 diff mean 7.205 median 8.47 block means 9.749 7.885 3.983
+gpu_ops BC BM means 14345 14345 diff mean 0 median 0 block means 0 0 0
+pre_api BC BM means 80.817 125.883 diff mean 45.066 median 16.548 block means 8.396 28.685 98.118
+outside_api BC BM means 78.598 123.09 diff mean 44.492 median 16.723 block means 8.127 28.735 96.613
+running_outside_api BC BM means 76.087 120.241 diff mean 44.153 median 15.044 block means 9.74 28.031 94.689
+host_on BC BM means 197.337 210.125 diff mean 12.788 median 11.448 block means 7.965 20.141 10.257
+background BC BM means 44.216 9.06 diff mean -35.156 median -3.705 block means -7.788 -13.265 -84.415
+overlap <= 0 ms 6 pairs Counter({1: 6})
+wall mean 26.774 median 29.213 positive 6
+kernels mean 8.543 median 8.551 positive 6
+running_outside_api mean 14.537 median 14.953 positive 6
+host_on mean 20.577 median 20.758 positive 6
+overlap <= 1 ms 10 pairs Counter({1: 7, 0: 3})
+wall mean 21.158 median 23.165 positive 10
+kernels mean 8.631 median 8.632 positive 10
+running_outside_api mean 10.631 median 11.676 positive 10
+host_on mean 16.562 median 17.589 positive 10
+overlap <= 5 ms 11 pairs Counter({1: 7, 0: 4})
+wall mean 19.63 median 19.612 positive 11
+kernels mean 8.595 median 8.626 positive 11
+running_outside_api mean 9.812 median 10.94 positive 11
+host_on mean 15.68 median 17.257 positive 11
+overlap <= 10 ms 12 pairs Counter({1: 8, 0: 4})
+wall mean 19.992 median 21.793 positive 12
+kernels mean 8.359 median 8.575 positive 12
+running_outside_api mean 10.22 median 11.676 positive 12
+host_on mean 15.974 median 17.589 positive 12
+overlap <= inf ms 27 pairs Counter({0: 9, 1: 9, 2: 9})
+wall mean 14.069 median 14.348 positive 23
+kernels mean 7.205 median 8.47 positive 27
+running_outside_api mean 44.153 median 15.044 positive 25
+host_on mean 12.788 median 11.448 positive 27

@@ -1,0 +1,531 @@
+{
+  "runs": [
+    {
+      "mode": "unprofiled",
+      "run": "fg-n1-alone-unprofiled-20261219-062040",
+      "frames": [
+        [
+          0,
+          1418.1569880020106
+        ],
+        [
+          1,
+          1418.9210780023132
+        ],
+        [
+          2,
+          1415.5725759919733
+        ],
+        [
+          3,
+          1421.3041330076521
+        ],
+        [
+          4,
+          1412.077048997162
+        ],
+        [
+          5,
+          1412.868460000027
+        ],
+        [
+          6,
+          1416.255705000367
+        ],
+        [
+          7,
+          1419.0622680034721
+        ],
+        [
+          8,
+          1412.1368180058198
+        ],
+        [
+          9,
+          1412.4532900023041
+        ],
+        [
+          10,
+          1420.115929999156
+        ],
+        [
+          11,
+          1414.9384049960645
+        ],
+        [
+          12,
+          1418.3541429956676
+        ],
+        [
+          13,
+          1420.7350840006256
+        ],
+        [
+          14,
+          1417.2996289998991
+        ],
+        [
+          15,
+          1419.5210860052612
+        ],
+        [
+          16,
+          1434.216623994871
+        ],
+        [
+          17,
+          1417.2793789912248
+        ],
+        [
+          18,
+          1426.5920119942166
+        ],
+        [
+          19,
+          1425.0128809944727
+        ]
+      ],
+      "shared": [],
+      "median_ms": 1418.3541429956676,
+      "warm_frames": 19
+    },
+    {
+      "mode": "unprofiled",
+      "run": "fg-n1-alone-unprofiled-20261219-064202",
+      "frames": [
+        [
+          0,
+          1422.079512005439
+        ],
+        [
+          1,
+          1422.915864008246
+        ],
+        [
+          2,
+          1415.2255749941105
+        ],
+        [
+          3,
+          1414.9640789983096
+        ],
+        [
+          4,
+          1410.0312240043422
+        ],
+        [
+          5,
+          1412.334844993893
+        ],
+        [
+          6,
+          1415.9842710068915
+        ],
+        [
+          7,
+          1420.3946179914055
+        ],
+        [
+          8,
+          1413.8020300015341
+        ],
+        [
+          9,
+          1415.067766996799
+        ],
+        [
+          10,
+          1420.6933060049778
+        ],
+        [
+          11,
+          1414.8388030007482
+        ],
+        [
+          12,
+          1418.3342980104499
+        ],
+        [
+          13,
+          1419.534840999404
+        ],
+        [
+          14,
+          1417.9309449973516
+        ],
+        [
+          15,
+          1416.0344709962374
+        ],
+        [
+          16,
+          1416.9909229967743
+        ],
+        [
+          17,
+          1411.5275399963139
+        ],
+        [
+          18,
+          1416.510651994031
+        ],
+        [
+          19,
+          1417.151827001362
+        ]
+      ],
+      "shared": [],
+      "median_ms": 1416.0344709962374,
+      "warm_frames": 19
+    },
+    {
+      "mode": "nsys",
+      "run": "20261219-062452-oh-B-r1",
+      "frames": [
+        [
+          0,
+          1420.8066709979903
+        ],
+        [
+          1,
+          1421.0432380059501
+        ],
+        [
+          2,
+          1420.312066009501
+        ],
+        [
+          3,
+          1421.3282609998714
+        ],
+        [
+          4,
+          1420.1608050061623
+        ],
+        [
+          5,
+          1420.109261001926
+        ],
+        [
+          6,
+          1421.0343529994134
+        ],
+        [
+          7,
+          1421.5352409955813
+        ],
+        [
+          8,
+          1420.904557002359
+        ],
+        [
+          9,
+          1422.7313489973312
+        ]
+      ],
+      "shared": [],
+      "median_ms": 1421.0343529994134,
+      "warm_frames": 9
+    },
+    {
+      "mode": "nsys",
+      "run": "20261219-064017-oh-B-r2",
+      "frames": [
+        [
+          0,
+          1422.6551149913576
+        ],
+        [
+          1,
+          1421.7189790069824
+        ],
+        [
+          2,
+          1422.0646369940368
+        ],
+        [
+          3,
+          1422.5108709943015
+        ],
+        [
+          4,
+          1423.5032029973809
+        ],
+        [
+          5,
+          1421.764467988396
+        ],
+        [
+          6,
+          1421.5972340025473
+        ],
+        [
+          7,
+          1423.7918019935023
+        ],
+        [
+          8,
+          1421.4711780077778
+        ],
+        [
+          9,
+          1422.3796139995102
+        ]
+      ],
+      "shared": [],
+      "median_ms": 1422.0646369940368,
+      "warm_frames": 9
+    },
+    {
+      "mode": "nsys + SoC metrics",
+      "run": "20261219-062655-oh-C-r1",
+      "frames": [
+        [
+          0,
+          1420.481003005989
+        ],
+        [
+          1,
+          1421.1805530067068
+        ],
+        [
+          2,
+          1419.8199460079195
+        ],
+        [
+          3,
+          1423.7519529997371
+        ],
+        [
+          4,
+          1421.4617099933093
+        ],
+        [
+          5,
+          1419.7034999961033
+        ],
+        [
+          6,
+          1420.383053002297
+        ],
+        [
+          7,
+          1421.3422069879016
+        ],
+        [
+          8,
+          1424.2470749886706
+        ],
+        [
+          9,
+          1421.0307379980804
+        ]
+      ],
+      "shared": [],
+      "median_ms": 1421.1805530067068,
+      "warm_frames": 9
+    },
+    {
+      "mode": "nsys + SoC metrics",
+      "run": "20261219-063540-oh-C-r2",
+      "frames": [
+        [
+          0,
+          1421.5747769922018
+        ],
+        [
+          1,
+          1423.0016919900663
+        ],
+        [
+          2,
+          1421.2102229939774
+        ],
+        [
+          3,
+          1421.2155429995619
+        ],
+        [
+          4,
+          1422.945267011528
+        ],
+        [
+          5,
+          1420.7148540008347
+        ],
+        [
+          6,
+          1422.5535849982407
+        ],
+        [
+          7,
+          1420.9281319926959
+        ],
+        [
+          8,
+          1422.1551959926728
+        ],
+        [
+          9,
+          1421.7910909937927
+        ]
+      ],
+      "shared": [],
+      "median_ms": 1421.7910909937927,
+      "warm_frames": 9
+    },
+    {
+      "mode": "nsys + CUDA memory usage",
+      "run": "20261219-063134-oh-D-r1",
+      "frames": [
+        [
+          0,
+          1422.017680000863
+        ],
+        [
+          1,
+          1421.9713649945334
+        ],
+        [
+          2,
+          1421.7124200076796
+        ],
+        [
+          3,
+          1421.6400279983645
+        ],
+        [
+          4,
+          1421.274127002107
+        ],
+        [
+          5,
+          1421.2471939972602
+        ],
+        [
+          6,
+          1421.009308003704
+        ],
+        [
+          7,
+          1421.0060150071513
+        ],
+        [
+          8,
+          1421.0901479964377
+        ],
+        [
+          9,
+          1421.4637400000356
+        ]
+      ],
+      "shared": [],
+      "median_ms": 1421.274127002107,
+      "warm_frames": 9
+    },
+    {
+      "mode": "nsys + CUDA memory usage",
+      "run": "20261219-063337-oh-D-r2",
+      "frames": [
+        [
+          0,
+          1420.417464003549
+        ],
+        [
+          1,
+          1421.3549879932543
+        ],
+        [
+          2,
+          1422.2252870094962
+        ],
+        [
+          3,
+          1422.7119969873456
+        ],
+        [
+          4,
+          1421.7695869883755
+        ],
+        [
+          5,
+          1420.6587459921138
+        ],
+        [
+          6,
+          1420.4227150039515
+        ],
+        [
+          7,
+          1422.2626600094372
+        ],
+        [
+          8,
+          1421.399682003539
+        ],
+        [
+          9,
+          1421.403027998167
+        ]
+      ],
+      "shared": [],
+      "median_ms": 1421.403027998167,
+      "warm_frames": 9
+    }
+  ],
+  "summary": {
+    "unprofiled": {
+      "runs": 2,
+      "mean_run_median_ms": 1417.1943069959525,
+      "minimum_run_median_ms": 1416.0344709962374,
+      "maximum_run_median_ms": 1418.3541429956676,
+      "difference_ms": 0.0
+    },
+    "nsys": {
+      "runs": 2,
+      "mean_run_median_ms": 1421.5494949967251,
+      "minimum_run_median_ms": 1421.0343529994134,
+      "maximum_run_median_ms": 1422.0646369940368,
+      "difference_ms": 4.355188000772614
+    },
+    "nsys + SoC metrics": {
+      "runs": 2,
+      "mean_run_median_ms": 1421.4858220002498,
+      "minimum_run_median_ms": 1421.1805530067068,
+      "maximum_run_median_ms": 1421.7910909937927,
+      "difference_ms": 4.291515004297253
+    },
+    "nsys + CUDA memory usage": {
+      "runs": 2,
+      "mean_run_median_ms": 1421.338577500137,
+      "minimum_run_median_ms": 1421.274127002107,
+      "maximum_run_median_ms": 1421.403027998167,
+      "difference_ms": 4.144270504184533
+    }
+  },
+  "source_sha256": {
+    "/home/pulak/Desktop/latency-bound-inf-frameglass/visualizer/scripts/overhead.py": "4c056b86c93c954dd100d3a5afa50d5028ec31c91c4a6c2048efb011942f021e",
+    "/home/pulak/Desktop/latency-bound-inf-frameglass/results/2026-12-19-memory-e5-e6-overhead/unprofiled/fg-n1-alone-unprofiled-20261219-062040/records.jsonl": "b8b22ccaf2e28ddff19501276bf7fc77fbc048aa9dba5224ad41f1576c8a18ee",
+    "/home/pulak/Desktop/latency-bound-inf-frameglass/results/2026-12-19-memory-e5-e6-overhead/unprofiled/fg-n1-alone-unprofiled-20261219-064202/records.jsonl": "04a015940aac594c00450612196fb46ee3a9bb0cc0b5cd513a7b3cf690d97f8f",
+    "/data/projects/rohan/profiles/20261219-062452-oh-B-r1/meta.json": "1b04f78d5d032737207902e01c4703f161614febb5adfed85140e702edb6fbe0",
+    "/data/projects/rohan/profiles/20261219-062452-oh-B-r1/frames.jsonl": "22c93bb4320881e175b29554ad83f39520a9d57297c5e88612005c075bd17692",
+    "/data/projects/rohan/profiles/20261219-062452-oh-B-r1/bundle.json": "dab9a3cac22a9759fc0c4b1a5aba361afe1455a5e7ab3e33fd07c555797e6713",
+    "/data/projects/rohan/profiles/20261219-064017-oh-B-r2/meta.json": "90bf9512742cdb4e7c93ac10c070cf3021df6654dc4bbf38428c7d2164f614bd",
+    "/data/projects/rohan/profiles/20261219-064017-oh-B-r2/frames.jsonl": "9144f8aeb65730501f8e9a8e8a4feab175887d2dea1d1ec46892c405a27c8ee7",
+    "/data/projects/rohan/profiles/20261219-064017-oh-B-r2/bundle.json": "04cff1f37b67dd074dbb23cac00b6efcc196356d64fe9f81718a4b41f2d8d97b",
+    "/data/projects/rohan/profiles/20261219-062655-oh-C-r1/meta.json": "b97aed21a34df1eaffe52147b7f48912967089fe0f87aa825e5bbb9b30e16f69",
+    "/data/projects/rohan/profiles/20261219-062655-oh-C-r1/frames.jsonl": "fe0cd9b205add81b9c9aec735fd7eb1ee9f97086bfb34aff8a6942a2f6c000dd",
+    "/data/projects/rohan/profiles/20261219-062655-oh-C-r1/bundle.json": "136af319e72f53864da2b8f0e2e6e5f6a9e5ca5517757b80ba2cbe70b2d5ac6f",
+    "/data/projects/rohan/profiles/20261219-063540-oh-C-r2/meta.json": "3b9ec0bf4c4af610b42969a1d0b277aa8d543eb2194d78c94bcbec02b89852ab",
+    "/data/projects/rohan/profiles/20261219-063540-oh-C-r2/frames.jsonl": "3e49b26117d64333d4d2690c0e9100f69c89922327035a7fd118bd38b2eb1a8c",
+    "/data/projects/rohan/profiles/20261219-063540-oh-C-r2/bundle.json": "5b3e6f897ce30167130fc8bbd9913cc73d14a56cceed0d4e5765595514f61d8f",
+    "/data/projects/rohan/profiles/20261219-063134-oh-D-r1/meta.json": "59d3402621c12e5dd569077022407fbf2c682caf1d9e77af74b74bc4ac6b80f3",
+    "/data/projects/rohan/profiles/20261219-063134-oh-D-r1/frames.jsonl": "6cbe9a606046ca94dfc4da91c110f9c80f42787512e502a732d3d7216b1d7119",
+    "/data/projects/rohan/profiles/20261219-063134-oh-D-r1/bundle.json": "b4eeec91bfa5057f42ee99418562c632532adbf277378badd9ebad096ff837fc",
+    "/data/projects/rohan/profiles/20261219-063337-oh-D-r2/meta.json": "a61f819f5515f833701f39256b701ac492916adbc036073d93852be85ca8d840",
+    "/data/projects/rohan/profiles/20261219-063337-oh-D-r2/frames.jsonl": "e15f4260724c786474f7e792503be1e1275a4bbe4c557e87ab7f341e8bcb285a",
+    "/data/projects/rohan/profiles/20261219-063337-oh-D-r2/bundle.json": "7e4073bd23bdc2a13673a1b042d8b8661a3431d35e8e47fb25c88a5b7334cb1c"
+  },
+  "scope": "Two starts per mode; send-to-last-token, first frame omitted by original rule. Controller baseline and sequential profiler clients have different overload policies. This does not approve individual harness samplers or establish a population p99 bound.",
+  "any_reported_shared_frames": false
+}

@@ -1,0 +1,298 @@
+{
+  "verified_at": "2026-12-21T03:24:14.571231+00:00",
+  "pass_ended": true,
+  "all_required_rows_complete": false,
+  "statuses": {
+    "complete": 15,
+    "blocked_runtime": 9
+  },
+  "service_finished": 1797823149.3584526,
+  "clock_policy_restored": true,
+  "owned_process_survivors": [],
+  "analysis_complete": true,
+  "coverage": {
+    "A0": {
+      "original": 2,
+      "within_trace": 3,
+      "planned": 3
+    },
+    "P1": {
+      "original": 0,
+      "within_trace": 3,
+      "planned": 3
+    },
+    "K24": {
+      "original": 3,
+      "within_trace": 3,
+      "planned": 3
+    },
+    "P0": {
+      "original": 0,
+      "within_trace": 1,
+      "planned": 3
+    },
+    "A1": {
+      "original": 2,
+      "within_trace": 3,
+      "planned": 3
+    },
+    "K28": {
+      "original": 2,
+      "within_trace": 3,
+      "planned": 3
+    },
+    "BM": {
+      "original": 3,
+      "within_trace": 3,
+      "planned": 3
+    },
+    "BC": {
+      "original": 3,
+      "within_trace": 3,
+      "planned": 3
+    }
+  },
+  "original_accepted": [
+    {
+      "order": "71",
+      "condition": "A0",
+      "round": "00",
+      "requests": 5,
+      "kernel_launches": 17855
+    },
+    {
+      "order": "73",
+      "condition": "K24",
+      "round": "00",
+      "requests": 5,
+      "kernel_launches": 17855
+    },
+    {
+      "order": "76",
+      "condition": "K28",
+      "round": "00",
+      "requests": 5,
+      "kernel_launches": 17855
+    },
+    {
+      "order": "77",
+      "condition": "BM",
+      "round": "00",
+      "requests": 10,
+      "kernel_launches": 136310
+    },
+    {
+      "order": "78",
+      "condition": "BC",
+      "round": "00",
+      "requests": 10,
+      "kernel_launches": 136310
+    },
+    {
+      "order": "79",
+      "condition": "A0",
+      "round": "01",
+      "requests": 5,
+      "kernel_launches": 17855
+    },
+    {
+      "order": "80",
+      "condition": "K24",
+      "round": "01",
+      "requests": 5,
+      "kernel_launches": 17855
+    },
+    {
+      "order": "81",
+      "condition": "K28",
+      "round": "01",
+      "requests": 5,
+      "kernel_launches": 17855
+    },
+    {
+      "order": "84",
+      "condition": "A1",
+      "round": "01",
+      "requests": 10,
+      "kernel_launches": 35710
+    },
+    {
+      "order": "85",
+      "condition": "BM",
+      "round": "01",
+      "requests": 10,
+      "kernel_launches": 136310
+    },
+    {
+      "order": "86",
+      "condition": "BC",
+      "round": "01",
+      "requests": 10,
+      "kernel_launches": 136310
+    },
+    {
+      "order": "87",
+      "condition": "K24",
+      "round": "02",
+      "requests": 5,
+      "kernel_launches": 17855
+    },
+    {
+      "order": "88",
+      "condition": "A1",
+      "round": "02",
+      "requests": 10,
+      "kernel_launches": 35710
+    },
+    {
+      "order": "93",
+      "condition": "BM",
+      "round": "02",
+      "requests": 10,
+      "kernel_launches": 136310
+    },
+    {
+      "order": "94",
+      "condition": "BC",
+      "round": "02",
+      "requests": 10,
+      "kernel_launches": 136310
+    }
+  ],
+  "offline_revalidation": {
+    "created": 1797823413.1004913,
+    "original_accepted": 15,
+    "within_trace_revalidated": 7,
+    "independently_revalidated": 3,
+    "primary_queue_unchanged": true,
+    "results": [
+      {
+        "order": "72",
+        "condition": "P1",
+        "attempt": "/home/pulak/Desktop/thor-four-experiments-campaign/attempts/072-03",
+        "original_status": "blocked_runtime",
+        "within_trace_valid": true,
+        "requests": 10,
+        "kernels": 35710,
+        "within_trace_audit": "/home/pulak/Desktop/thor-four-experiments-campaign/analysis/e4-revalidation/072-P1/within-trace/trace-audit.json",
+        "independent_alignment_valid": false,
+        "calibration_end_marker_interval_ns": [
+          267600785487247,
+          267600785478306
+        ],
+        "independent_alignment_error": "No constant offset satisfies all independent end-marker brackets",
+        "raw_inputs_unchanged": true
+      },
+      {
+        "order": "75",
+        "condition": "A1",
+        "attempt": "/home/pulak/Desktop/thor-four-experiments-campaign/attempts/075-02",
+        "original_status": "blocked_runtime",
+        "within_trace_valid": true,
+        "requests": 10,
+        "kernels": 35710,
+        "within_trace_audit": "/home/pulak/Desktop/thor-four-experiments-campaign/analysis/e4-revalidation/075-A1/within-trace/trace-audit.json",
+        "independent_alignment_valid": false,
+        "calibration_end_marker_interval_ns": [
+          268276941281125,
+          268276941283055
+        ],
+        "independently_calibrated_base_ns": 268276941282090,
+        "independent_alignment_error": "Independent marker bracket rejects session clock map",
+        "raw_inputs_unchanged": true
+      },
+      {
+        "order": "82",
+        "condition": "P1",
+        "attempt": "/home/pulak/Desktop/thor-four-experiments-campaign/attempts/082-01",
+        "original_status": "blocked_runtime",
+        "within_trace_valid": true,
+        "requests": 10,
+        "kernels": 35710,
+        "within_trace_audit": "/home/pulak/Desktop/thor-four-experiments-campaign/analysis/e4-revalidation/082-P1/within-trace/trace-audit.json",
+        "independent_alignment_valid": false,
+        "calibration_end_marker_interval_ns": [
+          270012381404922,
+          270012381407029
+        ],
+        "independently_calibrated_base_ns": 270012381405975,
+        "independent_alignment_error": "Independent marker bracket rejects session clock map",
+        "raw_inputs_unchanged": true
+      },
+      {
+        "order": "89",
+        "condition": "K28",
+        "attempt": "/home/pulak/Desktop/thor-four-experiments-campaign/attempts/089-01",
+        "original_status": "blocked_runtime",
+        "within_trace_valid": true,
+        "requests": 5,
+        "kernels": 17855,
+        "within_trace_audit": "/home/pulak/Desktop/thor-four-experiments-campaign/analysis/e4-revalidation/089-K28/within-trace/trace-audit.json",
+        "independent_alignment_valid": true,
+        "calibration_end_marker_interval_ns": [
+          271542249295320,
+          271542249305136
+        ],
+        "independently_calibrated_base_ns": 271542249300228,
+        "independent_audit": "/home/pulak/Desktop/thor-four-experiments-campaign/analysis/e4-revalidation/089-K28/independent-calibration/trace-audit.json",
+        "raw_inputs_unchanged": true
+      },
+      {
+        "order": "90",
+        "condition": "P0",
+        "attempt": "/home/pulak/Desktop/thor-four-experiments-campaign/attempts/090-01",
+        "original_status": "blocked_runtime",
+        "within_trace_valid": true,
+        "requests": 5,
+        "kernels": 17855,
+        "within_trace_audit": "/home/pulak/Desktop/thor-four-experiments-campaign/analysis/e4-revalidation/090-P0/within-trace/trace-audit.json",
+        "independent_alignment_valid": true,
+        "calibration_end_marker_interval_ns": [
+          271865194543836,
+          271865194554793
+        ],
+        "independently_calibrated_base_ns": 271865194549314,
+        "independent_audit": "/home/pulak/Desktop/thor-four-experiments-campaign/analysis/e4-revalidation/090-P0/independent-calibration/trace-audit.json",
+        "raw_inputs_unchanged": true
+      },
+      {
+        "order": "91",
+        "condition": "A0",
+        "attempt": "/home/pulak/Desktop/thor-four-experiments-campaign/attempts/091-01",
+        "original_status": "blocked_runtime",
+        "within_trace_valid": true,
+        "requests": 5,
+        "kernels": 17855,
+        "within_trace_audit": "/home/pulak/Desktop/thor-four-experiments-campaign/analysis/e4-revalidation/091-A0/within-trace/trace-audit.json",
+        "independent_alignment_valid": true,
+        "calibration_end_marker_interval_ns": [
+          272123529310673,
+          272123529323834
+        ],
+        "independently_calibrated_base_ns": 272123529317253,
+        "independent_audit": "/home/pulak/Desktop/thor-four-experiments-campaign/analysis/e4-revalidation/091-A0/independent-calibration/trace-audit.json",
+        "raw_inputs_unchanged": true
+      },
+      {
+        "order": "92",
+        "condition": "P1",
+        "attempt": "/home/pulak/Desktop/thor-four-experiments-campaign/attempts/092-01",
+        "original_status": "blocked_runtime",
+        "within_trace_valid": true,
+        "requests": 10,
+        "kernels": 35710,
+        "within_trace_audit": "/home/pulak/Desktop/thor-four-experiments-campaign/analysis/e4-revalidation/092-P1/within-trace/trace-audit.json",
+        "independent_alignment_valid": false,
+        "calibration_end_marker_interval_ns": [
+          272410941640312,
+          272410941645524
+        ],
+        "independently_calibrated_base_ns": 272410941642918,
+        "independent_alignment_error": "Independent marker bracket rejects session clock map",
+        "raw_inputs_unchanged": true
+      }
+    ],
+    "note": "These are explicit post-hoc audit scopes; primary original-protocol acceptance remains 15/24. Within-trace-only results cannot be joined to Python timestamps."
+  },
+  "waived_row26_unchanged": true
+}

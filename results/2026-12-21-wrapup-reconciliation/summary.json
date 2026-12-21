@@ -1,0 +1,21 @@
+{
+  "complete_rows": 84,
+  "total_rows": 94,
+  "primary_tests": [],
+  "evidence_scope": "background-observational",
+  "protocol": {
+    "id": "background-observational-20261220-v1",
+    "external_activity": "observe",
+    "evidence_scope": "background-observational",
+    "authorized": 1797801127.0596218,
+    "authorization": "Pulak: assume this activity will be there; run whatever is possible and mention it as interference",
+    "strict_archive": "/home/pulak/Desktop/thor-four-experiments-campaign/strict-before-background-20261220T210702Z",
+    "primary_tests": "withheld: original isolation comparisons have uncontrolled background activity",
+    "condition_interpretation": "A0/P0/B0 mean no additional campaign peer; unrelated background GPU work may be present",
+    "sampling": "GPU/clocks 100ms; process-holder and ownership samples 1s; system GPU context switches in E4",
+    "attribution": "Context residency and device-wide counters have their recorded scope; allocated GPU memory is not active compute",
+    "run_order": "Preserve all 94 rows and within-section CSV order; never retry on measured latency or application failure",
+    "infrastructure": "Preserve blocked infrastructure attempts and continue independently executable rows"
+  },
+  "note": "Original isolation primary tests withheld: uncontrolled background workload. Paired contrasts describe this shared-machine collection and do not identify the effect of the background job."
+}
