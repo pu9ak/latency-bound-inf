@@ -1,0 +1,12 @@
+{
+  "timing.csv": {
+    "reproduced_sha256": "cae9b61f6e723c68feee65c36dc925b55aec772c44e9f3d197c74e62ed3d9956",
+    "existing_sha256": "cae9b61f6e723c68feee65c36dc925b55aec772c44e9f3d197c74e62ed3d9956",
+    "byte_identical": true
+  },
+  "traces.csv": {
+    "reproduced_sha256": "78f1ac50b55bec1f2e2277bdbbfe8749446ad889e31941d10bc50345e89be36d",
+    "existing_sha256": "78f1ac50b55bec1f2e2277bdbbfe8749446ad889e31941d10bc50345e89be36d",
+    "byte_identical": true
+  }
+}
