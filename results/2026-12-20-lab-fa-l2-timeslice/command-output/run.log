@@ -1,0 +1,18 @@
+[2026-12-20T04:42:17-05:00] 1: control-idle repeat 3
+    exit 0, 184.1 s, /data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-044217-lab-fa-l2-timeslice-control-idle-r3-warm
+[2026-12-20T04:45:21-05:00] 2: control-compute repeat 2
+    exit 0, 316.0 s, /data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-044521-lab-fa-l2-timeslice-control-compute-r2-warm
+[2026-12-20T04:50:37-05:00] 3: treatment repeat 1
+    exit 0, 313.8 s, /data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-045037-lab-fa-l2-timeslice-treatment-r1-warm
+[2026-12-20T04:55:51-05:00] 4: control-compute repeat 1
+    exit 0, 313.9 s, /data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-045551-lab-fa-l2-timeslice-control-compute-r1-warm
+[2026-12-20T05:01:05-05:00] 5: control-idle repeat 2
+    exit 0, 184.6 s, /data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-050105-lab-fa-l2-timeslice-control-idle-r2-warm
+[2026-12-20T05:04:09-05:00] 6: control-idle repeat 1
+    exit 0, 184.6 s, /data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-050410-lab-fa-l2-timeslice-control-idle-r1-warm
+[2026-12-20T05:07:14-05:00] 7: treatment repeat 3
+    exit 0, 309.8 s, /data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-050714-lab-fa-l2-timeslice-treatment-r3-warm
+[2026-12-20T05:12:24-05:00] 8: control-compute repeat 3
+    exit 0, 313.2 s, /data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-051224-lab-fa-l2-timeslice-control-compute-r3-warm
+[2026-12-20T05:17:37-05:00] 9: treatment repeat 2
+    exit 0, 309.8 s, /data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/20261220-051737-lab-fa-l2-timeslice-treatment-r2-warm

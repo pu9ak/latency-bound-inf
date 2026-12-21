@@ -1,0 +1,87 @@
+# Lab trial 1 (#43 step 9, #17 LAB). Committing this file is the pre-registration: it was
+# written before any run of the two control cells, and visualizer.lab refuses to run it
+# uncommitted. Changes after the first run go in as amendments (new commits), reported as such.
+
+id = "fa-l2-timeslice"
+question = """Under time-slicing with two busy neighbours, tenant 0's flash_attn_tile L2 hit rate
+falls from about 97% (alone, or neighbours idle) to about 91%. Is that because the neighbours'
+data evicts tenant 0's from L2, or because being time-sliced (a context switch) disturbs L2
+whatever the neighbours touch?"""
+hypothesis = """Data: the neighbours' data evicts tenant 0's. Busy neighbours that touch almost no
+memory (compute) then leave the hit rate where idle neighbours leave it. The alternative,
+switch: compute neighbours lower it as much as busy llama-server neighbours."""
+evidence = [
+    "results/2026-12-19-memory-ncu/README.md: time-sliced, busy neighbours, warm, 2 repeats: flash_attn_tile L2 hit 91.5% and 91.0%; alone with caches flushed 97.0-97.1%; 6-SM MPS idle neighbours, warm, 97.2% and 97.2%",
+    "results/2026-12-19-memory-e5-e6-overhead/README.md: time-sliced neighbours raise tenant 0's DRAM traffic 4.1x inside its own slices",
+    "ADR replay /data/projects/rohan/profiles/20261219-223432-oh-B-r3b/adr/20261220-040801-adr-fa-frame2: flash_attn_tile reads about 38 MB of distinct bytes per launch (1,019 MB over 27 launches), more than the about 32 MiB L2 (results/2026-12-19-cache-history)",
+    "harness/compute_neighbour.cu under ADR: 0 global memory records in 5 kernels (the compute neighbour touches no global memory)",
+]
+config = "configs/frameglass_demo_20sm.toml"
+# container bundle (small files of 20261218-151118-fg-timeslice-busy-soc2): repeats land here
+bundle = "/data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice"
+
+[measurement]
+kind = "ncu-warm"  # Nsight Compute, no cache flush, application replay, llama-mtmd-cli frame
+group = "flash_attn_tile|4096|256"
+plan = "/data/projects/rohan/profiles/20261220-lab-fa-l2-timeslice/ncu/plan.json"
+metric = "l2_hit_pct"  # the first profiled launch of the group (plan skip 0)
+repeats = 3
+seed = 20261220
+scope = "time-sliced: the counters cover the GPU while tenant 0's context holds it"
+
+[[conditions]]
+name = "treatment"
+cell = "fg-n3-timeslice-busy"  # two saturating llama-server neighbours
+[[conditions]]
+name = "control-idle"
+cell = "fg-n3-timeslice-idle"  # neighbours resident, no requests: no time slices taken
+[[conditions]]
+name = "control-compute"
+cell = "fg-n3-timeslice-compute"  # neighbours busy, almost no memory traffic
+
+# Statistic: the mean of a condition's 3 repeats, in percentage points.
+[[predictions]]
+name = "P1 treatment repeats the earlier value"
+kind = "range"
+condition = "treatment"
+low = 89.5
+high = 93.0
+[[predictions]]
+name = "P2 idle neighbours leave it at the alone value"
+kind = "range"
+condition = "control-idle"
+low = 96.0
+high = 98.5
+[[predictions]]
+name = "P3 busy neighbours lower it (idle - treatment)"
+kind = "difference"
+a = "control-idle"
+b = "treatment"
+low = 3.0
+high = 100.0
+[[predictions]]
+name = "P4 data: compute neighbours do not lower it as much (compute - treatment)"
+kind = "difference"
+a = "control-compute"
+b = "treatment"
+low = 3.0
+high = 100.0
+[[predictions]]
+name = "P5 data: compute neighbours leave it where idle ones do (compute - idle)"
+kind = "difference"
+a = "control-compute"
+b = "control-idle"
+low = -1.0
+high = 1.0
+
+[decision]
+rule = """Data is supported if P3, P4 and P5 are met. Switch is supported if P3 is met and
+compute - treatment is at most 1.0 point. Anything else is reported as mixed, with the values.
+If P1 or P2 fails, the setup differs from the earlier evidence; the trial is reported with that."""
+
+[debug]
+# The debugger step (#17 DBG): a CUDA-GDB repeat of one logical warp of flash_attn_tile
+# (block 0, warp 0) stopped at its first global loads, recording active lanes and the load
+# addresses, linked to the ADR footprint. It explains which buffers the first loads touch; it
+# measures nothing, and the result above comes from the runs without the debugger.
+plan = "block (0,0,0), threads 0-31, first global load instructions of the first launch"

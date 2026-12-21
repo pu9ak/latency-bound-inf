@@ -1,0 +1,3 @@
+instr_id,kernel,offset,opcode,space,load,store,size
+0,"touch(float*, int)",176,LDG.E,GLOBAL,1,0,4
+1,"touch(float*, int)",208,STG.E,GLOBAL,0,1,4

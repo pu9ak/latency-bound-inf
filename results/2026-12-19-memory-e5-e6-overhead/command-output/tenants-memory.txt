@@ -1,0 +1,20 @@
+== 20261219-070221-e5-n1-pinned-b: 1 tenant(s), load none, timeslice
+   frame ms: median 1420.7, range 1420.2-1422.5, 4 frames
+   GPU memory: 1 processes, total 7162 MiB (llama-server 7162 MiB)
+   DRAM frames [2, 3, 4]: gpu_read 2.13%, gpu_write 0.60%, all_read 2.80%, all_write 1.49% (137774 samples per metric)
+   non-GPU (CPU) DRAM read: 0.67% of peak
+== 20261219-070521-e5-n3-pinned-b: 3 tenant(s), load saturating, timeslice
+   frame ms: median 4340.1, range 4323.5-4361.6, 4 frames
+   GPU memory: 3 processes, total 21462 MiB (llama-server 7150 MiB, llama-server 7150 MiB, llama-server 7162 MiB)
+   DRAM frames [2, 3, 4]: gpu_read 8.16%, gpu_write 7.74%, all_read 8.26%, all_write 7.84% (434049 samples per metric)
+   non-GPU (CPU) DRAM read: 0.10% of peak
+== 20261219-061358-e5-n5-pinned: 5 tenant(s), load saturating, timeslice
+   frame ms: median 7239.3, range 7223.8-7257.1, 4 frames
+   GPU memory: 5 processes, total 35762 MiB (llama-server 7150 MiB, llama-server 7150 MiB, llama-server 7150 MiB, llama-server 7150 MiB, llama-server 7162 MiB)
+   DRAM frames [2, 3, 4]: gpu_read 8.41%, gpu_write 7.81%, all_read 8.54%, all_write 7.93% (728549 samples per metric)
+   non-GPU (CPU) DRAM read: 0.13% of peak
+== 20261219-061754-e6-hog-pinned: 1 tenant(s), load none, timeslice
+   frame ms: median 1505.8, range 1501.4-1516.6, 4 frames
+   GPU memory: 1 processes, total 7162 MiB (llama-server 7162 MiB)
+   DRAM frames [2, 3, 4]: gpu_read 2.30%, gpu_write 0.95%, all_read 25.76%, all_write 24.40% (145885 samples per metric)
+   non-GPU (CPU) DRAM read: 23.45% of peak

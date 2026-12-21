@@ -1,0 +1,10 @@
+{"i": 0, "t_send_monotonic_s": 130347.191801665, "t_done_monotonic_s": 130348.61445678, "latency_ms": 1422.6551149913576, "prompt_ms": 1332.815, "n_prompt_tokens": 301, "text": "keep"}
+{"i": 1, "t_send_monotonic_s": 130357.200085183, "t_done_monotonic_s": 130358.621804162, "latency_ms": 1421.7189790069824, "prompt_ms": 1332.041, "n_prompt_tokens": 301, "text": "keep"}
+{"i": 2, "t_send_monotonic_s": 130367.200099665, "t_done_monotonic_s": 130368.622164302, "latency_ms": 1422.0646369940368, "prompt_ms": 1332.458, "n_prompt_tokens": 301, "text": "keep"}
+{"i": 3, "t_send_monotonic_s": 130377.200103758, "t_done_monotonic_s": 130378.622614629, "latency_ms": 1422.5108709943015, "prompt_ms": 1333.245, "n_prompt_tokens": 301, "text": "keep"}
+{"i": 4, "t_send_monotonic_s": 130387.200096272, "t_done_monotonic_s": 130388.623599475, "latency_ms": 1423.5032029973809, "prompt_ms": 1334.564, "n_prompt_tokens": 301, "text": "keep"}
+{"i": 5, "t_send_monotonic_s": 130397.200106118, "t_done_monotonic_s": 130398.621870586, "latency_ms": 1421.764467988396, "prompt_ms": 1332.776, "n_prompt_tokens": 301, "text": "keep"}
+{"i": 6, "t_send_monotonic_s": 130407.200084772, "t_done_monotonic_s": 130408.621682006, "latency_ms": 1421.5972340025473, "prompt_ms": 1332.805, "n_prompt_tokens": 301, "text": "keep"}
+{"i": 7, "t_send_monotonic_s": 130417.201117794, "t_done_monotonic_s": 130418.624909596, "latency_ms": 1423.7918019935023, "prompt_ms": 1332.324, "n_prompt_tokens": 301, "text": "keep"}
+{"i": 8, "t_send_monotonic_s": 130427.201160531, "t_done_monotonic_s": 130428.622631709, "latency_ms": 1421.4711780077778, "prompt_ms": 1332.794, "n_prompt_tokens": 301, "text": "keep"}
+{"i": 9, "t_send_monotonic_s": 130437.200089178, "t_done_monotonic_s": 130438.622468792, "latency_ms": 1422.3796139995102, "prompt_ms": 1332.65, "n_prompt_tokens": 301, "text": "keep"}

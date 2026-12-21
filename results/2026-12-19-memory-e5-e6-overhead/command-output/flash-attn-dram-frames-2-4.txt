@@ -1,0 +1,4 @@
+frames [2, 3, 4]; % of peak, sample-weighted
+capture,gpu_dram_read,gpu_dram_write,dram_samples,own_read,own_write,own_samples
+20261219-070221-e5-n1-pinned-b,2.29,0.52,99144,2.25,0.50,66094
+20261219-070521-e5-n3-pinned-b,8.68,7.93,294789,9.21,7.96,104150

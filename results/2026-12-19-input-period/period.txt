@@ -1,0 +1,17 @@
+  frame history against the harness: agrees (40 frames, misses 40 vs 40)
+rep1 period-T1.0: T=1 s, D=T: 27 late + 13 unanswered / 40; D=1.5: 40/40, D=2: 26/40
+  frame history against the harness: agrees (40 frames, misses 40 vs 40)
+rep2 period-T1.0: T=1 s, D=T: 27 late + 13 unanswered / 40; D=1.5: 40/40, D=2: 26/40
+  frame history against the harness: agrees (40 frames, misses 40 vs 40)
+rep1 period-T1.5: T=1.5 s, D=T: 40 late + 0 unanswered / 40; D=1.5: 40/40, D=2: 11/40
+  frame history against the harness: agrees (40 frames, misses 40 vs 40)
+rep2 period-T1.5: T=1.5 s, D=T: 40 late + 0 unanswered / 40; D=1.5: 40/40, D=2: 5/40
+  frame history against the harness: agrees (40 frames, misses 0 vs 0)
+rep1 period-T2.0: T=2 s, D=T: 0 late + 0 unanswered / 40; D=1.5: 33/40, D=2: 0/40
+  frame history against the harness: agrees (40 frames, misses 0 vs 0)
+rep2 period-T2.0: T=2 s, D=T: 0 late + 0 unanswered / 40; D=1.5: 35/40, D=2: 0/40
+  frame history against the harness: agrees (30 frames, misses 0 vs 0)
+rep1 period-T5.0: T=5 s, D=T: 0 late + 0 unanswered / 30; D=1.5: 28/30, D=2: 0/30
+  frame history against the harness: agrees (30 frames, misses 0 vs 0)
+rep2 period-T5.0: T=5 s, D=T: 0 late + 0 unanswered / 30; D=1.5: 27/30, D=2: 0/30
+page: results/2026-12-19-input-period/page/index.html

@@ -1,0 +1,112 @@
+==WARNING== Note: Running with uncontrolled GPU caches. Profiling results may be inconsistent.
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 2057555 (/home/pulak/.cache/lbi-cache-history/cache_history-41aeee16bbd9)
+==PROF== Profiling "read_kernel" - 0: Application replay pass 1
+==PROF== Profiling "read_kernel" - 1: Application replay pass 1
+==PROF== Profiling "read_kernel" - 2: Application replay pass 1
+==PROF== Profiling "read_kernel" - 3: Application replay pass 1
+==PROF== Profiling "read_kernel" - 4: Application replay pass 1
+==PROF== Profiling "read_kernel" - 5: Application replay pass 1
+==PROF== Profiling "read_kernel" - 6: Application replay pass 1
+==PROF== Profiling "read_kernel" - 7: Application replay pass 1
+==PROF== Profiling "read_kernel" - 8: Application replay pass 1
+==PROF== Profiling "read_kernel" - 9: Application replay pass 1
+==PROF== Profiling "read_kernel" - 10: Application replay pass 1
+==PROF== Profiling "read_kernel" - 11: Application replay pass 1
+rep,target,n_bytes,consumer_bytes,ns,cycles,gpu_clock_mhz_before,gpu_clock_mhz_after
+0,alternate,0,8388608,5750201660,743761,315,315
+0,same,16777216,8388608,11837888,743316,315,315
+0,alternate,33554432,8388608,12668896,742039,315,315
+0,same,29360128,8388608,11723136,741760,315,315
+0,alternate,25165824,8388608,11335584,738571,315,315
+0,same,0,8388608,11763904,742177,315,315
+0,alternate,16777216,8388608,10747232,739046,315,315
+0,same,50331648,8388608,11435744,744436,315,315
+0,alternate,50331648,8388608,12292288,741561,315,315
+0,same,25165824,8388608,11771456,775256,315,405
+0,alternate,29360128,8388608,11070560,743294,405,495
+0,same,33554432,8388608,9810592,741883,495,495
+==PROF== Disconnected from process 2057555
+==PROF== Connected to process 2057777 (/home/pulak/.cache/lbi-cache-history/cache_history-41aeee16bbd9)
+==PROF== Profiling "read_kernel" - 0: Application replay pass 2
+==PROF== Profiling "read_kernel" - 1: Application replay pass 2
+==PROF== Profiling "read_kernel" - 2: Application replay pass 2
+==PROF== Profiling "read_kernel" - 3: Application replay pass 2
+==PROF== Profiling "read_kernel" - 4: Application replay pass 2
+==PROF== Profiling "read_kernel" - 5: Application replay pass 2
+==PROF== Profiling "read_kernel" - 6: Application replay pass 2
+==PROF== Profiling "read_kernel" - 7: Application replay pass 2
+==PROF== Profiling "read_kernel" - 8: Application replay pass 2
+==PROF== Profiling "read_kernel" - 9: Application replay pass 2
+==PROF== Profiling "read_kernel" - 10: Application replay pass 2
+==PROF== Profiling "read_kernel" - 11: Application replay pass 2
+rep,target,n_bytes,consumer_bytes,ns,cycles,gpu_clock_mhz_before,gpu_clock_mhz_after
+0,alternate,0,8388608,2471863770,24396,315,315
+0,same,16777216,8388608,22137024,6304,315,315
+0,alternate,33554432,8388608,22533600,23932,315,315
+0,same,29360128,8388608,25147552,6334,315,315
+0,alternate,25165824,8388608,23969088,6451,315,315
+0,same,0,8388608,24186720,6266,315,315
+0,alternate,16777216,8388608,26084192,6121,315,315
+0,same,50331648,8388608,22675137,23376,315,315
+0,alternate,50331648,8388608,24122400,25469,315,315
+0,same,25165824,8388608,23231615,6400,315,315
+0,alternate,29360128,8388608,24660000,24402,315,315
+0,same,33554432,8388608,24943617,6546,315,315
+==PROF== Disconnected from process 2057777
+==PROF== Connected to process 2058412 (/home/pulak/.cache/lbi-cache-history/cache_history-41aeee16bbd9)
+==PROF== Profiling "read_kernel" - 0: Application replay pass 3
+==PROF== Profiling "read_kernel" - 1: Application replay pass 3
+==PROF== Profiling "read_kernel" - 2: Application replay pass 3
+==PROF== Profiling "read_kernel" - 3: Application replay pass 3
+==PROF== Profiling "read_kernel" - 4: Application replay pass 3
+==PROF== Profiling "read_kernel" - 5: Application replay pass 3
+==PROF== Profiling "read_kernel" - 6: Application replay pass 3
+==PROF== Profiling "read_kernel" - 7: Application replay pass 3
+==PROF== Profiling "read_kernel" - 8: Application replay pass 3
+==PROF== Profiling "read_kernel" - 9: Application replay pass 3
+==PROF== Profiling "read_kernel" - 10: Application replay pass 3
+==PROF== Profiling "read_kernel" - 11: Application replay pass 3
+rep,target,n_bytes,consumer_bytes,ns,cycles,gpu_clock_mhz_before,gpu_clock_mhz_after
+0,alternate,0,8388608,2425866699,23762,315,315
+0,same,16777216,8388608,22222689,6535,315,315
+0,alternate,33554432,8388608,23685728,23572,315,315
+0,same,29360128,8388608,24247488,6514,315,315
+0,alternate,25165824,8388608,25776159,6775,315,315
+0,same,0,8388608,22929056,6463,315,315
+0,alternate,16777216,8388608,23361120,6545,315,315
+0,same,50331648,8388608,24370111,24147,315,315
+0,alternate,50331648,8388608,22739231,23953,315,315
+0,same,25165824,8388608,24181601,6193,315,315
+0,alternate,29360128,8388608,23374817,24106,315,315
+0,same,33554432,8388608,21265823,6606,315,315
+==PROF== Disconnected from process 2058412
+==PROF== Connected to process 2058611 (/home/pulak/.cache/lbi-cache-history/cache_history-41aeee16bbd9)
+==PROF== Profiling "read_kernel" - 0: Application replay pass 4
+==PROF== Profiling "read_kernel" - 1: Application replay pass 4
+==PROF== Profiling "read_kernel" - 2: Application replay pass 4
+==PROF== Profiling "read_kernel" - 3: Application replay pass 4
+==PROF== Profiling "read_kernel" - 4: Application replay pass 4
+==PROF== Profiling "read_kernel" - 5: Application replay pass 4
+==PROF== Profiling "read_kernel" - 6: Application replay pass 4
+==PROF== Profiling "read_kernel" - 7: Application replay pass 4
+==PROF== Profiling "read_kernel" - 8: Application replay pass 4
+==PROF== Profiling "read_kernel" - 9: Application replay pass 4
+==PROF== Profiling "read_kernel" - 10: Application replay pass 4
+==PROF== Profiling "read_kernel" - 11: Application replay pass 4
+rep,target,n_bytes,consumer_bytes,ns,cycles,gpu_clock_mhz_before,gpu_clock_mhz_after
+0,alternate,0,8388608,2404191895,24377,315,315
+0,same,16777216,8388608,27076639,6269,315,315
+0,alternate,33554432,8388608,23411009,22855,315,315
+0,same,29360128,8388608,21555391,6236,315,315
+0,alternate,25165824,8388608,21799360,6576,315,315
+0,same,0,8388608,24399424,6349,315,315
+0,alternate,16777216,8388608,21006592,6136,315,315
+0,same,50331648,8388608,22275265,24490,315,315
+0,alternate,50331648,8388608,21724352,24521,315,315
+0,same,25165824,8388608,21413055,6522,315,315
+0,alternate,29360128,8388608,21744097,24502,315,315
+0,same,33554432,8388608,22011744,6491,315,315
+==PROF== Disconnected from process 2058611
+==PROF== Creating report from application replay data: 0%..................100%
+==PROF== Report: /data/projects/rohan/profiles/20261220-014428-ncu-cache-history/report.ncu-rep

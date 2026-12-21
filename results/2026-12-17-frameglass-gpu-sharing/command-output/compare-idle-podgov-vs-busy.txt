@@ -1,0 +1,42 @@
+A: fg-6sm-idle-podgov  (mps-partitioned, 6 SMs)
+B: fg-6sm-busy-soc2  (mps-partitioned, 6 SMs)
+warning: A: under MPS, clients share the MPS server's context, so GPU time slices do not show exclusive use; read 'other processes on the GPU' as residency
+warning: A: the GPU clock fell to 315 MHz while frames ran (usual 1386; 1098 samples)
+warning: B: under MPS, clients share the MPS server's context, so GPU time slices do not show exclusive use; read 'other processes on the GPU' as residency
+A: misses 0 of 4 at D = 4500 ms from request send
+B: misses 3 of 4 at D = 4500 ms from request send
+
+metric                         A           B       B - A
+frame_ms                 4,461.4     4,509.9        48.4
+gpu_span_ms              4,309.7     4,361.7        52.1
+busy_ms                  4,289.0     4,339.1        50.1
+idle_ms                     21.3        22.3         1.0
+outside_gpu_ms             150.3       147.9        -2.4
+tenant0_on_gpu_ms        unknown     unknown     unknown
+others_on_gpu_ms             0.0         0.0         0.0
+gpu_slices_tenant0           3.0         0.0        -3.0
+kernels                  5,542.0     5,542.0         0.0
+memcpy_mb                   77.4        77.4         0.0
+
+family (ms/frame)              A           B       B - A
+attention                3,235.3     3,254.2        19.0
+copy / convert             161.3       173.0        11.7
+elementwise                267.8       286.4        18.6
+matmul                     497.5       480.8       -16.7
+normalization              119.5       134.9        15.4
+other                        0.2         0.2         0.0
+quantize                    17.6        17.1        -0.4
+
+kernel group (ms/frame)                                      A         B     B - A
+mul_mat_vec_q 10240x128                                   42.0      23.8     -18.1
+flash_attn_tile 4096x256                               3,187.9   3,203.8      16.0
+norm_f32 4096x1024                                        91.1     105.6      14.5
+k_bin_bcast 20480x128                                    114.6     122.1       7.5
+mul_mat_vec_q 2560x128                                    15.4       8.1      -7.3
+convert_unary_cont_vec4 4608x256                          31.8      38.5       6.7
+convert_unary_cont_vec4 17216x256                         35.0      39.3       4.4
+flash_attn_combine_results 65536x72                       32.3      36.1       3.8
+unary_op_kernel 68864x256                                 56.7      59.9       3.2
+k_bin_bcast 18432x128                                     28.4      31.4       2.9
+cutlass3x_sm100_tensorop_h256x_1... 160x256               40.9      43.7       2.8
+k_bin_bcast 69632x128                                     52.0      54.6       2.6

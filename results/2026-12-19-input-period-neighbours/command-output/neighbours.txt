@@ -1,0 +1,24 @@
+period-n3-T10-20261219-225138: 15 tenant-0 frames, 15 answered
+  background-1: 52 requests, 0 errors, median request 3.47 s; in flight during tenant-0 frames: min 99.9%, median 100.0%
+  background-2: 53 requests, 0 errors, median request 3.34 s; in flight during tenant-0 frames: min 100.0%, median 100.0%
+period-n3-T14-20261219-225513: 15 tenant-0 frames, 15 answered
+  background-1: 72 requests, 0 errors, median request 3.10 s; in flight during tenant-0 frames: min 100.0%, median 100.0%
+  background-2: 72 requests, 0 errors, median request 3.09 s; in flight during tenant-0 frames: min 100.0%, median 100.0%
+period-n3-T5-20261219-224629: 15 tenant-0 frames, 15 answered
+  background-1: 27 requests, 0 errors, median request 4.27 s; in flight during tenant-0 frames: min 100.0%, median 100.0%
+  background-2: 27 requests, 0 errors, median request 4.27 s; in flight during tenant-0 frames: min 100.0%, median 100.0%
+period-n3-T7-20261219-224849: 15 tenant-0 frames, 15 answered
+  background-1: 37 requests, 0 errors, median request 3.77 s; in flight during tenant-0 frames: min 100.0%, median 100.0%
+  background-2: 37 requests, 0 errors, median request 3.77 s; in flight during tenant-0 frames: min 99.9%, median 100.0%
+period-n3-T10-20261220-004747: 15 tenant-0 frames, 15 answered
+  background-1: 52 requests, 0 errors, median request 3.45 s; in flight during tenant-0 frames: min 100.0%, median 100.0%
+  background-2: 52 requests, 0 errors, median request 3.45 s; in flight during tenant-0 frames: min 100.0%, median 100.0%
+period-n3-T14-20261220-005121: 15 tenant-0 frames, 15 answered
+  background-1: 72 requests, 0 errors, median request 3.08 s; in flight during tenant-0 frames: min 99.9%, median 100.0%
+  background-2: 72 requests, 0 errors, median request 3.10 s; in flight during tenant-0 frames: min 100.0%, median 100.0%
+period-n3-T5-20261220-004239: 15 tenant-0 frames, 15 answered
+  background-1: 27 requests, 0 errors, median request 4.27 s; in flight during tenant-0 frames: min 100.0%, median 100.0%
+  background-2: 27 requests, 0 errors, median request 4.28 s; in flight during tenant-0 frames: min 99.9%, median 100.0%
+period-n3-T7-20261220-004458: 15 tenant-0 frames, 15 answered
+  background-1: 37 requests, 0 errors, median request 3.82 s; in flight during tenant-0 frames: min 100.0%, median 100.0%
+  background-2: 37 requests, 0 errors, median request 3.79 s; in flight during tenant-0 frames: min 100.0%, median 100.0%
