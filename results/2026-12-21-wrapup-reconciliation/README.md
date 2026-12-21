@@ -51,3 +51,9 @@ The independent scheduled-cutoff reconstruction checks **8250 action dispatches 
 B0 means no additional campaign load, not an idle machine. BC adds arithmetic workers; BM adds copy workers. Each condition has ten priming requests reported separately and90 scored refills. Moving scored cutoffs2ms earlier or later changes no outcome in these records. No feeder change was made, so a before/after improvement is not claimed. Missing source-off/on controls and uncontrolled background activity prevent a causal observer-effect conclusion. The2ms target remains a soft target; BM observed dispatch p99 is2.034ms, and the maximum is5.865ms.
 
 ![CPU time and first-use shifts](cpu-followup.png)
+
+## Counter reference check
+
+The existing cold-alone second round contains ten kernel groups. Recalculation uses the existing visualizer counter definitions. The attention reference has a **3.981%** sampled memory-stall share; the unary reference has **82.195%**. Their L2 hit rates are97.009% and50.001%, respectively. Both report20 SMs. Recorded clocks differ:1034.945MHz and971.876MHz; kernel replay timings must not become end-to-end latency claims.
+
+Only the second, unshared cold-alone round is used here. The shared first round and aggregate MPS counters are excluded. A sampled warp-state fraction is not the causal fraction of frame delay. The original study documents unstable warm replay estimates and counter-scope limits. Reproduce with `.venv/bin/python results/2026-12-21-wrapup-reconciliation/audit_counters.py`. This verifies useful reference-kernel distinctions; it does not characterize the dedicated GPU co-runners in#12.
