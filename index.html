@@ -23,14 +23,14 @@
     </header>
 
     <aside class="finding" aria-label="Main result">
-      <strong>The right way to share a GPU depends on the model.</strong>
-      <p>Half of the GPU’s cores let Gemma meet a 5-second deadline on all 60 frames, where equal partitions and time-slicing met it on none, but one neighbour then took twice as long. SmolVLA, a robot policy, lost only 6.8% when its cores were halved. Memory traffic from the CPU slowed it more.</p>
+      <strong>A model’s cores can be reserved for a deadline, but its memory cannot.</strong>
+      <p>Half of the GPU’s cores let Gemma meet a 5-second deadline on all 60 frames, where equal partitions and time-slicing met it on none, but one neighbour then took twice as long. SmolVLA, a robot policy, lost only 6.8% when its cores were halved. Memory copies on the CPU, or a second policy on the GPU, each slowed it more than that.</p>
     </aside>
 
     <figure>
       <figcaption>What each way of sharing the GPU protects</figcaption>
       <picture class="plot"><source media="(max-width: 600px)" srcset="assets/protects-phone.svg"><img src="assets/protects.svg" width="784" height="230" alt="Four diagrams of GPU programs A and B and a CPU program above one shared memory. Time-slicing protects neither A's cores nor A from the CPU. An MPS partition and a MIG instance protect A's cores only. A partition with isolation in the operating system protects both."></picture>
-      <p class="note">A is the model with a deadline, and B is another GPU program. On a Jetson, the CPU and the GPU use the same memory. The last panel is what I want to test next. I have not built it yet.</p>
+      <p class="note">A is the model with a deadline, and B is another GPU program. On a Jetson, the CPU and the GPU use the same memory. The last panel is a proposal I have not tested.</p>
     </figure>
 
     <section aria-labelledby="questions">
@@ -82,7 +82,7 @@
             </dl>
             <p class="note">Ten replayed robot episodes, 90 action chunks per bar, all clocks pinned. The 8.7% compares matched chunks, so it is smaller than the gap between these overall medians.</p>
           </figure>
-          <p>A second robot policy made this worse. In a small pilot of four episodes, with SmolVLA fixed on 10 SMs, the copies cost 2.3% when it ran alone and 16.5% next to the second policy.</p>
+          <p>A second robot policy made this worse. In a small pilot of four episodes, with SmolVLA fixed on 10 SMs, the copies slowed it by 2.3%, a second policy by 6.4%, and both together by 22.7%.</p>
           <p>Idle clocks were the other surprise. When SmolVLA ran once a second, the GPU slowed its clock between requests, and the median rose from 189.6 to 269.4 ms. With the clocks pinned, the difference was about 1 ms.</p>
         </div>
       </section>
@@ -104,7 +104,7 @@
           <p>A newer llama.cpp build runs Gemma’s attention on the GPU’s tensor cores and cut the median frame from 1,536 to 788 ms. It gave the same label on 57 of 60 images, one fewer than the 58 I had set as the bar, so I have not switched to it yet. Pinning the clocks removed the idle slowdown.</p>
 
           <h4>What software on the GPU cannot reach</h4>
-          <p>Time-slicing, MPS partitions and MIG all manage programs on the GPU, and none of them limits the CPU’s memory traffic. The operating system schedules those CPU programs and hands out their memory, so if that traffic has to be limited, it is the natural place to do it. The test I would run next is a partition sized close to its deadline, with and without that limit.</p>
+          <p>Time-slicing, MPS partitions and MIG all manage programs on the GPU, and none of them limits the CPU’s memory traffic. The operating system schedules those CPU programs and hands out their memory, so if that traffic has to be limited, it is the natural place to do it. I expect it to matter most when memory traffic nears its peak and when more programs share the GPU. The test I would run next is a partition sized close to its deadline, with and without a limit on the CPU.</p>
         </div>
       </section>
     </section>
