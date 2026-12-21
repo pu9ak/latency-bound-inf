@@ -1,0 +1,231 @@
+{
+  "independently_reconstructed_ticks": 8250,
+  "independent_mismatches": [],
+  "conditions": [
+    {
+      "condition": "A0",
+      "requests": 100,
+      "scored": 100,
+      "unscored_priming": 0,
+      "answers": 100,
+      "misses": 0,
+      "misses_cutoff_2ms_earlier": 0,
+      "misses_cutoff_2ms_later": 0,
+      "arrival_lateness": {
+        "n": 100,
+        "p50_ms": 0.6859794957563281,
+        "p99_ms": 2.202705594827423,
+        "max_ms": 2.5215420173481107
+      },
+      "dispatch_lateness": null,
+      "source_run_ids": [
+        "08e0a54d-4abc-47bf-a262-7b8684b8fb44",
+        "16fa359d-af00-464f-86e9-d74d41c57afc",
+        "1d186936-a08c-4daa-a319-41bf85efd745",
+        "1dc21432-a353-4307-8338-d984dcf482b5",
+        "375d3e21-c05e-458b-ab9f-1448afd4bdbc",
+        "666589b3-731c-40e8-8408-018b5017a2a6",
+        "90bfa04e-5c6d-40be-aee1-37fc42f1c420",
+        "a99680f5-9644-4c65-989b-c99e73af5281",
+        "b668b2c9-2938-4850-81da-514dbcdba716",
+        "c4d0cfd8-795d-44fc-b340-ab448a208624"
+      ]
+    },
+    {
+      "condition": "A1",
+      "requests": 180,
+      "scored": 180,
+      "unscored_priming": 0,
+      "answers": 180,
+      "misses": 0,
+      "misses_cutoff_2ms_earlier": 0,
+      "misses_cutoff_2ms_later": 0,
+      "arrival_lateness": {
+        "n": 180,
+        "p50_ms": 0.5084529984742403,
+        "p99_ms": 1.4710541785461841,
+        "max_ms": 1.661704998696223
+      },
+      "dispatch_lateness": null,
+      "source_run_ids": [
+        "0ce94a95-945b-490d-81d5-6542e5b0a371",
+        "11272be6-4c1e-4069-a11e-76c159ee00f6",
+        "826c3f23-ac82-4d56-a7c7-a79f56247b21",
+        "c1a24f79-bc9d-480b-a7bc-29c75518fdd8",
+        "c7bd3a2c-9449-412a-81be-407aff53e1d3",
+        "cd5fee1e-c2da-484a-8cee-fa4b0cf5a590",
+        "e5756667-b2c7-423d-bab3-9d9a131cbfff",
+        "ea10fa8a-7922-4dca-bc4d-80521c9130de",
+        "f0ccbc63-18f2-4eef-96ba-73bd7f274a52"
+      ]
+    },
+    {
+      "condition": "B0",
+      "requests": 100,
+      "scored": 90,
+      "unscored_priming": 10,
+      "answers": 100,
+      "misses": 0,
+      "misses_cutoff_2ms_earlier": 0,
+      "misses_cutoff_2ms_later": 0,
+      "arrival_lateness": {
+        "n": 100,
+        "p50_ms": 0.5214657867327332,
+        "p99_ms": 1.0429108591051774,
+        "max_ms": 1.095299026928842
+      },
+      "dispatch_lateness": {
+        "n": 2750,
+        "p50_ms": 0.5748596740886569,
+        "p99_ms": 1.0796233796281736,
+        "max_ms": 3.2365499646402895
+      },
+      "source_run_ids": [
+        "2a452cbf-e930-4ad1-b44a-95c66193f37f",
+        "2d9b9bdd-023c-48a0-bc54-074bd27fd713",
+        "52dea821-5a23-4627-b0a0-5f609e10abb9",
+        "5d066e36-64b9-4d10-b183-2c6c864bb5af",
+        "6de4d434-20dc-4b8c-b2db-47fa9e17c4d9",
+        "a0ce397d-2a5a-416c-b6e2-063972524731",
+        "db3fa624-af22-43fc-99be-313d6ca861a9",
+        "e03aa9d2-4f37-4cf4-9e98-e1f9db6cd37c",
+        "e7178978-0904-4f3e-a831-0a792260ee26",
+        "f2b989e1-b4b0-4b6b-bdc5-fe67bdb525b5"
+      ]
+    },
+    {
+      "condition": "BC",
+      "requests": 100,
+      "scored": 90,
+      "unscored_priming": 10,
+      "answers": 100,
+      "misses": 0,
+      "misses_cutoff_2ms_earlier": 0,
+      "misses_cutoff_2ms_later": 0,
+      "arrival_lateness": {
+        "n": 100,
+        "p50_ms": 0.5039155366830528,
+        "p99_ms": 1.0769446723861622,
+        "max_ms": 1.1083943536505103
+      },
+      "dispatch_lateness": {
+        "n": 2750,
+        "p50_ms": 0.5879558739252388,
+        "p99_ms": 1.2525176646886333,
+        "max_ms": 5.423159687779844
+      },
+      "source_run_ids": [
+        "026ec5eb-d61d-4a83-917b-470399c5bb2a",
+        "1f1201d8-8273-46bf-8fd2-97a40b37f9f7",
+        "35d6e895-8f35-4e06-b53f-a26b6af3cd17",
+        "45a3a985-f3cb-4705-ab67-8b4f760e6393",
+        "4ca6804e-2c83-4e4a-a9cb-537a98fe6a28",
+        "6906d7e1-950d-47c3-9f3f-e511e857c012",
+        "6ce9c61b-dc51-43c5-9e35-c8279e5bdfa5",
+        "8861ba83-63f1-47f2-9e29-6bf8f3641aa8",
+        "9c0f6399-f86f-403b-bef8-66eb03fb8fed",
+        "f8a99df4-3a92-4866-a139-606c2ddf53d3"
+      ]
+    },
+    {
+      "condition": "BM",
+      "requests": 100,
+      "scored": 90,
+      "unscored_priming": 10,
+      "answers": 100,
+      "misses": 0,
+      "misses_cutoff_2ms_earlier": 0,
+      "misses_cutoff_2ms_later": 0,
+      "arrival_lateness": {
+        "n": 100,
+        "p50_ms": 0.4663405125029385,
+        "p99_ms": 1.0876493575051447,
+        "max_ms": 1.4573790249414742
+      },
+      "dispatch_lateness": {
+        "n": 2750,
+        "p50_ms": 0.6187583494465798,
+        "p99_ms": 2.034239464555863,
+        "max_ms": 5.8650909923017025
+      },
+      "source_run_ids": [
+        "22677698-d687-43d8-849f-6cec5db9271c",
+        "404a5a0b-7a3d-4344-b913-f878e31e3f95",
+        "52025930-06b5-4cd4-900d-03c8a4a95499",
+        "63301c52-98d7-433c-8036-c3b84ba021a3",
+        "7e8e9689-11d1-48fa-94a3-69265d6ddd73",
+        "9df5b477-2781-41dd-bf50-ca992a87ee51",
+        "bc4a13a4-aac6-47ad-94ce-d5729ce95575",
+        "c3771352-b41c-4f84-bc77-5b2b90e90fd9",
+        "ef48a487-ac72-49f6-a37d-5c13be2ed6b0",
+        "fd92dc15-c2d3-426e-8e0a-f518d9b936ba"
+      ]
+    },
+    {
+      "condition": "P0",
+      "requests": 100,
+      "scored": 100,
+      "unscored_priming": 0,
+      "answers": 100,
+      "misses": 0,
+      "misses_cutoff_2ms_earlier": 0,
+      "misses_cutoff_2ms_later": 0,
+      "arrival_lateness": {
+        "n": 100,
+        "p50_ms": 0.7528809946961701,
+        "p99_ms": 2.9988229880109585,
+        "max_ms": 6.005648989230394
+      },
+      "dispatch_lateness": null,
+      "source_run_ids": [
+        "1849e608-7bae-48d0-90d8-6f45b35c5114",
+        "20e17552-fefd-4139-8a76-aae1232be90b",
+        "44205336-9a62-4df7-8375-080976d30dac",
+        "5d3aa746-84ec-46c7-a280-5884c0cdcfb6",
+        "71db19bb-bde4-4dd1-ae9a-b8fb1c15aecf",
+        "8169bd1e-dfdd-4fd6-a8cf-d642a669af4f",
+        "a461b258-36a6-4bd5-82ca-38939a000ed7",
+        "c4897054-1146-415b-9f0d-f38edecf9683",
+        "edc19e69-2c85-41d9-bc3a-241894658224",
+        "ef1f2e66-80dd-4167-adfa-d5fb91db49b0"
+      ]
+    },
+    {
+      "condition": "P1",
+      "requests": 200,
+      "scored": 200,
+      "unscored_priming": 0,
+      "answers": 200,
+      "misses": 0,
+      "misses_cutoff_2ms_earlier": 0,
+      "misses_cutoff_2ms_later": 0,
+      "arrival_lateness": {
+        "n": 200,
+        "p50_ms": 0.5698104941984639,
+        "p99_ms": 2.1267205019830726,
+        "max_ms": 2.1541030146181583
+      },
+      "dispatch_lateness": null,
+      "source_run_ids": [
+        "2670cda0-7f56-455d-9ca3-6a330f5ac9ea",
+        "5fa39393-6dcd-4e35-b645-553158cb438f",
+        "7848d113-2316-4c82-8a71-e85dc15256c2",
+        "7be11703-9d92-4b7c-b92c-4af44abccddb",
+        "83700f93-0c6f-4971-aa65-fc2ba3fe3543",
+        "86241e88-256f-4f24-8e32-697201bc5ff8",
+        "c83574e9-150f-4423-8dc5-2d1e7642d7fa",
+        "d71c2a3a-4748-41c4-9884-4aa4d0d9015f",
+        "d752d9d0-c431-45ff-95df-5f3ab54e9792",
+        "fb81fd0b-6f67-4c47-8b35-01bba2975684"
+      ]
+    }
+  ],
+  "checked_dispatch_ticks": 8250,
+  "dispatch_mismatches": 0,
+  "scope": "Background-observational timing runs only. Arrival lateness is separate from mailbox/service delay and actual action-dispatch lateness. Cutoff shifts are sensitivity checks, not changed deadlines or causal feeder estimates.",
+  "sources": {
+    "requests.csv": "a02e48f5a79ff81a5f6d580cc90f78eabd8730158b7c325713453ad41899e6a9",
+    "dispatches.csv": "414ededa652f95959e39120984c73752c7f3bd254beb17199f4bec55048c6d52",
+    "dispatch-audit.json": "5c955474cef5f6ad32f456be983bd18eebb222daffa2bc1c3ef4cb677170d901"
+  }
+}

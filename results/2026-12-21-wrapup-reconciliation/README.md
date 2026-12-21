@@ -37,3 +37,17 @@ The CPU check needs the preserved Thor campaign traces. Profiler source paths an
 ## Integrated viewer verification
 
 [Browser audit, capture bundles and screenshots](viewer/README.md) verify5 Stack A and10 Stack B requests. The integrated branch passes450 tests. Original record schema metadata and background-activity limitations remain explicit.
+
+## Feeder and dispatch audit
+
+The independent scheduled-cutoff reconstruction checks **8250 action dispatches with zero source-selection mismatches**. It selects the newest eligible, unexpired response available at each nominal tick, rather than the eventual wake-up time. It does not validate physical robot execution.
+
+| Condition | Dispatch ticks | Dispatch p99 (ms) | Maximum (ms) | Scored refill misses |
+| --- | ---: | ---: | ---: | ---: |
+| B0 | 2750 | 1.080 | 3.237 | 0/90 |
+| BC | 2750 | 1.253 | 5.423 | 0/90 |
+| BM | 2750 | 2.034 | 5.865 | 0/90 |
+
+B0 means no additional campaign load, not an idle machine. BC adds arithmetic workers; BM adds copy workers. Each condition has ten priming requests reported separately and90 scored refills. Moving scored cutoffs2ms earlier or later changes no outcome in these records. No feeder change was made, so a before/after improvement is not claimed. Missing source-off/on controls and uncontrolled background activity prevent a causal observer-effect conclusion. The2ms target remains a soft target; BM observed dispatch p99 is2.034ms, and the maximum is5.865ms.
+
+![CPU time and first-use shifts](cpu-followup.png)
