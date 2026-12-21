@@ -89,11 +89,8 @@ td, .bars strong { font-family: var(--mono); font-size: .92em; }
 strong, figcaption { font-weight: 560; }
 var { font-family: var(--serif); font-size: 1.1em; }
 
-/* Figures from the report. On a phone a wide figure scrolls sideways inside its own box. */
-.plot { overflow-x: auto; }
-.plot img { display: block; width: 100%; height: auto; }
-.plot.wide img { min-width: 38rem; }
-.plot.small img { max-width: 34rem; margin: 0 auto; }
+/* Figures are drawn at the column's width, with a second drawing for phones. */
+.plot, .plot img { display: block; width: 100%; height: auto; }
 .bars > div { grid-template-columns: 11rem 1fr; }
 .bars dd { grid-template-columns: 1fr 4.4rem; }
 .track.base span { background: #9a9a9a; }

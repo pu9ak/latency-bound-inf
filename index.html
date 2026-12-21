@@ -28,8 +28,8 @@
 
     <figure>
       <figcaption>What each way of sharing the GPU protects</figcaption>
-      <div class="plot small"><img src="assets/fig_takeaway.png" width="1020" height="900" alt="Four diagrams of GPU programs A and B and a CPU program above one shared memory. Time-slicing protects neither A's cores nor A from the CPU. An MPS partition and a MIG instance protect A's cores only. A partition with isolation in the operating system protects both."></div>
-      <p class="note">On a Jetson, the CPU and the GPU use the same memory. The last panel is what the results argue for. I have not built it yet.</p>
+      <picture class="plot"><source media="(max-width: 600px)" srcset="assets/protects-phone.svg"><img src="assets/protects.svg" width="784" height="230" alt="Four diagrams of GPU programs A and B and a CPU program above one shared memory. Time-slicing protects neither A's cores nor A from the CPU. An MPS partition and a MIG instance protect A's cores only. A partition with isolation in the operating system protects both."></picture>
+      <p class="note">A is the model with a deadline, and B is another GPU program. On a Jetson, the CPU and the GPU use the same memory. The last panel is what the results argue for. I have not built it yet.</p>
     </figure>
 
     <section aria-labelledby="questions">
@@ -66,8 +66,8 @@
           <p>Frameglass, the profiler I built for this project, shows why time-slicing is slow. In the frame below, the classifier held the GPU for only about a third of the time and waited for its neighbours for the rest.</p>
           <figure>
             <figcaption>Who holds the GPU during one Gemma frame</figcaption>
-            <div class="plot wide"><img src="assets/fig_frameglass_sharing.png" width="2100" height="705" alt="Timelines of one Gemma frame with two busy neighbours. On its own partition the classifier's kernels run back to back. Under time-slicing the neighbours hold the GPU for 2,779 of the frame's 4,577 milliseconds, in turns of about 2.2 milliseconds."></div>
-            <p class="note">Program A is the classifier. B and C are its neighbours. 20-SM boot.</p>
+            <picture class="plot"><source media="(max-width: 600px)" srcset="assets/ownership-phone.svg"><img src="assets/ownership.svg" width="784" height="490" alt="Timelines of one Gemma frame with two busy neighbours. On its own partition the classifier's kernels run back to back. Under time-slicing the neighbours hold the GPU for 2,779 of the frame's 4,577 milliseconds, in turns of about 2.2 milliseconds."></picture>
+            <p class="note">The model is Gemma, labelling one image. Its two neighbours are busy Gemma servers.</p>
           </figure>
 
           <h4>Layer two: memory and clocks</h4>
@@ -94,8 +94,8 @@
           <p>For a 5-second deadline the fit asks for 6 SMs. That partition missed none of its 60 frames with two busy neighbours, while equal partitions and time-slicing missed all 60. The gain comes at the neighbours’ expense, because the classifier’s 6 SMs sit idle between its frames. The same rule also says when no layout works. At 3 seconds it asks for 10 of the 12 SMs, which leaves too little for two neighbours.</p>
           <figure>
             <figcaption>Frame time against cores, and misses against the deadline</figcaption>
-            <div class="plot wide"><img src="assets/fig_capacity.png" width="2100" height="660" alt="Left: Gemma's median frame time falls from 6.5 seconds on 4 SMs to 2.4 seconds on 12, on a fitted curve that also passes through the held-out 20-SM point. Right: share of frames missed against the deadline. At 5 seconds the 6-SM partition misses none, while the equal partition and time-slicing miss all."></div>
-            <p class="note">One tenant on the left. Three tenants on 12 SMs on the right, 60 frames per line. The deadline was applied to the saved frame times.</p>
+            <picture class="plot"><source media="(max-width: 600px)" srcset="assets/capacity-phone.svg"><img src="assets/capacity.svg" width="784" height="360" alt="First chart: Gemma's median frame time falls from 6.5 seconds on 4 SMs to 2.4 seconds on 12, on a fitted curve that also passes through the held-out 20-SM point. Second chart: share of frames missed against the deadline. At 5 seconds the 6-SM partition misses none, while the equal partition and time-slicing miss all."></picture>
+            <p class="note">60 frames per point and line, except the 20-SM prediction (120). The second chart is on 12 SMs. The deadline was applied to the saved frame times.</p>
           </figure>
 
           <h4>Use kernels that match the GPU, and pin the clocks</h4>
