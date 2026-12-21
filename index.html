@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How to share an edge GPU when a model has to answer before a deadline, and what else can slow it down. A study on an NVIDIA Jetson AGX Thor.">
+  <meta name="description" content="CPU memory traffic can slow an AI model that has its own GPU cores. A study of deadlines on a shared-memory chip, the NVIDIA Jetson AGX Thor.">
   <title>Towards Latency-Bounded Inference on GPUs · Pulak Mehrotra</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -13,7 +13,7 @@
       <a class="author" href="https://pu9ak.github.io/#ms-thesis">← Pulak Mehrotra</a>
       <h1>Towards <span style="white-space: nowrap">Latency-Bounded</span> Inference on GPUs</h1>
       <p class="byline">COMS 6998 · Columbia University · Fall 2026</p>
-      <p>Models now run on the small GPUs inside satellites and robots, where an answer is only useful if it arrives before a deadline. My poster asked three questions about when these GPUs miss. This page answers them with the results of the final report, all measured on an NVIDIA Jetson AGX Thor.</p>
+      <p>Satellites and robots now run AI models on chips where the CPU and the GPU share one memory. An answer is only useful if it arrives before a deadline. I measured what slows these models down on an NVIDIA Jetson AGX Thor, and which slowdowns a GPU partition can prevent.</p>
       <nav class="sources" aria-label="Project materials">
         <a href="assets/report.pdf">Report (PDF)</a>
         <a href="assets/poster.pdf">Poster (PDF)</a>
@@ -23,8 +23,8 @@
     </header>
 
     <aside class="finding" aria-label="Main result">
-      <strong>A model’s cores can be reserved for a deadline, but its memory cannot.</strong>
-      <p>Half of the GPU’s cores let Gemma meet a 5-second deadline on all 60 frames, where equal partitions and time-slicing met it on none, but one neighbour then took twice as long. SmolVLA, a robot policy, lost only 6.8% when its cores were halved. Memory copies on the CPU, or a second policy on the GPU, each slowed it more than that.</p>
+      <strong>A program on the CPU can slow a model that has its own GPU cores.</strong>
+      <p>GPU sharing can give a model its own cores, but nothing on the GPU limits the CPU’s memory traffic. With a second robot policy running on its own partition, memory copies on the CPU slowed SmolVLA, the policy I measured, by 16.5% in a four-episode pilot. This is why I think these chips need memory isolation in the operating system.</p>
     </aside>
 
     <figure>
@@ -33,46 +33,13 @@
       <p class="note">A is the model with a deadline, and B is another GPU program. On a Jetson, the CPU and the GPU use the same memory. The last panel is a proposal I have not tested.</p>
     </figure>
 
-    <section aria-labelledby="questions">
-      <h2 id="questions">The poster’s questions, answered</h2>
+    <section aria-labelledby="results">
+      <h2 id="results">Results</h2>
 
-      <section class="question" id="deadlines">
-        <h3>1. Is this a problem? Do models miss per-frame deadlines, and where?</h3>
+      <section class="question" id="cpu">
+        <h3>1. CPU memory traffic slows the model</h3>
         <div class="answer">
-          <p><strong>Yes. Two busy neighbours were enough to make every frame miss a deadline that the model met easily alone.</strong> Alone on 12 GPU cores (SMs), Gemma 3 4B labelled a satellite image in 2.37 seconds and met a 3-second deadline on all 60 frames. With two busy neighbours it missed all 60, both when the GPU took turns between programs (time-slicing) and when it was split equally.</p>
-          <p>A model can also miss with no neighbours, when frames arrive faster than it can answer them. The counts below matched a prediction I committed before the run.</p>
-          <figure>
-            <figcaption>Gemma alone on 12 SMs, 60 frames per row</figcaption>
-            <table>
-              <thead><tr><th scope="col">A frame every</th><th scope="col">On time</th><th scope="col">Late</th><th scope="col">Replaced</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">20 s</th><td>60</td><td>0</td><td>0</td></tr>
-                <tr><th scope="row">5 s</th><td>60</td><td>0</td><td>0</td></tr>
-                <tr><th scope="row">2 s</th><td>0</td><td>52</td><td>8</td></tr>
-                <tr><th scope="row">1.5 s</th><td>0</td><td>40</td><td>20</td></tr>
-              </tbody>
-            </table>
-            <p class="note">The deadline is the next frame’s arrival. A frame that is replaced by a newer one before the model sees it counts as a miss.</p>
-          </figure>
-        </div>
-      </section>
-
-      <section class="question" id="predict">
-        <h3>2. Why is it hard to predict? What drives latency when the GPU is shared?</h3>
-        <div class="answer">
-          <p><strong>For Gemma it is not, because its share of the GPU’s cores explains its median. SmolVLA is harder, because it depends less on its cores and more on what else the chip is doing.</strong></p>
-
-          <h4>Gemma follows its share of the cores</h4>
-          <p>Gemma’s median frame time follows <var>t</var>(<var>n</var>) = 0.295 + 24.86/<var>n</var> seconds on <var>n</var> SMs. I fitted it with 12 SMs active and used it to predict a boot with 20. The prediction was 1,538 ms and the measurement was 1,536 ms.</p>
-          <p>Frameglass, the profiler I built for this project, shows why time-slicing is slow. In the frame below, the classifier held the GPU for only about a third of the time. Its neighbours held it for most of the rest.</p>
-          <figure>
-            <figcaption>Who holds the GPU during one Gemma frame</figcaption>
-            <picture class="plot"><source media="(max-width: 600px)" srcset="assets/ownership-phone.svg"><img src="assets/ownership.svg" width="784" height="490" alt="Timelines of one Gemma frame with two busy neighbours. On its own partition the classifier's kernels run back to back. Under time-slicing the neighbours hold the GPU for 2,779 of the frame's 4,577 milliseconds, in turns of about 2.2 milliseconds."></picture>
-            <p class="note">The model is Gemma, labelling one image. Its two neighbours are busy Gemma servers.</p>
-          </figure>
-
-          <h4>SmolVLA is slowed by the CPU’s memory traffic</h4>
-          <p>Copying memory on four CPU cores slowed SmolVLA by 8.7% compared with arithmetic on the same cores, and it was slower in all ten episodes. The robot acted on older observations a little more often, but no deadline was missed.</p>
+          <p><strong>Copying memory on four CPU cores slowed SmolVLA in all ten robot episodes. Arithmetic on the same cores made much less difference.</strong> Compared with arithmetic, the copies typically cost 8.7%.</p>
           <figure>
             <figcaption>SmolVLA median time per action chunk</figcaption>
             <dl class="bars">
@@ -82,44 +49,53 @@
             </dl>
             <p class="note">Ten replayed robot episodes, 90 action chunks per bar, all clocks pinned. The 8.7% compares matched chunks, so it is smaller than the gap between these overall medians.</p>
           </figure>
-          <p>A second robot policy made this worse. In a small pilot of four episodes, with SmolVLA fixed on 10 SMs, the copies slowed it by 2.3%, a second policy by 6.4%, and both together by 22.7%.</p>
-          <p>Idle clocks were the other surprise. When SmolVLA ran once a second, the GPU slowed its clock between requests, and the median rose from 189.6 to 269.4 ms. With the clocks pinned, the difference was about 1 ms.</p>
+          <p>The GPU’s work slowed too. SmolVLA’s large matrix multiplies took 30 to 50% longer in three traced runs. The thread that launches the GPU’s work also used more CPU time, so protecting the GPU’s memory alone may not be enough.</p>
+
+          <h4>It gets worse when the GPU is shared</h4>
+          <p>I then fixed SmolVLA on half of the GPU’s cores and added a second robot policy on the other half. Each slowdown was small alone, and they were largest together.</p>
+          <figure>
+            <figcaption>SmolVLA’s slowdown on its own partition</figcaption>
+            <dl class="bars">
+              <div><dt>CPU copies memory</dt><dd><span class="track" aria-hidden="true"><span style="--share:10.1%"></span></span><strong>2.3%</strong></dd></div>
+              <div><dt>Second policy runs</dt><dd><span class="track" aria-hidden="true"><span style="--share:28.2%"></span></span><strong>6.4%</strong></dd></div>
+              <div><dt>Both</dt><dd><span class="track" aria-hidden="true"><span style="--share:100%"></span></span><strong>22.7%</strong></dd></div>
+            </dl>
+            <p class="note">Pilot, median of four episodes, compared with SmolVLA alone next to CPU arithmetic. With the second policy already running, the copies cost 16.5%.</p>
+          </figure>
+          <p>No deadline was missed, because the robot keeps a buffer of actions. It did act on older observations more often.</p>
         </div>
       </section>
 
-      <section class="question" id="software">
-        <h3>3. Can software fix it?</h3>
+      <section class="question" id="cores">
+        <h3>2. GPU cores can be reserved for a deadline</h3>
         <div class="answer">
-          <p><strong>Partly. Sizing the partition works for Gemma, but a neighbour pays for it. Whether limiting the CPU’s memory traffic would help is still an open test.</strong></p>
-
-          <h4>Size the partition to the deadline</h4>
-          <p>For a 5-second deadline the fit asks for 6 SMs. That partition missed none of its 60 frames with two busy neighbours, while equal partitions and time-slicing missed all 60. The neighbour left with 2 SMs paid for this. Its median time went from 6.5 to 12.9 seconds. The deadline decides whether that is worth it, because at 7 seconds equal partitions already miss nothing.</p>
+          <p><strong>Giving Gemma 6 of 12 GPU cores (SMs) met a 5-second deadline on all 60 frames. Equal partitions and time-slicing missed all 60.</strong> Gemma 3 4B labels satellite images, and its median time follows its share of the cores. A fit made with 12 SMs predicted 1,538 ms on 20 SMs, and I measured 1,536 ms.</p>
           <figure>
             <figcaption>Frame time against cores, and misses against the deadline</figcaption>
             <picture class="plot"><source media="(max-width: 600px)" srcset="assets/capacity-phone.svg"><img src="assets/capacity.svg" width="784" height="360" alt="First chart: Gemma's median frame time falls from 6.5 seconds on 4 SMs to 2.4 seconds on 12, on a fitted curve that also passes through the held-out 20-SM point. Second chart: share of frames missed against the deadline. At 5 seconds the 6-SM partition misses none, while the equal partition and time-slicing miss all."></picture>
             <p class="note">60 frames per point and line, except the 20-SM prediction (120). The second chart is on 12 SMs. The deadline was applied to the saved frame times.</p>
           </figure>
+          <p>This has a cost. The neighbour left with 2 SMs went from 6.5 to 12.9 seconds per answer.</p>
+          <p>Frameglass, the profiler I built for this project, shows why time-slicing missed. Gemma held the GPU for only about a third of its own frame.</p>
+          <figure>
+            <figcaption>Who holds the GPU during one Gemma frame</figcaption>
+            <picture class="plot"><source media="(max-width: 600px)" srcset="assets/ownership-phone.svg"><img src="assets/ownership.svg" width="784" height="490" alt="Timelines of one Gemma frame with two busy neighbours. On its own partition the classifier's kernels run back to back. Under time-slicing the neighbours hold the GPU for 2,779 of the frame's 4,577 milliseconds, in turns of about 2.2 milliseconds."></picture>
+            <p class="note">The model is Gemma, labelling one image. Its two neighbours are busy Gemma servers.</p>
+          </figure>
+        </div>
+      </section>
 
-          <h4>Use kernels that match the GPU, and pin the clocks</h4>
-          <p>A newer llama.cpp build runs Gemma’s attention on the GPU’s tensor cores and cut the median frame from 1,536 to 788 ms. It gave the same label on 57 of 60 images, one fewer than the 58 I had set as the bar, so I have not switched to it yet. Pinning the clocks removed the idle slowdown.</p>
-
-          <h4>What software on the GPU cannot reach</h4>
-          <p>Time-slicing, MPS partitions and MIG all manage programs on the GPU, and none of them limits the CPU’s memory traffic. The operating system schedules those CPU programs and hands out their memory, so if that traffic has to be limited, it is the natural place to do it. I expect it to matter most when memory traffic nears its peak and when more programs share the GPU. The test I would run next is a partition sized close to its deadline, with and without a limit on the CPU.</p>
+      <section class="question" id="clocks">
+        <h3>3. Idle clocks slow the model too</h3>
+        <div class="answer">
+          <p>When SmolVLA ran once a second, the clocks dropped between requests and its median rose from 189.6 to 269.4 ms, or 42%. With the clocks pinned, the difference was about 1 to 2 ms.</p>
         </div>
       </section>
     </section>
 
-    <section aria-labelledby="open">
-      <h2 id="open">What the poster left open</h2>
-      <table class="status">
-        <thead><tr><th scope="col">Next step on the poster</th><th scope="col">Where it stands</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Measure CPU interference</th><td class="text">Measured. Memory copies cost SmolVLA 8.7% more than arithmetic, and no deadline was missed.</td></tr>
-          <tr><th scope="row">Extend to robot policies</th><td class="text">Done for SmolVLA. World models are still open.</td></tr>
-          <tr><th scope="row">Reserve cores from <var>t</var>(<var>n</var>)</th><td class="text">Checked by hand for one deadline. An automatic scheduler is still open.</td></tr>
-          <tr><th scope="row">Compare with an FPGA</th><td class="text">Still open.</td></tr>
-        </tbody>
-      </table>
+    <section aria-labelledby="next">
+      <h2 id="next">What comes next</h2>
+      <p>I expect memory interference to matter most when memory traffic nears its peak and when more programs share the GPU. I will study both, starting with a model whose partition only just meets its deadline, with and without the operating system limiting the CPU’s memory traffic.</p>
     </section>
 
     <section aria-labelledby="limits">
