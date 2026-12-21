@@ -1,0 +1,98 @@
+{
+  "repeat": "20261219-064850-alone-r2-cold",
+  "source": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-19-memory-ncu/ncu-groups.csv",
+  "source_sha256": "17937a86350b72ebca87c19dc9f82e59e08bde852f37affb612d4b72f1510d92",
+  "rows": [
+    {
+      "group": "flash_attn_tile|4096|256",
+      "memory_stall_pct": 3.98053956350832,
+      "l2_hit_pct": 97.009038,
+      "time_ms": 47.813536,
+      "clock_mhz": 1034.945,
+      "sms": 20.0,
+      "scope": "tenant 0's kernel (time-sliced GPU: no other context runs inside its launch)"
+    },
+    {
+      "group": "mul_mat_q|160|256",
+      "memory_stall_pct": 10.283492036258615,
+      "l2_hit_pct": 80.514771,
+      "time_ms": 0.757952,
+      "clock_mhz": 989.927243,
+      "sms": 20.0,
+      "scope": "tenant 0's kernel (time-sliced GPU: no other context runs inside its launch)"
+    },
+    {
+      "group": "k_bin_bcast|20480|128",
+      "memory_stall_pct": 61.84314367256686,
+      "l2_hit_pct": 50.098393,
+      "time_ms": 0.217696,
+      "clock_mhz": 1016.492,
+      "sms": 20.0,
+      "scope": "tenant 0's kernel (time-sliced GPU: no other context runs inside its launch)"
+    },
+    {
+      "group": "norm_f32|4096|1024",
+      "memory_stall_pct": 21.61004678837236,
+      "l2_hit_pct": 0.285136,
+      "time_ms": 0.803872,
+      "clock_mhz": 980.914457,
+      "sms": 20.0,
+      "scope": "tenant 0's kernel (time-sliced GPU: no other context runs inside its launch)"
+    },
+    {
+      "group": "cpy_scalar|73728|64",
+      "memory_stall_pct": 14.20814981082182,
+      "l2_hit_pct": 15.809458,
+      "time_ms": 0.678432,
+      "clock_mhz": 989.901223,
+      "sms": 20.0,
+      "scope": "tenant 0's kernel (time-sliced GPU: no other context runs inside its launch)"
+    },
+    {
+      "group": "mul_mat_q|40|256",
+      "memory_stall_pct": 14.64960723554444,
+      "l2_hit_pct": 77.233498,
+      "time_ms": 0.174208,
+      "clock_mhz": 980.580685,
+      "sms": 20.0,
+      "scope": "tenant 0's kernel (time-sliced GPU: no other context runs inside its launch)"
+    },
+    {
+      "group": "unary_op_kernel|68864|256",
+      "memory_stall_pct": 82.1951579988304,
+      "l2_hit_pct": 50.001462,
+      "time_ms": 0.856928,
+      "clock_mhz": 971.876284,
+      "sms": 20.0,
+      "scope": "tenant 0's kernel (time-sliced GPU: no other context runs inside its launch)"
+    },
+    {
+      "group": "k_bin_bcast|69632|128",
+      "memory_stall_pct": 72.21425613544542,
+      "l2_hit_pct": 50.203125,
+      "time_ms": 0.922016,
+      "clock_mhz": 989.890992,
+      "sms": 20.0,
+      "scope": "tenant 0's kernel (time-sliced GPU: no other context runs inside its launch)"
+    },
+    {
+      "group": "mul_mat_vec_q|5120|128",
+      "memory_stall_pct": 37.72044353477847,
+      "l2_hit_pct": 4.273075,
+      "time_ms": 0.11824,
+      "clock_mhz": 980.488836,
+      "sms": 20.0,
+      "scope": "tenant 0's kernel (time-sliced GPU: no other context runs inside its launch)"
+    },
+    {
+      "group": "mul_mat_q|80|256",
+      "memory_stall_pct": 32.47645044204443,
+      "l2_hit_pct": 38.183315,
+      "time_ms": 0.246272,
+      "clock_mhz": 962.63075,
+      "sms": 20.0,
+      "scope": "tenant 0's kernel (time-sliced GPU: no other context runs inside its launch)"
+    }
+  ],
+  "scope": "Existing cold-alone round2 only. Excludes shared-host round1 and MPS aggregate counters. Kernel replay timing is not end-to-end latency. Stall share is a sampled warp-state fraction, not a causal fraction of frame time."
+}
