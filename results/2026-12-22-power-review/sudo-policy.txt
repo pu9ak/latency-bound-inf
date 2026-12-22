@@ -1,0 +1,15 @@
+Matching Defaults entries for pulak on thor:
+    env_reset, mail_badpass,
+    secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin,
+    use_pty
+
+User pulak may run the following commands on thor:
+    (ALL : ALL) ALL
+    (root) NOPASSWD: /usr/local/sbin/lbi-campaign-nsys *
+    (root) NOPASSWD:
+        /home/pulak/Desktop/latency-bound-inf-frameglass/.venv/bin/python -m
+        visualizer.capture *, /usr/bin/chown -R pulak\:pulak
+        /data/projects/rohan/profiles/*
+    (root) NOPASSWD: /usr/bin/jetson_clocks "", /usr/bin/jetson_clocks --show,
+        /usr/bin/jetson_clocks --store /home/pulak/.cache/lbi-l4t_dfs.conf,
+        /usr/bin/jetson_clocks --restore /home/pulak/.cache/lbi-l4t_dfs.conf

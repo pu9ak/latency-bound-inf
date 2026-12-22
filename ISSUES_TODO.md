@@ -64,3 +64,7 @@ The user left the sampler study at its current results and moved to#9. The local
 ## Feeder review,22 December2026
 
 [Issue15 decision evidence](results/2026-12-22-feeder-review/README.md): independent reconstruction of13200 dispatch ticks, zero source mismatches, zero empty ticks and zero misses across912 scored predictions. Loaded robot dispatch p99 remains4.434ms and maximum8.465ms with optional monitors off; timing is not deterministic. Recommendation: retain the feeder for the measured conditions. No feeder change or sampler restart is proposed. Idle-host, causal-monitor and hard real-time claims remain unestablished. User review controls closure.
+
+## Power review,22 December2026
+
+[Issue10 single-mode energy evidence](results/2026-12-22-power-review/README.md) now reports real power, energy, scored latency and complete counts across16 starts. Current unprivileged query reads120W/ID1; only application/restoration access is blocked. The load comparison is not a two-mode S8 result. Physical transitions and restoration remain unverified. No mode or permission change was attempted.
