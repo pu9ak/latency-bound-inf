@@ -1,0 +1,27 @@
+{
+  "block": 0,
+  "arms": [
+    "uncompressed-base64",
+    "compressed-base64",
+    "uncompressed-binary"
+  ],
+  "input_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "cadence_s": 20.0,
+  "deadline_s": 20.0,
+  "warmups": 2,
+  "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+  "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+  "port": 18417,
+  "timeout_s": 850
+}

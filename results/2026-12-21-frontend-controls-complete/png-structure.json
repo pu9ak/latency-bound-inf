@@ -1,0 +1,3372 @@
+{
+  "source": "sentinel2:/data/projects/rohan/tiles",
+  "tiles": [
+    {
+      "tile_id": "00000",
+      "original": {
+        "bytes": 1657539,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1657182,
+        "sha256": "683be5532c84b4aa23c3861fd7aec5f569d073af969ee0f535ac1169b976ab69",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "9059ba16883900b3dc4ac3d1b94a2c4e6b003540927cd8f4e1feedd5e40b191b"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "f924521621eb740468a3de0dd6fbb071ac33b59748533734e87a7abeea8bc7f0",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "9059ba16883900b3dc4ac3d1b94a2c4e6b003540927cd8f4e1feedd5e40b191b"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00001",
+      "original": {
+        "bytes": 1688080,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1687723,
+        "sha256": "dd3b97a31a4b7d50c95ac618f01300fcd0ec35f1c8fcd570f2395ea5836b1595",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "082f98f07438cbab4871573f80f38f535144fe291c7e9b29a8f5706b6dc9af9e"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "7131948d3063c46ff9d09aaf920b1eaeffba988beb94a58b695a4e04dd28e4d0",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "082f98f07438cbab4871573f80f38f535144fe291c7e9b29a8f5706b6dc9af9e"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00002",
+      "original": {
+        "bytes": 1527808,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1527475,
+        "sha256": "804a303b5666ad2e96b5248f84823c0fc1dc11d96ddc0ea2691befd523c03b0f",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "1ff84a98549bd5ca00c5914be74346df3d63356624d1205633a8e17f7a6ad313"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "a819585cc59124be02956e6072a7918d52b368258d970dfafbdd16c4327d1b8f",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "1ff84a98549bd5ca00c5914be74346df3d63356624d1205633a8e17f7a6ad313"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00003",
+      "original": {
+        "bytes": 1559296,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1558963,
+        "sha256": "7af69b1b8e655a474083ce5fa3519f385088181bd3d0ac9950e3b0c8ffedcf97",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "fd2050a8e9281735e61e301091a8a3d564e26371308c29024ae9be69b0aa51cf"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "f2dea12ca4da1c6b7c4b2e350bed008d81b76b3d820015b8345fa2c63da2e3ad",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "fd2050a8e9281735e61e301091a8a3d564e26371308c29024ae9be69b0aa51cf"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00004",
+      "original": {
+        "bytes": 1442215,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1441894,
+        "sha256": "1a478c7634333ffbe72655c42b6cbfed1ec6b893d2226ca9e0b43dbd93481723",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "3eabbf48b0c0f20762f885b03a5312fc218e08dbb33a5c7c5da307dbb7f97f2d"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "c5e361b079c392a6a2b48559ee7c07beba6477e6a8fac56bacc894d67df7fe47",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "3eabbf48b0c0f20762f885b03a5312fc218e08dbb33a5c7c5da307dbb7f97f2d"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00005",
+      "original": {
+        "bytes": 1545339,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1545006,
+        "sha256": "b5da60db3b380fa6b56ba56ad31c79e8d5d6b732e0b8d464915b3d577f7f0f6e",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "a70dbdd4d5d92d17907deb6768679d3229df7edf67a6430487569bbf335dbcb0"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "ff0acd42bb34cca10090d8a1099367428f5f6dbcb7b14ef85c3f18aee9eb3735",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "a70dbdd4d5d92d17907deb6768679d3229df7edf67a6430487569bbf335dbcb0"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00006",
+      "original": {
+        "bytes": 1651498,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1651141,
+        "sha256": "9784cc84ab788d585f1f323513f73f16177cedf082a5a72d90e9560cc6061648",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "e2632d990ae750939d0d32c23e208439105e3f1304fe87692736e75c2609157b"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "8e08d567bb0c35ef7697bcd5adfb4d5ed86e421c3b73d79b6b73898be74c7841",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "e2632d990ae750939d0d32c23e208439105e3f1304fe87692736e75c2609157b"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00007",
+      "original": {
+        "bytes": 1701745,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1701388,
+        "sha256": "720519d67d683ea2575d8543d4f4d5d7124070a7108bf711c4ec44559036f5a9",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "e9b0498f558bf0453d826daf9d8b5d17265b1310d73916e456287bf96e83bad6"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "027948b3e7648fecac6f0c0efaa6f9fe227262dfa879e648ce7c73f22ee4f4f3",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "e9b0498f558bf0453d826daf9d8b5d17265b1310d73916e456287bf96e83bad6"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00008",
+      "original": {
+        "bytes": 1655873,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1655516,
+        "sha256": "c3428501e9d793499f74304f7377fded057f9eab56b15710784cf9f99e1c8629",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "e38989045b906e01a9dffb122cc23f829f68b952773a444e0dae0265545ee391"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "60edb61ff83ed915633ba60a84da38e77178964ec933328e421e840901d6881b",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "e38989045b906e01a9dffb122cc23f829f68b952773a444e0dae0265545ee391"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00009",
+      "original": {
+        "bytes": 1675544,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1675187,
+        "sha256": "45c03168fee609a6eb49102b7addd36402b2a59b987b2422da66c39c5aa4dae9",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "5142e2d263e92b2b441e40aa6b4e303d57eb0dc82db52701610b5ceb5181584f"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "9266a2139a7b54675c6df35a097f6459f9dcf4d45ca7da677c58e8f55f166bda",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "5142e2d263e92b2b441e40aa6b4e303d57eb0dc82db52701610b5ceb5181584f"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00010",
+      "original": {
+        "bytes": 1829570,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1829189,
+        "sha256": "affa9e091dbabae33819c42c43affc5716e588913292b24cd3c6f3ab37319da6",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "2cd2c1aac00076e4fe1dc75d83cfc0a93ab8899f072092fb8e362f8722080c54"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "95215d1e32bdf239d8faf2b8285e871e5ef3da3f7e9c4454ea8a9184284195b7",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "2cd2c1aac00076e4fe1dc75d83cfc0a93ab8899f072092fb8e362f8722080c54"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00011",
+      "original": {
+        "bytes": 1657758,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1657401,
+        "sha256": "e034f1ff650e440e89f2e81a8f9732215b213736361bb75203b2e00622e6f532",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "8df2686135aa14608b570812e92dc643202c85ac03c0ac4b999059eeea5dddde"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "61142dbfa677cde6281f18d1e9220f4fb981579c4a80c555f764a9937dd35dee",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "8df2686135aa14608b570812e92dc643202c85ac03c0ac4b999059eeea5dddde"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00012",
+      "original": {
+        "bytes": 1768249,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1767880,
+        "sha256": "3adb164d83f1d22e3efafbd9dcb1ec319bc9d2c711c0364a4ef2be1bd8721cc7",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "29275f6a64fecffeb79ed381c043a81d354701a0817ad8a9fadad80150c40e0e"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "f038b48e23a25f78f9e8d88304f17e3d88406773dc13d8bc3c3359ce77a96102",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "29275f6a64fecffeb79ed381c043a81d354701a0817ad8a9fadad80150c40e0e"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00013",
+      "original": {
+        "bytes": 1808807,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1808426,
+        "sha256": "ceaa200b7b7aaab7c88b61c06fa0e547cc1636c0948ef7d299475744240d30ad",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "3109e2c9251089b54beaafc66a0c1618615aa0056e646ec6dc80911a0cb140f1"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "3e84bad014e8646421e50f297cbba7dab219f141ab96210d9e4bf67c9b336b8f",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "3109e2c9251089b54beaafc66a0c1618615aa0056e646ec6dc80911a0cb140f1"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00014",
+      "original": {
+        "bytes": 1717588,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1717219,
+        "sha256": "22280667fa35f8316259edd9d5cccb447a6377b80708677b4fddd8d35fe47f76",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "b33bf5187351f37af3d6960a9061443000f5356a4a6ab6088e6dc2ea16fa622d"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "a98eccc7206a36114a2b4b21ff181e477c87419710da300e49be36263862ff42",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "b33bf5187351f37af3d6960a9061443000f5356a4a6ab6088e6dc2ea16fa622d"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00015",
+      "original": {
+        "bytes": 1717845,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1717476,
+        "sha256": "c4e16649db9aaa5713eb98d81e9836552e24d034ef9428c64dd8106672327855",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "b073cf1004244708605fdbb9ec98d1db28adec1f2ffd94f570148bf144cd348b"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "02e11e3602a198b94fc0f78e1e9fd508574f1af557cca5dc942f630a9097923c",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "b073cf1004244708605fdbb9ec98d1db28adec1f2ffd94f570148bf144cd348b"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00016",
+      "original": {
+        "bytes": 1740248,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1739879,
+        "sha256": "5ad8c6f43cfc3613df3d509173e778e7e5e12ada1550d2351c2a93df137b4ef1",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "4c1b7d530ae7e92063b746fc7914566d5acedcdbaffbca09536a0678f7920f95"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "04d46497bde11bed79067479156f4a059f7a45fa9f8e2550728b7484c6371ce4",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "4c1b7d530ae7e92063b746fc7914566d5acedcdbaffbca09536a0678f7920f95"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00017",
+      "original": {
+        "bytes": 1604100,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1603755,
+        "sha256": "3f89459b993879489dd8759904fff30d69ec7b38d55506188b60ce8c4a0a2485",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "c5608e98cb9c49bd785f8c2089e5222208419f0712b08319e508c203a001d563"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "21cb277333b24c02d78e3a8a32d691443016b876f2f259c7a6128af56f0816f9",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "c5608e98cb9c49bd785f8c2089e5222208419f0712b08319e508c203a001d563"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00018",
+      "original": {
+        "bytes": 1711217,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1710848,
+        "sha256": "b12d2afa9c0e26b63cbbdaf2c3f1d51272e8250f94308c25fd3aef868bf7ddfd",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "14aa1f06c2f399eb0bed31df44bc555695b8c751301be70a6408e78358667cf0"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "5bb0912896a5e76be6c6305b5b03cbf959f58455d87d1a93f38c45789fa09624",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "14aa1f06c2f399eb0bed31df44bc555695b8c751301be70a6408e78358667cf0"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00019",
+      "original": {
+        "bytes": 1723065,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1722696,
+        "sha256": "a19f9cb34450d9982e9daf647331502d0495786b6aa7497e62bf620c19c4048e",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "a2f267988dd6fd74d5a2b9828c885526069a29210f391a9af05a4c31435261f9"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "8e5876fc0821c957d7964c9045e904eb6389dbfb077df4184ec37aca17cd3081",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "a2f267988dd6fd74d5a2b9828c885526069a29210f391a9af05a4c31435261f9"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00020",
+      "original": {
+        "bytes": 1049597,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1049348,
+        "sha256": "48b14c6aef1c69f3a43214b13ebe0dea8033076b10b35d800e82ef6df4361510",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "8481eed81f1be7c0967f4a9ff8194ab9dcfd84de76b848404d98106e34e6a3a9"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "7c01eb31ae317d2766fcf23a10550706f3e219e173032f4b42aec1e355da138b",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "8481eed81f1be7c0967f4a9ff8194ab9dcfd84de76b848404d98106e34e6a3a9"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00021",
+      "original": {
+        "bytes": 1196792,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1196519,
+        "sha256": "4053cb5456fc84089934240b02625a47f39624a30905a02f1ab69c37536fed09",
+        "scanline_filter_rows": {
+          "1": 276,
+          "4": 620
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "969e89bcaf71661ecfc1d5ee255e572f17a8315a06229112f03fbf9ec8d850c9"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "971f1ace6c357ec6098f67dcfcfe2ea2c3f8550f85e143704c1a084f147abb5b",
+        "scanline_filter_rows": {
+          "1": 276,
+          "4": 620
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "969e89bcaf71661ecfc1d5ee255e572f17a8315a06229112f03fbf9ec8d850c9"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00022",
+      "original": {
+        "bytes": 746249,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 746060,
+        "sha256": "728b8f8406310ed6130b32ebdfffbcdec8f229971618fec0c09589bce821bac5",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 14,
+          "4": 881
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "44523b30a6c2148bb194d97bbc93062b0bb3b60d50e37639fcc6589ae5b92c7d"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "06d861a2291ed8b624b5ad45485e53e9450dd453f472f51c331026854f59a8f0",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 14,
+          "4": 881
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "44523b30a6c2148bb194d97bbc93062b0bb3b60d50e37639fcc6589ae5b92c7d"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00023",
+      "original": {
+        "bytes": 1144796,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1144535,
+        "sha256": "b9b75f9f73bc25de89dd6fd86ff32980ccc68f6dc969c80c8557182185dea194",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "26714648f2d8c883eb4d7da7aa149165f6ae706ceb9bb050f06cbbeedf1016ed"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "ca051607f24e8fc9847b3c1a106f60745779de0367020f811abb302fca0dce1c",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "26714648f2d8c883eb4d7da7aa149165f6ae706ceb9bb050f06cbbeedf1016ed"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00024",
+      "original": {
+        "bytes": 1018760,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1018523,
+        "sha256": "0372edd4397d3443e10719763c2b50f505493f544a6872f86ecd23dafaf0e07f",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "fa77052fde245162d8250f1dd06251247c27dfbad72bf53cc755c55fad62ba70"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "ac441a153980fb6ade7f3165c87b15d7bc5c28eb711cd8654104e1cb91f2c01e",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "fa77052fde245162d8250f1dd06251247c27dfbad72bf53cc755c55fad62ba70"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00025",
+      "original": {
+        "bytes": 1253291,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1253006,
+        "sha256": "9582e15d2cc753fd32c9dc86824449b1761659797590a23a57290475b6ea058a",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "dad3dd6541e40d5adbf8f9621f0ddfdff0f9444061c35cecaf51d389c361840c"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "e6a6134d0542bbedf6cc8bc30711e4841a6fc56c031c3bcfb4419ec53ed1c8c7",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "dad3dd6541e40d5adbf8f9621f0ddfdff0f9444061c35cecaf51d389c361840c"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00026",
+      "original": {
+        "bytes": 1323447,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1323150,
+        "sha256": "9cbae1e77acedaa192e6e1eb35fbce60aee3927ac323e7dd3bcc3f7c74340e71",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "c50ebf4b7990c82ac9da2d1c637640b8bb52f052b98cdfd63f6c4e9dca946b4d"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "439d5bce2bc43e39cedfb037f7f02a9d9262f3fb1766462b5ba4bc53a71f9438",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "c50ebf4b7990c82ac9da2d1c637640b8bb52f052b98cdfd63f6c4e9dca946b4d"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00027",
+      "original": {
+        "bytes": 1254251,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1253966,
+        "sha256": "38edeeb69d81aa00060552a3f8609f58eaef6e0b26963a313bcb048bec04375b",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "62837d63c95fd2a78a4657c231ca90ac37579974dc2ee2462453f0810ec8c2c5"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "52e87154b81f4b619d15e0f0104114aa16bfe00d4e7b0e0ee868485f8b3e3731",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "62837d63c95fd2a78a4657c231ca90ac37579974dc2ee2462453f0810ec8c2c5"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00028",
+      "original": {
+        "bytes": 134185,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 134104,
+        "sha256": "9bd7ed99d43cf3797ba3eac62a538a17a6cfaa7d1175639a21e5669e2c1842e3",
+        "scanline_filter_rows": {
+          "1": 15,
+          "2": 197,
+          "4": 684
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "f6ef87e1aea61ef1a497f560390c2db96c3fcc3bc7a0bc433bb4f9bd171d880a"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "f80f324cb683e89bf361e89c33238bd974e1cb6c7c558e7ec6c26a87477fd2a2",
+        "scanline_filter_rows": {
+          "1": 15,
+          "2": 197,
+          "4": 684
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "f6ef87e1aea61ef1a497f560390c2db96c3fcc3bc7a0bc433bb4f9bd171d880a"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00029",
+      "original": {
+        "bytes": 134973,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 134892,
+        "sha256": "aee12afaac9ac1f89ddb73f26df099aac19f4918f9186a5d323feb1243bceed2",
+        "scanline_filter_rows": {
+          "1": 102,
+          "2": 102,
+          "4": 692
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "c630de202890faf8353c9d345d53b34ff6be17237b016055515a67c2db203081"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "c44e90c7aef4cb5de49054ec48deb071a6f6d7a7e52ef14d677c9f74b23bfc7d",
+        "scanline_filter_rows": {
+          "1": 102,
+          "2": 102,
+          "4": 692
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "c630de202890faf8353c9d345d53b34ff6be17237b016055515a67c2db203081"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00030",
+      "original": {
+        "bytes": 4353,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 4296,
+        "sha256": "c33c6cb649542e3d451749c961ba42571f4f6ace82db169cea3b8de85b32988a",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "0df48bca6d7c9d08b8dc8da25fb4bca2eb72b7078aa1327600d8372d9e92b3e5"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "4e781b23de02294ee4845d8730e84ce3d13e12d6e791890de6ea7c35aacb4ab6",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "0df48bca6d7c9d08b8dc8da25fb4bca2eb72b7078aa1327600d8372d9e92b3e5"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00031",
+      "original": {
+        "bytes": 404517,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 404388,
+        "sha256": "07eaff7f71694f8b76b556979f35d7d1e8e3e859f2ab1ba0abec7bfd1b330db5",
+        "scanline_filter_rows": {
+          "1": 5,
+          "2": 2,
+          "4": 889
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "78519a963b0060b96d1f90fb7850304efc345e24be44261e996ea60c1fd25313"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "e33772597ca94571b1633d549fd01f6e8d04e1b07a7441186156c9d9d6c34e0b",
+        "scanline_filter_rows": {
+          "1": 5,
+          "2": 2,
+          "4": 889
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "78519a963b0060b96d1f90fb7850304efc345e24be44261e996ea60c1fd25313"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00032",
+      "original": {
+        "bytes": 1328048,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1327751,
+        "sha256": "1c38715b9b113f0a38c2800260359e3075193748fb86d18d94fa4a6ae0899259",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "620a2220bd4d55e8a305d5f448a4ba478f854f6cdb118ebbec8727f4ba96f31f"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "9e2d2b72bb8449970119445764cfd62a45d7a8f41d6f5c463d02181dee4efdd3",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "620a2220bd4d55e8a305d5f448a4ba478f854f6cdb118ebbec8727f4ba96f31f"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00033",
+      "original": {
+        "bytes": 1219139,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1218866,
+        "sha256": "a39a18b082fbc8667470f23c1f665d4f53e8edb536efe5d6226b60d0b530b4f2",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "abbcb9498f8c0450a646bad1896e2fa7598cc9cb11b10efd42e480295af8cf95"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "18786afec6bc062c801682097eaf2b3b8761db5cfb14118721ccb30763e7d727",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "abbcb9498f8c0450a646bad1896e2fa7598cc9cb11b10efd42e480295af8cf95"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00034",
+      "original": {
+        "bytes": 1380516,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1380207,
+        "sha256": "68cb484cad0723bda6a62ce564af77606bcdd5cd40e8e69188c080ce2fed4ebd",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "f886397db5be9a05279e20f40f7c473edb231cea5a583124d552b194d782641c"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "16ed6984780b20fa82a01403d97ff7cb9761ef6c2d50795d05d16e547c834fb0",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "f886397db5be9a05279e20f40f7c473edb231cea5a583124d552b194d782641c"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00035",
+      "original": {
+        "bytes": 1391411,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1391102,
+        "sha256": "026c21d7ce65da4cb6f4e0a42c1aa96302e99900fc178f4762068ebf5202891c",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "133ae5d900b721e8e681eee3f7f02071f2577a5cc7e7a341fe607516dc303c4c"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "e126d56b26833a0772a2e56d56f240581939e6687dfb86e056b45c55e470de3b",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "133ae5d900b721e8e681eee3f7f02071f2577a5cc7e7a341fe607516dc303c4c"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00036",
+      "original": {
+        "bytes": 1271625,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1271340,
+        "sha256": "e2c1ddbf63067a17ee70092e5d3f2670de1b7692ac3c2ea1d0935b6d87de5b54",
+        "scanline_filter_rows": {
+          "1": 832,
+          "4": 64
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "2bada3216408f4b7701878a03efa30980cf869f563d73b783bfb18208ee4afd6"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "91634ad87223d9ca4bcfdf2e4079500f29f77ac018137e5d72b0ea2d3fcba05d",
+        "scanline_filter_rows": {
+          "1": 832,
+          "4": 64
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "2bada3216408f4b7701878a03efa30980cf869f563d73b783bfb18208ee4afd6"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00037",
+      "original": {
+        "bytes": 1109488,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1109239,
+        "sha256": "d87766308f8cee508c705c5278caa741a5ad4bd552e7b1785d5c5b255e6f9743",
+        "scanline_filter_rows": {
+          "1": 3,
+          "4": 893
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "a8b9547331621d4307b91c0603ce0baa89cbd1551f201d5805a02e319b3177c5"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "52f9c1b3a00b6f5d55e85547b81f9f6a8e9612455201168e98fd90a4ba53d79e",
+        "scanline_filter_rows": {
+          "1": 3,
+          "4": 893
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "a8b9547331621d4307b91c0603ce0baa89cbd1551f201d5805a02e319b3177c5"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00038",
+      "original": {
+        "bytes": 1411050,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1410741,
+        "sha256": "45729f839f9a0905a91226651b5e050607e0560e3fa8b5df760a92577a8aad7b",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "31c37a11c55aa649da6c4fe468cb6e3fbaa2eb89f28545d806fcf5b468f29fa1"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "46dec18f17785edf8a8ea7068ebc13241b37175fb28c539a48a50db02831a713",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "31c37a11c55aa649da6c4fe468cb6e3fbaa2eb89f28545d806fcf5b468f29fa1"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00039",
+      "original": {
+        "bytes": 1347367,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1347070,
+        "sha256": "af1f0eaf57f1b6cf5a24fb83e0b37c621ccd3a0d49280010f354f52a3e0ce294",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "59c0a45b34a924b09d48901cb11562dbf4a97589c2acd25a1b0afec9991330d2"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "c9cc7b81df852b3e70197ca6e885c895b3e6a0d12f43ef9f28a4b01ac407e5c1",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "59c0a45b34a924b09d48901cb11562dbf4a97589c2acd25a1b0afec9991330d2"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00040",
+      "original": {
+        "bytes": 1585239,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1584894,
+        "sha256": "90c3d74adf3c9f53180fbec622506ba63e2756ab480d0ed068c78f1a599957fe",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "4f5d014a8631c9dfe1fac77323ef0bb3a3017349cc43eb17c74bd2d13bd1453e"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "9665f9d021554deb20bfa7e01006f10fee1f1b8f17c31625e62f63ae5ab79f4d",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "4f5d014a8631c9dfe1fac77323ef0bb3a3017349cc43eb17c74bd2d13bd1453e"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00041",
+      "original": {
+        "bytes": 1546950,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1546617,
+        "sha256": "cad1d1ffad4d07ed60d1597171f7390321e6912a81684fa372cf470eb93f49b5",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "6284c1185db55ae480d7af4d5ccb0b5c5e3791a9cb244cd73cfec97bc8cdce61"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "7c31bda6673c81ca8a81f75e4b3ddeeebf68787144c376435145e8f9948a9a0b",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "6284c1185db55ae480d7af4d5ccb0b5c5e3791a9cb244cd73cfec97bc8cdce61"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00042",
+      "original": {
+        "bytes": 1346107,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1345810,
+        "sha256": "d5c4c4f310d1dbb880c50371d0efa57895422b2bcc88329eed3672e2d8b6a01a",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "238f2ae8b6da0e7b9681f3525fa87b6f8252704f8c43b78b6c6688dba74c6c6b"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "f6ba420ad9fcae2bcf62dbf3fa859f6553d30ad3ae8e54f65f089803d7f9b502",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "238f2ae8b6da0e7b9681f3525fa87b6f8252704f8c43b78b6c6688dba74c6c6b"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00043",
+      "original": {
+        "bytes": 677495,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 677318,
+        "sha256": "363f942a2cccc96ab8f5751b4cc01323c3e24c2c5c6a67927445b60cab18fcb5",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "797a272ce47748f49116a8e19c61318540ad90d619973cf6d6104052b1098257"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "287758819d22d76a2d8fc52b212815043d76ac7b25a93aacb10765fe02458e0e",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "797a272ce47748f49116a8e19c61318540ad90d619973cf6d6104052b1098257"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00044",
+      "original": {
+        "bytes": 1635476,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1635131,
+        "sha256": "7b8cc485de5759038f8fb1d2f35db3a8738920cd12dff2d73bec2c0f0cc8997e",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "4ef5bf5a7db67cf0f8ac398d4e095d5c86dceb6b6d1dd4c7391611fcf06cbbd6"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "47a6613c265543dea398bd798efaacd211465aa229b99cbd2e3046f26800a187",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "4ef5bf5a7db67cf0f8ac398d4e095d5c86dceb6b6d1dd4c7391611fcf06cbbd6"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00045",
+      "original": {
+        "bytes": 1595480,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1595135,
+        "sha256": "9799d8457b56ab0bc561d6885d7bfee28281c8d660023e222905ae403c597ea8",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "248612af94014435efd7d97b40c8f665b51257f5a820e858e309f7dc324a87fc"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "30a394b644b77355721ee712e91bf6f6fbd8c5006e1b91ded15eb4f764facccd",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "248612af94014435efd7d97b40c8f665b51257f5a820e858e309f7dc324a87fc"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00046",
+      "original": {
+        "bytes": 1549094,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1548761,
+        "sha256": "4733d6d41e638b5ef36a484416ed48e8c62552615b3d67d09e70f406fabccd21",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "d64ed020c9fe945b8ce78b57c6a0b710f4db12c8b79fe4368648d7da3e27f3b9"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "e4363417a6cb6a7814d49404eb159b17f217a79059c1c65128e5bea47bc8b65a",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "d64ed020c9fe945b8ce78b57c6a0b710f4db12c8b79fe4368648d7da3e27f3b9"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00047",
+      "original": {
+        "bytes": 942815,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 942590,
+        "sha256": "e5250c3ba5f28c15dee53bd76652c1edf96d238bf24f70b6e66b024c64305139",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "addf7e3fc5b5aafa02e9bd6c7a564bff3b66bf6f399c3615f3c55da0f1f2874e"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "0e5c4d4b0de8540da13bce5b19495183dd024c1e814b4a5671487bacc0f7d8ea",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "addf7e3fc5b5aafa02e9bd6c7a564bff3b66bf6f399c3615f3c55da0f1f2874e"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00048",
+      "original": {
+        "bytes": 1171374,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1171113,
+        "sha256": "ef1cf92c454ac5c7644ff72090b50ae19427fa606d50cd632b1df771698dbef0",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "8b173f64d73eee957938333d5ca3e5ad82486b9b645c6e63dcabe6ce287abed8"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "9df678c04e3ab8b82ce9b43cef4cc8081831c6ad3e248310e517dfe342131cb2",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "8b173f64d73eee957938333d5ca3e5ad82486b9b645c6e63dcabe6ce287abed8"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00049",
+      "original": {
+        "bytes": 733181,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 732992,
+        "sha256": "16ff55e34be0757e75c4c1a46aaf756861547b68ec834082f53a125f53fd4d7d",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "70952eaaf2b9d90011dd65a0934f820cfb901e5d01a49eac4ab6c11b1c60c4e0"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "29ac0b36e58a311cc6ce8b1bbdf7839e69cc61c74d2144832c70ec6ca717c208",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "70952eaaf2b9d90011dd65a0934f820cfb901e5d01a49eac4ab6c11b1c60c4e0"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00050",
+      "original": {
+        "bytes": 1206279,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1206006,
+        "sha256": "65371704dbbc31317edf3a399cae6d451ca2a779d8d55f7296fc379aaaa842f7",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 2,
+          "4": 893
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "26be9368b0f2eeb5f2f8a9492a80707a6f02c5a260288e2e2bd27c39031f3d59"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "b6fd880cf778f6fa3cee177e192e4acb2776618076b7dd80190e2a8224a70469",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 2,
+          "4": 893
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "26be9368b0f2eeb5f2f8a9492a80707a6f02c5a260288e2e2bd27c39031f3d59"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00051",
+      "original": {
+        "bytes": 1268610,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1268325,
+        "sha256": "729b8cde7fb80dc6640c02069a083afbe6df3cc83633274d9c86fa614c220e05",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "0fa4877b9079ef55a5011f505b991d0ba2959e48fc1dbded56828fa81c68d8d3"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "820c6f691d0b57a3b033c060c6a139212133fee66b846c0c022360a64a959357",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "0fa4877b9079ef55a5011f505b991d0ba2959e48fc1dbded56828fa81c68d8d3"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00052",
+      "original": {
+        "bytes": 5666,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 5609,
+        "sha256": "e2e2af0aa8674eb2093148e1b1b93472565271f6d29c5f882430761cf9de8279",
+        "scanline_filter_rows": {
+          "1": 27,
+          "2": 848,
+          "4": 21
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "519913d3c96cc0e16676e3cf92bd4ca864e9c65108dd66d27c4d21bc7c7d346a"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "183898261295f85d2ff8ce41a923b2d40fefee32c8be4a67e36c90ea25977d7b",
+        "scanline_filter_rows": {
+          "1": 27,
+          "2": 848,
+          "4": 21
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "519913d3c96cc0e16676e3cf92bd4ca864e9c65108dd66d27c4d21bc7c7d346a"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00053",
+      "original": {
+        "bytes": 4341,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 4284,
+        "sha256": "b989cda94aca44c1daf993ded02a42a901ec9a7335fec61a3f838045f2a27b9c",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "167f5a18e5daf89c3dfc4d745900fcd34ab9cc9077f722f9885800e2d1c11036"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "2faeb79e980413be983108b670f6ceebda8a775266ace2f53955679335f29fca",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "167f5a18e5daf89c3dfc4d745900fcd34ab9cc9077f722f9885800e2d1c11036"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00054",
+      "original": {
+        "bytes": 4341,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 4284,
+        "sha256": "b989cda94aca44c1daf993ded02a42a901ec9a7335fec61a3f838045f2a27b9c",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "167f5a18e5daf89c3dfc4d745900fcd34ab9cc9077f722f9885800e2d1c11036"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "2faeb79e980413be983108b670f6ceebda8a775266ace2f53955679335f29fca",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "167f5a18e5daf89c3dfc4d745900fcd34ab9cc9077f722f9885800e2d1c11036"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00055",
+      "original": {
+        "bytes": 918017,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 917792,
+        "sha256": "00790565c15be54c5a9169d20bf8d7765e2977e36fc07500fcdc4fcb8f1c8347",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 10,
+          "4": 885
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "26ba062b8e6ce2dcf09f257eb47b45a095166980c2afebbe935bb1fb10e894b2"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "320cf3ffec12cd0cc309f2b5a622d683acda0cc629816bf4ab621059f1e5a674",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 10,
+          "4": 885
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "26ba062b8e6ce2dcf09f257eb47b45a095166980c2afebbe935bb1fb10e894b2"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00056",
+      "original": {
+        "bytes": 1094648,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1094399,
+        "sha256": "10799fb71e6e8b0228cdc85d3d8c5bc34298bf14edb84492654f566fde719aa1",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "c4ef91e9b20f1702842c9f251a3d3cdea8ca4bb69cdd59efe9f4516bb4eaf431"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "0e780f1ba6579a23ceb58ce85f06532952f3f8fc432f6a55202b19432f269bb7",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "c4ef91e9b20f1702842c9f251a3d3cdea8ca4bb69cdd59efe9f4516bb4eaf431"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00057",
+      "original": {
+        "bytes": 277168,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 277063,
+        "sha256": "205ad02091becfb437aef370efb703f5d24b390b9c49ed6ad1dd325c19d4c71a",
+        "scanline_filter_rows": {
+          "1": 6,
+          "2": 2,
+          "4": 888
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "c864a03ca5656b58d6e6f6041ab7693c41716ceccc25ffa15b52ce1fe0803299"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "7ac5b6716d9d95effa53a1900c672c618d77a46d14f32572fb5e2e1b4e185533",
+        "scanline_filter_rows": {
+          "1": 6,
+          "2": 2,
+          "4": 888
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "c864a03ca5656b58d6e6f6041ab7693c41716ceccc25ffa15b52ce1fe0803299"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00058",
+      "original": {
+        "bytes": 850900,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 850699,
+        "sha256": "6c956bf3f8a3ef1717839909540ab18170c809ad994fcd6bbe683ddc17917b0b",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "3b94e78677ebf46ea8291212b6eedaa458048954c9a49663001db7b191a9dc24"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "1c0d5374a98f5fa1827ebde482f88155ff6fc6221e35b8b1ea2810ccbea89dbf",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "3b94e78677ebf46ea8291212b6eedaa458048954c9a49663001db7b191a9dc24"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00059",
+      "original": {
+        "bytes": 32535,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 32478,
+        "sha256": "e877333b8ebbe571dcf46df9fa5e60f45f45b4203e63e536e31cc2616eb295e5",
+        "scanline_filter_rows": {
+          "1": 32,
+          "2": 643,
+          "4": 221
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "692419682ee6ac6b3af9b3accb2fefd2a373e0795dfb28dca4f390fd1c252f91"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "9252dbcd4c3b39796c0c0434bc7d013d61514e2e8c6c7c27c90fd2d059f4919e",
+        "scanline_filter_rows": {
+          "1": 32,
+          "2": 643,
+          "4": 221
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "692419682ee6ac6b3af9b3accb2fefd2a373e0795dfb28dca4f390fd1c252f91"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00060",
+      "original": {
+        "bytes": 142207,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 142126,
+        "sha256": "2edd7af1bbd9a84c061eff65b8b185d44658cca352ff960783a46ec2ff56a839",
+        "scanline_filter_rows": {
+          "1": 54,
+          "2": 196,
+          "4": 646
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "d42461b004a869bf9ee6399cb2f59adb7085541e6b037b17b4990e344cd6c5b8"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "e72670c295972c70af3c8df20caa53dc58677dee12bfa3255ad4dd89abce3bf7",
+        "scanline_filter_rows": {
+          "1": 54,
+          "2": 196,
+          "4": 646
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "d42461b004a869bf9ee6399cb2f59adb7085541e6b037b17b4990e344cd6c5b8"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00061",
+      "original": {
+        "bytes": 427334,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 427205,
+        "sha256": "fc165436860d8f2cedb807026e58ac89570adf5e66c7e225f5d8d17733492803",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "f449fcddebb3d2a7bdf35f92cd5337cfea083b73bbd25b59a88277d6b4e575f5"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "11ad0bf0fb384684a9043f93bd031925fcdc453303326a27e3bbd5c366f9ff4c",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "f449fcddebb3d2a7bdf35f92cd5337cfea083b73bbd25b59a88277d6b4e575f5"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00062",
+      "original": {
+        "bytes": 54007,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 53950,
+        "sha256": "6846d05a25cdf307234897838df951e24837757ceaa84cccc0dcb3af326eb35d",
+        "scanline_filter_rows": {
+          "1": 66,
+          "2": 203,
+          "4": 627
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "a0b0b4b8d7e54ba4bf789891c9f10b33e5dbf39992c0fe6b4603219b17abfb7b"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "812aca34e3a23b0057718da5af2b07c6dec3c175d47e741f1d64cd30b8127e51",
+        "scanline_filter_rows": {
+          "1": 66,
+          "2": 203,
+          "4": 627
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "a0b0b4b8d7e54ba4bf789891c9f10b33e5dbf39992c0fe6b4603219b17abfb7b"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00063",
+      "original": {
+        "bytes": 499430,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 499289,
+        "sha256": "c90a304894006afd49dfca82200da5d9d5c705a185b2fba72bc01cd5a35d653e",
+        "scanline_filter_rows": {
+          "1": 11,
+          "2": 30,
+          "4": 855
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "b580c5190f9fcacf09a902501dd343af1fbaaddebc8a84fac5e45d6a4baefc96"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "42610c854d202cab62909f36e21cb71d656b05c156f515ee377f18c3e4e63aa7",
+        "scanline_filter_rows": {
+          "1": 11,
+          "2": 30,
+          "4": 855
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "b580c5190f9fcacf09a902501dd343af1fbaaddebc8a84fac5e45d6a4baefc96"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00064",
+      "original": {
+        "bytes": 947213,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 946988,
+        "sha256": "daa2ac2653710ff110d827395800d917eddede798f926caabe8b30e1a98a2de7",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "397738cae8ca04816595b0ec839818e3088a23f6edd16e342eac7247acf95a8f"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "9c85bd270e68bcf0cec30a3b209fa036934983e083b83dd1a27b7ccc4068f025",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "397738cae8ca04816595b0ec839818e3088a23f6edd16e342eac7247acf95a8f"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00065",
+      "original": {
+        "bytes": 247789,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 247696,
+        "sha256": "111d311a536775141a068cda0590fb59f8cda885b67351a06e65afd3bb0279a7",
+        "scanline_filter_rows": {
+          "1": 5,
+          "2": 340,
+          "4": 551
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "a20355556e1354540fe192af1db67a0894a3e403b09a9b7dbcd06b4d8b96b20a"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "dfb26f63590b443284655c123ed44566ee53e76332e9551eb876393d48e3bdae",
+        "scanline_filter_rows": {
+          "1": 5,
+          "2": 340,
+          "4": 551
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "a20355556e1354540fe192af1db67a0894a3e403b09a9b7dbcd06b4d8b96b20a"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00066",
+      "original": {
+        "bytes": 60862,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 60805,
+        "sha256": "948e4ca08ba2daa3a0d42895830a8c23fb4f472b0ec413510c57e86047942e0b",
+        "scanline_filter_rows": {
+          "1": 77,
+          "2": 361,
+          "4": 458
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "8f8daf04f384d7ed17460c5b26cd2fd73ded316aee77ebfe1c4a4033738fe026"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "96191e832225c42ad0d1d4fae45691fac876c46a14798261765ebdfba095ed66",
+        "scanline_filter_rows": {
+          "1": 77,
+          "2": 361,
+          "4": 458
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "8f8daf04f384d7ed17460c5b26cd2fd73ded316aee77ebfe1c4a4033738fe026"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00067",
+      "original": {
+        "bytes": 4341,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 4284,
+        "sha256": "b989cda94aca44c1daf993ded02a42a901ec9a7335fec61a3f838045f2a27b9c",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "167f5a18e5daf89c3dfc4d745900fcd34ab9cc9077f722f9885800e2d1c11036"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "2faeb79e980413be983108b670f6ceebda8a775266ace2f53955679335f29fca",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "167f5a18e5daf89c3dfc4d745900fcd34ab9cc9077f722f9885800e2d1c11036"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00068",
+      "original": {
+        "bytes": 678510,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 678333,
+        "sha256": "8afc35f0570d8c137b688ba0acda5f7978de892fd30c27b0bedc2eeb1d7b231c",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "4c1dfbeb3ba8b8f326d59dad1c4bb7782b8176922568f1fc8bf3085f69de8a02"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "95575ea363cc0ae35e89ae2e83837da4c5913c4baf7e965972afe2015a6b04ea",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "4c1dfbeb3ba8b8f326d59dad1c4bb7782b8176922568f1fc8bf3085f69de8a02"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00069",
+      "original": {
+        "bytes": 752170,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 751981,
+        "sha256": "86df6e1786550ec71b208856150b34d809d6d3546003a9e6e1401b9f8cb923de",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "1e69e0c81fef17773c04109dbaf1618d6aeac64c27cdbd2072f878fa88006edc"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "2c5d5508168f725558a00ab5a2765b72a1cf881bcd4b47fcfe78c58967dce61d",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "1e69e0c81fef17773c04109dbaf1618d6aeac64c27cdbd2072f878fa88006edc"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00070",
+      "original": {
+        "bytes": 739253,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 739064,
+        "sha256": "c9154f38263c52ad7d317eceb26f2d2c8f8c38f67bc1ddc8b9fee97779ce5892",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "cb20248a616fdbb69a52470bfdaba95ef587b93cb62bea3ffefd63e15800879f"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "179d871d77343e57a0dfd7f60c5a323142f1e08ff316c38f6fa72722fcb66ed6",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "cb20248a616fdbb69a52470bfdaba95ef587b93cb62bea3ffefd63e15800879f"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00071",
+      "original": {
+        "bytes": 396070,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 395941,
+        "sha256": "d4392ab666fbc4aedb7858645f847d8f0ae32b45bdef271018d66873619826df",
+        "scanline_filter_rows": {
+          "1": 16,
+          "2": 42,
+          "4": 838
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "f6c1637226472be608c9a44f6556d9062c67529f3890b0234667342b68fb55c7"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "c44fc580f8c63d20312e044fea5a3d471e40b24b6f1dfc93023fac75f0bfc0b1",
+        "scanline_filter_rows": {
+          "1": 16,
+          "2": 42,
+          "4": 838
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "f6c1637226472be608c9a44f6556d9062c67529f3890b0234667342b68fb55c7"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00072",
+      "original": {
+        "bytes": 5528,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 5471,
+        "sha256": "459d48633445005c2f01420de392279af9e832030712988dd89c336ff1ddff56",
+        "scanline_filter_rows": {
+          "1": 28,
+          "2": 842,
+          "4": 26
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "2bc6d54fbcb4c047c906755265e144b54f8eaf3d4301ed22b7e7f919d2390966"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "766b400fefde90c29947777cb19886264336f687470b0b51f8c444e223462692",
+        "scanline_filter_rows": {
+          "1": 28,
+          "2": 842,
+          "4": 26
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "2bc6d54fbcb4c047c906755265e144b54f8eaf3d4301ed22b7e7f919d2390966"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00073",
+      "original": {
+        "bytes": 4341,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 4284,
+        "sha256": "b989cda94aca44c1daf993ded02a42a901ec9a7335fec61a3f838045f2a27b9c",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "167f5a18e5daf89c3dfc4d745900fcd34ab9cc9077f722f9885800e2d1c11036"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "2faeb79e980413be983108b670f6ceebda8a775266ace2f53955679335f29fca",
+        "scanline_filter_rows": {
+          "1": 1,
+          "2": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "167f5a18e5daf89c3dfc4d745900fcd34ab9cc9077f722f9885800e2d1c11036"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00074",
+      "original": {
+        "bytes": 394662,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 394533,
+        "sha256": "6f3888bc3618c93c67e90fcc936b396f3f05d998862fe6ca5d7440d83f6981bd",
+        "scanline_filter_rows": {
+          "1": 5,
+          "2": 15,
+          "4": 876
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "a8cbc109dfd5fffa349562ef1deec6502395dbe3225276af4bafc37bae75e86a"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "61fdb0abb5225ac0e6403cee60603499626906b823c5e3f70899600142e7b659",
+        "scanline_filter_rows": {
+          "1": 5,
+          "2": 15,
+          "4": 876
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "a8cbc109dfd5fffa349562ef1deec6502395dbe3225276af4bafc37bae75e86a"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00075",
+      "original": {
+        "bytes": 82172,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 82103,
+        "sha256": "5034ea18287e8d567f5e4d13ea7ce902e64c247a6c33b0ba64f8210a806c7473",
+        "scanline_filter_rows": {
+          "1": 38,
+          "2": 186,
+          "4": 672
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "f1fdc827d205b57478438f70bc8f5ebdcb0f31f59626ed1e7fdb0d7a81b0007f"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "785ef105796e199de3d7d0c445ed6e552347ff958dda9a0c4e982537cb19cc73",
+        "scanline_filter_rows": {
+          "1": 38,
+          "2": 186,
+          "4": 672
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "f1fdc827d205b57478438f70bc8f5ebdcb0f31f59626ed1e7fdb0d7a81b0007f"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00076",
+      "original": {
+        "bytes": 1112295,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 1112046,
+        "sha256": "c047d2af6a77b1ca020dbab99421a4937ef5102c603657da4a14b7535e2403fe",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "e1ab435f1296812114a6f71ab0ee4bbe4d8834f10911fddf6141b57bf620b7df"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "093df587f63eaff740a4318e44fbed3ffb58336faa3461d921b5f35cc3507ec2",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "e1ab435f1296812114a6f71ab0ee4bbe4d8834f10911fddf6141b57bf620b7df"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00077",
+      "original": {
+        "bytes": 504973,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 504832,
+        "sha256": "620fc6c4f2ca5c1fd7516595f4dfc438c8e784521501ec40e60ce446eade2c3f",
+        "scanline_filter_rows": {
+          "1": 6,
+          "2": 20,
+          "4": 870
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "ae3cece7db5b48c019e3860dba9052e0023b0c1dfde14867793c73a08975d220"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "b1b1989c66d2287519bf5c88c9ace27c4a8037824e77f4a3561d3a1107857b7c",
+        "scanline_filter_rows": {
+          "1": 6,
+          "2": 20,
+          "4": 870
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "ae3cece7db5b48c019e3860dba9052e0023b0c1dfde14867793c73a08975d220"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00078",
+      "original": {
+        "bytes": 410492,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 410363,
+        "sha256": "7ad5b8f947fb3718a17ae66c7d2db52875352e2e4204b042b2c12568f84caec9",
+        "scanline_filter_rows": {
+          "1": 12,
+          "2": 48,
+          "4": 836
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "270cb58e7b1d9cb5a9f75ff6fa517795a7e2b4dd8630b4326e46bf6ccb176142"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "3cbeafb799ebcee547b0eecb3477b96235b59713d3b1f607419f8aea3593b7ba",
+        "scanline_filter_rows": {
+          "1": 12,
+          "2": 48,
+          "4": 836
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "270cb58e7b1d9cb5a9f75ff6fa517795a7e2b4dd8630b4326e46bf6ccb176142"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00079",
+      "original": {
+        "bytes": 15262,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 15205,
+        "sha256": "2ebe2d9a5af4bfff6eaea5b3392a80a229c5616a71325f810895e136412238b0",
+        "scanline_filter_rows": {
+          "1": 54,
+          "2": 707,
+          "4": 135
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "5906cf72b3da8c0c19c84f5b9893ac0653a8531f1b7ad7ed25cfd9e00d311a69"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "1a3adbc34353b32618dbb6deb17736a0834a331c49c9a4c954df5cdb5ff0ab64",
+        "scanline_filter_rows": {
+          "1": 54,
+          "2": 707,
+          "4": 135
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "5906cf72b3da8c0c19c84f5b9893ac0653a8531f1b7ad7ed25cfd9e00d311a69"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00080",
+      "original": {
+        "bytes": 241108,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 241015,
+        "sha256": "f7431bc9b33c05256ae728ae11686d45cff0b74dc34868de3770fcdcf035411e",
+        "scanline_filter_rows": {
+          "1": 11,
+          "2": 43,
+          "4": 842
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "6237b8eb9dd0d9004300b8329e1d2be5b3ddfa320894b95b766cc2c0a18e25da"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "788b14bc8798657f7b337349012d2d26f1cb1c05b1354ee24fa0795eeff9917f",
+        "scanline_filter_rows": {
+          "1": 11,
+          "2": 43,
+          "4": 842
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "6237b8eb9dd0d9004300b8329e1d2be5b3ddfa320894b95b766cc2c0a18e25da"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00081",
+      "original": {
+        "bytes": 949448,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 949223,
+        "sha256": "a34dbafc59fdfbe7128f515dfa3a8154c259a0dac3f35cf9f16dcd32e187e6d1",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "c33ccf9c0f8150909291ea4ff2441d121ee5cecf5b1f747635bd72ccb95e33cd"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "e4bf0c7dbe4475e1ca9d63cac2ac9a98fe33bf88c417625d75e784d1cc55ebc5",
+        "scanline_filter_rows": {
+          "1": 1,
+          "4": 895
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "c33ccf9c0f8150909291ea4ff2441d121ee5cecf5b1f747635bd72ccb95e33cd"
+      },
+      "same_scanline_stream": true
+    },
+    {
+      "tile_id": "00082",
+      "original": {
+        "bytes": 747940,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 747751,
+        "sha256": "72fcc3e648f67198bf5af90bde1524a3c1fc1ca6d3a8fb5c25e613b02dd3850e",
+        "scanline_filter_rows": {
+          "1": 7,
+          "2": 1,
+          "4": 888
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "9b29cc36c90b5b4d44fbde66a59833c521dff6f3faea5070936ccdf2c0350ce3"
+      },
+      "uncompressed": {
+        "bytes": 2410189,
+        "width": 896,
+        "height": 896,
+        "bit_depth": 8,
+        "color_type": 2,
+        "compression_method": 0,
+        "filter_method": 0,
+        "interlace": 0,
+        "idat_bytes": 2409700,
+        "sha256": "93973f0bbe0edf47a8e5143616fc5c3cfed633812857006da50876ca55e717d0",
+        "scanline_filter_rows": {
+          "1": 7,
+          "2": 1,
+          "4": 888
+        },
+        "inflated_bytes": 2409344,
+        "scanline_stream_sha256": "9b29cc36c90b5b4d44fbde66a59833c521dff6f3faea5070936ccdf2c0350ce3"
+      },
+      "same_scanline_stream": true
+    }
+  ],
+  "interpretation": "Pixel equality is verified separately using the native decoder. Scanline equality distinguishes DEFLATE changes from row-filter changes. Do not attribute the whole timing difference to DEFLATE when the filter stream changes."
+}

@@ -1,0 +1,16 @@
+{
+  "recorded_at": "2026-12-20T00:09:02.968358-05:00",
+  "compute_screening": "No unowned compute PID observed by the 1-second reference stream; 100-ms GPU utilization and clock samples retained.",
+  "resident_graphics": [
+    {
+      "pid": 2335,
+      "name": "Xorg"
+    },
+    {
+      "pid": 2413,
+      "name": "gnome-shell"
+    }
+  ],
+  "graphics_scope": "Graphics contexts were discovered by the full process inventory during collection. The compute-only guard does not establish their inactivity. Report this as screened compute with resident graphics, not a proof of exclusive GPU execution. Later context-switch captures can establish actual graphics activity only for their own windows.",
+  "inventory": "gpu-inventory-midrun.txt"
+}

@@ -1,0 +1,49 @@
+{
+  "status": "running",
+  "completed": [
+    {
+      "job": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-00.json",
+      "records": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-00.records.json",
+      "returncode": 0,
+      "complete": true
+    },
+    {
+      "job": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-01.json",
+      "records": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-01.records.json",
+      "returncode": 0,
+      "complete": true
+    },
+    {
+      "job": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-02.json",
+      "records": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-02.records.json",
+      "returncode": 0,
+      "complete": true
+    },
+    {
+      "job": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-03.json",
+      "records": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-03.records.json",
+      "returncode": 0,
+      "complete": true
+    },
+    {
+      "job": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-04.json",
+      "records": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-04.records.json",
+      "returncode": 0,
+      "complete": true
+    },
+    {
+      "job": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-05.json",
+      "records": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-05.records.json",
+      "returncode": 0,
+      "complete": true
+    },
+    {
+      "job": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-06.json",
+      "records": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-06.records.json",
+      "returncode": 0,
+      "complete": true
+    }
+  ],
+  "began": "2026-12-19T23:03:59.877776-05:00",
+  "active": "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-resumed/runs/block-07.json"
+}

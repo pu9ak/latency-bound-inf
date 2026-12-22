@@ -1,0 +1,12 @@
+START block-07.json
+Traceback (most recent call last):
+  File "/home/pulak/Desktop/issue7-stage-timing-20261219/run_campaign.py", line 208, in <module>
+    main()
+  File "/home/pulak/Desktop/issue7-stage-timing-20261219/run_campaign.py", line 165, in main
+    code = lease_guard.run(command, log, env, REPO, plan, timeout=job.get('timeout_s', 900), on_start=lambda pid: register(pid, 'worker'))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pulak/Desktop/issue7-stage-timing-20261219/lease_guard.py", line 46, in run
+    check(plan)
+  File "/home/pulak/Desktop/issue7-stage-timing-20261219/run_campaign.py", line 64, in check
+    raise RuntimeError('Unexpected GPU holder; preserve every partial record')
+RuntimeError: Unexpected GPU holder; preserve every partial record

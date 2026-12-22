@@ -1,0 +1,27 @@
+{
+  "runner_pid": 2348830,
+  "runner_start": "20889284",
+  "guardian_pid": 2348831,
+  "command": [
+    "/home/pulak/Desktop/latency-bound-inf-phase4/.venv/bin/python",
+    "-u",
+    "/home/pulak/Desktop/issue7-stage-timing-20261219/run_campaign.py",
+    "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-recovery-02/protocol.json"
+  ],
+  "guardian_command": [
+    "/home/pulak/Desktop/latency-bound-inf-phase4/.venv/bin/python",
+    "-u",
+    "/home/pulak/Desktop/issue7-stage-timing-20261219/guardian.py",
+    "/home/pulak/Desktop/issue7-stage-timing-20261219/initial-recovery-02",
+    "2348830",
+    "20889284"
+  ],
+  "source_sha256": {
+    "run_campaign.py": "ba441606c8609c4c2819cd78e7477918d1cb032d86c257be2bb2ee11c2e17769",
+    "run_block.py": "7eb8185ccf06775b5498c652b8d15d10d973dbe2b42bb3e015d676bcea89672e",
+    "common.py": "a08e5881a63622f70b4d7eecea83a143729b6f91fc9ba9b45e3fa00675f6a35a",
+    "lease_guard.py": "d4fa354a972152ccae7d8d7ff187681d12053d9a02e59fd828db80780d6d84c6",
+    "guardian.py": "54e64373fb420d5dc259abb4a83507b9841b467d7630f7dae4673bd7f9454d44",
+    "launch_detached.py": "d84f27640e5378351c9174e1bd15a9070508906631bf3e37fbb1bf68a51740c5"
+  }
+}

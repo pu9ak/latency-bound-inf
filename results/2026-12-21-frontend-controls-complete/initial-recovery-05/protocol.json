@@ -1,0 +1,117 @@
+{
+  "seed": 20261220,
+  "requests_per_arm": 30,
+  "blocks": 3,
+  "requests_per_arm_per_start": 10,
+  "conditions": [
+    "compressed-base64",
+    "uncompressed-base64",
+    "uncompressed-binary"
+  ],
+  "timing": "local CLOCK_MONOTONIC; engine decoded-RGB boundary unchanged; audit outer request send through complete SSE response",
+  "cadence_s": 20.0,
+  "deadline_s": 20.0,
+  "primary": "p99 native server process CPU time: uncompressed-base64 minus compressed-base64, and uncompressed-binary minus uncompressed-base64",
+  "test": "Exact paired-block label swaps, 1024 permutations, two-sided; Holm across the two prespecified contrasts",
+  "advance_rule": "Only a significant corrected primary contrast permits a separate independent100 confirmation for the relevant arms, total200; do not pool sequential p-values",
+  "uncertainty": "100 samples do not resolve population p99 precision; report observed p99 and independent-start variation without an equivalence claim",
+  "validity": "Preserve every attempted and failed request. Abort on missing events, changed pixels, changed prompt tokens, changed formatted prompt or changed labels; no silent exclusions",
+  "input_preparation": "PNG recompression, file loading, client base64 and request JSON serialization are before timing in every arm; decoded image pixels and inference are unchanged",
+  "controls": "Compressed base64 vs uncompressed base64 isolates server PNG decoding with changed wire size; uncompressed base64 vs identical-PNG binary envelope tests JSON/base64 transport cost. Neither independently isolates all framework or wire work.",
+  "jobs": [
+    {
+      "block": 7,
+      "arms": [
+        "uncompressed-base64",
+        "compressed-base64",
+        "uncompressed-binary"
+      ],
+      "input_indices": [
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    },
+    {
+      "block": 8,
+      "arms": [
+        "compressed-base64",
+        "uncompressed-base64",
+        "uncompressed-binary"
+      ],
+      "input_indices": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    },
+    {
+      "block": 9,
+      "arms": [
+        "uncompressed-base64",
+        "uncompressed-binary",
+        "compressed-base64"
+      ],
+      "input_indices": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "cadence_s": 20.0,
+      "deadline_s": 20.0,
+      "warmups": 2,
+      "config": "/home/pulak/Desktop/latency-bound-inf-phase4/configs/stack_a.toml",
+      "server_bin": "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "port": 18417,
+      "timeout_s": 850
+    }
+  ],
+  "block_ids": [
+    7,
+    8,
+    9
+  ],
+  "combined_initial_target_per_arm": 100,
+  "require_guardian": true,
+  "expected_coordination_sha256": "9bab4ac0e5176ff68657334e8c1d60c776942187add41b5bf8e3dbbe9c0429a6",
+  "lease_expires_at": "2026-12-21T22:08:29.494473-05:00",
+  "runtime_commit": "d4de06123937bf56db61d3c14c6407c8f78d5966",
+  "boot_id": "580207ea-e59f-45ee-89af-e39f7cbdd57f",
+  "screening_scope": "Compute holders screened; resident graphics inactivity not established.",
+  "prior_attempts": "Original block7 and recovery01-03 quarantined; no latency-based exclusions"
+}
