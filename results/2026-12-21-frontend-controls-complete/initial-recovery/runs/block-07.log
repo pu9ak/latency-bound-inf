@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/home/pulak/Desktop/issue7-stage-timing-20261219/run_block.py", line 175, in main
+    time.sleep(delay)
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/pulak/Desktop/issue7-stage-timing-20261219/run_block.py", line 203, in <module>
+    main()
+  File "/home/pulak/Desktop/issue7-stage-timing-20261219/run_block.py", line 199, in main
+    raise error
+  File "/home/pulak/Desktop/issue7-stage-timing-20261219/run_block.py", line 160, in main
+    with httpx.Client(timeout=120) as client:
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1301, in __exit__
+    self._transport.__exit__(exc_type, exc_value, traceback)
+  File "/home/pulak/Desktop/latency-bound-inf-phase4/.venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 227, in __exit__
+    with map_httpcore_exceptions():
+KeyboardInterrupt

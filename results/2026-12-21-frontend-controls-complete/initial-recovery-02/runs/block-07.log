@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/pulak/Desktop/issue7-stage-timing-20261219/run_block.py", line 203, in <module>
+    main()
+  File "/home/pulak/Desktop/issue7-stage-timing-20261219/run_block.py", line 199, in main
+    raise error
+  File "/home/pulak/Desktop/issue7-stage-timing-20261219/run_block.py", line 175, in main
+    time.sleep(delay)
+KeyboardInterrupt

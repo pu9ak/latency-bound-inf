@@ -1,0 +1,372 @@
+[
+  {
+    "path": "/sys/devices/system/cpu/cpu0/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu1/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu10/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu11/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu12/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu13/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu2/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu3/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu4/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu5/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu6/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu7/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu8/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu9/online",
+    "saved": "1",
+    "current": "1",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu10/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu11/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu12/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu13/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu2/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu3/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu5/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu6/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu7/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu8/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu9/cpufreq/scaling_min_freq",
+    "saved": "972000",
+    "current": "972000",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu0/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu0/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu1/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu1/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu10/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu10/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu11/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu11/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu12/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu12/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu13/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu13/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu2/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu2/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu3/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu3/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu4/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu4/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu5/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu5/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu6/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu6/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu7/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu7/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu8/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu8/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu9/cpuidle/state0/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/devices/system/cpu/cpu9/cpuidle/state1/disable",
+    "saved": "0",
+    "current": "0",
+    "match": true
+  },
+  {
+    "path": "/sys/class/devfreq/gpu-gpc-0/min_freq",
+    "saved": "315000000",
+    "current": "315000000",
+    "match": true
+  },
+  {
+    "path": "/sys/class/devfreq/gpu-nvd-0/min_freq",
+    "saved": "315000000",
+    "current": "315000000",
+    "match": true
+  },
+  {
+    "path": "/sys/class/devfreq/bwmgr/min_freq",
+    "saved": "665600000",
+    "current": "665600000",
+    "match": true
+  },
+  {
+    "path": "/sys/class/devfreq/bwmgr/max_freq",
+    "saved": "4266000000",
+    "current": "4266000000",
+    "match": true
+  },
+  {
+    "path": "/sys/class/thermal/thermal_zone0/policy",
+    "saved": "user_space",
+    "current": "user_space",
+    "match": true
+  },
+  {
+    "path": "/root/.jetsonclocks_fan.txt",
+    "skipped": "fan setting; --fan is never used"
+  }
+]
