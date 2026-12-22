@@ -1,0 +1,756 @@
+{
+  "current_query": {
+    "command": [
+      "nvpmodel",
+      "-q"
+    ],
+    "returncode": 0,
+    "stdout": "NV Power Mode: 120W\n1\n",
+    "stderr": ""
+  },
+  "runs": [
+    {
+      "stack": "A",
+      "load": "compute",
+      "block": 0,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-a-compute-00-device-20261221-215904",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 2930.373602499458,
+      "scored": 10,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 1248.575416,
+            "mean_w": 26.049545,
+            "energy_per_answer_j": 124.857542,
+            "maximum_sample_gap_s": 0.016102000000500993
+          },
+          "board": {
+            "energy_j": 3239.251921,
+            "mean_w": 67.581852,
+            "energy_per_answer_j": 323.925192,
+            "maximum_sample_gap_s": 0.016102000000500993
+          }
+        },
+        "start": 5388.483503094,
+        "end": 5436.414298381,
+        "duration_s": 47.930795286999455
+      },
+      "power_csv_sha256": "49267e7985ce062e04354bd9d01e52d8936d0a3d572b946f9ac37fea3682a5ab"
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "block": 1,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-a-compute-01-device-20261221-222721",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 3070.110951499828,
+      "scored": 10,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 1294.98688,
+            "mean_w": 26.936558,
+            "energy_per_answer_j": 129.498688,
+            "maximum_sample_gap_s": 0.015132999999877939
+          },
+          "board": {
+            "energy_j": 3391.176549,
+            "mean_w": 70.538647,
+            "energy_per_answer_j": 339.117655,
+            "maximum_sample_gap_s": 0.015132999999877939
+          }
+        },
+        "start": 7085.954005429,
+        "end": 7134.029446389,
+        "duration_s": 48.07544096000038
+      },
+      "power_csv_sha256": "5e06a8ff217bc730187c595ed311dc9f83ba6069f1ab6680f8c211713616cd42"
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "block": 2,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-a-compute-02-device-20261221-223241",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 2955.534877500213,
+      "scored": 10,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 1281.34434,
+            "mean_w": 26.714774,
+            "energy_per_answer_j": 128.134434,
+            "maximum_sample_gap_s": 0.015952000000652333
+          },
+          "board": {
+            "energy_j": 3363.042103,
+            "mean_w": 70.116133,
+            "energy_per_answer_j": 336.30421,
+            "maximum_sample_gap_s": 0.015952000000652333
+          }
+        },
+        "start": 7405.208968354,
+        "end": 7453.172852944,
+        "duration_s": 47.96388458999991
+      },
+      "power_csv_sha256": "cd408449fe01ee2cb488f1ba38b761d791aded7378a6d41076d2580540fae14d"
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "block": 3,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-a-compute-03-device-20261221-225030",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 3067.8307430007408,
+      "scored": 10,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 1301.53604,
+            "mean_w": 27.074935,
+            "energy_per_answer_j": 130.153604,
+            "maximum_sample_gap_s": 0.015006000001449138
+          },
+          "board": {
+            "energy_j": 3417.815504,
+            "mean_w": 71.098403,
+            "energy_per_answer_j": 341.78155,
+            "maximum_sample_gap_s": 0.015006000001449138
+          }
+        },
+        "start": 8474.833398485,
+        "end": 8522.905019925,
+        "duration_s": 48.071621439999944
+      },
+      "power_csv_sha256": "b6730a71e45617afde619905ccd96bcf479983aeafe984fe257f4b2b5727cdfa"
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "block": 0,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-a-none-00-device-20261221-220837",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 1416.984163000052,
+      "scored": 10,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 625.776522,
+            "mean_w": 13.481108,
+            "energy_per_answer_j": 62.577652,
+            "maximum_sample_gap_s": 0.010298000000148022
+          },
+          "board": {
+            "energy_j": 1658.581605,
+            "mean_w": 35.730835,
+            "energy_per_answer_j": 165.85816,
+            "maximum_sample_gap_s": 0.010298000000148022
+          }
+        },
+        "start": 5956.446887739,
+        "end": 6002.86566353,
+        "duration_s": 46.41877579100037
+      },
+      "power_csv_sha256": "b52dbfa4e3dbce890706b01cee23bdeae130d035df1b3d9a80f7e8ff2cb64f3e"
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "block": 1,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-a-none-01-device-20261221-221937",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 1415.733299999829,
+      "scored": 10,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 626.744432,
+            "mean_w": 13.502539,
+            "energy_per_answer_j": 62.674443,
+            "maximum_sample_gap_s": 0.011136000000078639
+          },
+          "board": {
+            "energy_j": 1659.295791,
+            "mean_w": 35.747753,
+            "energy_per_answer_j": 165.929579,
+            "maximum_sample_gap_s": 0.011136000000078639
+          }
+        },
+        "start": 6616.034549408,
+        "end": 6662.451334689,
+        "duration_s": 46.41678528099965
+      },
+      "power_csv_sha256": "328d4a85e76beb30d5b9e1ed5322a2e970cd35d350b696515573d83f1e3022c0"
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "block": 2,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-a-none-02-device-20261221-224249",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 1415.9673099998145,
+      "scored": 10,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 639.784111,
+            "mean_w": 13.783277,
+            "energy_per_answer_j": 63.978411,
+            "maximum_sample_gap_s": 0.015908999999737716
+          },
+          "board": {
+            "energy_j": 1694.276039,
+            "mean_w": 36.50087,
+            "energy_per_answer_j": 169.427604,
+            "maximum_sample_gap_s": 0.015908999999737716
+          }
+        },
+        "start": 8008.820136415,
+        "end": 8055.237551663,
+        "duration_s": 46.417415248
+      },
+      "power_csv_sha256": "e2f7b6f3c43b144a04b07c1efa8c873d20e02f6d0375af7366898bdd7f9f3145"
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "block": 3,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-a-none-03-device-20261221-225706",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 1415.3725330006637,
+      "scored": 10,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 629.695048,
+            "mean_w": 13.566005,
+            "energy_per_answer_j": 62.969505,
+            "maximum_sample_gap_s": 0.01333599999998114
+          },
+          "board": {
+            "energy_j": 1688.795222,
+            "mean_w": 36.383015,
+            "energy_per_answer_j": 168.879522,
+            "maximum_sample_gap_s": 0.01333599999998114
+          }
+        },
+        "start": 8865.648041666,
+        "end": 8912.065174253,
+        "duration_s": 46.417132587001106
+      },
+      "power_csv_sha256": "e41a931ba31f054944d81c1742ac853ab8862f340f780667284a180ae62353e0"
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "block": 0,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-b-compute-00-device-20261221-220648",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 253.71022466697468,
+      "scored": 9,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 227.414631,
+            "mean_w": 24.126988,
+            "energy_per_answer_j": 22.741463,
+            "maximum_sample_gap_s": 0.014210999999704654
+          },
+          "board": {
+            "energy_j": 683.13801,
+            "mean_w": 72.475823,
+            "energy_per_answer_j": 68.313801,
+            "maximum_sample_gap_s": 0.014210999999704654
+          }
+        },
+        "start": 5840.138845856,
+        "end": 5849.564582329,
+        "duration_s": 9.425736472999233
+      },
+      "power_csv_sha256": "54d43a9bff7b0737d6367d91004ea8c53f6e2bdf4a97e98ee6288c61f39b9e71"
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "block": 1,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-b-compute-01-device-20261221-222240",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 258.417123000072,
+      "scored": 9,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 223.366645,
+            "mean_w": 23.694541,
+            "energy_per_answer_j": 22.336664,
+            "maximum_sample_gap_s": 0.011849999999867578
+          },
+          "board": {
+            "energy_j": 672.950522,
+            "mean_w": 71.386009,
+            "energy_per_answer_j": 67.295052,
+            "maximum_sample_gap_s": 0.011849999999867578
+          }
+        },
+        "start": 6792.308439108,
+        "end": 6801.735363617,
+        "duration_s": 9.426924508999946
+      },
+      "power_csv_sha256": "334fc1684e945b28c1009824835293bc35d2f0e7d90226e172553875686518de"
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "block": 2,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-b-compute-02-device-20261221-223015",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 255.4960736670182,
+      "scored": 9,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 229.436108,
+            "mean_w": 24.329077,
+            "energy_per_answer_j": 22.943611,
+            "maximum_sample_gap_s": 0.012862999999924796
+          },
+          "board": {
+            "energy_j": 689.285413,
+            "mean_w": 73.09084,
+            "energy_per_answer_j": 68.928541,
+            "maximum_sample_gap_s": 0.012862999999924796
+          }
+        },
+        "start": 7246.665167064,
+        "end": 7256.095697759,
+        "duration_s": 9.430530695000016
+      },
+      "power_csv_sha256": "6202b3811d3b3da4eac32bea6077ede4bb039b5be76706a3d56a32a37f9d8fd9"
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "block": 3,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-b-compute-03-device-20261221-225259",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 255.7891396663763,
+      "scored": 9,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 228.580993,
+            "mean_w": 24.247174,
+            "energy_per_answer_j": 22.858099,
+            "maximum_sample_gap_s": 0.012781000001268694
+          },
+          "board": {
+            "energy_j": 688.557728,
+            "mean_w": 73.040102,
+            "energy_per_answer_j": 68.855773,
+            "maximum_sample_gap_s": 0.012781000001268694
+          }
+        },
+        "start": 8611.417420886,
+        "end": 8620.844539867,
+        "duration_s": 9.427118980998785
+      },
+      "power_csv_sha256": "550c8c4763e8620d858baac9194078150136a0484d01f08c268c07ecb9fec636"
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "block": 0,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-b-none-00-device-20261221-220757",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 177.74639266735903,
+      "scored": 9,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 66.555374,
+            "mean_w": 7.121117,
+            "energy_per_answer_j": 6.655537,
+            "maximum_sample_gap_s": 0.012528000000202155
+          },
+          "board": {
+            "energy_j": 264.410181,
+            "mean_w": 28.290664,
+            "energy_per_answer_j": 26.441018,
+            "maximum_sample_gap_s": 0.012528000000202155
+          }
+        },
+        "start": 5908.882624222,
+        "end": 5918.228823496,
+        "duration_s": 9.346199273999446
+      },
+      "power_csv_sha256": "5e600820d7f20e23c15f381e16e8faf952bc14020db1dec765f8bdaae58fbbec"
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "block": 1,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-b-none-01-device-20261221-221437",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 184.23912233265582,
+      "scored": 9,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 66.57067,
+            "mean_w": 7.121944,
+            "energy_per_answer_j": 6.657067,
+            "maximum_sample_gap_s": 0.010785000000396394
+          },
+          "board": {
+            "energy_j": 262.904674,
+            "mean_w": 28.126385,
+            "energy_per_answer_j": 26.290467,
+            "maximum_sample_gap_s": 0.010785000000396394
+          }
+        },
+        "start": 6309.115493281,
+        "end": 6318.462754856,
+        "duration_s": 9.34726157499972
+      },
+      "power_csv_sha256": "df14820a744674dd08b4d014bd50b1fd0d21bd1837c4cab5e1ce71762353f4ff"
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "block": 2,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-b-none-02-device-20261221-223224",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 183.2984820002821,
+      "scored": 9,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 67.738949,
+            "mean_w": 7.243301,
+            "energy_per_answer_j": 6.773895,
+            "maximum_sample_gap_s": 0.012552000000141561
+          },
+          "board": {
+            "energy_j": 270.622483,
+            "mean_w": 28.937562,
+            "energy_per_answer_j": 27.062248,
+            "maximum_sample_gap_s": 0.012552000000141561
+          }
+        },
+        "start": 7375.551387,
+        "end": 7384.903331806,
+        "duration_s": 9.351944805999665
+      },
+      "power_csv_sha256": "d76e59dc890a60a52c009341017cbe5f1ec46244ee40cc93c9429a3b44063fe9"
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "block": 3,
+      "directory": "/home/pulak/Desktop/latency-bound-inf-phase4/results/2026-12-22-power-review/raw/source-b-none-03-device-20261221-224516",
+      "latency_scope": "Scored requests only; robot priming excluded from latency, retained in workload energy and answer counts.",
+      "mode_before": "120W",
+      "mode_during": "120W",
+      "mode_after": "120W",
+      "median_release_to_usable_ms": 176.09326766705635,
+      "scored": 9,
+      "misses": 0,
+      "energy": {
+        "inputs_emitted": 10,
+        "answers": 10,
+        "unanswered_emitted": 0,
+        "scope": "scheduled release to measurement return; setup and warmup excluded",
+        "method": "time-weighted trapezoid; interpolated boundaries; no missing samples discarded",
+        "rails": {
+          "gpu": {
+            "energy_j": 66.746909,
+            "mean_w": 7.144464,
+            "energy_per_answer_j": 6.674691,
+            "maximum_sample_gap_s": 0.013946000000032654
+          },
+          "board": {
+            "energy_j": 267.162869,
+            "mean_w": 28.596613,
+            "energy_per_answer_j": 26.716287,
+            "maximum_sample_gap_s": 0.013946000000032654
+          }
+        },
+        "start": 8147.15082722,
+        "end": 8156.493292704,
+        "duration_s": 9.342465484000058
+      },
+      "power_csv_sha256": "193dc7b70b9af48d9951331884f3d8ed691adeb194859ebc8c9bd4cee9ec38e2"
+    }
+  ],
+  "summary": [
+    {
+      "stack": "A",
+      "load": "none",
+      "starts": 4,
+      "mode_names": [
+        "120W"
+      ],
+      "inputs": 40,
+      "answers": 40,
+      "misses": 0,
+      "scored": 40,
+      "median_run_latency_ms": 1415.8503049998217,
+      "rails": {
+        "gpu": {
+          "available": true,
+          "total_energy_j": 2522.000113,
+          "mean_power_w_range": [
+            13.481108,
+            13.783277
+          ],
+          "energy_per_answer_j": 63.050002825
+        },
+        "board": {
+          "available": true,
+          "total_energy_j": 6700.948657,
+          "mean_power_w_range": [
+            35.730835,
+            36.50087
+          ],
+          "energy_per_answer_j": 167.523716425
+        }
+      }
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "starts": 4,
+      "mode_names": [
+        "120W"
+      ],
+      "inputs": 40,
+      "answers": 40,
+      "misses": 0,
+      "scored": 40,
+      "median_run_latency_ms": 3011.682810250477,
+      "rails": {
+        "gpu": {
+          "available": true,
+          "total_energy_j": 5126.442676,
+          "mean_power_w_range": [
+            26.049545,
+            27.074935
+          ],
+          "energy_per_answer_j": 128.16106689999998
+        },
+        "board": {
+          "available": true,
+          "total_energy_j": 13411.286077,
+          "mean_power_w_range": [
+            67.581852,
+            71.098403
+          ],
+          "energy_per_answer_j": 335.282151925
+        }
+      }
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "starts": 4,
+      "mode_names": [
+        "120W"
+      ],
+      "inputs": 40,
+      "answers": 40,
+      "misses": 0,
+      "scored": 36,
+      "median_run_latency_ms": 180.52243733382056,
+      "rails": {
+        "gpu": {
+          "available": true,
+          "total_energy_j": 267.611902,
+          "mean_power_w_range": [
+            7.121117,
+            7.243301
+          ],
+          "energy_per_answer_j": 6.6902975499999995
+        },
+        "board": {
+          "available": true,
+          "total_energy_j": 1065.100207,
+          "mean_power_w_range": [
+            28.126385,
+            28.937562
+          ],
+          "energy_per_answer_j": 26.627505175
+        }
+      }
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "starts": 4,
+      "mode_names": [
+        "120W"
+      ],
+      "inputs": 40,
+      "answers": 40,
+      "misses": 0,
+      "scored": 36,
+      "median_run_latency_ms": 255.64260666669725,
+      "rails": {
+        "gpu": {
+          "available": true,
+          "total_energy_j": 908.7983770000001,
+          "mean_power_w_range": [
+            23.694541,
+            24.329077
+          ],
+          "energy_per_answer_j": 22.719959425000003
+        },
+        "board": {
+          "available": true,
+          "total_energy_j": 2733.931673,
+          "mean_power_w_range": [
+            71.386009,
+            73.09084
+          ],
+          "energy_per_answer_j": 68.348291825
+        }
+      }
+    }
+  ],
+  "scope": "Single recorded mode only. Whole-workload device/board energy includes idle gaps, co-runner and other host activity; it is not tenant-exclusive. GPU and board rails must not be added."
+}
