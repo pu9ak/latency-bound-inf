@@ -1,0 +1,29 @@
+stack = "B"
+[harness]
+runs_dir = "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/runs"
+monitors = ["device"]
+warmup_frames = 3
+start_delay_s = 1.0
+sampler_interval_s = 0.1
+memory_clock_interval_s = 0.0
+preflight_window_s = 0.5
+preflight_wait_s = 0.0
+gpu_load_limit_pct = 10.0
+
+[policies.smolvla]
+type = "smolvla"
+checkpoint = "/home/pulak/.cache/huggingface/hub/models--lerobot--smolvla_base/snapshots/5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6"
+state_dim = 6
+[policies.smolvla.cameras]
+"observation.images.camera1" = [3, 256, 256]
+"observation.images.camera2" = [3, 256, 256]
+"observation.images.camera3" = [3, 256, 256]
+[observations]
+source = "so100"
+
+[[cells]]
+id = "focused-source-b-none-02-device"
+policy = "smolvla"
+frames = 275
+control = { hz = 30, chunk = 50, refill = 25, dim = 6, episode = 0 }
+co_runner = "none"

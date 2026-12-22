@@ -1,0 +1,82 @@
+[
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-a-compute-00.records.json",
+    "archive": "raw/block-a-compute-00.records.json",
+    "sha256": "4e268eec6c6b3ce338414a7ddd7b850db43777cb4b6770ac2f396cd79531b48c"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-b-compute-00.records.json",
+    "archive": "raw/block-b-compute-00.records.json",
+    "sha256": "4caf7eebcf1c1716728562764ee09da82b1eb5267a15c6ebe880a45889ed8108"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-b-none-00.records.json",
+    "archive": "raw/block-b-none-00.records.json",
+    "sha256": "d5d96537053911c429a2ebfe85e8a4aec8df406c134e8f1f2b44798a081a4ba5"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-a-none-00.records.json",
+    "archive": "raw/block-a-none-00.records.json",
+    "sha256": "7c0b9fe9bd61e668d46e28bf10ef50995bf36f96add33fb5fa86ec8773fdb9fc"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-b-none-01.records.json",
+    "archive": "raw/block-b-none-01.records.json",
+    "sha256": "aff458f7a4c2d4bc3b928629923dc2f2ea3884179bd57540831a12b48c23aa3d"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-a-none-01.records.json",
+    "archive": "raw/block-a-none-01.records.json",
+    "sha256": "3930de98a86634e9b7a771210cdfbae1a91dac8dda4ba1e0ec2473320665f0fc"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-b-compute-01.records.json",
+    "archive": "raw/block-b-compute-01.records.json",
+    "sha256": "4ab9c9fe144707397a5f8701079150e64de178d09a930591bd2e3edcfb459168"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-a-compute-01.records.json",
+    "archive": "raw/block-a-compute-01.records.json",
+    "sha256": "cdcb75a502fcc8e406c4ab290812f74a0871ab879559fd05364701dc89ad75b7"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-b-compute-02.records.json",
+    "archive": "raw/block-b-compute-02.records.json",
+    "sha256": "f74b3584a0d2bf2d4a6d9ada6ea102b06445112eb220e2a255de6aeedc61ad4f"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-b-none-02.records.json",
+    "archive": "raw/block-b-none-02.records.json",
+    "sha256": "6d7cd867e8e6d3abbf635e47a4e7624dfbb4464e56e828427b692f62429cee4b"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-a-compute-02.records.json",
+    "archive": "raw/block-a-compute-02.records.json",
+    "sha256": "220de8c220460ed76c362701239c670c79952286541bb06ea99d20dbb1b89640"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-a-none-02.records.json",
+    "archive": "raw/block-a-none-02.records.json",
+    "sha256": "8349387eb90e1fcaabda4ec2f3e699a80575b93c53e1ea528005a7b7a5d269ac"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-b-none-03.records.json",
+    "archive": "raw/block-b-none-03.records.json",
+    "sha256": "3c2b5b70d9c4886bf854a6b0c3e0e2f862207a0ba9a367f66accaf994b3d149d"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-a-compute-03.records.json",
+    "archive": "raw/block-a-compute-03.records.json",
+    "sha256": "5187b74d02490e938d66080301c45b817bd64ac81272e3b4903570aba044b389"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-b-compute-03.records.json",
+    "archive": "raw/block-b-compute-03.records.json",
+    "sha256": "e04b155a2fd60b873ca6c63e778458b6c191791ad21fd6f57a9cc2ada593cf0d"
+  },
+  {
+    "source": "/home/pulak/Desktop/issue8-source-controls-20261220/initial-measured-20261221/jobs/block-a-none-03.records.json",
+    "archive": "raw/block-a-none-03.records.json",
+    "sha256": "00774353dfc8b45555c6e85bb24857a9c007c032e426d93d6ff75317e977aabc"
+  }
+]

@@ -1,0 +1,910 @@
+{
+  "run_id": "8ec43d82-4aa1-49f6-a0d4-b37ca0e75204",
+  "record_schema": "harness.request",
+  "record_schema_version": 1,
+  "record_clock": "CLOCK_MONOTONIC",
+  "record_time_unit": "seconds",
+  "record_fields": [
+    "co_tenants",
+    "control_tick",
+    "deadline",
+    "engine",
+    "engine_decode_ms",
+    "engine_prompt_ms",
+    "engine_stages_ms",
+    "error",
+    "model",
+    "n_actions",
+    "n_output_tokens",
+    "n_prompt_tokens",
+    "outcome",
+    "output_text",
+    "power_mode",
+    "quant",
+    "req_id",
+    "t_arrival",
+    "t_engine_ready",
+    "t_engine_start",
+    "t_engine_submit",
+    "t_first_token",
+    "t_last_token",
+    "t_process_sample",
+    "t_scheduled",
+    "t_send",
+    "t_usable",
+    "tile_id",
+    "timing"
+  ],
+  "cell_id": "source-a-compute-01-processes",
+  "timing": "scheduled",
+  "stack": "A",
+  "config_path": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-01-processes.toml",
+  "config_sha256": "84b212c22c17a9516e463913a4d679b52a287213f77a3976c55d0601d857d065",
+  "config_text": "stack = \"A\"\n[harness]\nruns_dir = \"/home/pulak/Desktop/issue8-source-controls-20261220/runs\"\nmonitors = [\"processes\"]\nwarmup_frames = 3\nstart_delay_s = 1.0\nsampler_interval_s = 0.01\nmemory_clock_interval_s = 0.0\npreflight_window_s = 0.5\npreflight_wait_s = 0.0\ngpu_load_limit_pct = 10.0\n\n[model]\nname = \"gemma-3-4b-it\"\nquant = \"QAT Q4_0\"\nprompt = \"Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.\"\nmax_tokens = 1\nlabels = [\"keep\", \"drop\"]\n[llama_server]\nserver_bin = \"/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server\"\nmodel = \"/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf\"\nmmproj = \"/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf\"\nport = 18418\nrequest_timeout_s = 120\n[tiles]\ndir = \"/data/projects/rohan/tiles\"\n\n[[cells]]\nid = \"source-a-compute-01-processes\"\ncadence_s = 5.0\ndeadline_s = 5.0\nframes = 10\nco_runner = \"compute\"\nco_runner_bin = \"/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner\"\nco_runner_size = 4096\nco_runner_memory_mib = 512\nco_runner_batch = 1\nco_runner_pause_ms = 0.0\n",
+  "harness_commit": "b1e95c6",
+  "performance_eligible": true,
+  "measurement_scope": "observed-contention",
+  "engine_kind": "llama",
+  "serving": {
+    "engine": "llama",
+    "client": "openai-chat",
+    "protocol": "openai-chat-sse"
+  },
+  "client": {
+    "name": "openai-chat",
+    "protocol": "openai-chat-sse",
+    "request_timeout_s": 120.0,
+    "stream": true,
+    "temperature": 0,
+    "ignore_eos": true,
+    "cache_prompt": false
+  },
+  "monitors": [
+    "processes"
+  ],
+  "model": "gemma-3-4b-it",
+  "quant": "QAT Q4_0",
+  "model_file_sha256": null,
+  "prompt": "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.",
+  "max_tokens": 1,
+  "labels": [
+    "keep",
+    "drop"
+  ],
+  "tiles": "sentinel2:/data/projects/rohan/tiles",
+  "n_tiles": 83,
+  "schedule": "mailbox",
+  "cadence_s": 5.0,
+  "deadline_s": 5.0,
+  "duration_s": null,
+  "co_runner": "compute",
+  "power_mode_requested": "current",
+  "power_mode_before": "120W",
+  "power_mode_during": "120W",
+  "warmup_frames": 3,
+  "frames_requested": 10,
+  "wall_start": "2026-12-21T22:26:18-05:00",
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Mon Dec 21 22:26:18 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    On  |   00000000:01:00.0 Off |                  N/A |\n| N/A   57C  N/A              21W /  N/A  | Not Supported          |     97%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2589      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2665      G   /usr/bin/gnome-shell                      5MiB |\n|    0   N/A  N/A           87580      C   ...build-issue7/bin/llama-server       7150MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "start_wait_s": 5.0,
+  "sensors": {
+    "gpu_power": true,
+    "board_power": true,
+    "gpu_clock": true,
+    "memory_clock": false,
+    "memory_clock_interval_s": 0.0
+  },
+  "preflight": {
+    "gpu_load_limit_pct": 10.0,
+    "window_s": 0.5,
+    "wait_s": 0.0,
+    "stopped_waiting": "wait_s",
+    "attempts": [
+      {
+        "attempt": 1,
+        "verdict": "busy"
+      }
+    ]
+  },
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": null,
+    "burst_size": null,
+    "placement": "host",
+    "image": null,
+    "compute_neighbour": null,
+    "sharing": "timeslice",
+    "sms_per_tenant": null,
+    "sms_requested": null,
+    "sms_planned": null,
+    "sms_verified": null,
+    "gpu_sms": null,
+    "sms_per_chunk": null,
+    "partitions": [],
+    "lspart": null,
+    "other_mps_at_start": null
+  },
+  "engine": {
+    "name": "llama.cpp",
+    "version": "bee23322f1baa3d2dd16b8339bed6aff4a8eb663",
+    "protocol": "openai-chat-sse",
+    "endpoint": "http://127.0.0.1:18418",
+    "command": [
+      "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "--model",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+      "--mmproj",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf",
+      "--n-gpu-layers",
+      "99",
+      "--port",
+      "18418",
+      "--parallel",
+      "1",
+      "--no-cont-batching"
+    ],
+    "env": {},
+    "container": null,
+    "lifecycle": "resident across source arms; new engine for each block"
+  },
+  "co_tenants_excluded_pids": [
+    87580
+  ],
+  "measurement_end_monotonic": 7070.835816212,
+  "wall_end": "2026-12-21T22:27:21-05:00",
+  "complete": true,
+  "stop_reason": "completed",
+  "process_monitor": {
+    "interval_s": 1.0,
+    "samples": [
+      {
+        "start": 7008.533447939,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7008.570739889
+      },
+      {
+        "start": 7009.533527125,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7009.551241268
+      },
+      {
+        "start": 7010.533550752,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7010.550987082
+      },
+      {
+        "start": 7011.533523439,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7011.553563419
+      },
+      {
+        "start": 7012.533541405,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7012.551195938
+      },
+      {
+        "start": 7013.533514872,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7013.554162876
+      },
+      {
+        "start": 7014.533518259,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7014.550445289
+      },
+      {
+        "start": 7015.533526726,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7015.552708325
+      },
+      {
+        "start": 7016.533510481,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7016.549125955
+      },
+      {
+        "start": 7017.533524445,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7017.551035749
+      },
+      {
+        "start": 7018.533514484,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7018.565183835
+      },
+      {
+        "start": 7019.533537652,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7019.575561704
+      },
+      {
+        "start": 7020.533510991,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7020.569369807
+      },
+      {
+        "start": 7021.533530632,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7021.57013249
+      },
+      {
+        "start": 7022.53350895,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7022.569767281
+      },
+      {
+        "start": 7023.533523342,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7023.550958359
+      },
+      {
+        "start": 7024.533510376,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7024.550930089
+      },
+      {
+        "start": 7025.533540555,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7025.54917989
+      },
+      {
+        "start": 7026.533516056,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7026.568608665
+      },
+      {
+        "start": 7027.533540068,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7027.572721668
+      },
+      {
+        "start": 7028.533517958,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7028.550192454
+      },
+      {
+        "start": 7029.533531214,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7029.551526637
+      },
+      {
+        "start": 7030.533513707,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7030.550125277
+      },
+      {
+        "start": 7031.533544951,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7031.575098092
+      },
+      {
+        "start": 7032.533515611,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7032.564196397
+      },
+      {
+        "start": 7033.533546358,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7033.551253292
+      },
+      {
+        "start": 7034.533523907,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7034.549958109
+      },
+      {
+        "start": 7035.533541208,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7035.54946079
+      },
+      {
+        "start": 7036.533531544,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7036.572682647
+      },
+      {
+        "start": 7037.533548236,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7037.571740329
+      },
+      {
+        "start": 7038.533517184,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7038.550285467
+      },
+      {
+        "start": 7039.533526056,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7039.551028519
+      },
+      {
+        "start": 7040.533512068,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7040.550727819
+      },
+      {
+        "start": 7041.533515217,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7041.565316683
+      },
+      {
+        "start": 7042.533513815,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7042.570768295
+      },
+      {
+        "start": 7043.533515529,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7043.550852235
+      },
+      {
+        "start": 7044.533529189,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7044.549912826
+      },
+      {
+        "start": 7045.533539274,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7045.550587518
+      },
+      {
+        "start": 7046.533536807,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7046.567825325
+      },
+      {
+        "start": 7047.533534956,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7047.570895076
+      },
+      {
+        "start": 7048.5335432,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7048.550950702
+      },
+      {
+        "start": 7049.533538109,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7049.550836047
+      },
+      {
+        "start": 7050.533544466,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7050.550968228
+      },
+      {
+        "start": 7051.53353893,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7051.568525324
+      },
+      {
+        "start": 7052.533540364,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7052.566882962
+      },
+      {
+        "start": 7053.533537109,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7053.550874187
+      },
+      {
+        "start": 7054.533542725,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7054.549002556
+      },
+      {
+        "start": 7055.533540069,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7055.549812311
+      },
+      {
+        "start": 7056.533542188,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7056.570134648
+      },
+      {
+        "start": 7057.533538024,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7057.571759843
+      },
+      {
+        "start": 7058.533544075,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7058.550568776
+      },
+      {
+        "start": 7059.533542065,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7059.549744021
+      },
+      {
+        "start": 7060.53354999,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7060.551376639
+      },
+      {
+        "start": 7061.533538867,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7061.567944034
+      },
+      {
+        "start": 7062.533545495,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7062.574142661
+      },
+      {
+        "start": 7063.533539079,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7063.548385525
+      },
+      {
+        "start": 7064.533547427,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7064.55099658
+      },
+      {
+        "start": 7065.533539898,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7065.550597006
+      },
+      {
+        "start": 7066.53354795,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7066.574728419
+      },
+      {
+        "start": 7067.533540089,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7067.563957153
+      },
+      {
+        "start": 7068.533541186,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7068.551812926
+      },
+      {
+        "start": 7069.533541924,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7069.550750596
+      },
+      {
+        "start": 7070.533539752,
+        "processes": [
+          {
+            "pid": 88064,
+            "name": "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+            "used_mib": "364"
+          }
+        ],
+        "end": 7070.550442769
+      }
+    ]
+  },
+  "frames_emitted": 10,
+  "frames_served": 10,
+  "frames_overwritten": 0,
+  "frames_error": 0,
+  "emitter_faults": [],
+  "resource_co_runner": {
+    "mode": "compute",
+    "started": true,
+    "stopped": true,
+    "command": [
+      "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner",
+      "--mode",
+      "compute",
+      "--ready",
+      "/home/pulak/Desktop/issue8-source-controls-20261220/runs/source-a-compute-01-processes-20261221-222618/co-runner-ready.json",
+      "--size",
+      "4096",
+      "--memory-mib",
+      "512",
+      "--batch",
+      "1",
+      "--pause-ms",
+      "0.0"
+    ],
+    "sha256": "62fbbdf9dd02dc44a2abfeaab64aa904094d72650d31c8b9ccfce561d909f38b",
+    "pid": 88064,
+    "ready": {
+      "mode": "compute",
+      "pid": 88064,
+      "ready_ns": 7008529205244,
+      "clock": "CLOCK_MONOTONIC",
+      "sms": 20,
+      "bytes_per_buffer": 67108864,
+      "size": 4096,
+      "batch": 1,
+      "pause_ms": 0
+    },
+    "returncode": 0,
+    "exited_early": false,
+    "iterations": 7941
+  },
+  "power_mode_after": "120W",
+  "sensor_read_failures": {
+    "gpu_power": 0,
+    "board_power": 0,
+    "gpu_clock": 0,
+    "memory_clock": 0
+  }
+}
