@@ -1,0 +1,466 @@
+{
+  "run_id": "b34d4399-04a7-4ae3-bcc6-442e630af386",
+  "record_schema": "harness.request",
+  "record_schema_version": 1,
+  "record_clock": "CLOCK_MONOTONIC",
+  "record_time_unit": "seconds",
+  "record_fields": [
+    "co_tenants",
+    "control_tick",
+    "deadline",
+    "engine",
+    "engine_decode_ms",
+    "engine_prompt_ms",
+    "engine_stages_ms",
+    "error",
+    "model",
+    "n_actions",
+    "n_output_tokens",
+    "n_prompt_tokens",
+    "outcome",
+    "output_text",
+    "power_mode",
+    "quant",
+    "req_id",
+    "t_arrival",
+    "t_engine_ready",
+    "t_engine_start",
+    "t_engine_submit",
+    "t_first_token",
+    "t_last_token",
+    "t_process_sample",
+    "t_scheduled",
+    "t_send",
+    "t_usable",
+    "tile_id",
+    "timing"
+  ],
+  "cell_id": "source-a-none-02-processes",
+  "timing": "scheduled",
+  "stack": "A",
+  "config_path": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-none-02-processes.toml",
+  "config_sha256": "709538f21c9796f15e04ba74edd898fde51eb2cd128aa38c2a56a0571d0c418d",
+  "config_text": "stack = \"A\"\n[harness]\nruns_dir = \"/home/pulak/Desktop/issue8-source-controls-20261220/runs\"\nmonitors = [\"processes\"]\nwarmup_frames = 3\nstart_delay_s = 1.0\nsampler_interval_s = 0.01\nmemory_clock_interval_s = 0.0\npreflight_window_s = 0.5\npreflight_wait_s = 0.0\ngpu_load_limit_pct = 10.0\n\n[model]\nname = \"gemma-3-4b-it\"\nquant = \"QAT Q4_0\"\nprompt = \"Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.\"\nmax_tokens = 1\nlabels = [\"keep\", \"drop\"]\n[llama_server]\nserver_bin = \"/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server\"\nmodel = \"/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf\"\nmmproj = \"/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf\"\nport = 18418\nrequest_timeout_s = 120\n[tiles]\ndir = \"/data/projects/rohan/tiles\"\n\n[[cells]]\nid = \"source-a-none-02-processes\"\ncadence_s = 5.0\ndeadline_s = 5.0\nframes = 10\nco_runner = \"none\"\n",
+  "harness_commit": "b1e95c6",
+  "performance_eligible": true,
+  "measurement_scope": "observed-contention",
+  "engine_kind": "llama",
+  "serving": {
+    "engine": "llama",
+    "client": "openai-chat",
+    "protocol": "openai-chat-sse"
+  },
+  "client": {
+    "name": "openai-chat",
+    "protocol": "openai-chat-sse",
+    "request_timeout_s": 120.0,
+    "stream": true,
+    "temperature": 0,
+    "ignore_eos": true,
+    "cache_prompt": false
+  },
+  "monitors": [
+    "processes"
+  ],
+  "model": "gemma-3-4b-it",
+  "quant": "QAT Q4_0",
+  "model_file_sha256": null,
+  "prompt": "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop.",
+  "max_tokens": 1,
+  "labels": [
+    "keep",
+    "drop"
+  ],
+  "tiles": "sentinel2:/data/projects/rohan/tiles",
+  "n_tiles": 83,
+  "schedule": "mailbox",
+  "cadence_s": 5.0,
+  "deadline_s": 5.0,
+  "duration_s": null,
+  "co_runner": "none",
+  "power_mode_requested": "current",
+  "power_mode_before": "120W",
+  "power_mode_during": "120W",
+  "warmup_frames": 3,
+  "frames_requested": 10,
+  "wall_start": "2026-12-21T22:43:46-05:00",
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Mon Dec 21 22:43:46 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    On  |   00000000:01:00.0 Off |                  N/A |\n| N/A   51C  N/A              31W /  N/A  | Not Supported          |     97%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2589      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2665      G   /usr/bin/gnome-shell                      5MiB |\n|    0   N/A  N/A          124392      C   ...build-issue7/bin/llama-server       7150MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "start_wait_s": 5.0,
+  "sensors": {
+    "gpu_power": true,
+    "board_power": true,
+    "gpu_clock": true,
+    "memory_clock": false,
+    "memory_clock_interval_s": 0.0
+  },
+  "preflight": {
+    "gpu_load_limit_pct": 10.0,
+    "window_s": 0.5,
+    "wait_s": 0.0,
+    "stopped_waiting": "wait_s",
+    "attempts": [
+      {
+        "attempt": 1,
+        "verdict": "busy"
+      }
+    ]
+  },
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": null,
+    "burst_size": null,
+    "placement": "host",
+    "image": null,
+    "compute_neighbour": null,
+    "sharing": "timeslice",
+    "sms_per_tenant": null,
+    "sms_requested": null,
+    "sms_planned": null,
+    "sms_verified": null,
+    "gpu_sms": null,
+    "sms_per_chunk": null,
+    "partitions": [],
+    "lspart": null,
+    "other_mps_at_start": null
+  },
+  "engine": {
+    "name": "llama.cpp",
+    "version": "bee23322f1baa3d2dd16b8339bed6aff4a8eb663",
+    "protocol": "openai-chat-sse",
+    "endpoint": "http://127.0.0.1:18418",
+    "command": [
+      "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "--model",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+      "--mmproj",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf",
+      "--n-gpu-layers",
+      "99",
+      "--port",
+      "18418",
+      "--parallel",
+      "1",
+      "--no-cont-batching"
+    ],
+    "env": {},
+    "container": null,
+    "lifecycle": "resident across source arms; new engine for each block"
+  },
+  "co_tenants_excluded_pids": [
+    124392
+  ],
+  "measurement_end_monotonic": 8111.502816882,
+  "wall_end": "2026-12-21T22:44:42-05:00",
+  "complete": true,
+  "stop_reason": "completed",
+  "process_monitor": {
+    "interval_s": 1.0,
+    "samples": [
+      {
+        "start": 8055.825971444,
+        "processes": [],
+        "end": 8055.840188806
+      },
+      {
+        "start": 8056.826055459,
+        "processes": [],
+        "end": 8056.841752095
+      },
+      {
+        "start": 8057.826044865,
+        "processes": [],
+        "end": 8057.839417499
+      },
+      {
+        "start": 8058.826047351,
+        "processes": [],
+        "end": 8058.84249802
+      },
+      {
+        "start": 8059.82604418,
+        "processes": [],
+        "end": 8059.840037375
+      },
+      {
+        "start": 8060.826053537,
+        "processes": [],
+        "end": 8060.840582248
+      },
+      {
+        "start": 8061.826053283,
+        "processes": [],
+        "end": 8061.840583959
+      },
+      {
+        "start": 8062.826053429,
+        "processes": [],
+        "end": 8062.839747274
+      },
+      {
+        "start": 8063.826054585,
+        "processes": [],
+        "end": 8063.840359383
+      },
+      {
+        "start": 8064.826056793,
+        "processes": [],
+        "end": 8064.839670972
+      },
+      {
+        "start": 8065.826056151,
+        "processes": [],
+        "end": 8065.840277189
+      },
+      {
+        "start": 8066.82606245,
+        "processes": [],
+        "end": 8066.840409719
+      },
+      {
+        "start": 8067.826045128,
+        "processes": [],
+        "end": 8067.84024737
+      },
+      {
+        "start": 8068.826056553,
+        "processes": [],
+        "end": 8068.840509183
+      },
+      {
+        "start": 8069.826056424,
+        "processes": [],
+        "end": 8069.840351194
+      },
+      {
+        "start": 8070.82606468,
+        "processes": [],
+        "end": 8070.840272338
+      },
+      {
+        "start": 8071.82606164,
+        "processes": [],
+        "end": 8071.840325835
+      },
+      {
+        "start": 8072.826060003,
+        "processes": [],
+        "end": 8072.840157931
+      },
+      {
+        "start": 8073.826057693,
+        "processes": [],
+        "end": 8073.8402996
+      },
+      {
+        "start": 8074.826063448,
+        "processes": [],
+        "end": 8074.840292856
+      },
+      {
+        "start": 8075.826054731,
+        "processes": [],
+        "end": 8075.840384297
+      },
+      {
+        "start": 8076.826052784,
+        "processes": [],
+        "end": 8076.840224693
+      },
+      {
+        "start": 8077.826056837,
+        "processes": [],
+        "end": 8077.840381033
+      },
+      {
+        "start": 8078.826058523,
+        "processes": [],
+        "end": 8078.840182682
+      },
+      {
+        "start": 8079.826058213,
+        "processes": [],
+        "end": 8079.840439056
+      },
+      {
+        "start": 8080.826056913,
+        "processes": [],
+        "end": 8080.840482265
+      },
+      {
+        "start": 8081.826056174,
+        "processes": [],
+        "end": 8081.840232657
+      },
+      {
+        "start": 8082.826058261,
+        "processes": [],
+        "end": 8082.840426844
+      },
+      {
+        "start": 8083.826061862,
+        "processes": [],
+        "end": 8083.840420344
+      },
+      {
+        "start": 8084.826056898,
+        "processes": [],
+        "end": 8084.840256964
+      },
+      {
+        "start": 8085.826061469,
+        "processes": [],
+        "end": 8085.840823357
+      },
+      {
+        "start": 8086.826062309,
+        "processes": [],
+        "end": 8086.840354227
+      },
+      {
+        "start": 8087.826061729,
+        "processes": [],
+        "end": 8087.84043222
+      },
+      {
+        "start": 8088.826072908,
+        "processes": [],
+        "end": 8088.841095073
+      },
+      {
+        "start": 8089.826057194,
+        "processes": [],
+        "end": 8089.840135955
+      },
+      {
+        "start": 8090.826052522,
+        "processes": [],
+        "end": 8090.840283042
+      },
+      {
+        "start": 8091.826054883,
+        "processes": [],
+        "end": 8091.840311041
+      },
+      {
+        "start": 8092.82606443,
+        "processes": [],
+        "end": 8092.840088368
+      },
+      {
+        "start": 8093.826065014,
+        "processes": [],
+        "end": 8093.839945905
+      },
+      {
+        "start": 8094.8260656,
+        "processes": [],
+        "end": 8094.840189019
+      },
+      {
+        "start": 8095.826065336,
+        "processes": [],
+        "end": 8095.839446859
+      },
+      {
+        "start": 8096.826052114,
+        "processes": [],
+        "end": 8096.840247995
+      },
+      {
+        "start": 8097.826054217,
+        "processes": [],
+        "end": 8097.840282904
+      },
+      {
+        "start": 8098.826056862,
+        "processes": [],
+        "end": 8098.839548513
+      },
+      {
+        "start": 8099.826051293,
+        "processes": [],
+        "end": 8099.840167433
+      },
+      {
+        "start": 8100.826054834,
+        "processes": [],
+        "end": 8100.839479578
+      },
+      {
+        "start": 8101.826051146,
+        "processes": [],
+        "end": 8101.840110602
+      },
+      {
+        "start": 8102.826051415,
+        "processes": [],
+        "end": 8102.840386861
+      },
+      {
+        "start": 8103.826050144,
+        "processes": [],
+        "end": 8103.840209795
+      },
+      {
+        "start": 8104.826055741,
+        "processes": [],
+        "end": 8104.84047076
+      },
+      {
+        "start": 8105.826054238,
+        "processes": [],
+        "end": 8105.840375451
+      },
+      {
+        "start": 8106.826049211,
+        "processes": [],
+        "end": 8106.839675159
+      },
+      {
+        "start": 8107.826052536,
+        "processes": [],
+        "end": 8107.840429269
+      },
+      {
+        "start": 8108.82605472,
+        "processes": [],
+        "end": 8108.839797242
+      },
+      {
+        "start": 8109.826057172,
+        "processes": [],
+        "end": 8109.84037084
+      },
+      {
+        "start": 8110.826056007,
+        "processes": [],
+        "end": 8110.840386415
+      }
+    ]
+  },
+  "frames_emitted": 10,
+  "frames_served": 10,
+  "frames_overwritten": 0,
+  "frames_error": 0,
+  "emitter_faults": [],
+  "resource_co_runner": {
+    "mode": "none",
+    "started": false,
+    "stopped": false
+  },
+  "power_mode_after": "120W",
+  "sensor_read_failures": {
+    "gpu_power": 0,
+    "board_power": 0,
+    "gpu_clock": 0,
+    "memory_clock": 0
+  }
+}

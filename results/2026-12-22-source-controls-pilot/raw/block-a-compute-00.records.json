@@ -1,0 +1,2402 @@
+{
+  "job": {
+    "stack": "A",
+    "load": "compute",
+    "block": 0,
+    "seed": 20261221,
+    "arms": [
+      {
+        "source": "device",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-device.toml",
+        "config_sha256": "9fb250d45879a2bb571e1a9746a08d984c257098806e22bb6ffcfa9d99406cf4"
+      },
+      {
+        "source": "device-memory",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-device-memory.toml",
+        "config_sha256": "8290cc3395081bae25aac4f62272e857ec74845f4adf33c0e328935333801f8e"
+      },
+      {
+        "source": "gpu_util",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-gpu_util.toml",
+        "config_sha256": "e4100b3d5bddfc5d4d69b51eb5b71837373e1901b79adebb990646953ab5994a"
+      },
+      {
+        "source": "off",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-off.toml",
+        "config_sha256": "d7dacfa40425198e17a483aea3189fc7169e9f74b07f40adb4c3352d2cdeac9e"
+      },
+      {
+        "source": "tegrastats",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-tegrastats.toml",
+        "config_sha256": "09f1a47100a8a0396ba2fd74362f63379ec9481921861bd2e4bbaad3360efe84"
+      },
+      {
+        "source": "processes",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-processes.toml",
+        "config_sha256": "b6096d8a6b3e19fdce2f3b4844270ce0bde2ff3dde8fa55da89c07c21a43be02"
+      }
+    ],
+    "timeout_s": 750
+  },
+  "cells": [
+    {
+      "arm": {
+        "source": "device",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-device.toml",
+        "config_sha256": "9fb250d45879a2bb571e1a9746a08d984c257098806e22bb6ffcfa9d99406cf4"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-device.toml",
+      "complete": true,
+      "directory": "/home/pulak/Desktop/issue8-source-controls-20261220/runs/source-a-compute-00-device-20261221-215904",
+      "records": 10,
+      "requests_sent": 10,
+      "client_calls": [
+        {
+          "start_ns": 5374605927752,
+          "end_ns": 5377635660895,
+          "pid": 20615,
+          "process_cpu_ns": 89216188,
+          "main_thread_cpu_ns": 24564889,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 203145412
+        },
+        {
+          "start_ns": 5377635703977,
+          "end_ns": 5380565961173,
+          "pid": 20615,
+          "process_cpu_ns": 69483312,
+          "main_thread_cpu_ns": 5098024,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 137924104
+        },
+        {
+          "start_ns": 5380565993747,
+          "end_ns": 5383483446410,
+          "pid": 20615,
+          "process_cpu_ns": 68245492,
+          "main_thread_cpu_ns": 4510920,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 119087833
+        },
+        {
+          "start_ns": 5388483859481,
+          "end_ns": 5391550519022,
+          "pid": 20615,
+          "process_cpu_ns": 75087402,
+          "main_thread_cpu_ns": 4968485,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 125967645
+        },
+        {
+          "start_ns": 5393483739644,
+          "end_ns": 5396546775783,
+          "pid": 20615,
+          "process_cpu_ns": 73910448,
+          "main_thread_cpu_ns": 5085047,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 126208945
+        },
+        {
+          "start_ns": 5398483976239,
+          "end_ns": 5401545687764,
+          "pid": 20615,
+          "process_cpu_ns": 71147235,
+          "main_thread_cpu_ns": 4967935,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 121573085
+        },
+        {
+          "start_ns": 5403483907912,
+          "end_ns": 5406402014227,
+          "pid": 20615,
+          "process_cpu_ns": 70294865,
+          "main_thread_cpu_ns": 5077607,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 119664486
+        },
+        {
+          "start_ns": 5408484357919,
+          "end_ns": 5411408671298,
+          "pid": 20615,
+          "process_cpu_ns": 69643798,
+          "main_thread_cpu_ns": 4868975,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 117050272
+        },
+        {
+          "start_ns": 5413484049492,
+          "end_ns": 5416436656420,
+          "pid": 20615,
+          "process_cpu_ns": 70571152,
+          "main_thread_cpu_ns": 4969115,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 120172108
+        },
+        {
+          "start_ns": 5418483965356,
+          "end_ns": 5421410433457,
+          "pid": 20615,
+          "process_cpu_ns": 70104125,
+          "main_thread_cpu_ns": 4878898,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 124315540
+        },
+        {
+          "start_ns": 5423483778690,
+          "end_ns": 5426413871056,
+          "pid": 20615,
+          "process_cpu_ns": 68409978,
+          "main_thread_cpu_ns": 4880799,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 126681112
+        },
+        {
+          "start_ns": 5428484223896,
+          "end_ns": 5431406651382,
+          "pid": 20615,
+          "process_cpu_ns": 69439623,
+          "main_thread_cpu_ns": 5265033,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 123185733
+        },
+        {
+          "start_ns": 5433484019127,
+          "end_ns": 5436413827633,
+          "pid": 20615,
+          "process_cpu_ns": 69200952,
+          "main_thread_cpu_ns": 5158420,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 124625374
+        }
+      ],
+      "policy_calls": [],
+      "native_calls": [
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5374717493553,
+            "start_ns": 5374717493553,
+            "ready_ns": 5377633852644,
+            "process_cpu_ns": 118277354,
+            "pid": 20635
+          },
+          "sent": 5374.605931067,
+          "received": 5377.635613432
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5377722822804,
+            "start_ns": 5377722822804,
+            "ready_ns": 5380564500773,
+            "process_cpu_ns": 53034199,
+            "pid": 20635
+          },
+          "sent": 5377.635705616,
+          "received": 5380.56592371
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5380647336394,
+            "start_ns": 5380647336394,
+            "ready_ns": 5383482132611,
+            "process_cpu_ns": 39900068,
+            "pid": 20635
+          },
+          "sent": 5380.565995441,
+          "received": 5383.483415086
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5388568851135,
+            "start_ns": 5388568851135,
+            "ready_ns": 5391549277019,
+            "process_cpu_ns": 43510849,
+            "pid": 20635
+          },
+          "sent": 5388.483864666,
+          "received": 5391.550490392
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5393570112703,
+            "start_ns": 5393570112703,
+            "ready_ns": 5396545291715,
+            "process_cpu_ns": 42546440,
+            "pid": 20635
+          },
+          "sent": 5393.483744755,
+          "received": 5396.546740764
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5398566454519,
+            "start_ns": 5398566454519,
+            "ready_ns": 5401544366891,
+            "process_cpu_ns": 42112873,
+            "pid": 20635
+          },
+          "sent": 5398.483980859,
+          "received": 5401.545654606
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5403565550901,
+            "start_ns": 5403565550901,
+            "ready_ns": 5406400537336,
+            "process_cpu_ns": 40377171,
+            "pid": 20635
+          },
+          "sent": 5403.483912347,
+          "received": 5406.401981319
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5408562925307,
+            "start_ns": 5408562925307,
+            "ready_ns": 5411407154259,
+            "process_cpu_ns": 41143663,
+            "pid": 20635
+          },
+          "sent": 5408.484362326,
+          "received": 5411.408637632
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5413587115754,
+            "start_ns": 5413587115754,
+            "ready_ns": 5416435133604,
+            "process_cpu_ns": 41033368,
+            "pid": 20635
+          },
+          "sent": 5413.484055251,
+          "received": 5416.436623642
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5418570233126,
+            "start_ns": 5418570233126,
+            "ready_ns": 5421408981640,
+            "process_cpu_ns": 40810360,
+            "pid": 20635
+          },
+          "sent": 5418.483969393,
+          "received": 5421.410400513
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5423571925224,
+            "start_ns": 5423571925224,
+            "ready_ns": 5426412410146,
+            "process_cpu_ns": 40793863,
+            "pid": 20635
+          },
+          "sent": 5423.483783635,
+          "received": 5426.413838278
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5428569465678,
+            "start_ns": 5428569465678,
+            "ready_ns": 5431405154482,
+            "process_cpu_ns": 40459610,
+            "pid": 20635
+          },
+          "sent": 5428.484229072,
+          "received": 5431.406618003
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5433571078140,
+            "start_ns": 5433571078140,
+            "ready_ns": 5436412366094,
+            "process_cpu_ns": 40100287,
+            "pid": 20635
+          },
+          "sent": 5433.484024488,
+          "received": 5436.413793708
+        }
+      ],
+      "query_calls": []
+    },
+    {
+      "arm": {
+        "source": "device-memory",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-device-memory.toml",
+        "config_sha256": "8290cc3395081bae25aac4f62272e857ec74845f4adf33c0e328935333801f8e"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-device-memory.toml",
+      "complete": true,
+      "directory": "/home/pulak/Desktop/issue8-source-controls-20261220/runs/source-a-compute-00-device-memory-20261221-220007",
+      "records": 10,
+      "requests_sent": 10,
+      "client_calls": [
+        {
+          "start_ns": 5437351865711,
+          "end_ns": 5440405697547,
+          "pid": 20615,
+          "process_cpu_ns": 71135502,
+          "main_thread_cpu_ns": 4916918,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 122232887
+        },
+        {
+          "start_ns": 5440405725492,
+          "end_ns": 5443467302901,
+          "pid": 20615,
+          "process_cpu_ns": 71439894,
+          "main_thread_cpu_ns": 4628147,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 122636983
+        },
+        {
+          "start_ns": 5443467331697,
+          "end_ns": 5446516787970,
+          "pid": 20615,
+          "process_cpu_ns": 71215194,
+          "main_thread_cpu_ns": 4657698,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 116660614
+        },
+        {
+          "start_ns": 5451517147783,
+          "end_ns": 5454573587768,
+          "pid": 20615,
+          "process_cpu_ns": 71480916,
+          "main_thread_cpu_ns": 5385724,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 121758220
+        },
+        {
+          "start_ns": 5456517786171,
+          "end_ns": 5459574408258,
+          "pid": 20615,
+          "process_cpu_ns": 71063115,
+          "main_thread_cpu_ns": 5062289,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 122149543
+        },
+        {
+          "start_ns": 5461517613411,
+          "end_ns": 5464569640840,
+          "pid": 20615,
+          "process_cpu_ns": 71437505,
+          "main_thread_cpu_ns": 5048418,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 115924947
+        },
+        {
+          "start_ns": 5466517868847,
+          "end_ns": 5469566058179,
+          "pid": 20615,
+          "process_cpu_ns": 70887397,
+          "main_thread_cpu_ns": 5115712,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 116601462
+        },
+        {
+          "start_ns": 5471517255674,
+          "end_ns": 5474563779396,
+          "pid": 20615,
+          "process_cpu_ns": 72730859,
+          "main_thread_cpu_ns": 4957046,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 110448936
+        },
+        {
+          "start_ns": 5476516993258,
+          "end_ns": 5479574425924,
+          "pid": 20615,
+          "process_cpu_ns": 75590543,
+          "main_thread_cpu_ns": 5162427,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 115425715
+        },
+        {
+          "start_ns": 5481517624119,
+          "end_ns": 5484571835026,
+          "pid": 20615,
+          "process_cpu_ns": 75641929,
+          "main_thread_cpu_ns": 5276896,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 119522952
+        },
+        {
+          "start_ns": 5486517040804,
+          "end_ns": 5489575595876,
+          "pid": 20615,
+          "process_cpu_ns": 75635051,
+          "main_thread_cpu_ns": 5176917,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 122861886
+        },
+        {
+          "start_ns": 5491517788495,
+          "end_ns": 5494579570799,
+          "pid": 20615,
+          "process_cpu_ns": 75641221,
+          "main_thread_cpu_ns": 5010460,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 121289346
+        },
+        {
+          "start_ns": 5496517765311,
+          "end_ns": 5499577008976,
+          "pid": 20615,
+          "process_cpu_ns": 73954123,
+          "main_thread_cpu_ns": 5035860,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 122166817
+        }
+      ],
+      "policy_calls": [],
+      "native_calls": [
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5437436926018,
+            "start_ns": 5437436926018,
+            "ready_ns": 5440404429127,
+            "process_cpu_ns": 41298734,
+            "pid": 20635
+          },
+          "sent": 5437.351868656,
+          "received": 5440.405667465
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5440489179696,
+            "start_ns": 5440489179696,
+            "ready_ns": 5443466003138,
+            "process_cpu_ns": 41332662,
+            "pid": 20635
+          },
+          "sent": 5440.40572689,
+          "received": 5443.467270447
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5443544045161,
+            "start_ns": 5443544045161,
+            "ready_ns": 5446515414624,
+            "process_cpu_ns": 42239434,
+            "pid": 20635
+          },
+          "sent": 5443.467333345,
+          "received": 5446.516757896
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5451600917244,
+            "start_ns": 5451600917244,
+            "ready_ns": 5454572212025,
+            "process_cpu_ns": 41053864,
+            "pid": 20635
+          },
+          "sent": 5451.517152264,
+          "received": 5454.573554982
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5456602562090,
+            "start_ns": 5456602562090,
+            "ready_ns": 5459573061551,
+            "process_cpu_ns": 40403150,
+            "pid": 20635
+          },
+          "sent": 5456.517790643,
+          "received": 5459.574375591
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5461595610789,
+            "start_ns": 5461595610789,
+            "ready_ns": 5464568296716,
+            "process_cpu_ns": 41048480,
+            "pid": 20635
+          },
+          "sent": 5461.517618059,
+          "received": 5464.569607238
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5466596331134,
+            "start_ns": 5466596331134,
+            "ready_ns": 5469564524240,
+            "process_cpu_ns": 40905036,
+            "pid": 20635
+          },
+          "sent": 5466.517873208,
+          "received": 5469.566023179
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5471590134332,
+            "start_ns": 5471590134332,
+            "ready_ns": 5474562487374,
+            "process_cpu_ns": 40219865,
+            "pid": 20635
+          },
+          "sent": 5471.517259813,
+          "received": 5474.563746488
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5476595837186,
+            "start_ns": 5476595837186,
+            "ready_ns": 5479573049217,
+            "process_cpu_ns": 39718577,
+            "pid": 20635
+          },
+          "sent": 5476.516998388,
+          "received": 5479.574392323
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5481600076812,
+            "start_ns": 5481600076812,
+            "ready_ns": 5484570333774,
+            "process_cpu_ns": 39916513,
+            "pid": 20635
+          },
+          "sent": 5481.517628563,
+          "received": 5484.571799183
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5486602598103,
+            "start_ns": 5486602598103,
+            "ready_ns": 5489574299187,
+            "process_cpu_ns": 39982420,
+            "pid": 20635
+          },
+          "sent": 5486.51704523,
+          "received": 5489.575570247
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5491601582722,
+            "start_ns": 5491601582722,
+            "ready_ns": 5494578233814,
+            "process_cpu_ns": 40417420,
+            "pid": 20635
+          },
+          "sent": 5491.517793245,
+          "received": 5494.579537132
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5496606330863,
+            "start_ns": 5496606330863,
+            "ready_ns": 5499575702036,
+            "process_cpu_ns": 40474001,
+            "pid": 20635
+          },
+          "sent": 5496.517769894,
+          "received": 5499.576981531
+        }
+      ],
+      "query_calls": []
+    },
+    {
+      "arm": {
+        "source": "gpu_util",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-gpu_util.toml",
+        "config_sha256": "e4100b3d5bddfc5d4d69b51eb5b71837373e1901b79adebb990646953ab5994a"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-gpu_util.toml",
+      "complete": true,
+      "directory": "/home/pulak/Desktop/issue8-source-controls-20261220/runs/source-a-compute-00-gpu_util-20261221-220110",
+      "records": 10,
+      "requests_sent": 10,
+      "client_calls": [
+        {
+          "start_ns": 5500506793841,
+          "end_ns": 5503576183994,
+          "pid": 20615,
+          "process_cpu_ns": 5326745,
+          "main_thread_cpu_ns": 5190668,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 114264
+            }
+          },
+          "server_process_cpu_ns": 121754498
+        },
+        {
+          "start_ns": 5503576218160,
+          "end_ns": 5506648060150,
+          "pid": 20615,
+          "process_cpu_ns": 4962762,
+          "main_thread_cpu_ns": 4784602,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 124910
+            }
+          },
+          "server_process_cpu_ns": 121416678
+        },
+        {
+          "start_ns": 5506648093567,
+          "end_ns": 5509714621128,
+          "pid": 20615,
+          "process_cpu_ns": 4713213,
+          "main_thread_cpu_ns": 4604565,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 119715
+            }
+          },
+          "server_process_cpu_ns": 116127895
+        },
+        {
+          "start_ns": 5514715271574,
+          "end_ns": 5517784498209,
+          "pid": 20615,
+          "process_cpu_ns": 5746079,
+          "main_thread_cpu_ns": 5577680,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 153305
+            }
+          },
+          "server_process_cpu_ns": 120325317
+        },
+        {
+          "start_ns": 5519715719923,
+          "end_ns": 5522777615462,
+          "pid": 20615,
+          "process_cpu_ns": 5232142,
+          "main_thread_cpu_ns": 5066571,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 155658
+            }
+          },
+          "server_process_cpu_ns": 120975074
+        },
+        {
+          "start_ns": 5524715264164,
+          "end_ns": 5527774628462,
+          "pid": 20615,
+          "process_cpu_ns": 5311419,
+          "main_thread_cpu_ns": 5191778,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 121190
+            }
+          },
+          "server_process_cpu_ns": 114514933
+        },
+        {
+          "start_ns": 5529714852392,
+          "end_ns": 5532781928142,
+          "pid": 20615,
+          "process_cpu_ns": 5009056,
+          "main_thread_cpu_ns": 4894335,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 128981
+            }
+          },
+          "server_process_cpu_ns": 115653991
+        },
+        {
+          "start_ns": 5534715131353,
+          "end_ns": 5537768348582,
+          "pid": 20615,
+          "process_cpu_ns": 5149676,
+          "main_thread_cpu_ns": 4998552,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 151311
+            }
+          },
+          "server_process_cpu_ns": 109453214
+        },
+        {
+          "start_ns": 5539715563866,
+          "end_ns": 5542774308428,
+          "pid": 20615,
+          "process_cpu_ns": 5064366,
+          "main_thread_cpu_ns": 4911913,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 147831
+            }
+          },
+          "server_process_cpu_ns": 115378708
+        },
+        {
+          "start_ns": 5544715540893,
+          "end_ns": 5547780167768,
+          "pid": 20615,
+          "process_cpu_ns": 5362330,
+          "main_thread_cpu_ns": 5229898,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 135804
+            }
+          },
+          "server_process_cpu_ns": 118665172
+        },
+        {
+          "start_ns": 5549715392038,
+          "end_ns": 5552780892695,
+          "pid": 20615,
+          "process_cpu_ns": 5451368,
+          "main_thread_cpu_ns": 5219608,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 154661
+            }
+          },
+          "server_process_cpu_ns": 121540236
+        },
+        {
+          "start_ns": 5554715152973,
+          "end_ns": 5557778421369,
+          "pid": 20615,
+          "process_cpu_ns": 5442018,
+          "main_thread_cpu_ns": 5321101,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 125177
+            }
+          },
+          "server_process_cpu_ns": 119925511
+        },
+        {
+          "start_ns": 5559715637637,
+          "end_ns": 5562784749331,
+          "pid": 20615,
+          "process_cpu_ns": 5742922,
+          "main_thread_cpu_ns": 5600266,
+          "source_helper_cpu": {
+            "gpu_util": {
+              "pid": 20954,
+              "cpu_ns": 137315
+            }
+          },
+          "server_process_cpu_ns": 120231019
+        }
+      ],
+      "policy_calls": [],
+      "native_calls": [
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5500591489921,
+            "start_ns": 5500591489921,
+            "ready_ns": 5503574705370,
+            "process_cpu_ns": 41226870,
+            "pid": 20635
+          },
+          "sent": 5500.506797137,
+          "received": 5503.57614917
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5503659788728,
+            "start_ns": 5503659788728,
+            "ready_ns": 5506646775332,
+            "process_cpu_ns": 40254394,
+            "pid": 20635
+          },
+          "sent": 5503.576219687,
+          "received": 5506.648026354
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5506725615015,
+            "start_ns": 5506725615015,
+            "ready_ns": 5509713302606,
+            "process_cpu_ns": 41556382,
+            "pid": 20635
+          },
+          "sent": 5506.648095391,
+          "received": 5509.714588276
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5514799128961,
+            "start_ns": 5514799128961,
+            "ready_ns": 5517783074891,
+            "process_cpu_ns": 39987663,
+            "pid": 20635
+          },
+          "sent": 5514.71527687,
+          "received": 5517.784462357
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5519799478472,
+            "start_ns": 5519799478472,
+            "ready_ns": 5522776260598,
+            "process_cpu_ns": 40028251,
+            "pid": 20635
+          },
+          "sent": 5519.71572521,
+          "received": 5522.777582871
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5524793290973,
+            "start_ns": 5524793290973,
+            "ready_ns": 5527773239615,
+            "process_cpu_ns": 39726183,
+            "pid": 20635
+          },
+          "sent": 5524.715269044,
+          "received": 5527.774591268
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5529799453846,
+            "start_ns": 5529799453846,
+            "ready_ns": 5532780520249,
+            "process_cpu_ns": 39731015,
+            "pid": 20635
+          },
+          "sent": 5529.714856318,
+          "received": 5532.781893114
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5534787781279,
+            "start_ns": 5534787781279,
+            "ready_ns": 5537766955023,
+            "process_cpu_ns": 39228537,
+            "pid": 20635
+          },
+          "sent": 5534.715136242,
+          "received": 5537.768319564
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5539793598625,
+            "start_ns": 5539793598625,
+            "ready_ns": 5542773018063,
+            "process_cpu_ns": 39813494,
+            "pid": 20635
+          },
+          "sent": 5539.715568765,
+          "received": 5542.774275938
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5544797155623,
+            "start_ns": 5544797155623,
+            "ready_ns": 5547778745764,
+            "process_cpu_ns": 39659183,
+            "pid": 20635
+          },
+          "sent": 5544.715545634,
+          "received": 5547.780139796
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5549799506950,
+            "start_ns": 5549799506950,
+            "ready_ns": 5552779499598,
+            "process_cpu_ns": 39954115,
+            "pid": 20635
+          },
+          "sent": 5549.715396955,
+          "received": 5552.780860121
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5554798365777,
+            "start_ns": 5554798365777,
+            "ready_ns": 5557777150428,
+            "process_cpu_ns": 39372799,
+            "pid": 20635
+          },
+          "sent": 5554.715157204,
+          "received": 5557.778388109
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5559802226481,
+            "start_ns": 5559802226481,
+            "ready_ns": 5562783322650,
+            "process_cpu_ns": 39672686,
+            "pid": 20635
+          },
+          "sent": 5559.715642878,
+          "received": 5562.784717071
+        }
+      ],
+      "query_calls": []
+    },
+    {
+      "arm": {
+        "source": "off",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-off.toml",
+        "config_sha256": "d7dacfa40425198e17a483aea3189fc7169e9f74b07f40adb4c3352d2cdeac9e"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-off.toml",
+      "complete": true,
+      "directory": "/home/pulak/Desktop/issue8-source-controls-20261220/runs/source-a-compute-00-off-20261221-220213",
+      "records": 10,
+      "requests_sent": 10,
+      "client_calls": [
+        {
+          "start_ns": 5563763492093,
+          "end_ns": 5566837624728,
+          "pid": 20615,
+          "process_cpu_ns": 5359705,
+          "main_thread_cpu_ns": 5354780,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 119347032
+        },
+        {
+          "start_ns": 5566837652765,
+          "end_ns": 5569906992142,
+          "pid": 20615,
+          "process_cpu_ns": 4702185,
+          "main_thread_cpu_ns": 4705092,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 120150360
+        },
+        {
+          "start_ns": 5569907020688,
+          "end_ns": 5572965400278,
+          "pid": 20615,
+          "process_cpu_ns": 4986470,
+          "main_thread_cpu_ns": 4990423,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 113833623
+        },
+        {
+          "start_ns": 5577965763016,
+          "end_ns": 5581034102223,
+          "pid": 20615,
+          "process_cpu_ns": 5160745,
+          "main_thread_cpu_ns": 5162051,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 119094257
+        },
+        {
+          "start_ns": 5582966330511,
+          "end_ns": 5586025960674,
+          "pid": 20615,
+          "process_cpu_ns": 5322681,
+          "main_thread_cpu_ns": 5323977,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 121834451
+        },
+        {
+          "start_ns": 5587966205521,
+          "end_ns": 5591027014254,
+          "pid": 20615,
+          "process_cpu_ns": 5294832,
+          "main_thread_cpu_ns": 5295146,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 114626272
+        },
+        {
+          "start_ns": 5592966253924,
+          "end_ns": 5596029013893,
+          "pid": 20615,
+          "process_cpu_ns": 5104813,
+          "main_thread_cpu_ns": 5105525,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 115671426
+        },
+        {
+          "start_ns": 5597966226724,
+          "end_ns": 5601028344585,
+          "pid": 20615,
+          "process_cpu_ns": 5580410,
+          "main_thread_cpu_ns": 5582086,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 110181472
+        },
+        {
+          "start_ns": 5602966585258,
+          "end_ns": 5606046601844,
+          "pid": 20615,
+          "process_cpu_ns": 4883353,
+          "main_thread_cpu_ns": 4885095,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 114960072
+        },
+        {
+          "start_ns": 5607965799624,
+          "end_ns": 5611028677218,
+          "pid": 20615,
+          "process_cpu_ns": 5038560,
+          "main_thread_cpu_ns": 5040542,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 119111922
+        },
+        {
+          "start_ns": 5612966268351,
+          "end_ns": 5616032484807,
+          "pid": 20615,
+          "process_cpu_ns": 5273494,
+          "main_thread_cpu_ns": 5274920,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 120533785
+        },
+        {
+          "start_ns": 5617966278794,
+          "end_ns": 5621028261819,
+          "pid": 20615,
+          "process_cpu_ns": 5063491,
+          "main_thread_cpu_ns": 5065074,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 119083920
+        },
+        {
+          "start_ns": 5622966493073,
+          "end_ns": 5626039410290,
+          "pid": 20615,
+          "process_cpu_ns": 5397280,
+          "main_thread_cpu_ns": 5398827,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 119564880
+        }
+      ],
+      "policy_calls": [],
+      "native_calls": [
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5563847602445,
+            "start_ns": 5563847602445,
+            "ready_ns": 5566836199659,
+            "process_cpu_ns": 39642329,
+            "pid": 20635
+          },
+          "sent": 5563.763495593,
+          "received": 5566.837592941
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5566920922746,
+            "start_ns": 5566920922746,
+            "ready_ns": 5569905480045,
+            "process_cpu_ns": 38975226,
+            "pid": 20635
+          },
+          "sent": 5566.837654302,
+          "received": 5569.906954772
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5569983648748,
+            "start_ns": 5569983648748,
+            "ready_ns": 5572963975376,
+            "process_cpu_ns": 39958127,
+            "pid": 20635
+          },
+          "sent": 5569.907022123,
+          "received": 5572.965365556
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5578048429559,
+            "start_ns": 5578048429559,
+            "ready_ns": 5581032943968,
+            "process_cpu_ns": 39131225,
+            "pid": 20635
+          },
+          "sent": 5577.965768728,
+          "received": 5581.034067741
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5583050593339,
+            "start_ns": 5583050593339,
+            "ready_ns": 5586024726085,
+            "process_cpu_ns": 40551383,
+            "pid": 20635
+          },
+          "sent": 5582.966335345,
+          "received": 5586.025930081
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5588044249421,
+            "start_ns": 5588044249421,
+            "ready_ns": 5591025736750,
+            "process_cpu_ns": 39845461,
+            "pid": 20635
+          },
+          "sent": 5587.966210714,
+          "received": 5591.026978939
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5593044755268,
+            "start_ns": 5593044755268,
+            "ready_ns": 5596027833332,
+            "process_cpu_ns": 39971596,
+            "pid": 20635
+          },
+          "sent": 5592.966258906,
+          "received": 5596.028983198
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5598039269896,
+            "start_ns": 5598039269896,
+            "ready_ns": 5601026869748,
+            "process_cpu_ns": 40109591,
+            "pid": 20635
+          },
+          "sent": 5597.966232104,
+          "received": 5601.028310511
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5603071003238,
+            "start_ns": 5603071003238,
+            "ready_ns": 5606045307691,
+            "process_cpu_ns": 39527464,
+            "pid": 20635
+          },
+          "sent": 5602.966590174,
+          "received": 5606.046568733
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5608048073051,
+            "start_ns": 5608048073051,
+            "ready_ns": 5611027546824,
+            "process_cpu_ns": 39977585,
+            "pid": 20635
+          },
+          "sent": 5607.965804272,
+          "received": 5611.028641904
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5613050121876,
+            "start_ns": 5613050121876,
+            "ready_ns": 5616031061562,
+            "process_cpu_ns": 39313786,
+            "pid": 20635
+          },
+          "sent": 5612.966273268,
+          "received": 5616.032453011
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5618048892519,
+            "start_ns": 5618048892519,
+            "ready_ns": 5621027034601,
+            "process_cpu_ns": 39231395,
+            "pid": 20635
+          },
+          "sent": 5617.966284636,
+          "received": 5621.028230032
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5623050684100,
+            "start_ns": 5623050684100,
+            "ready_ns": 5626038134979,
+            "process_cpu_ns": 39291179,
+            "pid": 20635
+          },
+          "sent": 5622.966499712,
+          "received": 5626.039374892
+        }
+      ],
+      "query_calls": []
+    },
+    {
+      "arm": {
+        "source": "tegrastats",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-tegrastats.toml",
+        "config_sha256": "09f1a47100a8a0396ba2fd74362f63379ec9481921861bd2e4bbaad3360efe84"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-tegrastats.toml",
+      "complete": true,
+      "directory": "/home/pulak/Desktop/issue8-source-controls-20261220/runs/source-a-compute-00-tegrastats-20261221-220317",
+      "records": 10,
+      "requests_sent": 10,
+      "client_calls": [
+        {
+          "start_ns": 5626949791792,
+          "end_ns": 5630011359914,
+          "pid": 20615,
+          "process_cpu_ns": 5561949,
+          "main_thread_cpu_ns": 5561301,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 19030210
+            }
+          },
+          "server_process_cpu_ns": 121765199
+        },
+        {
+          "start_ns": 5630011392979,
+          "end_ns": 5633075605761,
+          "pid": 20615,
+          "process_cpu_ns": 4962072,
+          "main_thread_cpu_ns": 4965462,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 18817387
+            }
+          },
+          "server_process_cpu_ns": 122136360
+        },
+        {
+          "start_ns": 5633075639150,
+          "end_ns": 5636133108298,
+          "pid": 20615,
+          "process_cpu_ns": 6754231,
+          "main_thread_cpu_ns": 6756602,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 18796346
+            }
+          },
+          "server_process_cpu_ns": 116458933
+        },
+        {
+          "start_ns": 5641134286819,
+          "end_ns": 5644196101461,
+          "pid": 20615,
+          "process_cpu_ns": 5332088,
+          "main_thread_cpu_ns": 5334107,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 19449717
+            }
+          },
+          "server_process_cpu_ns": 121838304
+        },
+        {
+          "start_ns": 5646134356808,
+          "end_ns": 5649200765398,
+          "pid": 20615,
+          "process_cpu_ns": 5247188,
+          "main_thread_cpu_ns": 5244807,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 21944885
+            }
+          },
+          "server_process_cpu_ns": 122107840
+        },
+        {
+          "start_ns": 5651134004081,
+          "end_ns": 5654192055741,
+          "pid": 20615,
+          "process_cpu_ns": 5034183,
+          "main_thread_cpu_ns": 5034822,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 22536787
+            }
+          },
+          "server_process_cpu_ns": 114785423
+        },
+        {
+          "start_ns": 5656133328934,
+          "end_ns": 5659193643885,
+          "pid": 20615,
+          "process_cpu_ns": 5060825,
+          "main_thread_cpu_ns": 5062483,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 23065058
+            }
+          },
+          "server_process_cpu_ns": 116360522
+        },
+        {
+          "start_ns": 5661133883988,
+          "end_ns": 5664184923964,
+          "pid": 20615,
+          "process_cpu_ns": 4878525,
+          "main_thread_cpu_ns": 4879942,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 22210745
+            }
+          },
+          "server_process_cpu_ns": 111836638
+        },
+        {
+          "start_ns": 5666134266858,
+          "end_ns": 5669193632279,
+          "pid": 20615,
+          "process_cpu_ns": 4787618,
+          "main_thread_cpu_ns": 4788359,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 21782308
+            }
+          },
+          "server_process_cpu_ns": 116879808
+        },
+        {
+          "start_ns": 5671133864805,
+          "end_ns": 5674192426212,
+          "pid": 20615,
+          "process_cpu_ns": 5063475,
+          "main_thread_cpu_ns": 5065068,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 22811381
+            }
+          },
+          "server_process_cpu_ns": 120649313
+        },
+        {
+          "start_ns": 5676134277968,
+          "end_ns": 5679200368213,
+          "pid": 20615,
+          "process_cpu_ns": 5027787,
+          "main_thread_cpu_ns": 5029241,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 22123443
+            }
+          },
+          "server_process_cpu_ns": 123284650
+        },
+        {
+          "start_ns": 5681133590091,
+          "end_ns": 5684196422488,
+          "pid": 20615,
+          "process_cpu_ns": 5583471,
+          "main_thread_cpu_ns": 5584573,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 22912943
+            }
+          },
+          "server_process_cpu_ns": 120651241
+        },
+        {
+          "start_ns": 5686133644426,
+          "end_ns": 5689198832714,
+          "pid": 20615,
+          "process_cpu_ns": 5169240,
+          "main_thread_cpu_ns": 5170389,
+          "source_helper_cpu": {
+            "tegrastats": {
+              "pid": 21282,
+              "cpu_ns": 22194535
+            }
+          },
+          "server_process_cpu_ns": 122733868
+        }
+      ],
+      "policy_calls": [],
+      "native_calls": [
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5627033414480,
+            "start_ns": 5627033414480,
+            "ready_ns": 5630010222446,
+            "process_cpu_ns": 42318973,
+            "pid": 20635
+          },
+          "sent": 5626.949794606,
+          "received": 5630.011326099
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5630094663447,
+            "start_ns": 5630094663447,
+            "ready_ns": 5633074475015,
+            "process_cpu_ns": 41469551,
+            "pid": 20635
+          },
+          "sent": 5630.011394423,
+          "received": 5633.075572076
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5633155606789,
+            "start_ns": 5633155606789,
+            "ready_ns": 5636131871422,
+            "process_cpu_ns": 42154639,
+            "pid": 20635
+          },
+          "sent": 5633.075640641,
+          "received": 5636.133075826
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5641216570819,
+            "start_ns": 5641216570819,
+            "ready_ns": 5644194846502,
+            "process_cpu_ns": 42450596,
+            "pid": 20635
+          },
+          "sent": 5641.134292467,
+          "received": 5644.19606523
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5646217190245,
+            "start_ns": 5646217190245,
+            "ready_ns": 5649199348792,
+            "process_cpu_ns": 41857903,
+            "pid": 20635
+          },
+          "sent": 5646.134361345,
+          "received": 5649.200729092
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5651210681489,
+            "start_ns": 5651210681489,
+            "ready_ns": 5654190731180,
+            "process_cpu_ns": 41252265,
+            "pid": 20635
+          },
+          "sent": 5651.134009211,
+          "received": 5654.192018779
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5656210822554,
+            "start_ns": 5656210822554,
+            "ready_ns": 5659192463833,
+            "process_cpu_ns": 41706256,
+            "pid": 20635
+          },
+          "sent": 5656.133334073,
+          "received": 5659.193606709
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5661206929188,
+            "start_ns": 5661206929188,
+            "ready_ns": 5664183569005,
+            "process_cpu_ns": 41250934,
+            "pid": 20635
+          },
+          "sent": 5661.133889173,
+          "received": 5664.184889548
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5666213156055,
+            "start_ns": 5666213156055,
+            "ready_ns": 5669192297792,
+            "process_cpu_ns": 41595475,
+            "pid": 20635
+          },
+          "sent": 5666.13427094,
+          "received": 5669.193600381
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5671216108858,
+            "start_ns": 5671216108858,
+            "ready_ns": 5674191263179,
+            "process_cpu_ns": 41141151,
+            "pid": 20635
+          },
+          "sent": 5671.133870481,
+          "received": 5674.192388491
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5676219358736,
+            "start_ns": 5676219358736,
+            "ready_ns": 5679199056688,
+            "process_cpu_ns": 40826208,
+            "pid": 20635
+          },
+          "sent": 5676.134282958,
+          "received": 5679.200335861
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5681215640489,
+            "start_ns": 5681215640489,
+            "ready_ns": 5684195042037,
+            "process_cpu_ns": 41533549,
+            "pid": 20635
+          },
+          "sent": 5681.133595286,
+          "received": 5684.196390312
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5686217918698,
+            "start_ns": 5686217918698,
+            "ready_ns": 5689197397375,
+            "process_cpu_ns": 41888127,
+            "pid": 20635
+          },
+          "sent": 5686.133648926,
+          "received": 5689.19879789
+        }
+      ],
+      "query_calls": []
+    },
+    {
+      "arm": {
+        "source": "processes",
+        "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-processes.toml",
+        "config_sha256": "b6096d8a6b3e19fdce2f3b4844270ce0bde2ff3dde8fa55da89c07c21a43be02"
+      },
+      "config": "/home/pulak/Desktop/issue8-source-controls-20261220/configs/source-a-compute-00-processes.toml",
+      "complete": true,
+      "directory": "/home/pulak/Desktop/issue8-source-controls-20261220/runs/source-a-compute-00-processes-20261221-220420",
+      "records": 10,
+      "requests_sent": 10,
+      "client_calls": [
+        {
+          "start_ns": 5690115321893,
+          "end_ns": 5693188107756,
+          "pid": 20615,
+          "process_cpu_ns": 6999141,
+          "main_thread_cpu_ns": 5388778,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 120477463
+        },
+        {
+          "start_ns": 5693188136283,
+          "end_ns": 5696265346747,
+          "pid": 20615,
+          "process_cpu_ns": 6236271,
+          "main_thread_cpu_ns": 4881270,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 123165889
+        },
+        {
+          "start_ns": 5696265376200,
+          "end_ns": 5699332673988,
+          "pid": 20615,
+          "process_cpu_ns": 5974094,
+          "main_thread_cpu_ns": 4597713,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 114933579
+        },
+        {
+          "start_ns": 5704333015868,
+          "end_ns": 5707411279560,
+          "pid": 20615,
+          "process_cpu_ns": 9138498,
+          "main_thread_cpu_ns": 7702405,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 121357663
+        },
+        {
+          "start_ns": 5709333507301,
+          "end_ns": 5712409208157,
+          "pid": 20615,
+          "process_cpu_ns": 6167833,
+          "main_thread_cpu_ns": 5029508,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 122431595
+        },
+        {
+          "start_ns": 5714333393609,
+          "end_ns": 5717395896532,
+          "pid": 20615,
+          "process_cpu_ns": 6397110,
+          "main_thread_cpu_ns": 5038405,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 116311862
+        },
+        {
+          "start_ns": 5719333296841,
+          "end_ns": 5722397969771,
+          "pid": 20615,
+          "process_cpu_ns": 6287186,
+          "main_thread_cpu_ns": 5138076,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 116368038
+        },
+        {
+          "start_ns": 5724333216345,
+          "end_ns": 5727392746276,
+          "pid": 20615,
+          "process_cpu_ns": 6361105,
+          "main_thread_cpu_ns": 5225746,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 110158140
+        },
+        {
+          "start_ns": 5729333018991,
+          "end_ns": 5732393241210,
+          "pid": 20615,
+          "process_cpu_ns": 6303903,
+          "main_thread_cpu_ns": 5274337,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 115689126
+        },
+        {
+          "start_ns": 5734333487500,
+          "end_ns": 5737397166881,
+          "pid": 20615,
+          "process_cpu_ns": 6234800,
+          "main_thread_cpu_ns": 5314631,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 119190945
+        },
+        {
+          "start_ns": 5739333425700,
+          "end_ns": 5742407006469,
+          "pid": 20615,
+          "process_cpu_ns": 7060368,
+          "main_thread_cpu_ns": 5326316,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 121869289
+        },
+        {
+          "start_ns": 5744333230393,
+          "end_ns": 5747395910362,
+          "pid": 20615,
+          "process_cpu_ns": 6755146,
+          "main_thread_cpu_ns": 5358593,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 120877260
+        },
+        {
+          "start_ns": 5749333148156,
+          "end_ns": 5752408642991,
+          "pid": 20615,
+          "process_cpu_ns": 6926463,
+          "main_thread_cpu_ns": 5640687,
+          "source_helper_cpu": {},
+          "server_process_cpu_ns": 120842334
+        }
+      ],
+      "policy_calls": [],
+      "native_calls": [
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5690198726874,
+            "start_ns": 5690198726874,
+            "ready_ns": 5693186854175,
+            "process_cpu_ns": 40810854,
+            "pid": 20635
+          },
+          "sent": 5690.115324718,
+          "received": 5693.18807307
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5693271770564,
+            "start_ns": 5693271770564,
+            "ready_ns": 5696264154157,
+            "process_cpu_ns": 41980558,
+            "pid": 20635
+          },
+          "sent": 5693.188137904,
+          "received": 5696.265311358
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5696343009988,
+            "start_ns": 5696343009988,
+            "ready_ns": 5699331312880,
+            "process_cpu_ns": 40387963,
+            "pid": 20635
+          },
+          "sent": 5696.265377784,
+          "received": 5699.332641248
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5704419066601,
+            "start_ns": 5704419066601,
+            "ready_ns": 5707409982230,
+            "process_cpu_ns": 40846774,
+            "pid": 20635
+          },
+          "sent": 5704.33302096,
+          "received": 5707.411243245
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5709417486437,
+            "start_ns": 5709417486437,
+            "ready_ns": 5712408092688,
+            "process_cpu_ns": 41147533,
+            "pid": 20635
+          },
+          "sent": 5709.333511681,
+          "received": 5712.409177999
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5714411368118,
+            "start_ns": 5714411368118,
+            "ready_ns": 5717394566925,
+            "process_cpu_ns": 41470723,
+            "pid": 20635
+          },
+          "sent": 5714.333398674,
+          "received": 5717.395862588
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5719411607006,
+            "start_ns": 5719411607006,
+            "ready_ns": 5722396649469,
+            "process_cpu_ns": 40671679,
+            "pid": 20635
+          },
+          "sent": 5719.333301832,
+          "received": 5722.397935642
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5724405749279,
+            "start_ns": 5724405749279,
+            "ready_ns": 5727391415548,
+            "process_cpu_ns": 40221613,
+            "pid": 20635
+          },
+          "sent": 5724.333221539,
+          "received": 5727.392715062
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5729411949022,
+            "start_ns": 5729411949022,
+            "ready_ns": 5732391866019,
+            "process_cpu_ns": 40518216,
+            "pid": 20635
+          },
+          "sent": 5729.333024584,
+          "received": 5732.393204488
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5734415256009,
+            "start_ns": 5734415256009,
+            "ready_ns": 5737396077550,
+            "process_cpu_ns": 40311883,
+            "pid": 20635
+          },
+          "sent": 5734.333492871,
+          "received": 5737.397136854
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5739417641334,
+            "start_ns": 5739417641334,
+            "ready_ns": 5742405803824,
+            "process_cpu_ns": 40383868,
+            "pid": 20635
+          },
+          "sent": 5739.333431617,
+          "received": 5742.406976608
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5744416213671,
+            "start_ns": 5744416213671,
+            "ready_ns": 5747394676930,
+            "process_cpu_ns": 40473761,
+            "pid": 20635
+          },
+          "sent": 5744.333235319,
+          "received": 5747.39587875
+        },
+        {
+          "boundary": {
+            "version": "decoded-rgb-v1",
+            "clock": "CLOCK_MONOTONIC",
+            "submit_ns": 5749420616866,
+            "start_ns": 5749420616866,
+            "ready_ns": 5752407257410,
+            "process_cpu_ns": 40417356,
+            "pid": 20635
+          },
+          "sent": 5749.333153082,
+          "received": 5752.408606648
+        }
+      ],
+      "query_calls": [
+        {
+          "start_ns": 5690092780864,
+          "end_ns": 5690130562425,
+          "reaped_child_cpu_ns": 26054000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5691092859124,
+          "end_ns": 5691108911811,
+          "reaped_child_cpu_ns": 10670000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5692092867321,
+          "end_ns": 5692109861543,
+          "reaped_child_cpu_ns": 11110000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5693092850627,
+          "end_ns": 5693111078290,
+          "reaped_child_cpu_ns": 11996000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5694092855647,
+          "end_ns": 5694109393249,
+          "reaped_child_cpu_ns": 9858000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5695092851671,
+          "end_ns": 5695109847513,
+          "reaped_child_cpu_ns": 11010000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5696092859956,
+          "end_ns": 5696109993687,
+          "reaped_child_cpu_ns": 11811000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5697092847183,
+          "end_ns": 5697112667730,
+          "reaped_child_cpu_ns": 13889000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5698092856169,
+          "end_ns": 5698111265980,
+          "reaped_child_cpu_ns": 12973000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5699092857605,
+          "end_ns": 5699110195901,
+          "reaped_child_cpu_ns": 11968000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5700092863672,
+          "end_ns": 5700127402884,
+          "reaped_child_cpu_ns": 21852000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5701092857976,
+          "end_ns": 5701126515913,
+          "reaped_child_cpu_ns": 21089000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5702092869194,
+          "end_ns": 5702129810141,
+          "reaped_child_cpu_ns": 22369000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5703092858840,
+          "end_ns": 5703133607821,
+          "reaped_child_cpu_ns": 22830000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5704092857590,
+          "end_ns": 5704123524351,
+          "reaped_child_cpu_ns": 21364000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5705092853630,
+          "end_ns": 5705112059875,
+          "reaped_child_cpu_ns": 12053000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5706092848390,
+          "end_ns": 5706110354657,
+          "reaped_child_cpu_ns": 10991000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5707092855557,
+          "end_ns": 5707110164399,
+          "reaped_child_cpu_ns": 11288000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5708092839423,
+          "end_ns": 5708130839942,
+          "reaped_child_cpu_ns": 22361000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5709092857097,
+          "end_ns": 5709131074153,
+          "reaped_child_cpu_ns": 23321000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5710092838795,
+          "end_ns": 5710111056514,
+          "reaped_child_cpu_ns": 11999000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5711092866723,
+          "end_ns": 5711107827072,
+          "reaped_child_cpu_ns": 9607000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5712092836303,
+          "end_ns": 5712111614688,
+          "reaped_child_cpu_ns": 12897000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5713092859799,
+          "end_ns": 5713126368887,
+          "reaped_child_cpu_ns": 21197000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5714092832162,
+          "end_ns": 5714133275186,
+          "reaped_child_cpu_ns": 23298000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5715092876184,
+          "end_ns": 5715110142666,
+          "reaped_child_cpu_ns": 11669000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5716092838360,
+          "end_ns": 5716110312962,
+          "reaped_child_cpu_ns": 9345000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5717092865008,
+          "end_ns": 5717110775110,
+          "reaped_child_cpu_ns": 11246000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5718092843051,
+          "end_ns": 5718126127316,
+          "reaped_child_cpu_ns": 21352000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5719092861260,
+          "end_ns": 5719123938097,
+          "reaped_child_cpu_ns": 22142000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5720092844134,
+          "end_ns": 5720108913037,
+          "reaped_child_cpu_ns": 10746000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5721092858393,
+          "end_ns": 5721110284968,
+          "reaped_child_cpu_ns": 10639000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5722092833458,
+          "end_ns": 5722109415840,
+          "reaped_child_cpu_ns": 10816000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5723092859323,
+          "end_ns": 5723128380538,
+          "reaped_child_cpu_ns": 23548000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5724092839755,
+          "end_ns": 5724130430345,
+          "reaped_child_cpu_ns": 21376000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5725092869572,
+          "end_ns": 5725110068046,
+          "reaped_child_cpu_ns": 11273000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5726092830002,
+          "end_ns": 5726108870488,
+          "reaped_child_cpu_ns": 10453000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5727092852630,
+          "end_ns": 5727111148277,
+          "reaped_child_cpu_ns": 12932000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5728092841176,
+          "end_ns": 5728128891548,
+          "reaped_child_cpu_ns": 20409000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5729092860857,
+          "end_ns": 5729125961356,
+          "reaped_child_cpu_ns": 21475000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5730092841587,
+          "end_ns": 5730109154618,
+          "reaped_child_cpu_ns": 11061000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5731092836772,
+          "end_ns": 5731110136155,
+          "reaped_child_cpu_ns": 11482000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5732092850238,
+          "end_ns": 5732111089109,
+          "reaped_child_cpu_ns": 12364000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5733092838412,
+          "end_ns": 5733129444543,
+          "reaped_child_cpu_ns": 22068000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5734092858872,
+          "end_ns": 5734132516604,
+          "reaped_child_cpu_ns": 22365000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5735092833261,
+          "end_ns": 5735111426927,
+          "reaped_child_cpu_ns": 12262000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5736092852599,
+          "end_ns": 5736108663393,
+          "reaped_child_cpu_ns": 10299000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5737092827739,
+          "end_ns": 5737108635441,
+          "reaped_child_cpu_ns": 10572000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5738092854858,
+          "end_ns": 5738129904404,
+          "reaped_child_cpu_ns": 23996000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5739092830727,
+          "end_ns": 5739130626604,
+          "reaped_child_cpu_ns": 23326000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5740092864470,
+          "end_ns": 5740110832630,
+          "reaped_child_cpu_ns": 12149000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5741092829150,
+          "end_ns": 5741110159691,
+          "reaped_child_cpu_ns": 9573000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5742092866642,
+          "end_ns": 5742110861198,
+          "reaped_child_cpu_ns": 11816000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5743092832662,
+          "end_ns": 5743134410039,
+          "reaped_child_cpu_ns": 26213000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5744092852713,
+          "end_ns": 5744129002735,
+          "reaped_child_cpu_ns": 23558000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5745092880524,
+          "end_ns": 5745110210584,
+          "reaped_child_cpu_ns": 10840000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5746092863332,
+          "end_ns": 5746110433095,
+          "reaped_child_cpu_ns": 11068000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5747092832670,
+          "end_ns": 5747109319092,
+          "reaped_child_cpu_ns": 10599000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5748092863880,
+          "end_ns": 5748126925205,
+          "reaped_child_cpu_ns": 21795000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5749092856667,
+          "end_ns": 5749127780637,
+          "reaped_child_cpu_ns": 22508000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5750092868431,
+          "end_ns": 5750112345264,
+          "reaped_child_cpu_ns": 12710000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5751092833450,
+          "end_ns": 5751109773335,
+          "reaped_child_cpu_ns": 11177000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        },
+        {
+          "start_ns": 5752092863407,
+          "end_ns": 5752110807252,
+          "reaped_child_cpu_ns": 11962000,
+          "scope": "whole co-tenant query subprocess; do not allocate partial overlaps to requests"
+        }
+      ]
+    }
+  ],
+  "complete": true,
+  "runtime_commit": "b1e95c6",
+  "functional": false,
+  "worker_sha256": "2c2115be17171e18365d30cd6dc1cabecff4aea39221f1acaad6a53c8362a033",
+  "resident": {
+    "name": "llama.cpp",
+    "version": "bee23322f1baa3d2dd16b8339bed6aff4a8eb663",
+    "protocol": "openai-chat-sse",
+    "endpoint": "http://127.0.0.1:18418",
+    "command": [
+      "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server",
+      "--model",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf",
+      "--mmproj",
+      "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf",
+      "--n-gpu-layers",
+      "99",
+      "--port",
+      "18418",
+      "--parallel",
+      "1",
+      "--no-cont-batching"
+    ],
+    "env": {},
+    "container": null
+  }
+}

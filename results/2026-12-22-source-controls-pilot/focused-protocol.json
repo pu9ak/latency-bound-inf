@@ -1,0 +1,601 @@
+{
+  "status": "queued",
+  "purpose": "Focused engineering validation authorized after inspection of the original16-block pilot. Separate from original20-test confirmatory campaign.",
+  "seed": 20261222,
+  "independent_starts": 6,
+  "arms": {
+    "off": "no device sampler",
+    "device": "device sampler10ms",
+    "device-100ms": "device sampler100ms"
+  },
+  "jobs": [
+    {
+      "stack": "A",
+      "load": "compute",
+      "block": 0,
+      "seed": 20261222,
+      "arms": [
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-00-off-off.toml",
+          "config_sha256": "fe1c877baadf5304341f239f85f865787303e4219da4452bf8ce2987076e4910"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-00-device-device.toml",
+          "config_sha256": "171b0691d7ea756c2a94c723f24903901836153ba4c9b989aea5b50559e65792"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-00-device-device-100ms.toml",
+          "config_sha256": "3347302216cc13e597bcb5f272e569044c8391bf40ecf3121c6df61f7566248b"
+        }
+      ],
+      "timeout_s": 750
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "block": 0,
+      "seed": 20261222,
+      "arms": [
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-00-off-off.toml",
+          "config_sha256": "76e178e2b234789fe0e374e396588054f0469565cc7c265255af31a0b60d28ee"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-00-device-device.toml",
+          "config_sha256": "2f93bcf3addd5da8c0b87d91f0f4755191a8496fc70d758f5c131689e30dc67c"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-00-device-device-100ms.toml",
+          "config_sha256": "372bc1f7695123c64a0d33b5099f6c2df352aa44e9cf236f0f0d811e14c94258"
+        }
+      ],
+      "timeout_s": 360
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "block": 0,
+      "seed": 20261222,
+      "arms": [
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-00-off-off.toml",
+          "config_sha256": "faa2a6aef9834c921d6486950c0d304d200c7be6ce56ee763d7750734ff5fee5"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-00-device-device.toml",
+          "config_sha256": "fb5030e52d6da62c54853d1075dcbd2e827f3850416fc1089116b08bbb12fd3b"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-00-device-device-100ms.toml",
+          "config_sha256": "520e50bf9f3ae9c8539038628db08f98a85eaacb4c3530f9795abda92c2f9416"
+        }
+      ],
+      "timeout_s": 750
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "block": 0,
+      "seed": 20261222,
+      "arms": [
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-00-off-off.toml",
+          "config_sha256": "cb24ac1597c96e58cba7e67a248faec6d8551663a8993f2c50394b80096e5a3e"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-00-device-device.toml",
+          "config_sha256": "ea84de4d728c9d05fd6294548c0023469a6afec8f2139501e4ebcc0c6b8981a5"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-00-device-device-100ms.toml",
+          "config_sha256": "1b1fe39ba11d2805f5d74eb376d0af86b8f6d25c8c899a1d01d2636fdc77349b"
+        }
+      ],
+      "timeout_s": 360
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "block": 1,
+      "seed": 20261223,
+      "arms": [
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-01-off-off.toml",
+          "config_sha256": "efedeb64ebd7f60562a091f8dcc55e4fd71cfd8fda18ca50190c55cb5cb888cc"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-01-device-device-100ms.toml",
+          "config_sha256": "956e6f07e6c0593b924b5718642998a13e8c0ef520110bdfcdf34d936c59d70a"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-01-device-device.toml",
+          "config_sha256": "65aa4fdd0c96b59fc0afad00cf37e175702af86cf7542e58ebfdee62fe2c2b1e"
+        }
+      ],
+      "timeout_s": 360
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "block": 1,
+      "seed": 20261223,
+      "arms": [
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-01-off-off.toml",
+          "config_sha256": "a00f7e87763566a6f168a0fc09caf31766ca9b97db6f7bdebed9af8e4d92d81d"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-01-device-device-100ms.toml",
+          "config_sha256": "de107a695daf700dac611fd967f2d9da16dc7b0dfbc71b657150109220164e08"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-01-device-device.toml",
+          "config_sha256": "3eb2ffd635242259f2ee6753193b7b9c3d447eebd6be0b9efbf25e0c7547d47a"
+        }
+      ],
+      "timeout_s": 750
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "block": 1,
+      "seed": 20261223,
+      "arms": [
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-01-off-off.toml",
+          "config_sha256": "1783efa476ec476efb88b8529b3105d5b5b8850c4f0afb1c62dbd8815f9ed6e4"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-01-device-device-100ms.toml",
+          "config_sha256": "752f75f4c9313d268165d95f9dcef8d0a03a58b212efc1ab68a52ee35acdbe76"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-01-device-device.toml",
+          "config_sha256": "060e590104c6d42d7c159d3bf73e2023abad4d1386706037b5a9fda1e0d927bd"
+        }
+      ],
+      "timeout_s": 360
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "block": 1,
+      "seed": 20261223,
+      "arms": [
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-01-off-off.toml",
+          "config_sha256": "738bf14510014767adf61bb34c9be871be1c6942be22bb4cac8637186b13df37"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-01-device-device-100ms.toml",
+          "config_sha256": "17e02795001bc814aab50f34f552ad35c58f8681375ca51038498323e9431e4e"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-01-device-device.toml",
+          "config_sha256": "548cd6232bb37e571b3127821bab640d63d7d95e15f7af325d2db475b79337e6"
+        }
+      ],
+      "timeout_s": 750
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "block": 2,
+      "seed": 20261224,
+      "arms": [
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-02-device-device.toml",
+          "config_sha256": "0e37462ac830cab592deed1c3df2a960295fac8f03ea4c1334e1589ce7b77f14"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-02-off-off.toml",
+          "config_sha256": "4176205f823e8e256537c4fb7a57325b6c0beb2ece46097dde747fc13f49f7bc"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-02-device-device-100ms.toml",
+          "config_sha256": "6075bd2b00047567e5e30af21eb09470cf1f044a7f3118e29913d4fd17f24f48"
+        }
+      ],
+      "timeout_s": 750
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "block": 2,
+      "seed": 20261224,
+      "arms": [
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-02-device-device.toml",
+          "config_sha256": "c46fe03785bffeeca96cf42c2a3caa1528466e09e08f77389dcf62739816a65f"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-02-off-off.toml",
+          "config_sha256": "75eede5006d07d183e795ab20c5a104e17982372b1874feb8732f97f62e84506"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-02-device-device-100ms.toml",
+          "config_sha256": "dc63a38d3b41b83fa0da17f8cf0ffe93b66e370e7fa12bb19de1d66734e35ea8"
+        }
+      ],
+      "timeout_s": 360
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "block": 2,
+      "seed": 20261224,
+      "arms": [
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-02-device-device.toml",
+          "config_sha256": "b861be3d84358663d630bf24245511ed64f434be234736850fe71bcbfacef9cb"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-02-off-off.toml",
+          "config_sha256": "5ea6b4939847f60426f62da0ea66b317d5dee12e9be7476caca14485e38c32bd"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-02-device-device-100ms.toml",
+          "config_sha256": "1c9e05a889aafcc115b52908070b1a82b6b6770c1eba8df0850db01f86765c05"
+        }
+      ],
+      "timeout_s": 750
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "block": 2,
+      "seed": 20261224,
+      "arms": [
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-02-device-device.toml",
+          "config_sha256": "95b4b3efd9d485aa36e616e0b79cc983ef5955437e2d53c3dc59f948c1dc1428"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-02-off-off.toml",
+          "config_sha256": "f74b0cae6f36df99bf74fbb4e76f6f0be701d106f7d47509960bdfa0d041bee4"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-02-device-device-100ms.toml",
+          "config_sha256": "105bdd898fee6af2297216b291446cc1c939a41d1f88b07d7197ffac520303ae"
+        }
+      ],
+      "timeout_s": 360
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "block": 3,
+      "seed": 20261225,
+      "arms": [
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-03-device-device.toml",
+          "config_sha256": "2508012e821211a076564b6d816975b52385215640bab1f608ec05978fdf0a4b"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-03-device-device-100ms.toml",
+          "config_sha256": "a164bb3256eab3ce216e13da80939eaae42d177babdb6eb6ab484d6e9619a906"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-03-off-off.toml",
+          "config_sha256": "2d89bdc7d5c414327e44c95c42c07d1981c1d44d362e04973e5d68e7d7f28590"
+        }
+      ],
+      "timeout_s": 750
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "block": 3,
+      "seed": 20261225,
+      "arms": [
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-03-device-device.toml",
+          "config_sha256": "67946b9f969ecaf208227255dc98439c32c80a6461733ff716884e39dd6d4f88"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-03-device-device-100ms.toml",
+          "config_sha256": "9201c0897dc61469be1614023ac43b685d367944dcd4bcd01524bf013960b653"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-03-off-off.toml",
+          "config_sha256": "007d2f80c08a97702a760927f270a7946b6e9becdc652cfdebfa5fc809e89918"
+        }
+      ],
+      "timeout_s": 750
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "block": 3,
+      "seed": 20261225,
+      "arms": [
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-03-device-device.toml",
+          "config_sha256": "d7022507f27665ffcb020ae60afb9b68cb103bae26440dfba30a5cb70978e680"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-03-device-device-100ms.toml",
+          "config_sha256": "5d81cd7872cfd3292bf51ffa1b4d5d4997273a071ca3acd7cc694a852562c7af"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-03-off-off.toml",
+          "config_sha256": "980a098d6e2f43f80439672d62ae0d839f411acc514bab320b1e378f4c58234e"
+        }
+      ],
+      "timeout_s": 360
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "block": 3,
+      "seed": 20261225,
+      "arms": [
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-03-device-device.toml",
+          "config_sha256": "de77779b18a2a72eb35b2cd30c9aa4398ed5ddc071be451ebcff96c3e0487b24"
+        },
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-03-device-device-100ms.toml",
+          "config_sha256": "a8371a818c1256677e3ed815bb03bfb52fcc600856e70a96868bdae11d3e443e"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-03-off-off.toml",
+          "config_sha256": "69eb7912e726e1d95bf11ebd7b991e894f1bbb6c3c5cd4986da17a0f478aa948"
+        }
+      ],
+      "timeout_s": 360
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "block": 4,
+      "seed": 20261226,
+      "arms": [
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-04-device-device-100ms.toml",
+          "config_sha256": "4ee433c0f47455080c40434d8353218342b189774e4ed46728ef99afa2915bce"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-04-off-off.toml",
+          "config_sha256": "5cf546ed4b896b377d209183f4736ad5b19623addc5f12c7b6779d2fdd5615f3"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-04-device-device.toml",
+          "config_sha256": "e7a6a59567d666c04430818388b1749bad2808dc6ab56ae959e870ab62c9c946"
+        }
+      ],
+      "timeout_s": 750
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "block": 4,
+      "seed": 20261226,
+      "arms": [
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-04-device-device-100ms.toml",
+          "config_sha256": "f078ea807a9fa8b0cb13b5a2ff289875dcfcae5f1dd66dcdf42aaebfbea7f8e9"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-04-off-off.toml",
+          "config_sha256": "15a4bd8d8cc73f2ef9ed23f2c607a319a8f16d0ac5113e3c8978ae538ca453e0"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-04-device-device.toml",
+          "config_sha256": "04b3e93bd7ad06739c0fc5aaa68b7b317c39bb82a8fa42cf204b36faa38aa7ac"
+        }
+      ],
+      "timeout_s": 360
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "block": 4,
+      "seed": 20261226,
+      "arms": [
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-04-device-device-100ms.toml",
+          "config_sha256": "504be0699495bd70f5f9940f70918d8a7e1dce1987070e106cd0b144615e7f57"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-04-off-off.toml",
+          "config_sha256": "22af29f2d93539e125f4245ec61514eb116f28bd2a5e9d7843ef9d0973e7f193"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-04-device-device.toml",
+          "config_sha256": "6f86b66a039771387748a49da6149954e423e299cf13a9af4d12a0bd95f81879"
+        }
+      ],
+      "timeout_s": 750
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "block": 4,
+      "seed": 20261226,
+      "arms": [
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-04-device-device-100ms.toml",
+          "config_sha256": "0da06cb6f675e479660b3277ea05f5c03466534a2f0673c16217d4cbbbd96c88"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-04-off-off.toml",
+          "config_sha256": "d544d7bc491a9dcd02aedaab13d6deb838f8c3b34b8f8bf7e9c27a843503ef60"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-04-device-device.toml",
+          "config_sha256": "ea4134175bb0e881a45203cd9ca8edc045beab0ff3f4c8b5f1012de1b12f0ad3"
+        }
+      ],
+      "timeout_s": 360
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "block": 5,
+      "seed": 20261227,
+      "arms": [
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-05-device-device-100ms.toml",
+          "config_sha256": "6041154982706c7e0c78fe439f128cb5d9c4061a04de06a1fca92598d8ce8109"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-05-device-device.toml",
+          "config_sha256": "29cc5e7f9085fc912314e013f07a2a42897fefdf90e91cb2c3e79b3779891bad"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-none-05-off-off.toml",
+          "config_sha256": "db25d001aa3bd6b005a8f489ccbfdc4299c8c0a3eb86ff6e1086dcb4558ab5c9"
+        }
+      ],
+      "timeout_s": 360
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "block": 5,
+      "seed": 20261227,
+      "arms": [
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-05-device-device-100ms.toml",
+          "config_sha256": "056b18cd21f1f8be802bd36c4987b626db4de761dbeacf4b04a716852b9d61e1"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-05-device-device.toml",
+          "config_sha256": "c7108a3cefdc777fd239666d721d942a34b0f821f4985c8c7768e6b78f48e15c"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-b-compute-05-off-off.toml",
+          "config_sha256": "60dd6bbcd15a28081865a749f93708c5dc15847b261404c19c1e09423cd05e1e"
+        }
+      ],
+      "timeout_s": 360
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "block": 5,
+      "seed": 20261227,
+      "arms": [
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-05-device-device-100ms.toml",
+          "config_sha256": "1ae7aff1d5b80b7bbc47e8fec677af8e125b5fefad0fbd3ffe862b9079ff2c84"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-05-device-device.toml",
+          "config_sha256": "922120afe02a862a5d3b51336c65e8ab370a233b43297d9d9fcd41e1c4349375"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-compute-05-off-off.toml",
+          "config_sha256": "6b9346262e574b193f95d95b5742a4b638d4e8fb9cef88e35efe264809aa2208"
+        }
+      ],
+      "timeout_s": 750
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "block": 5,
+      "seed": 20261227,
+      "arms": [
+        {
+          "source": "device-100ms",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-05-device-device-100ms.toml",
+          "config_sha256": "2d76adf6dd2fc985ac7716a0fa0ff6e26f37909bb8fc5ab4a672330cdd3233d9"
+        },
+        {
+          "source": "device",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-05-device-device.toml",
+          "config_sha256": "49fbb19925e9e2f65aebf04126fadf1e23b1e68e5c3a08cdbc97c2c0a3cf38bf"
+        },
+        {
+          "source": "off",
+          "config": "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/configs/focused-source-a-none-05-off-off.toml",
+          "config_sha256": "18624c1104978f2b0edbc7c24d90ea1a610baeb3fb89f47f5a45df6def003325"
+        }
+      ],
+      "timeout_s": 750
+    }
+  ],
+  "order": "All six arm permutations occur once per workload/load condition.",
+  "unchanged": "Same models, replay inputs, warmups, deadlines, co-runner settings and fixed references as original campaign.",
+  "outcomes": [
+    "CPU by controller, policy thread, native server and external reference/helper process where recorded; overlapping scopes kept separate",
+    "Request and release-to-usable latency, feeder delay and complete deadline/dispatch counts",
+    "Device sample count, gaps, missing fields, measurement-window coverage and observed clock freshness against existing100ms reference",
+    "Energy consistency across matched starts, not energy calibration or sub100ms transient fidelity"
+  ],
+  "claim_limits": "Descriptive practical validation. No population p99 bound, equivalence or original-family significance claim. Report every start; do not stop on favorable effects.",
+  "counts": "24 matched blocks,3 arms each;60 A images per arm/load;1650 B ticks per arm/load; observed refill and priming counts separate.",
+  "admission": "Fresh coordinated GPU reservation, empty compute-process preflight, detached collector and independent restoration guardian. Unknown compute holders revoke collection.",
+  "analysis": "New three-arm analysis required; do not invoke the original six-source analyser unchanged."
+}

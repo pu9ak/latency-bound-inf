@@ -1,0 +1,38 @@
+stack = "A"
+[harness]
+runs_dir = "/home/pulak/Desktop/issue8-source-controls-20261220/focused-sampler/runs"
+monitors = ["device"]
+warmup_frames = 3
+start_delay_s = 1.0
+sampler_interval_s = 0.1
+memory_clock_interval_s = 0.0
+preflight_window_s = 0.5
+preflight_wait_s = 0.0
+gpu_load_limit_pct = 10.0
+
+[model]
+name = "gemma-3-4b-it"
+quant = "QAT Q4_0"
+prompt = "Decide whether to keep or drop this satellite image for downlink. Drop it if it is mostly cloud or open water. Answer with exactly one word: keep or drop."
+max_tokens = 1
+labels = ["keep", "drop"]
+[llama_server]
+server_bin = "/home/pulak/Desktop/issue7-llama-source/build-issue7/bin/llama-server"
+model = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/gemma-3-4b-it-q4_0.gguf"
+mmproj = "/data/projects/rohan/models/gemma-3-4b-it-qat-q4_0/mmproj-model-f16-4B.gguf"
+port = 18418
+request_timeout_s = 120
+[tiles]
+dir = "/data/projects/rohan/tiles"
+
+[[cells]]
+id = "focused-source-a-compute-04-device"
+cadence_s = 5.0
+deadline_s = 5.0
+frames = 10
+co_runner = "compute"
+co_runner_bin = "/home/pulak/Desktop/issue12-corunner-20261219/gpu-co-runner"
+co_runner_size = 4096
+co_runner_memory_mib = 512
+co_runner_batch = 1
+co_runner_pause_ms = 0.0
