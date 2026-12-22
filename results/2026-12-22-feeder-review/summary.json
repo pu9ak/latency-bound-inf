@@ -1,0 +1,669 @@
+{
+  "groups": [
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "device",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.46159999965311727,
+        "p99_ms": 1.0951409805056755,
+        "max_ms": 1.1169490007887362
+      },
+      "dispatch": null,
+      "requests": 40,
+      "scored": 40,
+      "misses": 0,
+      "priming": 0,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 1914.5357870002044
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "device-memory",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.517593000040506,
+        "p99_ms": 1.087600649052547,
+        "max_ms": 1.0950749992844067
+      },
+      "dispatch": null,
+      "requests": 40,
+      "scored": 40,
+      "misses": 0,
+      "priming": 0,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 1902.2618899998633
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "gpu_util",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.6107144999987213,
+        "p99_ms": 1.0080845400716498,
+        "max_ms": 1.0223640001640888
+      },
+      "dispatch": null,
+      "requests": 40,
+      "scored": 40,
+      "misses": 0,
+      "priming": 0,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 1891.7338419996668
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "off",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.7845889999771316,
+        "p99_ms": 1.080725860392704,
+        "max_ms": 1.081243000953691
+      },
+      "dispatch": null,
+      "requests": 40,
+      "scored": 40,
+      "misses": 0,
+      "priming": 0,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 1880.9261530004733
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "processes",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.503183000091667,
+        "p99_ms": 0.9919702199385938,
+        "max_ms": 1.0303469998689252
+      },
+      "dispatch": null,
+      "requests": 40,
+      "scored": 40,
+      "misses": 0,
+      "priming": 0,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 1916.1992140016082
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "tegrastats",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.664053000491549,
+        "p99_ms": 1.0938659203293355,
+        "max_ms": 1.1129650001748814
+      },
+      "dispatch": null,
+      "requests": 40,
+      "scored": 40,
+      "misses": 0,
+      "priming": 0,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 1907.209065000643
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "device",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.48913399996308726,
+        "p99_ms": 0.9977652600264264,
+        "max_ms": 1.0132739998880425
+      },
+      "dispatch": null,
+      "requests": 40,
+      "scored": 40,
+      "misses": 0,
+      "priming": 0,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 3579.094167000221
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "device-memory",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.6081745004848926,
+        "p99_ms": 1.0650684804932098,
+        "max_ms": 1.0674740005924832
+      },
+      "dispatch": null,
+      "requests": 40,
+      "scored": 40,
+      "misses": 0,
+      "priming": 0,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 3578.4546609993413
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "gpu_util",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.6570390000888437,
+        "p99_ms": 1.08497988999261,
+        "max_ms": 1.09400800010917
+      },
+      "dispatch": null,
+      "requests": 40,
+      "scored": 40,
+      "misses": 0,
+      "priming": 0,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 3576.7071949994715
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "off",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.6017129999236204,
+        "p99_ms": 1.0789529802787001,
+        "max_ms": 1.0984990003635176
+      },
+      "dispatch": null,
+      "requests": 40,
+      "scored": 40,
+      "misses": 0,
+      "priming": 0,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 3577.577714000654
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "processes",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.370625000414293,
+        "p99_ms": 0.9128992197474872,
+        "max_ms": 0.9300599995185621
+      },
+      "dispatch": null,
+      "requests": 40,
+      "scored": 40,
+      "misses": 0,
+      "priming": 0,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 3571.756926998205
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "tegrastats",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.6515559998661047,
+        "p99_ms": 1.0724232505617692,
+        "max_ms": 1.0778150008263765
+      },
+      "dispatch": null,
+      "requests": 40,
+      "scored": 40,
+      "misses": 0,
+      "priming": 0,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 3574.0428159997464
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "source": "device",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.6270193325690343,
+        "p99_ms": 1.0517410825377738,
+        "max_ms": 1.0582573322608368
+      },
+      "dispatch": {
+        "n": 1100,
+        "p50_ms": 0.5762336663792667,
+        "p99_ms": 1.0905991024719697,
+        "max_ms": 5.7787556670518825
+      },
+      "requests": 40,
+      "scored": 36,
+      "misses": 0,
+      "priming": 4,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 562.1476443338906
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "source": "device-memory",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.5732701670240203,
+        "p99_ms": 1.002659256946572,
+        "max_ms": 1.006696666991047
+      },
+      "dispatch": {
+        "n": 1100,
+        "p50_ms": 0.5801641664220369,
+        "p99_ms": 2.043276826952933,
+        "max_ms": 3.8327863339873147
+      },
+      "requests": 40,
+      "scored": 36,
+      "misses": 0,
+      "priming": 4,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 565.5976286670921
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "source": "gpu_util",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.5681656662090973,
+        "p99_ms": 0.9971425446747162,
+        "max_ms": 0.9988823348976439
+      },
+      "dispatch": {
+        "n": 1100,
+        "p50_ms": 0.5962243330941419,
+        "p99_ms": 3.9165970000249217,
+        "max_ms": 9.553498332934396
+      },
+      "requests": 40,
+      "scored": 36,
+      "misses": 0,
+      "priming": 4,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 569.756605999828
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "source": "off",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.43660099981934763,
+        "p99_ms": 0.9416136471645586,
+        "max_ms": 0.965826667197689
+      },
+      "dispatch": {
+        "n": 1100,
+        "p50_ms": 0.6005563332109887,
+        "p99_ms": 4.434395026428319,
+        "max_ms": 8.464569666102761
+      },
+      "requests": 40,
+      "scored": 36,
+      "misses": 0,
+      "priming": 4,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 569.9247256661693
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "source": "processes",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.4943111666761979,
+        "p99_ms": 1.0628189702038071,
+        "max_ms": 1.0652930004653172
+      },
+      "dispatch": {
+        "n": 1100,
+        "p50_ms": 0.6053236666048178,
+        "p99_ms": 3.7076151207566,
+        "max_ms": 7.462658666554489
+      },
+      "requests": 40,
+      "scored": 36,
+      "misses": 0,
+      "priming": 4,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 550.9726156669785
+    },
+    {
+      "stack": "B",
+      "load": "compute",
+      "source": "tegrastats",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.3696184999171237,
+        "p99_ms": 1.0062696598197363,
+        "max_ms": 1.0354179994465085
+      },
+      "dispatch": {
+        "n": 1100,
+        "p50_ms": 0.5957266671430261,
+        "p99_ms": 4.041119957364569,
+        "max_ms": 7.013095333604724
+      },
+      "requests": 40,
+      "scored": 36,
+      "misses": 0,
+      "priming": 4,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 572.9524043345009
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "device",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.43122283341290313,
+        "p99_ms": 1.0434369432914536,
+        "max_ms": 1.050197332915559
+      },
+      "dispatch": {
+        "n": 1100,
+        "p50_ms": 0.5713398331863573,
+        "p99_ms": 1.070167470606975,
+        "max_ms": 1.980375001039647
+      },
+      "requests": 40,
+      "scored": 36,
+      "misses": 0,
+      "priming": 4,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 642.5241866672877
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "device-memory",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.504227166857163,
+        "p99_ms": 1.0421243102064182,
+        "max_ms": 1.0519150000618538
+      },
+      "dispatch": {
+        "n": 1100,
+        "p50_ms": 0.5700231663468003,
+        "p99_ms": 1.162376699685409,
+        "max_ms": 1.9378733331905096
+      },
+      "requests": 40,
+      "scored": 36,
+      "misses": 0,
+      "priming": 4,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 644.8038369999267
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "gpu_util",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.5556961664296978,
+        "p99_ms": 1.3807918797920136,
+        "max_ms": 1.5894449998086202
+      },
+      "dispatch": {
+        "n": 1100,
+        "p50_ms": 0.5775530003120366,
+        "p99_ms": 1.589558079804192,
+        "max_ms": 3.6978179996367544
+      },
+      "requests": 40,
+      "scored": 36,
+      "misses": 0,
+      "priming": 4,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 647.7391003336379
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "off",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.5435230000330193,
+        "p99_ms": 1.044466663242929,
+        "max_ms": 1.0486083328942186
+      },
+      "dispatch": {
+        "n": 1100,
+        "p50_ms": 0.5880241669729003,
+        "p99_ms": 1.8847142636877832,
+        "max_ms": 4.448704666174308
+      },
+      "requests": 40,
+      "scored": 36,
+      "misses": 0,
+      "priming": 4,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 645.5494279998675
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "processes",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.47438483397854725,
+        "p99_ms": 1.0214483197887603,
+        "max_ms": 1.040055999510514
+      },
+      "dispatch": {
+        "n": 1100,
+        "p50_ms": 0.5705251669496647,
+        "p99_ms": 1.520270760429412,
+        "max_ms": 2.5423503338970477
+      },
+      "requests": 40,
+      "scored": 36,
+      "misses": 0,
+      "priming": 4,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 641.9281283324381
+    },
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "tegrastats",
+      "arrival": {
+        "n": 40,
+        "p50_ms": 0.5776694993073761,
+        "p99_ms": 1.0399771503671218,
+        "max_ms": 1.0501100005058106
+      },
+      "dispatch": {
+        "n": 1100,
+        "p50_ms": 0.576029166495573,
+        "p99_ms": 1.2132267095057594,
+        "max_ms": 2.944118333289225
+      },
+      "requests": 40,
+      "scored": 36,
+      "misses": 0,
+      "priming": 4,
+      "empty_ticks": 0,
+      "misses_cutoff2ms_earlier": 0,
+      "misses_cutoff2ms_later": 0,
+      "minimum_deadline_slack_ms": 650.3092543334787
+    }
+  ],
+  "checked_ticks": 13200,
+  "mismatches": [],
+  "worst_arrivals": [
+    {
+      "stack": "B",
+      "load": "none",
+      "source": "gpu_util",
+      "block": 3,
+      "req_id": 9,
+      "arrival_lateness_ms": 1.5894449998086202,
+      "missed": false,
+      "deadline_slack_ms": 647.7391003336379
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "device",
+      "block": 3,
+      "req_id": 2,
+      "arrival_lateness_ms": 1.1169490007887362,
+      "missed": false,
+      "deadline_slack_ms": 1938.9679349988
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "tegrastats",
+      "block": 0,
+      "req_id": 1,
+      "arrival_lateness_ms": 1.1129650001748814,
+      "missed": false,
+      "deadline_slack_ms": 1932.362519999515
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "off",
+      "block": 3,
+      "req_id": 8,
+      "arrival_lateness_ms": 1.0984990003635176,
+      "missed": false,
+      "deadline_slack_ms": 3584.978098000647
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "device-memory",
+      "block": 2,
+      "req_id": 8,
+      "arrival_lateness_ms": 1.0950749992844067,
+      "missed": false,
+      "deadline_slack_ms": 1921.913295000195
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "gpu_util",
+      "block": 2,
+      "req_id": 5,
+      "arrival_lateness_ms": 1.09400800010917,
+      "missed": false,
+      "deadline_slack_ms": 3588.2505170002332
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "off",
+      "block": 3,
+      "req_id": 4,
+      "arrival_lateness_ms": 1.081243000953691,
+      "missed": false,
+      "deadline_slack_ms": 1945.144055000128
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "off",
+      "block": 3,
+      "req_id": 2,
+      "arrival_lateness_ms": 1.0799169995152624,
+      "missed": false,
+      "deadline_slack_ms": 1931.696350000493
+    },
+    {
+      "stack": "A",
+      "load": "none",
+      "source": "tegrastats",
+      "block": 1,
+      "req_id": 4,
+      "arrival_lateness_ms": 1.0778150008263765,
+      "missed": false,
+      "deadline_slack_ms": 3590.897849999237
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "device-memory",
+      "block": 3,
+      "req_id": 1,
+      "arrival_lateness_ms": 1.0759099986898946,
+      "missed": false,
+      "deadline_slack_ms": 1916.7653720014641
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "off",
+      "block": 3,
+      "req_id": 0,
+      "arrival_lateness_ms": 1.0734010011219652,
+      "missed": false,
+      "deadline_slack_ms": 1933.6965059992508
+    },
+    {
+      "stack": "A",
+      "load": "compute",
+      "source": "off",
+      "block": 3,
+      "req_id": 9,
+      "arrival_lateness_ms": 1.0714840009313775,
+      "missed": false,
+      "deadline_slack_ms": 1925.7868949989643
+    }
+  ],
+  "scope": "Four starts per workload/load/source. Descriptive engineering pilot, not an isolated causal comparison or population tail bound."
+}

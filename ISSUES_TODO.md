@@ -60,3 +60,7 @@ Remaining hard prerequisites include uninterrupted GPU measurement windows, the 
 ## Profiling review,22 December2026
 
 The user left the sampler study at its current results and moved to#9. The local15-minute monitor is stopped. [Frame-level review](results/2026-12-22-profiling-review/README.md) now connects observed median/slow frames, GPU unions and separate CPU counters for both stacks, plus the overwritten-request proof. Remaining#9 work is a matched same-controller tracing-off/on comparison and stronger attribution of unresolved elapsed intervals. No issue closure is authorized.
+
+## Feeder review,22 December2026
+
+[Issue15 decision evidence](results/2026-12-22-feeder-review/README.md): independent reconstruction of13200 dispatch ticks, zero source mismatches, zero empty ticks and zero misses across912 scored predictions. Loaded robot dispatch p99 remains4.434ms and maximum8.465ms with optional monitors off; timing is not deterministic. Recommendation: retain the feeder for the measured conditions. No feeder change or sampler restart is proposed. Idle-host, causal-monitor and hard real-time claims remain unestablished. User review controls closure.
