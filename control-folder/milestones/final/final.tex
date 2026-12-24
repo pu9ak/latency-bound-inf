@@ -1,0 +1,977 @@
+% COMS 6998, Fall 2026 -- Final Paper (Pulak Mehrotra, pm3371)
+% Course template: IEEEtran conference, 10 pt, two columns, US Letter.
+% Build: tectonic main.tex   (or latexmk -pdf main.tex)
+%
+% Writing rule: the first sentence of every paragraph states the paragraph's takeaway.
+% A reader who reads only first sentences should get the whole argument.
+%
+% Every number is printed by figures/make_figures.py from raw request tables and
+% Frameglass bundles (output in generated/make_figures.log). Numbers quoted from a result
+% README name the folder in a comment.
+% Markers:
+%   % CHECK    -- a claim or citation Pulak should confirm.
+
+\documentclass[conference,10pt,letterpaper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{pifont}
+\usepackage{needspace}
+\usepackage[colorlinks,citecolor=red,linkcolor=red,urlcolor=blue]{hyperref}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\head}[1]{\textbf{\textit{#1}}}
+\newcommand{\fg}{Frameglass}
+% Check and cross marks and shaded takeaway box
+\definecolor{okgreen}{HTML}{2E7D32}
+\definecolor{nored}{HTML}{C62828}
+\definecolor{boxlav}{HTML}{F0F0FF}
+\newcommand{\yes}{\textcolor{okgreen}{\ding{51}}}
+\newcommand{\no}{\textcolor{nored}{\ding{55}}}
+\newcommand{\takeaway}[2]{\par\vspace{3pt}\noindent\fcolorbox{boxlav}{boxlav}{\parbox{0.955\columnwidth}{\textbf{#1} #2}}\par\vspace{3pt}}
+
+\title{Towards Latency-Bounded Inference on GPUs}
+\author{\IEEEauthorblockN{Pulak Mehrotra (pm3371)}
+\IEEEauthorblockA{COMS 6998: AI-Native Computing $\mid$ Fall 2026\\
+Final Paper $\mid$ Columbia University}}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\pagestyle{plain}
+
+% =====================================================================
+\begin{abstract}
+Shared-memory SoCs run the vision-language models inside satellites and robots, yet
+existing GPU sharing mechanisms cannot isolate a model from the CPU's memory traffic.
+We present a study of latency-bounded inference on a shared NVIDIA Jetson AGX Thor that
+separates the slowdowns a GPU partition can prevent from those it cannot. Our key
+insight is that a model's cores can be reserved for a deadline, much as real-time
+schedulers reserve processor time for a task, but its memory cannot. Compared to a
+discrete GPU, an SoC is more exposed, because a CPU program that never touches the GPU
+still uses the same DRAM. We measure each slowdown against a matched control with two
+tools: (1) a deadline harness, which replays frames at a fixed rate and counts every
+late or dropped answer, and (2) \fg, a profiler that records which process holds the
+GPU. Experiments show that a partition sized by a two-parameter model meets a 5\,s
+deadline that time-slicing and equal partitions miss on every frame, while memory
+copies on the CPU stretch a robot policy's large matrix multiplies by up to 50\% and,
+in a pilot, slow the policy by 16.5\% next to a second one on its own partition. This
+traffic has not yet caused a missed deadline, but it motivates memory isolation in the
+operating system.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}
+
+\head{Motivation.} Vision-language models are moving out of the datacenter and
+onto small GPUs that have to answer on time. An Earth-observation satellite has
+to decide whether a picture is worth sending down before it takes the next one,
+because the downlink is the bottleneck~\cite{earthplus2025}, and NAVI-Orbital
+flew a 4-bit Gemma~3~4B on a Jetson to make this decision in
+orbit~\cite{navi2026}. A robot running a vision-language-action (VLA) policy has
+to produce its next chunk of actions before the current one runs out, and
+Jetson-PI runs $\pi_{0.5}$ on a Jetson Orin and a Thor to do
+this~\cite{jetsonpi2026,pi05}. We call this \emph{latency-bounded inference}. A
+model in the field rarely has the device to itself, because the same chip also
+processes camera streams and runs control loops~\cite{edgepace}. Meeting the
+deadline therefore requires knowing what else on the device can slow the model
+down.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_takeaway.pdf}
+\caption{\itshape No GPU sharing mechanism limits the CPU's memory traffic. GPU program A is the model with a deadline, and GPU program B
+shares the GPU with it. Black bars are walls that a mechanism provides, and the red
+line is the CPU program's memory traffic. Time-slicing makes A take turns. MPS gives
+A its own cores, and MIG also splits the memory between A and B, but the CPU still
+reaches all of it. We measured time-slicing and MPS. MIG is drawn from its
+documentation, and the last panel is a proposal we have not tested.}
+\label{fig:takeaway}
+\end{figure}
+
+\head{Current Limitations.} NVIDIA provides three mechanisms for sharing a GPU,
+but each isolates only part of what a model depends on, as
+Figure~\ref{fig:takeaway} illustrates. By default, the driver
+\emph{time-slices} the GPU, so a model slows down with every busy neighbour. The
+Multi-Process Service (MPS)~\cite{mps} can confine each process to a fixed set of
+streaming multiprocessors (SMs), the GPU's cores. This protects a model's
+compute, but its neighbours still share its cache and memory. Multi-Instance GPU
+(MIG), which is new on the Thor, also splits the cache and the memory
+controllers~\cite{jetsonmig}. On a Jetson, however, the CPU reads and writes the
+same DRAM as the GPU, and none of the three limits it.
+
+Published latency numbers do not show this problem, because the model is usually
+measured alone or with a delay chosen in advance. The robot papers we read fix the
+delay before the run instead of letting the model set it. VLASH
+injects 0 to 4 control steps~\cite{vlash}, Jetson-PI injects 1 to 9 action
+steps~\cite{jetsonpi2026}, and a maritime UAV study imposes 0.4\,s in its flight
+test~\cite{maritimeuav}. An answer that is slow because of another program never
+reaches the controller in any of them.
+
+Isolating one side of the memory is not enough either. FGPU and SGDRC divide the
+GPU's memory between GPU tenants~\cite{fgpu,sgdrc}, and MemGuard divides the
+CPU's between CPU cores~\cite{memguard}. EdgePace handles traffic that crosses
+between the two, but it protects CPU work from a language model on the
+GPU~\cite{edgepace}. When the model is the one with the deadline, we first have to
+know which of these effects slow it, and by how much.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_ledger.pdf}
+\caption{\itshape Gemma slowed down most when it lost cores, and SmolVLA when
+something else ran next to it or its clocks dropped. GPU program A is the model we measure, and the picture shows its
+setup. Black bars are MPS walls. Each bar is A's median slowdown against a control
+that differs only in that setup: A alone on the whole GPU for turns and for half of
+the cores, A alone on the same cores when B or C run on theirs, A without the CPU
+program, and back-to-back requests for the clocks. Rows with program C are single runs
+of 60 frames on 12 SMs with saturated neighbours. Gemma under CPU copies is one trace
+of four frames. The clock rows pool 200 requests each. The rest are medians of matched
+inputs over nine or ten starts on 20 SMs. The x-axis is linear below 10\% and
+logarithmic above.}
+\label{fig:ledger}
+\end{figure*}
+
+\head{Key Insight.} The core insight is that a model's cores can be reserved for a
+deadline, but its memory cannot. Real-time schedulers admit a task only if its share of
+the processor covers its demand~\cite{liu1973}, and SMs can be managed the same way. Gemma
+spends three quarters of its frame in one compute-bound kernel, so its median follows
+its share of the SMs. We had expected GPU neighbours to be the problem, but on its own
+partition Gemma was as slow next to idle neighbours as next to busy ones. SmolVLA, our
+robot policy, depends less on its share. Halving its SMs cost it 6.8\%,
+against 91.5\% for Gemma, and a second policy or CPU memory copies each slowed it more
+than that (Fig.~\ref{fig:ledger}).
+
+\head{Overview of Results.} We replay satellite images and robot episodes at a fixed
+rate, count every late or dropped answer, and change one resource at a time against a
+matched control. We ask two questions. (1)~\emph{How large a share does a model need?}
+For Gemma, two parameters fitted on one boot predict the median on another within
+0.3\%. At a 5\,s deadline, six of 12 SMs miss none of 60 frames, and equal partitions
+and time-slicing miss all 60. The neighbour that gives up two SMs goes from 6.5 to
+12.9\,s per request. (2)~\emph{What still slows a model on a fixed share?} Replacing
+CPU arithmetic with memory copies slowed SmolVLA in all ten episodes, by 8.7\%
+typically. On a fixed 10-SM partition, the copies cost 2.3\% without a second policy
+and 16.5\% with one. No refill missed its deadline, because the
+controller keeps a buffer of actions, but the robot used older observations.
+
+\needspace{4\baselineskip}
+\head{Contributions.}
+\begin{itemize}
+\item We measure what a deadline costs on a shared Jetson Thor. A two-parameter model
+picks a partition for Gemma, and we report how much it slows the neighbours.
+\item We build the tools that make this measurable, i.e., a deadline harness that
+counts misses the way an application sees them, and \fg, which shows which process
+holds the GPU during a frame.
+\item We show that CPU memory copies slow a robot policy, and in a pilot on a fixed
+partition, that they slow it more when a second policy runs.
+\end{itemize}
+
+% =====================================================================
+\section{Background}
+
+\subsection{Frames, Deadlines and Misses}
+\label{sec:terms}
+A miss rate depends on what counts as a miss, so we define our terms first. A
+\textbf{tenant} is a process that serves one model on the GPU. We measure one
+tenant, the \textbf{measured tenant}, and call the others its
+\textbf{neighbours}. They are GPU program A and GPU programs B and C in our
+figures. In our satellite workload, the measured tenant is a Gemma
+classifier, and we call it the classifier from here on. A sensor produces a
+\textbf{frame} every \textbf{period} $T$, and each frame has a
+\textbf{deadline} $D$, which is the most time its answer may take from the
+moment the frame arrives. Between the sensor and the model sits a depth-1
+\textbf{mailbox}. If the model is still busy when a new frame arrives, the
+waiting frame is replaced and never runs, as it would be in a camera driver. A
+frame \textbf{misses} if it is overwritten, fails, or is answered more than $D$
+after it arrived.
+
+\subsection{The Jetson AGX Thor}
+\label{sec:thor}
+The Thor's GPU and CPU share one memory, and two of its settings change between
+runs. Its Blackwell GPU (\texttt{sm\_110}) shares 122\,GB of LPDDR5X with a
+14-core Arm CPU, behind a 32\,MiB L2 on the GPU side. First, how many SMs the
+GPU exposes depends on a power-gating mask loaded at boot. Ours came up with 20
+SMs on some days and 12 on others, so we never compare numbers from different
+boots on the same SM axis. Second, the default governor drops the GPU clock to
+315\,MHz whenever the GPU idles, and takes 150--190\,ms to get back to
+1386\,MHz.
+
+Because the CPU and the GPU share one DRAM, a program on the CPU can slow the
+GPU down without ever touching it. On earlier Tegra boards, memory-heavy CPU
+programs slowed GPU kernels through this shared
+memory~\cite{cavicchioli2017,bwlockpp}, and on an Orin the memory clock alone
+moved median inference latency by up to 44.5\%~\cite{kang2026}.
+
+\subsection{Sharing Mechanisms and Related Systems}
+\label{sec:sharing}
+\head{Context time-slicing.} Time-slicing shares the whole GPU by taking turns,
+so how fast a tenant runs depends on how many of its neighbours are busy. The
+driver gives one CUDA context the GPU for a turn while the others wait, and on
+the Thor a turn lasts about 2\,ms. Real-time schedulers for Jetson GPUs replace
+these turns with deadline- or priority-driven
+preemption~\cite{capodieci2018,gcaps}, but they need changes to the driver.
+
+\head{MPS partitions.} Contention in the memory system passes through MPS
+partitions~\cite{bakita2023,gilman2021}. MPS funnels several processes into one server
+so that their kernels run at the same time~\cite{mps}, and the limits it places on each
+client cover only the SMs. libsmctrl and nvtaskset partition SMs
+more finely and more reliably~\cite{bakita2023,bakita2024,nvtaskset}, but also split
+only the compute.
+
+\head{Memory isolation.} Isolating the memory side takes a separate set of
+mechanisms, and on an integrated SoC none of them covers both the GPU and the
+CPU. FGPU colours GPU pages so that tenants use separate parts of the L2 and
+separate DRAM channels~\cite{fgpu}, and SGDRC does the same at a finer grain
+using a reverse-engineered channel hash~\cite{sgdrc}. Both work only if every
+tenant allocates through them. MIG does this in hardware, and JetPack~7.2 brings it to
+the Thor as a preview with two instances~\cite{jetsonmig}.
+On the CPU side, MemGuard gives each core a bandwidth budget~\cite{memguard},
+PALLOC gives tasks separate DRAM banks~\cite{palloc}, and BWLOCK++ throttles the
+CPU cores while a critical GPU kernel runs~\cite{bwlockpp}. HaX-CoNN places DNN
+layers across an Orin's GPU and DLA so that they contend less for
+memory~\cite{haxconn}, EdgePace pauses a GPU language model when CPU counters
+show pressure~\cite{edgepace}, and Yandrofski et al.\ bound interference by building
+worst-case co-runners instead of isolating tasks~\cite{enemies}.
+
+\head{Predictable inference systems.} The systems that make GPU inference
+predictable all control the scheduler, which an edge operator running vendor
+runtimes cannot do. Clockwork gets predictable DNN latency in a datacenter by
+running one model at a time under its own scheduler~\cite{clockwork}. REEF
+preempts best-effort kernels within microseconds to serve real-time
+inference~\cite{reef}, and Orion schedules kernels from several applications
+under MPS based on how they interfere~\cite{orion}. Timing analyses such as
+probabilistic timing analysis~\cite{davis2019} and age of
+information~\cite{yates2021} model distributions of response time and staleness,
+while we count the misses we measure.
+
+% =====================================================================
+\section{Study Design}
+\label{sec:design}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_method.pdf}
+\caption{\itshape One frame's path through the harness, and the four places where we
+perturb the machine. (1)~The SM share, through partitions or time-slicing.
+(2)~The L2, through neighbours with and without memory traffic. (3)~The shared
+DRAM, through CPU copies, with CPU arithmetic as the control. (4)~The clocks,
+through the default governor or pinning. \fg{} traces the GPU side.}
+\label{fig:method}
+\end{figure}
+
+\subsection{Measurement Contract}
+Figure~\ref{fig:method} follows one frame through the harness. A feeder
+releases a frame every $T$ seconds on a monotonic clock and never waits for the
+model. The frame waits in the mailbox (\S\ref{sec:terms}) until the engine is
+free, and the engine then serves the newest frame and records when its answer
+comes back. Meanwhile, a sampler logs power, clocks, GPU load and the GPU's
+processes every 10\,ms. We call one run of one configuration a \emph{cell}, and
+follow four rules.
+\begin{itemize}
+\item[M1] \emph{Time from arrival.} We measure latency from the moment a frame
+arrives to the moment its answer comes back, so time spent waiting in the
+mailbox counts. The engine never sees $D$.
+\item[M2] \emph{Every scheduled frame counts.} Overwritten, failed and
+unanswered frames count as misses, and we never drop them from the data.
+\item[M3] \emph{Raw records only.} A cell stores timestamps, outputs and
+10\,ms device samples, and never a percentile or a miss rate. We compute every
+statistic afterwards, and apply each deadline to the stored timestamps.
+\item[M4] \emph{Predict before running.} For the period, build, clock and cache
+experiments, we committed a prediction, with its hash, before the first frame
+ran.
+\end{itemize}
+The Thor is shared with other people. For the single runs, the harness samples GPU
+load for 20\,s before each cell and waits while another process keeps it above 10\%. Every
+request also records the GPU processes present when it was sent.
+
+\subsection{Frameglass: Seeing Who Holds the GPU}
+\fg{} saves each traced frame as a bundle that records the frame's kernels and
+which tenant held the GPU at every moment. We built it because the harness tells
+us that a frame was late, but not why. \fg{} runs the served model under Nsight
+Systems with CUDA tracing, GPU context-switch records and SoC DRAM counters. A
+bundle stores every kernel's start, duration, stream and family, every GPU time
+slice and its owner, and the device and partition state. A \emph{breakdown}
+(Fig.~\ref{fig:breakdown}) shows which kernels make up a frame. A
+\emph{comparison} of two bundles (Fig.~\ref{fig:fg}) separates the time a
+kernel is running from the time its process holds the GPU. A \emph{controlled trial}
+turns a hypothesis into an experiment with a prediction, a control and
+independent repeats.
+
+\subsection{Capacity Model}
+\label{sec:model}
+We model a tenant's median frame time as a fixed part plus GPU work divided by the SMs
+it gets:
+\begin{equation}
+t(n) = a + \frac{b}{n}.
+\label{eq:model}
+\end{equation}
+Here $b$, in SM$\cdot$ms, is the GPU work that spreads across SMs, and $a$, in
+ms, is everything that does not, such as the host path and gaps between kernels.
+On a static partition, $t(n)$ should not depend on the neighbours, so an equal split of
+$N$ SMs among $k$ tenants predicts $t(N/k) = a + kb/N$. For time-slicing among $k$ busy
+tenants we use $k\cdot t(N) = ka + kb/N$, which is larger by $(k-1)a$. This second
+formula is an empirical approximation for neighbours that never stop, and the fit does
+not explain why the fixed part should grow with $k$. For $D>a$, solving $t(n) \le D$
+gives a candidate partition, $n \ge b/(D-a)$, rounded up to MPS's 2-SM chunks on the
+Thor. It is a rule for the median and guarantees nothing about the tail.
+
+\subsection{Perturbations and Controls}
+We changed one resource at a time and paired each change with a control that
+keeps everything else the same. For the SM share, we varied partition sizes and
+the number of busy time-sliced neighbours. For GPU memory, we compared busy Gemma
+neighbours against neighbours that keep the GPU busy with arithmetic and touch no
+global memory, and against idle neighbours that hold their memory but do no
+work. For CPU memory, we compared four pinned threads that copy between private
+256\,MiB buffers against four threads that run an integer multiply-add loop on
+the same cores, with the inference process on the other ten cores. Both loads touch
+their buffers before the run. For the clock, we compared the default governor with clocks pinned by
+\texttt{jetson\_clocks}.
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\head{Testbed.} We ran every experiment on one Jetson AGX Thor developer kit,
+which we share with other users in our lab. It runs JetPack~7 (L4T R39.2.1) and
+CUDA~13.2, and stays in the 120\,W power mode. The GPU booted with 12 SMs for the
+single runs below and with 20 SMs for everything else. Clocks were pinned in the
+matched runs and in the memory traces, and elsewhere where we say so.
+
+\head{Workloads.} Gemma~3~4B QAT Q4\_0~\cite{gemma3}, served by
+\texttt{llama-server} from llama.cpp~\cite{llamacpp},
+labels each $896{\times}896$ Sentinel-2 tile \emph{keep} or \emph{drop} with a
+single token, so every request is one 301-token prefill. On 50 tiles from six
+regions, 48 labels (96\%) matched the Sentinel-2 scene classification. Its
+neighbours run the same model, and are \emph{idle} (model loaded, no
+requests), \emph{busy} (a request always in flight) or \emph{bursty}. SmolVLA~\cite{smolvla}
+runs in BF16 inside LeRobot~0.6.1 and produces one $50{\times}6$ action chunk
+per observation. In the matched runs it replays ten recorded SO-100 episodes at
+30\,Hz and asks for a new chunk, a \emph{refill}, when 25 actions remain, so a refill
+has about 833\,ms before the robot runs out. A tick uses an \emph{older command} if
+its observation predates the current 25-tick window.
+% Sources: results/2026-11-04-gate2-real-model; control-folder/plans/exp-list/plan.md.
+
+\head{Kinds of runs.} Our \emph{single runs} measure one setup with 60 frames,
+10\,s apart, after five warm-up frames. Our \emph{matched runs} spread each setup
+over ten fresh process starts with the same inputs, and compare setups start by
+start. We added them because one slow process start can hold all of a setup's
+slowest calls. In an early test, the fastest call of one start (1,713\,ms) was
+slower than every call of the other nine, which never went above 1,449\,ms. We
+then repeated some of the matched runs under \fg{}, and call these the
+\emph{traced runs}. A \emph{pilot} of 16 groups on four episodes then combined the CPU
+load with a second policy. Single runs started only after a
+quiet check, but other users' jobs ran on the GPU during the matched, traced and pilot
+runs. We recorded them but could not exclude them, so we report these
+effects as observations, without significance tests.
+% Sources: thor-four-experiments-campaign/analysis/e1-e3-results.md; results/2026-12-19-phase4-validation.
+
+\head{Statistics.} We report miss counts, and every p99 is a sample percentile. If
+frames were independent, zero misses in 60 would put the two-sided 95\% exact
+interval~\cite{clopper1934} at 0--6\%, but consecutive frames share a process and its
+background, so we lead with the counts. For matched runs, we divide each input's
+engine time by the same input's time in the control, take the median within a start,
+and then the median over starts. We give the range over starts where it matters.
+
+\head{Implementation.} The harness and \fg{} are mostly Python, with native CUDA
+and C load generators, and have 380 tests. Each partitioned cell runs its own
+MPS daemon, reads back the SM count each client actually got, and refuses a
+layout that does not fit the boot instead of shrinking it. Table~\ref{tab:budget} in the appendix lists the
+compute, tokens and time the results used.
+
+% =====================================================================
+\section{How Large a Share Does Gemma Need?}
+\label{sec:share}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_capacity.pdf}
+\caption{\itshape Giving Gemma six of 12 SMs removed every miss at a 5\,s deadline
+in this sweep. (a)~Median frame time against the SMs of the
+classifier's partition. The curve is fitted to the 12-SM boot (60 frames per cell,
+$T=10$\,s). The square is the 20-SM boot, held out of the fit (two cells, 120 frames,
+$T=5$\,s), and the diamond is a newer build. (b)~Share of the classifier's frames that
+miss each $D$ with two saturated neighbours. At $D=5$\,s, [6,4,2] misses 0 of 60, and
+[4,4,4] and time-slicing miss 60 of 60. Table~\ref{tab:s4} gives the cost to
+the third tenant.}
+\label{fig:capacity}
+\end{figure*}
+
+\head{Alone, latency is steady.} Within one run of 100 requests, Gemma's p99 prefill
+was 1.005 times its median, and two runs of the same cell agreed within 0.2\%. Between
+process starts it varied more, as \S\ref{sec:setup} shows. SmolVLA's p99 was 5\% above
+its median when requests were sent back to back.
+% Sources: P2 (a1-latency-20261012-210527); results/2026-12-10-build-ab-20sm; results/2026-12-19-smolvla-idle-gap.
+
+\head{Sharing made every frame miss.} Two busy neighbours were enough to make
+every frame miss a deadline that the classifier met easily on its own. Alone on
+the 12-SM boot, it answered in 2.37\,s at the median and met a 3\,s deadline on
+all 60 frames. With two busy or bursty Gemma neighbours, it missed all 60 under
+time-slicing and under equal 4/4/4 partitions, but none at a 10\,s deadline.
+% Source: results/2026-12-05-s1-neighbour-load.
+
+\head{One tenant follows $t(n)$.} On its own, the classifier's frame time
+follows $a+b/n$ closely. We ran it alone on partitions of 4, 6, 10 and 12 SMs,
+and without MPS on all 12, and fitted Eq.~\eqref{eq:model} to the five medians.
+The fit gives $a = 295 \pm 8$\,ms and $b = 24{,}862 \pm 50$\,SM$\cdot$ms, and no
+cell is more than 10\,ms off the curve (Fig.~\ref{fig:capacity}a). Fitting
+engine time instead gives almost the same $b$. The $\pm$ values are standard errors of
+the fit to one sweep, so repeats may vary more. With and without
+MPS, the two 12-SM medians differed by 2.3\,ms.
+
+\head{The same two numbers predict shared cells.} The one-tenant fit also
+predicts the cells with neighbours, which we did not use for the fit. Under
+time-slicing with two busy neighbours, the classifier took 7.13\,s, against
+$3\,t(12) = 7.10$\,s. On an equal 4-SM partition it took 6.54\,s, against
+$t(4) = 6.51$\,s, so the gap between the two modes is about the $2a$ that the
+approximations differ by. On a 6-SM partition it took 4.44\,s with no neighbours,
+4.45\,s with idle neighbours and 4.44\,s with busy ones, as the model predicts.
+
+\head{The fit predicts a boot it was not fitted to.} The fit from the
+12-SM boot predicted the 20-SM boot within 0.3\%. Before the build comparison there, we
+wrote down $t(20) = 1538$\,ms with a $\pm$5\% band, and the two cells with the old
+build had medians of 1534.3 and 1536.9\,ms.
+% Prediction: results/2026-12-10-build-ab-20sm/prediction.md (sha256 4459...).
+
+\head{Two tenants, matched starts.} With one neighbour that gets a frame whenever the
+classifier does, sharing again cost Gemma about its share. Taking turns slowed it by
+2.14$\times$ in all nine starts, close to an even split. Halving its SMs cost
+1.92$\times$, and adding the neighbour on the other half cost another 2.7\%, ranging
+from $-$0.4 to $+$5.3\% over ten starts. The tail does not favour either mode. The partitioned
+pair was about 7\% faster than the time-sliced pair at the median, but its sample p99
+was 581\,ms higher on the nine common starts, and leaving out one start reverses that.
+Under time-slicing the sample p99 rose from 2.00 to 3.22\,s, while its distance from
+the median shrank.
+% Source: thor-four-experiments-campaign/analysis/e1-e3-results.md, tail_summary.csv.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_frameglass_sharing.pdf}
+\caption{\itshape Under time-slicing, the classifier holds the GPU for only a third
+of its frame. \fg{} view of one Gemma~3~4B frame (frame 1 of 5) as GPU program A, with
+two busy Gemma neighbours, B and C, on the 20-SM Thor. (a)~On its own 6-SM MPS
+partition, A's kernels run back to back. (b)~Under time-slicing, its kernels seem to
+run for the same span, but B and C (purple, from GPU context-switch records) hold the
+GPU for 2,779 of the frame's 4,577\,ms. (c)~30\,ms of (b), in which the GPU passes
+between the three programs in turns of about 2.2\,ms.}
+\label{fig:fg}
+\end{figure*}
+
+\head{A time-sliced frame is mostly waiting.} Under time-slicing, the
+classifier holds the GPU for only about a third of each frame.
+On the 20-SM boot, \fg{} shows that the GPU passed
+between the three processes in turns of about 2.2\,ms (Fig.~\ref{fig:fg}). Over one 4,577\,ms frame,
+the classifier held the GPU in 713 turns that added up to 1,454\,ms, and its
+neighbours held it for 2,779\,ms. The remaining 344\,ms are not assigned to any of
+the three in these records. A third of the time on 20 SMs is
+about the same work as all of the time on 6 SMs, which is why both modes took
+about 4.5\,s on this boot.
+
+The time-sliced trace also misled us at first, because a kernel paused for a
+neighbour's turn still looks like it is running. In the time-sliced frame,
+\texttt{flash\_attn\_tile} appeared faster than on its own partition, which made
+no sense until we added the context-switch records. The kernel was open for
+2.87\,s per frame but held the GPU for only 1.01\,s of that, while on 6 SMs it
+ran for 3.20\,s. Since then, we read time-sliced kernel spans only together
+with the context-switch records.
+% Source: latency-bound-inf-frameglass/results/2026-12-17-frameglass-gpu-sharing/README.md.
+
+\begin{table}[t]
+\caption{What a 5\,s deadline costs.}
+\label{tab:s4}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{Classifier} & Third \\
+\cmidrule(lr){2-6}
+Layout & SMs & p50 & p99 & \multicolumn{2}{c}{Misses / 60} & tenant \\
+ & & (s) & (s) & $D{=}5$\,s & $D{=}7$\,s & p50 (s) \\
+\midrule
+alone, no MPS & 12 & 2.37 & 2.40 & 0 & 0 & \\
+alone, MPS & 6 & 4.44 & 4.47 & 0 & 0 & \\
+alone, MPS & 4 & 6.51 & 6.54 & 60 & 0 & \\
+\midrule
+MPS [6,4,2], busy & 6 & 4.44 & 4.48 & \textbf{0} & 0 & 12.87 \\
+MPS [4,4,4], busy & 4 & 6.54 & 6.61 & 60 & 0 & 6.52 \\
+time-sliced, busy & 12 & 7.13 & 7.40 & 60 & 47 & 6.23 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\parbox{0.97\columnwidth}{\footnotesize Single runs on the 12-SM boot, 60 frames, $T=10$\,s. The last column is the third tenant's median time from send to answer. It always has a request in flight.}
+\end{table}
+
+\head{Meeting a 5\,s deadline.} Six SMs met a 5\,s deadline on every frame, and doubled a
+neighbour's service time. For $D=5$\,s, $b/(D-a)$ gives 5.3 SMs, so the rule asks for 6,
+which leaves 4 and 2 for the neighbours. With both of them busy, equal partitions and time-slicing missed
+all 60 frames (Table~\ref{tab:s4}, Fig.~\ref{fig:capacity}b). On 2 SMs, the third
+tenant's median service time was 12.87\,s, against 6.52\,s on 4, and it finished half
+as many requests. At 7\,s, equal partitions already miss nothing, so the
+classifier does not need the extra SMs, while time-slicing still missed 47 of 60. At
+$D=3$\,s the rule asks for 10 SMs, which leaves too few for two neighbours. We applied
+the deadlines after the sweep, so we have not tested the rule on a model it was not
+fitted to.
+
+% =====================================================================
+\section{What Slows a Fixed Share}
+\label{sec:slow}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_breakdown.pdf}
+\caption{\itshape One compute-bound attention kernel is three quarters of a Gemma frame.
+\fg{} kernel breakdown of one frame (frame 2) of Gemma~3~4B alone on a 6-SM MPS
+partition, clocks pinned, 20-SM boot, read top-down from frame to stream to
+kernel family to kernel. Width is summed kernel time, and green marks the
+dominant path.}
+\label{fig:breakdown}
+\end{figure}
+
+\head{Which kernels can memory slow?} Whether memory traffic slows a frame
+depends on how much of the frame waits on memory, and for Gemma that is a small
+part. Of 4.24\,s of kernel time in one frame on 6 SMs, the vision encoder takes
+3.76\,s (89\%), and a single kernel, \texttt{flash\_attn\_tile}, takes 3.19\,s
+(75\%) (Fig.~\ref{fig:breakdown}). Nsight Compute shows that this kernel finds
+its data in the L2 97\% of the time and waits on memory in only 4\% of its
+samples. The encoder's small element-wise and copy kernels wait on memory in
+58--82\% of their samples, and the language model's kernels, weighted by time,
+in 19\%. So we expected memory traffic to slow Gemma's small kernels a lot and
+its frame only a little.
+% Sources: P3 (issue #17 bundles); latency-bound-inf-frameglass/results/2026-12-19-memory-ncu.
+
+\head{GPU neighbours, through the L2.} A neighbour's time-slice turn pushes the
+classifier's data out of the L2, but for Gemma this costs little time. A \fg{}
+cache-history test showed that an 8\,MiB buffer stays in the L2 only as long as
+it and a neighbour's reads fit in about 32\,MiB, and reading it is 3.2$\times$
+slower once they do not. With two busy time-sliced neighbours, the classifier's
+attention kernel read from DRAM at 4.1 times the rate inside its own turns, and took
+5.0\% longer (956.3 against 1,004.5\,ms per frame).
+We then measured how often the kernel's reads miss the L2
+(Fig.~\ref{fig:ablate}c). They missed 4.0\% of the time when the neighbours did
+nothing, 6.5\% when the neighbours computed without touching memory, and 9.4\% when
+they ran Gemma. So being time-sliced costs some of the L2 by itself, and the
+neighbours' data costs about as much again. We had committed predictions for this
+test. One repeat with idle neighbours came out high, probably because another
+user's GPU job overlapped it, and it puts the idle mean 0.01 points outside the
+range we predicted, so we count that prediction as missed.
+% Sources: latency-bound-inf-frameglass/results/2026-12-19-cache-history, 2026-12-19-memory-e5-e6-overhead, 2026-12-20-lab-fa-l2-timeslice.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_cpumem.pdf}
+\caption{\itshape Replacing CPU arithmetic with memory copies slowed SmolVLA and
+aged its commands, but no refill missed its deadline. (a)~Engine time over ten episodes,
+90 refills per bar. Of 2,250 scored ticks, 451, 455 and 499 used an older command with
+the cores idle, on arithmetic and on copies. (b)~GPU
+kernel time per chunk, from three traced repeats of one episode. Labels give the mean
+change from arithmetic to copies. (c)~How much CPU copies slowed each kind of Gemma
+kernel, from one trace of four frames. The number in brackets is its share of the
+frame's kernel time. Attention is most of the frame and barely slowed.}
+\label{fig:cpumem}
+\end{figure*}
+
+\head{CPU copies next to Gemma.} In one trace of four frames, CPU copies slowed Gemma's
+frame by 6.0\% (1,420.7 to 1,505.8\,ms). Four threads copied at 128.6\,GB/s of reads and
+writes next to the classifier, which had the GPU to itself. Attention, 73\% of
+the frame's kernel time, slowed by 0.5\%, while the element-wise kernels slowed by 25\% and
+the copy kernels by 36\% (Fig.~\ref{fig:cpumem}c). Across ten kernel groups, those that
+wait more on memory when alone tended to slow more (Spearman $+0.72$). The groups come from the same frames, so we treat this as
+a hypothesis about what makes a model sensitive. No frame missed its 4.5\,s deadline.
+% Source: latency-bound-inf-frameglass/results/2026-12-19-memory-e5-e6-overhead.
+
+\head{CPU copies next to SmolVLA.} Copying memory slowed SmolVLA more than arithmetic
+on the same four cores did, in all ten episodes. The typical refill took 8.7\% longer,
+ranging from 1.5\% to 22.0\% by episode. Against idle cores, copies cost 12.5\% (1.5\% to
+18.0\%), and arithmetic 2.3\% ($-$4.7\% to 8.0\%, slower in six of ten). The pooled
+medians were 179.0\,ms with idle cores, 182.2\,ms with arithmetic and 204.4\,ms with
+copies, and the sample p99 went from 202.0 with arithmetic to 230.8\,ms
+(Fig.~\ref{fig:cpumem}a). Every GPU, memory and CPU clock sample was the same in all
+three conditions.
+
+The robot did act on older observations. Compared with
+arithmetic, copies added 4.4 older-command ticks per episode out of 225. That is below
+the nine we had set beforehand as a practical effect, although three episodes reached
+it, and nine has no established meaning for safety. The 90 matched refills returned
+identical actions, and 44 of them reached the controller at least one tick later. No
+refill missed its deadline and no tick went without a command.
+% Source: thor-four-experiments-campaign/analysis/requests.csv (engine_ms, refills only), dispatch_scores.csv.
+
+\head{Which SmolVLA kernels slowed down?} The large matrix multiplies slowed most, and
+the many small element-wise kernels barely changed. In three traced repeats of one
+episode, the large multiplies took 50\%, 45\% and 30\% longer per refill with copies,
+and element-wise time changed by less than 3\% in each (Fig.~\ref{fig:cpumem}b). This
+surprised us, because in Gemma the element-wise and copy kernels slowed
+most. SmolVLA's large
+multiplies read weights that do not fit in the L2, which is a plausible reason, but our
+counters do not isolate those reads. Averaged over a trace, the SoC's DRAM counters read
+4--6\% of peak with arithmetic and 49--50\% with copies.
+
+\head{The CPU side took longer too.} CPU copies also increased the CPU time of the
+thread that runs the policy. Across the 90 untraced pairs, policy calls
+took 17.1\,ms longer on average with copies than with arithmetic, and the calling
+thread accumulated 15.7\,ms more CPU time. In the traced repeats, it also spent
+8.0--20.1\,ms longer per refill running outside CUDA calls. The CPU and the GPU work at
+the same time, and a thread can use CPU time while it polls the GPU, so we cannot say
+what fraction of the delay belongs to either.
+% Source: cpu-check/README.md, cpu-check/timing.csv, cpu-check/traces.csv.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_pilot.pdf}
+\caption{\itshape CPU copies and a second policy slow SmolVLA most when they come
+together. Program A is SmolVLA on 10 SMs, and B is a second SmolVLA on the other 10.
+Bars compare A's refill time with A running alone next to CPU arithmetic. Each is the
+median of four episodes, and the circles are the episodes.}
+\label{fig:pilot}
+\end{figure}
+
+\head{A second policy, with the share fixed.} When we held SmolVLA at 10 SMs, CPU copies
+cost little on their own and much more next to a second policy (Fig.~\ref{fig:pilot}).
+Compared with running alone next to CPU arithmetic, the typical refill took 2.3\% longer
+with copies, 6.4\% longer with a second policy, and 22.7\% longer with both. With the
+second policy already running, switching the CPU from arithmetic to copies cost 16.5\%,
+and added 7.5 older-command ticks per episode. Copies alone slowed only two of the four
+episodes, and next to the second policy three of four.
+
+This pilot is a reason to run more episodes. It has only four, with
+background jobs we did not control, and the sample p99 fell under copies in both
+comparisons. The second policy also uses its own CPU cores, so it is not a pure GPU
+neighbour.
+% Source: cpu-check/pilot/{README.md,episodes.csv,arms.csv}.
+
+\head{Partitioning SmolVLA.} SmolVLA lost much less than Gemma when we halved its SMs,
+and more when a neighbour joined on the other half. Over ten episodes, half of the SMs
+cost 6.8\%, a second policy on the other half another 9.7\%, and taking turns with a
+second policy on the whole GPU 16.3\%. Two partitions were 4.3\% faster than taking
+turns at the median, but the worse tenant's sample p99 was no better (247.0 against
+245.3\,ms). Across this and the pilot, every refill met its deadline.
+% Source: thor-smolvla-sharing-campaign/analysis/combined-e2-smolvla.md; data/smolvla_sharing_requests.csv.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_ablations.pdf}
+\caption{\itshape Three things that change without changing the SM share. Bars start
+at zero, and whiskers span p1--p99. (a)~A newer llama.cpp build runs Gemma's attention
+on the GPU's tensor cores instead of its general cores and halves the frame (20 SMs,
+120 and 60 frames). (b)~When SmolVLA idles between requests, the default clocks drop
+and the next request is slow. Pinning the clocks removes this (200 requests per bar).
+(c)~When Gemma is time-sliced, its attention kernel loses data from the L2, first
+because it takes turns and then because of what its neighbours load (three repeats
+per bar, shown as dots).}
+\label{fig:ablate}
+\end{figure*}
+
+\head{Clocks.} An idle clock slowed a robot policy that ran once a second by
+42\%. The governor drops the clock between requests (\S\ref{sec:thor}). We compared SmolVLA requests sent
+back to back with requests sent once a second, and fixed the comparison before
+collecting any data. Under the default governor, the median engine time rose
+from 189.6\,ms to 269.4\,ms (Fig.~\ref{fig:ablate}b), and a separate
+confirmation set showed the same increase (+78.4\,ms, Holm-adjusted $p=0.004$).
+With clocks pinned, the
+gap was 1.0\,ms in the confirmation set and not significant.
+
+Pinning changes several clocks at once, so this test does not say which one matters.
+The clocks we logged at each send hint at the GPU's. At 1\,Hz both had dropped, the GPU from 1386 to a median of 846\,MHz
+and the memory from 3200 to 2750\,MHz. Back to back, the default governor also ran
+the memory at 3200 instead of 4266\,MHz, and that cost only 2.9\% while the GPU
+stayed at full speed, although the CPU's clock differed too. Within the 1\,Hz requests, a higher GPU clock at send went
+with a shorter engine time (Spearman $-0.59$). We only looked at
+this after the runs.
+% Source: results/2026-12-19-smolvla-idle-gap/README.md; results/2026-12-05-s4-partition-size.
+
+\head{Kernel build.} A newer kernel halved Gemma's frame, but failed our check on
+its labels. Our llama.cpp build ran the vision encoder's 72-wide attention heads on
+the CUDA cores. A newer build added tensor-core kernels for
+that head size~\cite{llamacpp30285} and cut the median frame on the 20-SM boot
+from 1,536 to 788\,ms (Fig.~\ref{fig:ablate}a). It agreed with the
+old build on 57 of 60 tiles, one fewer than the 58 we had set as our bar, so we have
+not switched to it. We do not know which build's labels are right.
+
+\head{Queueing.} Once frames arrive faster than the model can serve them, every
+frame misses, and the counts matched a prediction we committed before the run.
+Alone on 12 SMs, a frame takes about 2.34\,s to serve, and here $D=T$. At periods of 20 and 5\,s
+no frame missed, at 2\,s all 60 missed (52 late, 8 overwritten), and at 1.5\,s
+all 60 missed (40 late, 20 overwritten).
+% Source: results/2026-12-05-s2-period (prediction.md sha256 481e7942...).
+
+% =====================================================================
+\section{Small or Inconsistent Effects}
+\label{sec:null}
+
+\begin{table}[t]
+\caption{Changes that cost less than 5\%.}
+\label{tab:null}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}Ylr@{}}
+\toprule
+What we added or changed & Model & Slowdown \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Other GPU programs, on their own partitions}} \\
+\quad One neighbour, matched frames & Gemma & 2.7\% \\
+\quad Two neighbours, saturated & Gemma & 0.2\% \\
+\quad Two neighbours, loaded but idle & Gemma & 0.2\% \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{CPU programs}} \\
+\quad Arithmetic on four cores & SmolVLA & 2.3\% \\
+\quad Memory copies, on 10 SMs with no neighbour & SmolVLA & 2.3\% \\
+\quad Memory copies, attention kernel only & Gemma & 0.1\% \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Clocks and tools}} \\
+\quad Idle gaps, with clocks pinned & SmolVLA & 1.1\% \\
+\quad Tracing with \fg{} & Gemma & 0.3\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+% Sources: perturbation and E8 in latency-bound-inf-frameglass/results/2026-12-19-perturbation and 2026-12-18-memory-first-look; monitors in results/2026-12-19-phase4-validation (engine p50 off -> on: Gemma 1427.0 -> 1425.8, SmolVLA 267.0 -> 283.1 ms).
+
+Table~\ref{tab:null} lists the changes that cost less than 5\%. Some of them may still
+matter elsewhere. CPU arithmetic slowed SmolVLA in only six of ten episodes, and copies
+on a 10-SM partition in two of four, so both could go either way in a longer run.
+Memory capacity was not a limit, since five copies of Gemma took 35.8 of the 122\,GB.
+
+Our own tools can slow a model down. Tracing stayed inside the $\pm$1\% we had set for
+Gemma, but we did not measure it for SmolVLA. Turning on the harness's optional monitors changed Gemma's median by 0.1\% but raised
+SmolVLA's by 6\%, so we kept them off in every matched run.
+
+% =====================================================================
+\section{Could Limiting CPU Traffic Help?}
+\label{sec:implications}
+
+\begin{table}[t]
+\caption{What each mechanism isolates.}
+\label{tab:mech}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & & & GPU & CPU & \\
+Mechanism & SMs & L2 & traffic & traffic & Clocks \\
+\midrule
+Time-slicing & \no & \no & \yes$^*$ & \no & \no \\
+MPS, nvtaskset & \yes & \no & \no & \no & \no \\
+MIG (Thor preview) & \yes & \yes & \yes & \no & \no \\
+FGPU, SGDRC & \yes & \yes$^\dagger$ & \yes$^\dagger$ & \no & \no \\
+MemGuard, BWLOCK++ & \no & \no & \no & \yes & \no \\
+OS clock policy & \no & \no & \no & \no & \yes \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\parbox{0.97\columnwidth}{\footnotesize From each mechanism's documentation or paper. $^*$Only one tenant runs at a time, but others can evict its L2 data between turns. $^\dagger$Only if every tenant uses its allocator.}
+\end{table}
+
+If the CPU's memory traffic has to be limited, the operating system is in the best
+position to do it. Table~\ref{tab:mech} lines up the
+mechanisms against the resources we perturbed. On the Thor, the CPU's traffic comes
+from processes that the OS schedules, into memory that the OS allocates. The CPU-side
+mechanisms of \S\ref{sec:sharing} do not know when a frame has a deadline. EdgePace
+does, but it pauses the model to protect the CPU, and we would need the opposite.
+
+\head{When memory interference becomes a problem.} We expect memory interference to
+matter most in two cases, when memory traffic nears saturation and when several tenants
+share the GPU. Our results point to both. The slowdowns we measured came from a CPU load
+that copied continuously, at about half of the DRAM's peak, and the same copies cost
+more once a second policy ran. We have not pushed the DRAM to
+saturation, run more than two policies next to a CPU load, or measured copies on a
+partition with a tight deadline.
+
+\head{The test we would run next.} A regulator that limits CPU memory bandwidth only
+while a frame is on the GPU should reduce misses, if CPU traffic causes any. The
+experiment is a partition sized close to its deadline, next to a paced CPU load, with
+and without the regulator. The load could be EdgePace's, which computes motion
+statistics on 1080p camera streams at 30\,Hz~\cite{edgepace}. One copy of four such RGB
+streams moves about 1.5\,GB/s, far below our 127\,GB/s, so the effect may be much
+smaller than the one we measured.
+
+% =====================================================================
+\section{Discussion and Conclusions}
+
+\head{Limitations.} We measured two models on one Thor that other people were also using,
+so our effects may not carry over to other models or partition sizes. Several results
+rest on little data. The Gemma sizing is one sweep, Gemma next to CPU copies is one
+trace, the SmolVLA traces repeat one episode, and the pilot has four. The CPU load is
+synthetic and sustained, at about half of the DRAM's peak, while a real sensor pipeline
+is paced and reuses its buffers. Our deadlines are also synthetic, and because we replay
+recorded episodes, we cannot say whether older observations hurt the robot's task.
+
+\head{Conclusion.} Sharing a Jetson Thor cost our two models in different ways. Gemma met
+its deadline once it had enough SMs, and a neighbour took twice as long because of it.
+SmolVLA lost little when its SMs were halved, but a second policy and CPU memory
+traffic both slowed it, and together they slowed it most. It never missed a deadline,
+but it acted on older observations. In future work, we will
+study memory interference near saturation and with more tenants, where we expect it to
+turn into missed deadlines, and whether the operating system can prevent that.
+
+% =====================================================================
+\section*{Individual Contributions}
+This course project has one registered member, Pulak Mehrotra, and two people
+outside the course helped with it. \textbf{Pulak Mehrotra} chose the use cases
+and the research question, designed the deadline harness, \fg{}, the capacity
+model and the sizing rule, ran or supervised every experiment on the Thor,
+analysed the results and wrote this paper. \textbf{Rohan Timmaraju}, an
+undergraduate on the thesis project, wrote the initial prototype of the deadline
+harness. Rohan also surveyed satellite and robot use cases and how each paper
+measured latency, which shaped the workloads and the case for measuring latency
+instead of injecting it. \textbf{Haoda Wang} advised the project and helped keep
+its direction on track. The project is part of Pulak's master's thesis, advised
+by Prof.\ Asaf Cidon and Prof.\ Zishen Wan.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% =====================================================================
+\clearpage
+\appendices
+\section*{Artifact Appendix}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+
+\subsection{Abstract}
+The artifact is one file, \texttt{pm3371\_code.zip}. With it, a reader can recompute our
+central result and redraw every figure on an ordinary computer, without a GPU. The central
+result is that Gemma's frame time follows its number of SMs (Fig.~\ref{fig:capacity}), and
+that a partition sized from this meets a 5\,s deadline (Table~\ref{tab:s4}). The file also
+holds the deadline harness and \fg{}, so the experiments can be run again on a Thor.
+
+\subsection{Artifact Checklist}
+\begin{center}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}P{0.27\columnwidth}Y@{}}
+\toprule
+\textbf{Item} & \textbf{Details} \\
+\midrule
+Code & \texttt{pm3371\_code.zip}. Start with \texttt{README.md}. The harness is in \texttt{harness/}, \fg{} in \texttt{visualizer/}, the measurements in \texttt{results/}, and the figure scripts in \texttt{paper/}. \\
+Hardware & Any computer to check our results. A Jetson AGX Thor developer kit in 120\,W mode to repeat the experiments. \\
+Software & To check: Python~3.12 and \texttt{uv}. To repeat: JetPack~7 (L4T R39.2.1), CUDA~13.2, llama.cpp \texttt{bee2332} and \texttt{9d7b2d7}, LeRobot~0.6.1, PyTorch~2.10.0, Nsight Systems 2026.3. \\
+Data and models & Included: the request logs and extracted trace data behind the figures. To download: Gemma~3~4B QAT Q4\_0 and SmolVLA. The 83 Sentinel-2 tiles are cut by a script in \texttt{setup/}. \\
+Metrics & Median and p99 frame time, and frames missed at a deadline $D$. \\
+Time to set up & A few minutes to check. About 1\,h on a Thor. \\
+Time to run & Smoke test 1\,min. Central result 5\,s from saved data, or 1.5\,h on a Thor. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Installation}
+Install \texttt{uv}, then unpack the file and install the pinned packages:
+
+{\footnotesize
+\begin{verbatim}
+unzip pm3371_code.zip && cd pm3371_code
+uv sync --locked
+\end{verbatim}
+}
+\noindent This is enough to check our results. Repeating the experiments also needs llama.cpp
+built on the Thor and the model paths set in the configuration file. Section~6 of the README
+gives the steps.
+
+\subsection{Experiment Workflow}
+\textbf{1. Smoke test (1\,min, no GPU).} This runs the harness's own tests and should end with
+\texttt{380 passed}. One of them checks a timer to within 1\,ms and can fail on a busy
+computer, so run it again if it does:
+
+{\footnotesize
+\begin{verbatim}
+uv run pytest harness/tests -q
+\end{verbatim}
+}
+\noindent\textbf{2. Central result (5\,s, no GPU).} This fits the model to the saved request
+logs, counts the missed frames, redraws the data figures, and compares the values with this paper:
+
+{\footnotesize
+\begin{verbatim}
+uv run python reproduce.py
+\end{verbatim}
+}
+\noindent\textbf{3. The same experiment on a Thor (1.5\,h).} The Thor must have booted with 12
+active SMs. The first command runs every layout, the second gathers the logs, and the third
+prints the fit and the misses:
+
+{\footnotesize
+\begin{verbatim}
+uv run python -m harness.controller \
+    configs/s4_12sm.toml
+uv run python -m harness.collect <run folders> \
+    -o results/rerun
+uv run python -m harness.partition results/rerun \
+    --deadline 5 --deadline 7
+\end{verbatim}
+}
+
+\subsection{Evaluation and Expected Results}
+Step~2 should print these values and end with \texttt{central result reproduced}. They come
+from saved data, so they do not change between runs.
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Expected \\
+\midrule
+Fixed part of the frame time, $a$ & 295\,ms \\
+Part that shrinks with more SMs, $b$ & 24{,}862\,SM$\cdot$ms \\
+Frame time predicted for 20 SMs & 1{,}538\,ms \\
+Frame time measured on 20 SMs & 1{,}536\,ms \\
+Misses at 5\,s with 6 SMs, layout [6,4,2] & 0 of 60 \\
+Misses at 5\,s with equal shares, [4,4,4] & 60 of 60 \\
+Misses at 5\,s with time-slicing & 60 of 60 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Step~3 should give a similar fit and the same order of layouts. We ran it once, so we cannot
+say how much a rerun would vary. On a Thor with 20 active SMs every time will be shorter.
+
+\subsection{Experiment Manifest}
+\texttt{EXPERIMENTS.csv} has one row for each harness run, with its configuration, model, seed,
+software version, power mode and dates. The full record of a run is a file in the
+\texttt{manifests/} folder next to its results. It adds hashes of the configuration and
+model files, the partitions that MPS reported and the check that the GPU was quiet. The matched
+runs, the clock study, the L2 test and the \fg{} captures ran from their own scripts, and
+Section~5 of the README says where their settings and seeds are. For the partition sweep, the
+code version is in the run log and not in the manifests.
+
+\subsection{Resource Budget}
+Table~\ref{tab:budget} lists the resources behind the reported results.
+
+\begin{table}[!h]
+\caption{Resources used for the reported results.}
+\label{tab:budget}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}P{0.25\columnwidth}Y@{}}
+\toprule
+\textbf{Resource} & \textbf{Budget and usage} \\
+\midrule
+GPU & One shared Jetson AGX Thor. Single runs: 3.8\,h (2,935 requests). Matched runs: 880 requests. SmolVLA sharing: 600 predictions. Pilot: 240 predictions. Clock study: 800 requests in 40 processes. \fg: 16 traces and 9 cache-counter runs. \\
+CPU and host & The Thor's own 14-core Arm CPU, also used for analysis. \\
+Simulation & None. \\
+API calls and tokens & No model API in the measured path. Tokens used by our coding agents were not metered. \\
+Wall-clock & October to December 2026. One partition sweep takes about 1.5\,h. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{AI Use Statement}
+\label{sec:ai}
+We used AI coding agents for much of the implementation and much of the drafting
+of this paper, and we checked their work against predictions, raw data and
+tests. Claude Code and OpenAI Codex wrote much of the harness, \fg{} and the
+analysis code, ran experiments on the Thor following written protocols,
+including the matched runs, and drafted result write-ups. Claude Code also
+drafted and revised the text and figures of this paper under Pulak's direction.
+
+We checked their work in four ways. First, for the period sweep, the held-out
+boot, the build comparison, the clock test and the L2 trial, the prediction was
+committed with its hash before the run, so a reader can check it against the result. Second, one script rebuilds every data figure from raw request
+logs and trace exports, and prints the numbers behind them. The
+remaining numbers come from the README of the result folder named next to them
+in the paper's source. Third, the harness has 380 tests that cover how misses are
+counted and how timestamps are joined. Fourth, we compared titles, authors and
+venues in the bibliography with arXiv, Crossref and publisher records where they
+exist.
+
+\end{document}
