@@ -132,6 +132,7 @@ async def measure(
     inputs: Inputs,
     run: MailboxRun,
     stop_at: float | None,
+    release_barrier=None,
 ) -> None:
     """Warm up, then feed the cell's frames through the mailbox. Fills `run` in place.
 
@@ -148,6 +149,8 @@ async def measure(
     async with client.session(engine.endpoint) as send:
         for i in range(config.harness.warmup_frames):
             await send(inputs.body(i))
+
+        common_start = await release_barrier() if release_barrier else None
 
         async def send_frame(
             frame: Frame, tick: int | None = None, queue: ActionQueue | None = None
@@ -229,6 +232,7 @@ async def measure(
             stop_at=stop_at,
             run=run,
             deadline_s=cell.deadline_after_s,
+            start_at=common_start,
         )
 
 

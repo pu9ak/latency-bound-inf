@@ -109,6 +109,7 @@ async def run_mailbox(
     stop_at: float | None = None,
     run: MailboxRun | None = None,
     deadline_s: float | None = None,
+    start_at: float | None = None,
 ) -> MailboxRun:
     """Emit frames on a fixed schedule through a depth-1 mailbox to one consumer.
 
@@ -124,7 +125,7 @@ async def run_mailbox(
         run = MailboxRun()
     if deadline_s is None:
         deadline_s = period_s
-    start = time.monotonic() + start_delay_s
+    start = time.monotonic() + start_delay_s if start_at is None else start_at
 
     async def emit() -> None:
         for frame_id, t_arrival in enumerate(arrival_times(start, period_s, n_frames)):
