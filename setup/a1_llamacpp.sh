@@ -16,7 +16,7 @@ command -v hf >/dev/null || uv tool install huggingface_hub
 
 [ -d $SRC ] || git clone https://github.com/ggml-org/llama.cpp $SRC
 if [ ! -x $SRC/build/bin/llama-server ]; then
-  cmake -S $SRC -B $SRC/build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=110 \
+  cmake -S $SRC -B $SRC/build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=${CUDA_ARCH_NUM:-110} \
         -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release
   cmake --build $SRC/build -j"$(nproc)" --target llama-mtmd-cli llama-server
 fi

@@ -5,6 +5,7 @@ so a changed source never runs an old binary.
 """
 
 import hashlib
+import os
 import subprocess
 from pathlib import Path
 
@@ -21,7 +22,8 @@ GSTREAMER_INCLUDES = [
     "-I/usr/include/glib-2.0",
     "-I/usr/lib/aarch64-linux-gnu/glib-2.0/include",
 ]
-NVCC = ["/usr/local/cuda/bin/nvcc", "-arch=sm_110", "-O3", "-std=c++17"]
+CUDA_ARCH = os.environ.get("CUDA_ARCH", "sm_110")  # Thor; AGX Orin is sm_87
+NVCC = ["/usr/local/cuda/bin/nvcc", f"-arch={CUDA_ARCH}", "-O3", "-std=c++17"]
 
 PROGRAMS: dict[str, tuple[list[str], list[str]]] = {  # name -> (command, what follows the source)
     "cameras.cpp": (

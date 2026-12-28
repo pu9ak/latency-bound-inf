@@ -26,7 +26,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 HWMON = Path("/sys/class/hwmon")
-GPU_CLOCK_FILE = Path("/sys/class/devfreq/gpu-gpc-0/cur_freq")  # Hz, readable without root
+_GPU_CLOCKS = [  # Hz, readable without root: Thor, then AGX Orin
+    Path("/sys/class/devfreq/gpu-gpc-0/cur_freq"),
+    Path("/sys/class/devfreq/17000000.gpu/cur_freq"),
+]
+GPU_CLOCK_FILE = next((path for path in _GPU_CLOCKS if path.exists()), _GPU_CLOCKS[0])
 # Hz, external memory (EMC). The live clock: on 2026-12-03 it moved between 2750 and
 # 3200 MHz within 3 s. Each read asks the BPMP firmware (driver tegra-bpmp-bwmgr),
 # ~145 us, so it is sampled less often than the rest. Its target_freq is cheaper but
