@@ -1,0 +1,414 @@
+diff --git a/tests/test-server-component.cpp b/tests/test-server-component.cpp
+index 2c76e8904..a6e6aafd2 100644
+--- a/tests/test-server-component.cpp
++++ b/tests/test-server-component.cpp
+@@ -665,6 +665,70 @@ static void test_glob_match(testing & t) {
+     });
+ }
+ 
++static void test_bench_event_scope(testing & t) {
++    t.assert_true("initial scope disabled", server_bench_events == nullptr);
++    std::map<std::string, int64_t> outer;
++    std::map<std::string, int64_t> inner;
++    {
++        server_bench_scope scope(&outer);
++        server_bench_mark("begin");
++        try {
++            server_bench_scope nested(&inner);
++            server_bench_mark("inner");
++            throw std::runtime_error("unwind");
++        } catch (const std::runtime_error &) {
++        }
++        t.assert_true("outer restored after exception", server_bench_events == &outer);
++        bool thread_isolated = false;
++        std::thread worker([&thread_isolated]() {
++            std::map<std::string, int64_t> events;
++            thread_isolated = server_bench_events == nullptr;
++            {
++                server_bench_scope scope_worker(&events);
++                server_bench_mark("worker");
++                thread_isolated = thread_isolated && events.count("worker_wall_ns") == 1;
++            }
++            thread_isolated = thread_isolated && server_bench_events == nullptr;
++        });
++        worker.join();
++        server_bench_mark("end");
++        t.assert_true("thread-local event storage", thread_isolated && server_bench_events == &outer);
++        t.assert_true("wall events ordered", outer.at("end_wall_ns") >= outer.at("begin_wall_ns"));
++        t.assert_true("thread CPU events ordered", outer.at("end_thread_cpu_ns") >= outer.at("begin_thread_cpu_ns"));
++    }
++    t.assert_true("scope restored", server_bench_events == nullptr);
++    server_bench_mark("disabled");
++    t.assert_true("inner events isolated", inner.size() == 2 && outer.count("inner_wall_ns") == 0);
++    t.assert_true("disabled events absent", outer.count("disabled_wall_ns") == 0);
++}
++
++static void test_bench_binary_input(testing & t) {
++    auto ordinary = server_bench_parse_input("{\"value\":1}", false);
++    t.assert_true("ordinary JSON unchanged", ordinary.body.at("value").get<int>() == 1 && !ordinary.binary);
++    const std::string json_text = "{\"value\":2}";
++    std::string frame = "LBI1";
++    for (size_t i = 0; i < 4; i++) {
++        frame.push_back(char((json_text.size() >> (8 * i)) & 255));
++    }
++    frame += json_text;
++    const uint8_t magic[] = {137, 80, 78, 71, 13, 10, 26, 10};
++    for (auto byte : magic) { frame.push_back(char(byte)); }
++    auto binary = server_bench_parse_input(frame, true);
++    t.assert_true("binary data preserved", binary.binary && binary.image == raw_buffer(magic, magic + 8));
++    t.assert_true("binary JSON parsed", binary.body.at("value").get<int>() == 2);
++    for (auto invalid : {std::string("LBI1"), frame.substr(0, 7), frame.substr(0, frame.size() - 1),
++                         std::string("LBI1\xff\xff\xff\xff", 8), std::string("LBI1\0\0\0\0", 8)}) {
++        bool rejected = false;
++        try { server_bench_parse_input(invalid, true); }
++        catch (const std::invalid_argument &) { rejected = true; }
++        t.assert_true("invalid frame rejected before parsing", rejected);
++    }
++    bool rejected = false;
++    try { server_bench_parse_input(frame, false); }
++    catch (const std::invalid_argument &) { rejected = true; }
++    t.assert_true("binary input opt-in required", rejected);
++}
++
+ int main(int argc, char ** argv) {
+     testing t;
+ 
+@@ -677,6 +741,8 @@ int main(int argc, char ** argv) {
+         t.set_filter(argv[1]);
+     }
+ 
++    t.test("bench_event_scope", test_bench_event_scope);
++    t.test("bench_binary_input", test_bench_binary_input);
+     t.test("server_tokens", test_server_tokens);
+     t.test("utf8",          test_utf8);
+     t.test("sse",           test_sse);
+diff --git a/tools/server/server-common.cpp b/tools/server/server-common.cpp
+index 311eb4f12..3cf0af695 100644
+--- a/tools/server/server-common.cpp
++++ b/tools/server/server-common.cpp
+@@ -1056,10 +1056,11 @@ server_tokens process_mtmd_prompt(
+         const std::string & prompt,
+         const std::vector<raw_buffer> & files,
+         const mtmd_helper_init_opt & init_opt,
+-        bool is_placeholder) {
++        bool is_placeholder, int64_t * decoded_ready_ns, int64_t * decoded_cpu_ns) {
+     // these will be freed upon going out of scope
+     mtmd::bitmaps bitmaps;
+     std::vector<mtmd_helper::video_ptr> videos;
++    server_bench_mark("image_decode_begin");
+     for (auto & file : files) {
+         auto out = mtmd_helper_bitmap_init_from_buf(mctx, file.data(), file.size(), is_placeholder, init_opt);
+         if (!out.bitmap) {
+@@ -1070,6 +1071,16 @@ server_tokens process_mtmd_prompt(
+             videos.emplace_back(out.video_ctx);
+         }
+     }
++    server_bench_mark("image_decode_end");
++    // Scope this hook to the approved single PNG path. All RGB bytes are
++    // decoded and copied above; mtmd_tokenize (model image processing) is below.
++    const unsigned char png_magic[] = {137, 80, 78, 71, 13, 10, 26, 10};
++    if (decoded_ready_ns && !is_placeholder && files.size() == 1 &&
++            files[0].size() >= sizeof(png_magic) &&
++            memcmp(files[0].data(), png_magic, sizeof(png_magic)) == 0) {
++        *decoded_ready_ns = server_engine_monotonic_ns();
++        if (decoded_cpu_ns) { *decoded_cpu_ns = server_engine_process_cpu_ns(); }
++    }
+     // process prompt
+     std::vector<server_tokens> inputs;
+     // multimodal
+@@ -1204,6 +1215,10 @@ void handle_media(
+         std::vector<raw_buffer> & out_files,
+         const std::string & url,
+         const std::string & media_path) {
++    if (url == "bench:inline" && server_bench_binary_image) {
++        out_files.push_back(*server_bench_binary_image);
++        return;
++    }
+     if (!media_path.empty()) {
+         // should already be enforced by arg.cpp, but checking just in case
+         GGML_ASSERT(media_path.back() == DIRECTORY_SEPARATOR);
+@@ -1281,7 +1296,9 @@ static void oaicompat_content_load_media(json & content, const server_chat_param
+ 
+             json image_url = json_value(p, "image_url", json::object());
+             std::string url = json_value(image_url, "url", std::string());
++            server_bench_mark("media_decode_begin");
+             handle_media(out_files, url, opt.media_path);
++            server_bench_mark("media_decode_end");
+ 
+             p["type"] = "media_marker";
+             p["text"] = get_media_marker();
+diff --git a/tools/server/server-common.h b/tools/server/server-common.h
+index 01bf12e61..84cd035da 100644
+--- a/tools/server/server-common.h
++++ b/tools/server/server-common.h
+@@ -10,6 +10,8 @@
+ 
+ #include "json.h"
+ 
++#include <time.h>
++#include <unistd.h>
+ #include <atomic>
+ #include <chrono>
+ #include <condition_variable>
+@@ -24,6 +26,84 @@
+ #include <vector>
+ 
+ using json = common_json;
++using raw_buffer = std::vector<uint8_t>;
++
++// Linux-only phase 4 hook: the same CLOCK_MONOTONIC as Python time.monotonic.
++inline int64_t server_engine_monotonic_ns() {
++    struct timespec ts;
++    GGML_ASSERT(clock_gettime(CLOCK_MONOTONIC, &ts) == 0);
++    return int64_t(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
++}
++
++
++inline int64_t server_bench_thread_cpu_ns() {
++    struct timespec ts;
++    GGML_ASSERT(clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts) == 0);
++    return int64_t(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
++}
++
++inline thread_local std::map<std::string, int64_t> * server_bench_events = nullptr;
++inline thread_local const raw_buffer * server_bench_binary_image = nullptr;
++
++struct server_bench_scope {
++    std::map<std::string, int64_t> * previous;
++    const raw_buffer * previous_binary;
++    explicit server_bench_scope(std::map<std::string, int64_t> * events, const raw_buffer * image = nullptr)
++        : previous(server_bench_events), previous_binary(server_bench_binary_image) {
++        server_bench_events = events;
++        server_bench_binary_image = image;
++    }
++    ~server_bench_scope() {
++        server_bench_events = previous;
++        server_bench_binary_image = previous_binary;
++    }
++    server_bench_scope(const server_bench_scope &) = delete;
++    server_bench_scope & operator=(const server_bench_scope &) = delete;
++};
++
++inline void server_bench_mark(const char * name) {
++    if (server_bench_events) {
++        const std::string key(name);
++        (*server_bench_events)[key + "_wall_ns"] = server_engine_monotonic_ns();
++        (*server_bench_events)[key + "_thread_cpu_ns"] = server_bench_thread_cpu_ns();
++    }
++}
++
++
++struct server_bench_input {
++    json body;
++    raw_buffer image;
++    bool binary = false;
++};
++
++inline server_bench_input server_bench_parse_input(const std::string & input, bool allow_binary) {
++    if (input.compare(0, 4, "LBI1") != 0) {
++        return {json::parse(input), {}, false};
++    }
++    if (!allow_binary || input.size() < 8) {
++        throw std::invalid_argument("binary benchmark input is disabled or truncated");
++    }
++    uint32_t length = 0;
++    for (size_t i = 0; i < 4; i++) {
++        length |= uint32_t(uint8_t(input[4 + i])) << (8 * i);
++    }
++    if (length == 0 || length > 65536 || size_t(length) >= input.size() - 8) {
++        throw std::invalid_argument("invalid binary benchmark JSON length");
++    }
++    const size_t image_offset = 8 + size_t(length);
++    const uint8_t png_magic[] = {137, 80, 78, 71, 13, 10, 26, 10};
++    if (input.size() - image_offset < sizeof(png_magic)) {
++        throw std::invalid_argument("binary benchmark image is truncated");
++    }
++    for (size_t i = 0; i < sizeof(png_magic); i++) {
++        if (uint8_t(input[image_offset + i]) != png_magic[i]) {
++            throw std::invalid_argument("binary benchmark requires a PNG image");
++        }
++    }
++    return {json::parse(input.substr(8, length)),
++            raw_buffer(input.begin() + image_offset, input.end()), true};
++}
++
+ 
+ #define SLT_DBG(slot, fmt, ...) LOG_DBG("slot %12.*s: id %2d | task %d | " fmt, 12, __func__, (slot).id, ((slot).task ? (slot).task->id : -1), __VA_ARGS__)
+ #define SLT_TRC(slot, fmt, ...) LOG_TRC("slot %12.*s: id %2d | task %d | " fmt, 12, __func__, (slot).id, ((slot).task ? (slot).task->id : -1), __VA_ARGS__)
+@@ -39,7 +119,6 @@ using json = common_json;
+ #define SRV_ERR(fmt, ...) LOG_ERR("srv  %12.*s: " fmt, 12, __func__, __VA_ARGS__)
+ #define SRV_CNT(fmt, ...) LOG_CNT(""              fmt,               __VA_ARGS__)
+ 
+-using raw_buffer = std::vector<uint8_t>;
+ 
+ template <typename T>
+ static T json_value(const json & body, const std::string & key, const T & default_value) {
+@@ -99,6 +178,12 @@ json format_error_response(const std::string & message, const enum error_type ty
+ // path of the running llama-server binary, used to spawn siblings. throws on failure
+ std::filesystem::path get_server_exec_path();
+ 
++inline int64_t server_engine_process_cpu_ns() {
++    struct timespec ts;
++    GGML_ASSERT(clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts) == 0);
++    return int64_t(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
++}
++
+ //
+ // random string / id
+ //
+@@ -305,7 +390,7 @@ server_tokens process_mtmd_prompt(
+                                         const std::string & prompt,
+                                         const std::vector<raw_buffer> & files,
+                                          const mtmd_helper_init_opt & init_opt,
+-                                          bool is_placeholder = false);
++                                          bool is_placeholder = false, int64_t * decoded_ready_ns = nullptr, int64_t * decoded_cpu_ns = nullptr);
+ 
+ // decode one media url (http/file/data-uri) into out_files; throws on failure
+ void handle_media(std::vector<raw_buffer> & out_files, const std::string & url, const std::string & media_path);
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 48f1e93a2..bd698edb4 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -2401,7 +2401,12 @@ private:
+     }
+ 
+     void send_final_response(server_slot & slot) {
++        const int64_t engine_ready_ns = server_engine_monotonic_ns();
+         auto res = std::make_unique<server_task_result_cmpl_final>();
++        res->bench_events = slot.task->bench_events;
++        res->engine_submit_ns = slot.task->engine_submit_ns;
++        res->engine_ready_ns = engine_ready_ns;
++        res->engine_cpu_ns = server_engine_process_cpu_ns() - slot.task->engine_submit_cpu_ns;
+ 
+         res->id      = slot.task->id;
+         res->id_slot = slot.id;
+@@ -5347,10 +5352,12 @@ std::unique_ptr<server_res_generator> server_routes::handle_completions_impl(
+ 
+         // process prompt
+         std::vector<server_tokens> inputs;
++        int64_t engine_submit_ns = 0;
++        int64_t engine_submit_cpu_ns = 0;
+ 
+         if (res_type != TASK_RESPONSE_TYPE_NONE && ctx_server.mctx != nullptr) {
+             // This is the case used by OAI compatible chat path with MTMD. TODO It can be moved to the path below.
+-            inputs.push_back(process_mtmd_prompt(ctx_server.mctx, prompt.get<std::string>(), files, ctx_server.init_opt));
++            inputs.push_back(process_mtmd_prompt(ctx_server.mctx, prompt.get<std::string>(), files, ctx_server.init_opt, false, &engine_submit_ns, &engine_submit_cpu_ns));
+         } else {
+             // Everything else, including multimodal completions.
+             inputs = tokenize_input_prompts(ctx_server.vocab, ctx_server.mctx, prompt, true, true, ctx_server.init_opt);
+@@ -5364,6 +5371,9 @@ std::unique_ptr<server_res_generator> server_routes::handle_completions_impl(
+             task.id = rd.get_new_id();
+ 
+             task.tokens = std::move(inputs[i]);
++            if (server_bench_events) { task.bench_events = *server_bench_events; }
++            task.engine_submit_ns = engine_submit_ns;
++            task.engine_submit_cpu_ns = engine_submit_cpu_ns;
+             task.params = server_schema::eval_llama_cmpl_schema(
+                     ctx_server.vocab,
+                     params,
+@@ -6002,16 +6012,38 @@ void server_routes::init_routes() {
+     };
+ 
+     this->post_chat_completions = [this](const server_http_req & req) {
++        const int64_t route_ns = server_engine_monotonic_ns();
++        const int64_t route_cpu_ns = server_bench_thread_cpu_ns();
+         auto res = create_response();
+         std::vector<raw_buffer> files;
+-        json body = json::parse(req.body);
++        const int64_t json_begin_ns = server_engine_monotonic_ns();
++        const int64_t json_begin_cpu_ns = server_bench_thread_cpu_ns();
++        const char * binary_env = std::getenv("LLAMA_BENCH_BINARY");
++        auto bench_input = server_bench_parse_input(req.body, binary_env && std::string(binary_env) == "1");
++        json body = std::move(bench_input.body);
++        const int64_t json_end_ns = server_engine_monotonic_ns();
++        const int64_t json_end_cpu_ns = server_bench_thread_cpu_ns();
++        const bool bench_enabled = json_value(body, "bench_stage_timing", false);
++        body.erase("bench_stage_timing");
++        std::map<std::string, int64_t> events;
++        server_bench_scope bench_scope(bench_enabled ? &events : nullptr, bench_input.binary ? &bench_input.image : nullptr);
++        if (bench_enabled) {
++            events["route_entry_wall_ns"] = route_ns;
++            events["route_entry_thread_cpu_ns"] = route_cpu_ns;
++            events["json_begin_wall_ns"] = json_begin_ns;
++            events["json_begin_thread_cpu_ns"] = json_begin_cpu_ns;
++            events["json_end_wall_ns"] = json_end_ns;
++            events["json_end_thread_cpu_ns"] = json_end_cpu_ns;
++        }
+         common_chat_session session;
++        server_bench_mark("chat_begin");
+         json body_parsed = oaicompat_chat_params_parse(
+             ctx_server.vocab,
+             body,
+             meta->chat_params,
+             files,
+             session);
++        server_bench_mark("chat_end");
+         return handle_completions_impl(
+             req,
+             SERVER_TASK_TYPE_COMPLETION,
+diff --git a/tools/server/server-task.cpp b/tools/server/server-task.cpp
+index 1a0d434a1..cde23b94f 100644
+--- a/tools/server/server-task.cpp
++++ b/tools/server/server-task.cpp
+@@ -508,6 +508,36 @@ json server_task_result_cmpl_final::to_json_oaicompat_chat_stream() {
+     if (stats.is_set()) {
+         deltas.back()["timings"] = stats.to_json();
+     }
++    if (engine_submit_ns > 0) {
++        deltas.back()["engine_boundary"] = {
++            {"version", "decoded-rgb-v1"},
++            {"clock", "CLOCK_MONOTONIC"},
++            {"submit_ns", engine_submit_ns},
++            // Model input processing starts immediately on this HTTP worker;
++            // later server task queue residence stays inside the interval.
++            {"start_ns", engine_submit_ns},
++            {"ready_ns", engine_ready_ns},
++            {"process_cpu_ns", engine_cpu_ns},
++            {"pid", int(getpid())},
++        };
++    }
++
++    if (!bench_events.empty()) {
++        json event_json = json::object();
++        for (const auto & event : bench_events) {
++            event_json[event.first] = event.second;
++        }
++        deltas.back()["bench_stages"] = {
++            {"version", "frontend-stages-v1"},
++            {"clock", "CLOCK_MONOTONIC"},
++            {"events", event_json},
++            {"formatted_prompt", prompt},
++            {"prompt_tokens", n_prompt_tokens},
++            {"output_ready_ns", engine_ready_ns},
++            {"task_id", id},
++            {"pid", int(getpid())},
++        };
++    }
+ 
+     // extra fields for debugging purposes
+     if (verbose && !deltas.empty()) {
+diff --git a/tools/server/server-task.h b/tools/server/server-task.h
+index 21b649ac4..d6c24cd52 100644
+--- a/tools/server/server-task.h
++++ b/tools/server/server-task.h
+@@ -162,6 +162,9 @@ struct task_result_state {
+ };
+ 
+ struct server_task {
++    std::map<std::string, int64_t> bench_events;
++    int64_t engine_submit_ns = 0;
++    int64_t engine_submit_cpu_ns = 0;
+     int id = -1; // to be filled by server_queue
+ 
+     // TODO @ngxson : remove this field and implement a mapping task_id -> idx in the response_reader
+@@ -404,6 +407,10 @@ struct completion_token_output {
+ };
+ 
+ struct server_task_result_cmpl_final : server_task_result {
++    std::map<std::string, int64_t> bench_events;
++    int64_t engine_submit_ns = 0;
++    int64_t engine_ready_ns = 0;
++    int64_t engine_cpu_ns = 0;
+     common_chat_input content;
+     llama_tokens tokens;
+ 
