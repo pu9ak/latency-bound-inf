@@ -134,6 +134,15 @@ def stack_b_inputs(
     """
     settings = config.policies[cell.policy]
     observations = config.observations
+    if settings.command is not None:
+        # The policy's process made the same observations when it loaded: send their numbers.
+        numbers = range(observations.pool_size)
+        return StackBInputs(
+            ids=[f"synthetic-{observations.first_seed + i}" for i in numbers],
+            bodies=list(numbers),
+            model=settings.checkpoint if cell.gpu == "model" else cell.gpu,
+            quant=getattr(engine, "facts", {}).get("quant", "n/a"),  # the dummy has no facts
+        )
     shapes = engine.policy_inputs(settings)
     if observations.source == "so100":
         ids, rows, replay = load_so100(cell.control.episode, cell.frames)

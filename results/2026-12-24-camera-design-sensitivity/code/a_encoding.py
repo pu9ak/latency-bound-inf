@@ -1,0 +1,6 @@
+from lib2 import *
+d=Dram(75,'a'); t=time.monotonic(); time.sleep(1.5); idle=(t,time.monotonic()); R=[]
+for tag,b,c,n,x in [('4 Mbit/s, 30 streams (config)',CUR,NEW,30,()),('2 Mbit/s',CUR,A+'/clips/c2.mp4',30,()),('10 Mbit/s',CUR,A+'/clips/c10.mp4',30,()),('20 Mbit/s',CUR,A+'/clips/c20.mp4',30,()),('real site camera (MEVA), 2.7 Mbit/s',CUR,MEVA,30,()),('4 Mbit/s, 14 streams',CUR,NEW,14,()),('4 Mbit/s, 30, staggered release',STAG,NEW,30,()),('4 Mbit/s, 30, + colour (C++)',OLD,NEW,30,('--bgr','1')),('4 Mbit/s, 14, + colour (C++)',OLD,NEW,14,('--bgr','1'))]:
+    R.append((tag,n,cams('a%d'%len(R),b,c,n,4.4,x)))
+t=time.monotonic(); time.sleep(1.5); idle2=(t,time.monotonic()); d.stop(); save('windows-a','frames,case,streams,t_begin,t_end',[('a%d'%i,g.replace(',',''),n,r['a'],r['b']) for i,(g,n,r) in enumerate(R)]+[('idle','idle',0,*idle),('idle','idle',0,*idle2)]); base=(d.cpu(*idle)+d.cpu(*idle2))/2; print('idle CPU traffic %.2f GB/s'%base)
+for tag,n,r in R: g=d.cpu(r['a'],r['b'])-base; print('%-40s %5.1f GB/s %3.0f MB/frame  cpu ms p50 %.1f p99 %.1f  frames late %.1f%%  periods missed %.1f%%'%(tag,g,g*1e3*(r['b']-r['a'])/r['frames'],pct(r['cpu'],.5),pct(r['cpu'],.99),r['late'],r['epoch']))

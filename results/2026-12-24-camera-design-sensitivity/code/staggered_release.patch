@@ -1,0 +1,15 @@
+--- harness/native/cameras.cpp
++++ staggered
+@@ -295,9 +295,10 @@
+       warm++;
+       while (first == 0 && !stopping) usleep(200);
+       for (long epoch = 0; !stopping; epoch++) {
+-        const double release = first + epoch * period;
+-        sleep_until(release);
++        const double base = first + epoch * period;
+         for (int s = w; s < streams && !stopping; s += cpus.size()) {
++          const double release = base + period * (s / (int)cpus.size()) / ((streams + (int)cpus.size() - 1) / (int)cpus.size());
++          sleep_until(release);
+           Row row{s, epoch, release, now(), 0, 0, 0, 0, "ok", 0};
+           if (row.start >= release + period) {
+             row.outcome = "dropped";

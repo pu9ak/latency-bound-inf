@@ -9,8 +9,10 @@ A config picks both in its `[serving]` table:
 Both keys are optional. With no `[serving]` table a Stack A config runs
 llama-server with the OpenAI chat client, as every config did before the table
 existed, and a Stack B config runs its LeRobot policy in process with the
-lerobot client. An engine serves the stacks its spec names: `dummy` serves both,
-`llama` only Stack A, `lerobot` only Stack B.
+lerobot client. The `worker` engine asks a policy in a process of its own, which stays
+loaded between cells (harness/engines/worker.py). An engine serves the stacks its
+spec names: `dummy` serves both, `llama` only Stack A, `lerobot` and `worker` only
+Stack B.
 The controller's `--engine` flag, where given, replaces the table's selection
 with that engine and its default client (gate 1 runs any config with
 `--engine dummy`).
@@ -24,8 +26,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from harness.config import CellConfig, Config
-from harness.engines import dummy, lerobot, llama_server, openai_chat
+from harness.engines import dummy, lerobot, llama_server, openai_chat, worker
 from harness.engines.base import RequestClient, ServingEngine
+from harness.residents import Residents
 from harness.tenancy import server_config
 
 
@@ -43,11 +46,13 @@ class EngineSpec:
 ENGINES = {
     "llama": EngineSpec(protocol=openai_chat.PROTOCOL, default_client="openai-chat", stacks=("A",)),
     "lerobot": EngineSpec(protocol=lerobot.PROTOCOL, default_client="lerobot", stacks=("B",)),
+    "worker": EngineSpec(protocol=worker.PROTOCOL, default_client="worker", stacks=("B",)),
     "dummy": EngineSpec(protocol=dummy.PROTOCOL, default_client="dummy", stacks=("A", "B")),
 }
 CLIENTS = {  # client name -> the protocol it speaks
     "openai-chat": openai_chat.PROTOCOL,
     "lerobot": lerobot.PROTOCOL,
+    "worker": worker.PROTOCOL,
     "dummy": dummy.PROTOCOL,
 }
 DEFAULT_ENGINE = {"A": "llama", "B": "lerobot"}  # per stack
@@ -98,10 +103,12 @@ def make_engine(
     container_name: str | None = None,
     env: dict[str, str] | None = None,
     cell: CellConfig | None = None,
+    residents: Residents | None = None,
 ) -> ServingEngine:
     """The measured tenant's engine, not started; in a container if `container_name` is given.
 
-    A Stack B engine runs the policy `cell` names.
+    A Stack B engine runs the policy `cell` names. The worker engine finds it
+    among `residents`, which loads it if it is not there yet.
     """
     if selection.engine == "dummy":
         label = config.model.labels[0] if config.model and config.model.labels else ""
@@ -110,6 +117,8 @@ def make_engine(
         if cell is None or cell.policy is None:
             raise ValueError("the lerobot engine runs the policy a cell names; no cell given")
         return lerobot.LeRobotEngine(config.policies[cell.policy])
+    if selection.engine == "worker":
+        return worker.WorkerEngine(config, cell, residents)
     if config.llama_server is None:
         raise ValueError(f"{config.path} has no [llama_server] section")
     server = server_config(config, config.llama_server.port, container_name, env or {})
@@ -121,5 +130,7 @@ def make_client(selection: Selection, config: Config) -> RequestClient:
         return dummy.DummyClient()
     if selection.client == "lerobot":
         return lerobot.LeRobotClient()
+    if selection.client == "worker":
+        return worker.WorkerClient()
     timeout = config.llama_server.request_timeout_s if config.llama_server else 300.0
     return openai_chat.OpenAIChatClient(request_timeout_s=timeout)

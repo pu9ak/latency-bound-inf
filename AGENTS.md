@@ -1,5 +1,11 @@
 # Agent instructions
 
+## GPU work on the Thor
+
+Queue every GPU job: `gpuq submit --name NAME --minutes N -- COMMAND`. It starts when the GPU is
+free and has the GPU to itself. Look first with `gpuq status`. If a command is refused because the
+GPU is taken, queue it; do not work around the refusal, and do not touch the running job.
+
 ## GitHub issues
 
 Use [the research issue template](.github/ISSUE_TEMPLATE/experiment-task.md)

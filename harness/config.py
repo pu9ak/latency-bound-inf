@@ -7,12 +7,16 @@ A config is for one stack, named by the top-level `stack` key:
 
 - "A" (the default): a VLM labels images. Needs [model]; cells send tiles.
 - "B": a robot policy turns observations into action chunks. Needs
-  [policies.<name>] and [observations]; each cell names its policy.
+  [policies.<name>] and [observations]; each cell names its policy. A policy can
+  run in a process of its own that stays loaded between cells (engine "worker").
+
+A Stack B cell can also put cameras on the CPU next to the model, to measure what
+the two do to each other through shared memory ([sensor], [device]).
 """
 
 import hashlib
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from harness.engines.dummy import SleepDistribution
@@ -32,8 +36,13 @@ PLACEMENTS = ("host", "container")
 
 STACKS = ("A", "B")
 SCHEDULES = ("mailbox", "closed-loop")
+# What runs on the CPU next to the model (harness/sensor.py), and who answers the GPU requests
+# (harness/engines/worker.py).
+# "robot-NAME" is a set of tasks in [robot.sets]; "robot-NAME-arithmetic" keeps its cores as busy.
+SENSORS = ("none", "cameras", "cameras-hardware", "cameras-software", "arithmetic")
+GPU_SIDES = ("model", "arithmetic", "idle")
 OBSERVATION_SOURCES = ("synthetic", "so100")  # recorded LIBERO observations are a later extension
-MONITORS = ("device", "tegrastats", "gpu_util", "processes")
+MONITORS = ("device", "tegrastats", "gpu_util", "processes", "interference")
 
 
 def partition_sms(raw: int | list[int], tenants: int) -> tuple[int, ...]:
@@ -96,6 +105,15 @@ class PolicyConfig:
     device: str = "cuda"
     cameras: dict[str, tuple[int, int, int]] | None = None  # key -> (channels, height, width)
     state_dim: int | None = None
+    # Engine "worker": the policy's own process. "{checkpoint}" stands for the checkpoint and a
+    # leading "native:X" for a program of harness/native. Cells that name this policy take the
+    # period, deadline and MPS partition from here unless they set their own.
+    command: tuple[str, ...] | None = None
+    period_s: float | None = None
+    deadline_s: float | None = None
+    sms: int | None = None
+    cap_gbps: float | None = None  # its traffic cap in capped cells; None: it cannot be capped
+    arithmetic_ms: float = 0.0  # busy time per request of the arithmetic that replaces it
 
 
 @dataclass(frozen=True)
@@ -146,6 +164,54 @@ class TenancyConfig:
 
 
 @dataclass(frozen=True)
+class SensorConfig:
+    """Cameras on the CPU next to the model (harness/sensor.py), and who runs on which CPU."""
+
+    clip: Path  # H.264; every stream plays it from another keyframe
+    streams: int
+    cpus: tuple[int, ...]
+    model_cpus: tuple[int, ...]  # the model processes' host threads
+    harness_cpus: tuple[int, ...]  # the controller and its samplers
+    hz: float = 30.0
+    cap_mbps: float = 0.0  # traffic cap of all streams together, in capped cells
+    arithmetic_ms: float = 0.0  # CPU time per frame of the arithmetic that replaces them
+    software_clip: Path | None = None  # what "cameras-software" decodes on the CPU
+    robot: "RobotConfig | None" = None
+
+
+@dataclass(frozen=True)
+class RobotTask:
+    """One periodic CPU task of harness/native/robot.cpp."""
+
+    hz: float
+    cpus: tuple[int, ...]  # one thread on each
+    deadline_ms: float = 0.0  # 0: 1.5 x its own p99 with the GPU idle, at most its period
+    arithmetic_ms: float = 0.0  # CPU time per thread and job of the arithmetic that replaces it
+    cap_mbps: float = 0.0  # traffic cap in capped cells; 0: this task is never capped
+
+
+@dataclass(frozen=True)
+class RobotConfig:
+    inputs: str  # setup/robot_inputs.sh
+    options: dict  # the sizes of the tasks' work, passed on as --NAME VALUE
+    tasks: dict[str, RobotTask]
+    sets: dict[str, tuple[str, ...]]  # which tasks run together
+
+    def set_of(self, sensor: str) -> tuple[str, bool]:
+        """A cell's `sensor` -> the set's name, and whether arithmetic replaces its work."""
+        name = sensor.removeprefix("robot-")
+        return name.removesuffix("-arithmetic"), name.endswith("-arithmetic")
+
+
+@dataclass(frozen=True)
+class DeviceConfig:
+    """Device settings held for the whole run. Off by default: older configs ran without them."""
+
+    pin_clocks: bool = False
+    dram_interval_ms: float = 0.0  # 0: do not log DRAM traffic
+
+
+@dataclass(frozen=True)
 class ControlConfig:
     hz: int = 30
     chunk: int = 50
@@ -186,6 +252,13 @@ class CellConfig:
     deadline_s: float | None = None
     control: ControlConfig | None = None
     policy: str | None = None  # Stack B: the [policies.<name>] this cell runs
+    gpu: str = "model"  # who answers the requests, one of GPU_SIDES
+    sensor: str = "none"  # one of SENSORS
+    capped: bool = False  # apply the traffic caps of [sensor] and the policy
+    streams: int | None = None  # cameras; None: as [sensor] says
+    cap_mbps: float | None = None  # capped cells: instead of [sensor]'s
+    cap_gbps: float | None = None  # capped cells: instead of the policy's
+    label: str = ""  # which repeat of the cell a run is, from `--cells ID@LABEL`
 
     @property
     def deadline_after_s(self) -> float | None:
@@ -210,12 +283,16 @@ class Config:
     stack: str = "A"
     policies: dict[str, PolicyConfig] = field(default_factory=dict)  # Stack B only
     observations: ObservationConfig | None = None  # Stack B only
+    sensor: SensorConfig | None = None
+    device: DeviceConfig = DeviceConfig()
     text: str = ""  # the file as loaded, the bytes `sha256` was taken of
 
-    def cell(self, cell_id: str) -> CellConfig:
+    def cell(self, name: str) -> CellConfig:
+        """The cell called `name`: an id, or ID@LABEL to tell repeats of a cell apart."""
+        cell_id, _, label = name.partition("@")
         for cell in self.cells:
             if cell.id == cell_id:
-                return cell
+                return replace(cell, label=label) if label else cell
         raise KeyError(f"no cell {cell_id!r} in {self.path}; have {[c.id for c in self.cells]}")
 
 
@@ -273,6 +350,12 @@ def _cell(raw: dict) -> CellConfig:
         ),
         deadline_s=float(raw["deadline_s"]) if "deadline_s" in raw else None,
         policy=raw.get("policy"),
+        gpu=raw.get("gpu", "model"),
+        sensor=raw.get("sensor", "none"),
+        capped=raw.get("capped", False),
+        streams=raw.get("streams"),
+        cap_mbps=raw.get("cap_mbps"),
+        cap_gbps=raw.get("cap_gbps"),
     )
     if cell.deadline_s is not None and cell.deadline_s <= 0:
         raise ValueError(f"cell {cell.id}: deadline_s must be positive")
@@ -308,8 +391,7 @@ def _cell(raw: dict) -> CellConfig:
             raise ValueError(f"cell {cell.id}: invalid co-runner load settings")
     if cell.power_mode not in POWER_MODES:
         raise NotImplementedError(
-            f"cell {cell.id}: unknown power_mode {cell.power_mode!r}; "
-            f"choose one of {POWER_MODES}"
+            f"cell {cell.id}: unknown power_mode {cell.power_mode!r}; choose one of {POWER_MODES}"
         )
     return cell
 
@@ -327,6 +409,12 @@ def _policy(name: str, raw: dict) -> PolicyConfig:
         device=raw.get("device", "cuda"),
         cameras=cameras,
         state_dim=int(raw["state_dim"]) if "state_dim" in raw else None,
+        command=tuple(str(word) for word in raw["command"]) if "command" in raw else None,
+        period_s=float(raw["period_s"]) if "period_s" in raw else None,
+        deadline_s=float(raw["deadline_s"]) if "deadline_s" in raw else None,
+        sms=int(raw["sms"]) if "sms" in raw else None,
+        cap_gbps=float(raw["cap_gbps"]) if "cap_gbps" in raw else None,
+        arithmetic_ms=float(raw.get("arithmetic_ms", 0.0)),
     )
 
 
@@ -345,6 +433,101 @@ def _observations(raw: dict) -> ObservationConfig:
     if observations.pool_size <= 0:
         raise ValueError("observations: pool_size must be positive")
     return observations
+
+
+def _sensor(raw: dict) -> SensorConfig:
+    parsed = ("clip", "software_clip", "cpus", "model_cpus", "harness_cpus", "robot")
+    sensor = SensorConfig(
+        **{k: v for k, v in raw.items() if k not in parsed},
+        clip=Path(raw["clip"]).expanduser(),
+        software_clip=Path(raw["software_clip"]).expanduser() if "software_clip" in raw else None,
+        **{k: tuple(raw[k]) for k in ("cpus", "model_cpus", "harness_cpus")},
+        robot=_robot(raw["robot"]) if "robot" in raw else None,
+    )
+    used = [*sensor.cpus, *sensor.model_cpus, *sensor.harness_cpus]
+    if len(set(used)) != len(used):
+        raise ValueError("sensor: cpus, model_cpus and harness_cpus must not share a CPU")
+    if sensor.streams < 1 or sensor.hz <= 0 or not sensor.cpus:
+        raise ValueError("sensor: streams, hz and cpus must be given")
+    for name, members in (sensor.robot.sets if sensor.robot else {}).items():
+        taken = [cpu for task in members for cpu in sensor.robot.tasks[task].cpus]
+        if len(set(taken)) != len(taken) or not set(taken) <= set(sensor.cpus):
+            raise ValueError(f"sensor: robot set {name}: tasks share a CPU, or use one not in cpus")
+    return sensor
+
+
+def _robot(raw: dict) -> RobotConfig:
+    tasks = {
+        name: RobotTask(**task | {"cpus": tuple(task["cpus"])})
+        for name, task in raw["tasks"].items()
+    }
+    sets = {name: tuple(members) for name, members in raw["sets"].items()}
+    if unknown := {task for members in sets.values() for task in members} - set(tasks):
+        raise ValueError(f"sensor: robot sets name unknown tasks {sorted(unknown)}")
+    return RobotConfig(inputs=raw["inputs"], options=raw["options"], tasks=tasks, sets=sets)
+
+
+def _with_policy_settings(raw: dict, policies: dict) -> dict:
+    """A raw cell with what its policy's process says: period, deadline and partition.
+
+    Such a cell may give `duration_s` instead of `frames`.
+    """
+    policy = policies.get(raw.get("policy"), {})
+    if "command" not in policy or raw.get("schedule", "mailbox") != "mailbox":
+        return raw
+    cell = {
+        "cadence_s": policy.get("period_s"),
+        "deadline_s": policy.get("deadline_s"),
+        "sharing": "mps-partitioned" if "sms" in policy else "timeslice",
+    } | raw
+    cell = {key: value for key, value in cell.items() if value is not None}
+    if cell["sharing"] == "mps-partitioned" and "sms" in policy:
+        cell.setdefault("sms_per_tenant", policy["sms"])
+    if "duration_s" in cell:
+        cell["frames"] = max(1, round(cell.pop("duration_s") / cell["cadence_s"]))
+    return cell
+
+
+def _check_pair(cell: CellConfig, raw: dict, sensor: SensorConfig | None) -> None:
+    """The cells that put something on the CPU next to the model, or replace the model."""
+    robot = sensor.robot if sensor else None
+    if robot:
+        sets = tuple(f"robot-{n}{end}" for n in robot.sets for end in ("", "-arithmetic"))
+    known = SENSORS + (sets if robot else ())
+    for name, value, allowed in [("sensor", cell.sensor, known), ("gpu", cell.gpu, GPU_SIDES)]:
+        if value not in allowed:
+            raise ValueError(f"cell {cell.id}: {name} must be one of {allowed}, not {value!r}")
+    if cell.sensor != "none" and sensor is None:
+        raise ValueError(f"cell {cell.id}: sensor = {cell.sensor!r} needs a [sensor] section")
+    if cell.sensor == "cameras-software" and sensor.software_clip is None:
+        raise ValueError(f"cell {cell.id}: cameras-software needs [sensor] software_clip")
+    in_process = "command" not in raw.get("policies", {}).get(cell.policy, {})
+    if in_process and (cell.gpu != "model" or cell.capped):
+        raise ValueError(f"cell {cell.id}: gpu and capped need a policy with a `command`")
+
+
+def unmeasured_settings(config: "Config", cell: CellConfig) -> list[str]:
+    """Settings this cell needs that no earlier step has measured yet (still 0)."""
+    needed = []
+    if cell.gpu == "arithmetic" and not config.policies[cell.policy].arithmetic_ms:
+        needed.append(f"[policies.{cell.policy}] arithmetic_ms")
+    if cell.sensor == "arithmetic" and not config.sensor.arithmetic_ms:
+        needed.append("[sensor] arithmetic_ms")
+    if cell.sensor.startswith("robot-"):
+        name, arithmetic = config.sensor.robot.set_of(cell.sensor)
+        tasks = {t: config.sensor.robot.tasks[t] for t in config.sensor.robot.sets[name]}
+        if arithmetic:
+            needed += [f"[sensor.robot.tasks.{t}] arithmetic_ms"
+                       for t, task in tasks.items() if not task.arithmetic_ms]  # fmt: skip
+    if cell.capped:
+        policy = config.policies[cell.policy]
+        cameras = cell.sensor != "none" and not cell.sensor.startswith("robot-")
+        if cameras and not (cell.cap_mbps or config.sensor.cap_mbps):
+            needed.append("[sensor] cap_mbps")
+        # A policy whose table leaves cap_gbps out cannot be capped; 0 means not measured yet.
+        if policy.cap_gbps == 0 and cell.gpu == "model" and not cell.cap_gbps:
+            needed.append(f"[policies.{cell.policy}] cap_gbps")
+    return needed
 
 
 def _check_stack(path: Path, stack: str, raw: dict, cells: list[CellConfig]) -> None:
@@ -374,7 +557,13 @@ def _check_stack(path: Path, stack: str, raw: dict, cells: list[CellConfig]) -> 
         ):
             raise ValueError("SO-100 replay needs 30 Hz and six action dimensions")
         # Background tenants are VLM servers (harness/tenancy.py); a Stack B cell runs alone.
-        if cell.tenants != 1 or cell.sharing != "timeslice" or cell.placement != "host":
+        # Only a policy in its own process can be put on an MPS partition.
+        own_process = "command" in raw["policies"][cell.policy]
+        if (
+            cell.tenants != 1
+            or (cell.sharing != "timeslice" and not own_process)
+            or cell.placement != "host"
+        ):
             raise NotImplementedError(
                 f"cell {cell.id}: a Stack B cell runs alone on the host "
                 "(tenants = 1, sharing = 'timeslice', placement = 'host')"
@@ -398,12 +587,15 @@ def load(path: Path) -> Config:
     if unknown:
         raise ValueError(f"{path}: [serving] takes engine and client, not {sorted(unknown)}")
 
-    cells = [_cell(c) for c in raw.get("cells", [])]
+    sensor = _sensor(raw["sensor"]) if "sensor" in raw else None
+    raw_cells = [_with_policy_settings(c, raw.get("policies", {})) for c in raw.get("cells", [])]
+    cells = [_cell(c) for c in raw_cells]
     ids = [c.id for c in cells]
     if len(set(ids)) != len(ids):
         raise ValueError(f"duplicate cell ids in {path}: {ids}")
     _check_stack(path, stack, raw, cells)
     for cell in cells:
+        _check_pair(cell, raw, sensor)
         needs_container = cell.tenants > 1 or cell.placement == "container"
         if needs_container and container is None:
             raise ValueError(f"cell {cell.id} runs containers but {path} has no [container]")
@@ -494,4 +686,6 @@ def load(path: Path) -> Config:
         stack=stack,
         policies={name: _policy(name, p) for name, p in raw.get("policies", {}).items()},
         observations=_observations(raw["observations"]) if "observations" in raw else None,
+        sensor=sensor,
+        device=DeviceConfig(**raw.get("device", {})),
     )

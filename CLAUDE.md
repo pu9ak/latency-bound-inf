@@ -56,6 +56,9 @@ uv run python -m harness.report <cell dir> [--figures DIR]            # quick lo
 uv run python -m harness.collect <cell dirs...> -o results/<date>-<question>  # raw cells -> results folder
 uv run python -m harness.compare results/<date>-<question>           # table + miss-rate curves from results
 uv run python -m harness.sweep run configs/period_sweep.toml --figures DIR  # one cell per frame period T
+uv run python -m harness.blocks configs/memory_isolation.toml g1 --submit  # queue a step of the memory-isolation experiment
+uv run python -m harness.isolation settings configs/memory_isolation.toml  # after g1: is there an effect?; also table, curves, verdict, figure
+gpuq submit --name NAME --minutes N -- COMMAND                       # queue any GPU job; `gpuq status`, `gpuq log ID -f`
 uv run python -m visualizer.capture configs/space_multitenancy.toml --name alone  # profile 5 frames
 uv run python -m visualizer.capture configs/stack_b.toml --cell smolvla-T1-repeat --name smolvla --python /data/projects/pulak/envs/lerobot/bin/python  # Stack B
 uv run python -m visualizer.serve                                    # browse saved profiles
@@ -88,6 +91,11 @@ Readability matters for `harness/` (reviewed and reused). `setup/` scripts only 
 - The GPU's SM count can differ from what the live `nvpmodel` mode says: on 2026-11-30 the Thor had 12 SMs, not 20, under 120W.
   The probable cause is the GPU power-gating mask, which is loaded at boot (not yet confirmed).
   Manifests record the mask in force and the one the next boot loads (`device.gpu_pg_mask`, `device.gpu_pg_mask_next_boot`), and partitioned cells record `gpu_sms`. Compare runs only with the same SM count.
+- `gpuq` (`harness/gpuq.py`) runs one job at a time once the GPU has been free for a minute. While a job runs, or is next in line,
+  the controller, the profiler and our agents' shells (a PreToolUse hook) refuse to start GPU work. It cannot stop a labmate's
+  job: it waits for those, and records any that start during a job.
+- Stack B's `worker` engine keeps a policy loaded between cells (`harness/engines/worker.py`, `harness/residents.py`); cells can put
+  cameras on the CPU next to it (`[sensor]`), pin clocks and log DRAM traffic (`[device]`). See `configs/memory_isolation.toml`.
 - Power mode and clocks need sudo (`nvpmodel`, `jetson_clocks`), which we have. Put the mode back after a run: the box is shared.
 - Record both client-side and engine-side timings; the gap is the transport/queue/Python share of latency.
 - Git push uses SSH (`git@github.com:pulak999/latency-bound-inf.git`); the HTTPS remote has no credentials.

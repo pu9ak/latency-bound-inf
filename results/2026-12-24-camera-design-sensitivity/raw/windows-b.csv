@@ -1,0 +1,7 @@
+frames,case,t_begin,t_end
+b0,C++ gray 14 streams real clip,215883.677252,215887.677252
+b1,C++ gray 14 streams real clip staggered,215889.044441,215893.044441
+b2,OpenCV 14 streams our clip,215898.973468801,215903.573468801
+b3,OpenCV 14 streams real clip,215909.022176456,215913.622176456
+b4,OpenCV 10 streams real clip,215919.078164062,215923.678164062
+idle,idle,215881.337709044,215882.837959874

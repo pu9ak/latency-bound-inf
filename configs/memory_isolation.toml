@@ -1,0 +1,470 @@
+# Stack B next to cameras: do cameras on the CPU and a model on the GPU make each other miss
+# deadlines through shared DRAM, and does limiting memory traffic prevent it?
+# Protocol: control-folder/plans/memory-isolation-motivation.md. Steps: harness/isolation.py.
+#
+# Settings that a step measures start at 0, and cells that need them are refused until then:
+#   `python -m harness.isolation settings configs/memory_isolation.toml` prints them after G1.
+stack = "B"
+
+[serving]
+engine = "worker"
+
+[observations]  # Llama ignores these: it has its own prompts
+task = "pick up the black bowl and place it on the plate"
+pool_size = 16
+
+[harness]
+runs_dir = "/data/projects/pulak/runs/memory-isolation"
+warmup_frames = 3
+gpu_load_limit_pct = 5.0
+preflight_window_s = 3.0
+preflight_wait_s = 60.0
+sampler_interval_s = 0.05
+memory_clock_interval_s = 1.0
+
+[device]
+pin_clocks = true
+dram_interval_ms = 10.0
+
+[tenancy]
+mps_dir = "~/.cache/lbi-mps-pair"
+
+[sensor]
+clip = "/data/projects/pulak/clips/meva-g424-1080p30.mp4"  # setup/site_camera_clip.sh
+software_clip = "/data/projects/pulak/clips/outdoor-car-1080p30-5mbps.mp4"  # setup/camera_clip.sh
+streams = 14  # the most in NVIDIA's edge benchmark (VSS 3.3)
+hz = 30.0
+cpus = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+model_cpus = [2, 3]
+harness_cpus = [0, 1]
+arithmetic_ms = 4.29  # CPU time per frame in A1, from G1
+cap_mbps = 40000.0   # all streams together; the lowest that passes alone (caps step)
+
+[sensor.robot]  # the robot's own CPU work next to a VLA (control-folder/plans/vla-robot-tests.md)
+inputs = "/data/projects/pulak/clips/robot"  # setup/robot_inputs.sh
+sets = { perception = ["costmap", "kdnn", "sgm", "cameras"], tracking = ["tracking", "cameras"] }
+
+# Sizes that give Ripple's traffic per job (1.1 GB, 250 MB, 370 MB) within 7%, measured on
+# 2026-12-24 with all three running and the cores at full clock: 1.15 GB, 258 MB, 391 MB. Caps: the lowest of those tried with
+# which each task still meets its deadline alone; tried again on 2026-12-25 at full clock, against
+# the deadlines that robots-check gave (59.9, 22.7 and 23.5 ms). arithmetic_ms: CPU time per core
+# and job in robots-check (A1). Both changed before the first run of the robots step.
+[sensor.robot.options]
+costmap-range-m = 120.0  # the LiDAR's range, at Nav2's 5 cm
+kdnn-iterations = 3
+kdnn-every = 16          # align with every 16th point of a scan
+sgm-scale = 2            # half of KITTI's resolution
+sgm-disparities = 64
+sgm-mode = "full"
+
+[sensor.robot.tasks.costmap]
+hz = 10.0
+cpus = [4, 5, 6, 7]
+arithmetic_ms = 29.1
+cap_mbps = 35000.0
+
+[sensor.robot.tasks.kdnn]
+hz = 10.0
+cpus = [8, 9]
+arithmetic_ms = 12.8
+cap_mbps = 20000.0
+
+[sensor.robot.tasks.sgm]
+hz = 10.0
+cpus = [10, 11, 12]
+arithmetic_ms = 13.4
+cap_mbps = 35000.0
+
+[sensor.robot.tasks.tracking]  # EdgePace: a job every 50 ms, due after 40
+hz = 20.0
+cpus = [4]
+deadline_ms = 40.0
+arithmetic_ms = 4.2
+cap_mbps = 1000.0
+
+[sensor.robot.tasks.cameras]  # four raw 640x480 cameras; feeds the VLA, due before the next frame
+hz = 30.0
+cpus = [13]
+deadline_ms = 33.3
+arithmetic_ms = 4.4
+
+[policies.pi05]  # deadline: the longest delay Physical Intelligence trains real-time chunking for
+type = "pi05"
+checkpoint = "lerobot/pi05_libero_finetuned_v044"
+command = ["/data/projects/pulak/envs/lerobot/bin/python", "-m", "harness.workers.pi05", "{checkpoint}", "5"]
+period_s = 0.5
+deadline_s = 0.2
+sms = 20
+arithmetic_ms = 127.2  # on 20 SMs, from G1 (a labmate's idle process was on the GPU)
+# no cap_gbps: one compiled graph has nowhere to pause
+
+[policies.oft]  # this checkpoint gives 8 actions and LIBERO runs at 20 Hz: used up after 0.4 s
+type = "openvla-oft"
+checkpoint = "/data/projects/pulak/models/openvla-7b-oft-libero-spatial"
+command = ["/data/projects/pulak/envs/openvla-oft/bin/python", "-m", "harness.workers.openvla_oft", "{checkpoint}", "/data/projects/pulak/src/openvla-oft"]
+period_s = 0.4
+deadline_s = 0.4
+sms = 14
+arithmetic_ms = 249.7  # on 14 SMs, from G1
+cap_gbps = 45.0  # 15.4 GB of weights per call: about 360 ms of the 400
+
+[policies.llama]  # EdgePace's request: 246 tokens in, 16 out, every 1.6 s
+type = "llm"
+checkpoint = "/data/projects/pulak/models/llama-3.1-8b-instruct-q4_0/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf"
+command = ["native:llama_worker.cpp", "{checkpoint}", "246", "16"]
+period_s = 1.6
+deadline_s = 1.6
+sms = 8
+arithmetic_ms = 1077.7  # on 8 SMs, from G1
+cap_gbps = 90.0  # the lowest that meets the deadline alone (caps step)
+
+# --- G1: is there an effect at all? (blocks.py runs the Llama cells twice, the second time backwards) ---
+
+[[cells]]
+id = "g1-cameras"
+policy = "llama"
+gpu = "idle"
+sensor = "cameras"
+duration_s = 40.0
+
+[[cells]]
+id = "g1-cameras-hardware"
+policy = "llama"
+gpu = "idle"
+sensor = "cameras-hardware"
+duration_s = 40.0
+
+[[cells]]
+id = "g1-llama-8sm"
+policy = "llama"
+sms_per_tenant = 8
+duration_s = 40.0
+
+[[cells]]
+id = "g1-llama-8sm-cameras-hardware"
+policy = "llama"
+sms_per_tenant = 8
+sensor = "cameras-hardware"
+duration_s = 40.0
+
+[[cells]]
+id = "g1-llama-8sm-cameras"
+policy = "llama"
+sms_per_tenant = 8
+sensor = "cameras"
+duration_s = 40.0
+
+[[cells]]
+id = "g1-llama-20sm-cameras"
+policy = "llama"
+sms_per_tenant = 20
+sensor = "cameras"
+duration_s = 40.0
+
+[[cells]]
+id = "g1-llama-20sm"
+policy = "llama"
+sms_per_tenant = 20
+duration_s = 40.0
+
+# Do the policies meet their deadlines alone? If not, their robot workload is not worth building
+# (control-folder/plans/vla-robot-tests.md).
+
+[[cells]]
+id = "g1-pi05-20sm"
+policy = "pi05"
+sms_per_tenant = 20
+duration_s = 60.0
+
+[[cells]]
+id = "g1-oft-14sm"
+policy = "oft"
+sms_per_tenant = 14
+duration_s = 40.0
+
+[[cells]]
+id = "g1-oft-20sm"
+policy = "oft"
+sms_per_tenant = 20
+duration_s = 40.0
+
+# --- G2: EdgePace's setting: 30 streams decoded on the CPU, no partition and no cap ---
+
+[[cells]]
+id = "g2-cameras"
+policy = "llama"
+gpu = "idle"
+sensor = "cameras-software"
+streams = 30
+sharing = "timeslice"
+duration_s = 60.0
+
+[[cells]]
+id = "g2-both"
+policy = "llama"
+sensor = "cameras-software"
+streams = 30
+sharing = "timeslice"
+duration_s = 60.0
+
+# --- Caps, only if G1 finds an effect: the lowest at which each side alone still meets its deadline ---
+
+[[cells]]
+id = "caps-cameras-20"
+policy = "llama"
+gpu = "idle"
+sensor = "cameras"
+capped = true
+cap_mbps = 20000.0
+duration_s = 30.0
+
+[[cells]]
+id = "caps-cameras-30"
+policy = "llama"
+gpu = "idle"
+sensor = "cameras"
+capped = true
+cap_mbps = 30000.0
+duration_s = 30.0
+
+[[cells]]
+id = "caps-cameras-40"
+policy = "llama"
+gpu = "idle"
+sensor = "cameras"
+capped = true
+cap_mbps = 40000.0
+duration_s = 30.0
+
+[[cells]]
+id = "caps-cameras-60"
+policy = "llama"
+gpu = "idle"
+sensor = "cameras"
+capped = true
+cap_mbps = 60000.0
+duration_s = 30.0
+
+[[cells]]
+id = "caps-llama-60"
+policy = "llama"
+capped = true
+cap_gbps = 60.0
+duration_s = 40.0
+
+[[cells]]
+id = "caps-llama-90"
+policy = "llama"
+capped = true
+cap_gbps = 90.0
+duration_s = 40.0
+
+[[cells]]
+id = "caps-llama-120"
+policy = "llama"
+capped = true
+cap_gbps = 120.0
+duration_s = 40.0
+
+# --- G3 and the main run: six arms, and the effect again with room to spare on the GPU ---
+
+[[cells]]
+id = "llama-A1"
+policy = "llama"
+gpu = "idle"
+sensor = "cameras"
+duration_s = 60.0
+
+[[cells]]
+id = "llama-A2"
+policy = "llama"
+duration_s = 60.0
+
+[[cells]]
+id = "llama-A3"
+policy = "llama"
+sensor = "cameras"
+duration_s = 60.0
+
+[[cells]]
+id = "llama-A4"
+policy = "llama"
+sensor = "arithmetic"
+duration_s = 60.0
+
+[[cells]]
+id = "llama-A5"
+policy = "llama"
+gpu = "arithmetic"
+sensor = "cameras"
+duration_s = 60.0
+
+[[cells]]
+id = "llama-A6"
+policy = "llama"
+sensor = "cameras"
+capped = true
+duration_s = 60.0
+
+[[cells]]
+id = "llama-A2-20sm"
+policy = "llama"
+sms_per_tenant = 20
+duration_s = 60.0
+
+[[cells]]
+id = "llama-A3-20sm"
+policy = "llama"
+sms_per_tenant = 20
+sensor = "cameras"
+duration_s = 60.0
+
+# --- The VLAs next to the robot's CPU work: the same six arms, for two kinds of work ---
+
+[[cells]]
+id = "pi05-robot-A2"
+policy = "pi05"
+duration_s = 60.0
+
+[[cells]]
+id = "pi05-perception-A1"
+policy = "pi05"
+gpu = "idle"
+sensor = "robot-perception"
+duration_s = 60.0
+
+[[cells]]
+id = "pi05-perception-A3"
+policy = "pi05"
+sensor = "robot-perception"
+duration_s = 60.0
+
+[[cells]]
+id = "pi05-perception-A4"
+policy = "pi05"
+sensor = "robot-perception-arithmetic"
+duration_s = 60.0
+
+[[cells]]
+id = "pi05-perception-A5"
+policy = "pi05"
+gpu = "arithmetic"
+sensor = "robot-perception"
+duration_s = 60.0
+
+[[cells]]
+id = "pi05-perception-A6"
+policy = "pi05"
+sensor = "robot-perception"
+capped = true
+duration_s = 60.0
+
+[[cells]]
+id = "pi05-tracking-A1"
+policy = "pi05"
+gpu = "idle"
+sensor = "robot-tracking"
+duration_s = 60.0
+
+[[cells]]
+id = "pi05-tracking-A3"
+policy = "pi05"
+sensor = "robot-tracking"
+duration_s = 60.0
+
+[[cells]]
+id = "pi05-tracking-A4"
+policy = "pi05"
+sensor = "robot-tracking-arithmetic"
+duration_s = 60.0
+
+[[cells]]
+id = "pi05-tracking-A5"
+policy = "pi05"
+gpu = "arithmetic"
+sensor = "robot-tracking"
+duration_s = 60.0
+
+[[cells]]
+id = "pi05-tracking-A6"
+policy = "pi05"
+sensor = "robot-tracking"
+capped = true
+duration_s = 60.0
+
+[[cells]]
+id = "oft-robot-A2"
+policy = "oft"
+duration_s = 60.0
+
+[[cells]]
+id = "oft-perception-A1"
+policy = "oft"
+gpu = "idle"
+sensor = "robot-perception"
+duration_s = 60.0
+
+[[cells]]
+id = "oft-perception-A3"
+policy = "oft"
+sensor = "robot-perception"
+duration_s = 60.0
+
+[[cells]]
+id = "oft-perception-A4"
+policy = "oft"
+sensor = "robot-perception-arithmetic"
+duration_s = 60.0
+
+[[cells]]
+id = "oft-perception-A5"
+policy = "oft"
+gpu = "arithmetic"
+sensor = "robot-perception"
+duration_s = 60.0
+
+[[cells]]
+id = "oft-perception-A6"
+policy = "oft"
+sensor = "robot-perception"
+capped = true
+duration_s = 60.0
+
+[[cells]]
+id = "oft-tracking-A1"
+policy = "oft"
+gpu = "idle"
+sensor = "robot-tracking"
+duration_s = 60.0
+
+[[cells]]
+id = "oft-tracking-A3"
+policy = "oft"
+sensor = "robot-tracking"
+duration_s = 60.0
+
+[[cells]]
+id = "oft-tracking-A4"
+policy = "oft"
+sensor = "robot-tracking-arithmetic"
+duration_s = 60.0
+
+[[cells]]
+id = "oft-tracking-A5"
+policy = "oft"
+gpu = "arithmetic"
+sensor = "robot-tracking"
+duration_s = 60.0
+
+[[cells]]
+id = "oft-tracking-A6"
+policy = "oft"
+sensor = "robot-tracking"
+capped = true
+duration_s = 60.0
+
+[[cells]]
+id = "oft-robot-capped-alone"  # does the capped model still meet its deadline?
+policy = "oft"
+capped = true
+duration_s = 40.0

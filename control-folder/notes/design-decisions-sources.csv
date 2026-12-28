@@ -1,0 +1,34 @@
+id,decision,url,quote
+edgepace-request,LLM request shape and period,https://arxiv.org/pdf/2610.37307,"text LLM and VLM requests arrive every 1.6 s and 5 s, respectively, with 246-token input contexts and at most 16 output tokens"
+edgepace-freshness,LLM deadline 1.6 s,https://arxiv.org/pdf/2610.37307,exceeding the 1.6 s freshness window
+edgepace-frame,Camera rate and deadline,https://arxiv.org/pdf/2610.37307,computing activity and motion statistics from aligned frames each epoch under a one-frame deadline of 33.33 ms
+edgepace-streams,30 streams on Thor,https://arxiv.org/pdf/2610.37307,Thor uses four camera feeds with 30 decode streams
+edgepace-q4,4-bit weights (Q4_0),https://arxiv.org/pdf/2610.37307,port it to llama.cpp (Q4_0) on Jetson GPUs
+edgepace-robot,Robot tracking period and deadline,https://arxiv.org/pdf/2610.37307,RGB-D sensing and control run every 50 ms with a 40 ms sensing-to-command deadline
+edgepace-robot-size,Robot tracking image size,https://arxiv.org/pdf/2610.37307,"540 × 540 and 656 × 656, respectively"
+edgepace-robot-miss,Robot tracking misses on Thor,https://arxiv.org/pdf/2610.37307,corresponding miss rates fall from 9.56% to 2.94%
+pi0-period,pi0.5 period 500 ms,https://arxiv.org/pdf/2410.24164,"for all other robots, which run at 50Hz, we run inference every 0.5 seconds (after executing 25 actions)"
+pi06-deadline,pi0.5 deadline 200 ms,https://arxiv.org/pdf/2512.05964,supports a maximum latency of 200ms on a 50Hz robot
+pi06-steps,5 denoising steps,https://arxiv.org/pdf/2512.05964,"on a remote H100 server with 5 denoising steps, averaging 108ms of end-to-end latency"
+rtc-steps,5 denoising steps,https://arxiv.org/pdf/2506.07339,"with n = 5 denoising steps, giving a model latency of 76ms"
+pi05-cameras,Robot cameras: how many,https://arxiv.org/pdf/2504.16054,"We use all four cameras for high-level inference, and the wrist and forward cameras for the low-level inference process"
+oft-aloha-chunk,OpenVLA-OFT 1.0 s (25 actions),https://arxiv.org/pdf/2502.19645,with action chunk size K = 25
+oft-aloha-rate,OpenVLA-OFT 1.0 s (25 Hz),https://arxiv.org/pdf/2502.19645,It operates at 25 Hz (reduced from the original 50 Hz
+oft-libero-chunk,OpenVLA-OFT: our checkpoint gives 8 actions,https://arxiv.org/pdf/2502.19645,"we set chunk size to K = 8 to match the Diffusion Policy baseline [5], and execute full chunks before replanning"
+oft-libero-code,OpenVLA-OFT: our checkpoint gives 8 actions,https://raw.githubusercontent.com/moojink/openvla-oft/e4287e94541f459edc4feabc4e181f537cd569a8/experiments/robot/libero/run_libero_eval.py,num_open_loop_steps: int = 8
+libero-rate,LIBERO control rate 20 Hz,https://raw.githubusercontent.com/Lifelong-Robot-Learning/LIBERO/master/libero/libero/envs/env_wrapper.py,control_freq=20
+droid-rate,Alternative pi0.5 period (DROID),https://raw.githubusercontent.com/Physical-Intelligence/openpi/215abfb217dbac7d5f1273282331b9b1866c0479/examples/droid/main.py,DROID_CONTROL_FREQUENCY = 15
+droid-horizon,Alternative pi0.5 period (DROID),https://raw.githubusercontent.com/Physical-Intelligence/openpi/215abfb217dbac7d5f1273282331b9b1866c0479/examples/droid/main.py,open_loop_horizon: int = 8
+pi-aloha-camera,Robot cameras: format,https://raw.githubusercontent.com/Physical-Intelligence/aloha/b2a5f0fac33b2434f111e2919efea5d5d6637ff6/aloha_scripts/realsense_publisher.py,"cfg.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, FPS)"
+pi-resize,Robot cameras: resize on the CPU,https://raw.githubusercontent.com/Physical-Intelligence/openpi/215abfb217dbac7d5f1273282331b9b1866c0479/packages/openpi-client/src/openpi_client/image_tools.py,Replicates tf.image.resize_with_pad for multiple images using PIL
+aloha-cameras,Robot cameras: how many,https://arxiv.org/pdf/2304.13705,"four Logitech C922x webcams, each streaming 480×640 RGB images"
+droid-cameras,Robot cameras: how many,https://arxiv.org/pdf/2403.12945,3 stereo RGB camera streams at 1280x720 resolution
+ripple-traffic,Robot CPU tasks: traffic,https://arxiv.org/pdf/2611.01067,"average CPU traffic is 18.7 GB/s and the 1 ms p99 is 64–65 GB/s"
+ripple-mix,Robot CPU tasks: which,https://arxiv.org/pdf/2611.01067,"Robotic1 (Costmap, KDNN, and SGM)"
+ripple-period,Robot CPU tasks: period,https://arxiv.org/pdf/2611.01067,"CPU PTs use 100 ms periods, following KITTI’s 10 Hz sensor rate"
+ripple-deadline,Robot CPU tasks: deadline,https://arxiv.org/pdf/2611.01067,"we select k = 1.5, giving these tasks 50% slack over their co-run p99"
+ripple-against,The strongest argument against the claim,https://arxiv.org/pdf/2611.01067,deadline-bound GPU tasks are safe as long as Ripple gives them scheduling priority
+mess-method,Bandwidth-latency curves,https://arxiv.org/pdf/2405.10170,Measure memory latency: Pointer-chase benchmark
+vss-streams,Realistic stream count,https://docs.nvidia.com/vss/3.3.0/appendix/performance/agent-workflows/alert-verification-performance,1 to 14 on edge platforms
+nvdec-rate,Hardware decoding capacity,https://docs.nvidia.com/video-technologies/video-codec-sdk/13.1/nvdec-application-note/index.html,Jetson Thor H.264 1434
+meva-cameras,Real camera footage,https://arxiv.org/pdf/2012.00914,video from 38 RGB and thermal IR cameras

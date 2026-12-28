@@ -1,0 +1,816 @@
+{
+  "run_id": "4aba0964-0afd-4579-b5bc-ba81875c1c71",
+  "record_schema": "harness.request",
+  "record_schema_version": 1,
+  "record_clock": "CLOCK_MONOTONIC",
+  "record_time_unit": "seconds",
+  "record_fields": [
+    "co_tenants",
+    "control_tick",
+    "deadline",
+    "engine",
+    "engine_decode_ms",
+    "engine_prompt_ms",
+    "engine_stages_ms",
+    "error",
+    "model",
+    "n_actions",
+    "n_output_tokens",
+    "n_prompt_tokens",
+    "outcome",
+    "output_text",
+    "power_mode",
+    "quant",
+    "req_id",
+    "t_arrival",
+    "t_engine_ready",
+    "t_engine_start",
+    "t_engine_submit",
+    "t_first_token",
+    "t_last_token",
+    "t_process_sample",
+    "t_scheduled",
+    "t_send",
+    "t_usable",
+    "tile_id",
+    "timing"
+  ],
+  "cell_id": "llama-A2",
+  "label": "b08",
+  "timing": "scheduled",
+  "stack": "B",
+  "config_path": "/data/projects/pulak/runs/memory-isolation/code-2026-12-24-night/configs/memory_isolation.toml",
+  "config_sha256": "d11cd8f7611eae4fcda87be9709e217595b9944dbb90d55a7522fe891c8d9ad4",
+  "config_text": "# Stack B next to cameras: do cameras on the CPU and a model on the GPU make each other miss\n# deadlines through shared DRAM, and does limiting memory traffic prevent it?\n# Protocol: control-folder/plans/memory-isolation-motivation.md. Steps: harness/isolation.py.\n#\n# Settings that a step measures start at 0, and cells that need them are refused until then:\n#   `python -m harness.isolation settings configs/memory_isolation.toml` prints them after G1.\nstack = \"B\"\n\n[serving]\nengine = \"worker\"\n\n[observations]  # Llama ignores these: it has its own prompts\ntask = \"pick up the black bowl and place it on the plate\"\npool_size = 16\n\n[harness]\nruns_dir = \"/data/projects/pulak/runs/memory-isolation\"\nwarmup_frames = 3\ngpu_load_limit_pct = 5.0\npreflight_window_s = 3.0\npreflight_wait_s = 60.0\nsampler_interval_s = 0.05\nmemory_clock_interval_s = 1.0\n\n[device]\npin_clocks = true\ndram_interval_ms = 10.0\n\n[tenancy]\nmps_dir = \"~/.cache/lbi-mps-pair\"\n\n[sensor]\nclip = \"/data/projects/pulak/clips/meva-g424-1080p30.mp4\"  # setup/site_camera_clip.sh\nsoftware_clip = \"/data/projects/pulak/clips/outdoor-car-1080p30-5mbps.mp4\"  # setup/camera_clip.sh\nstreams = 14  # the most in NVIDIA's edge benchmark (VSS 3.3)\nhz = 30.0\ncpus = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]\nmodel_cpus = [2, 3]\nharness_cpus = [0, 1]\narithmetic_ms = 4.29  # CPU time per frame in A1, from G1\ncap_mbps = 40000.0   # all streams together; the lowest that passes alone (caps step)\n\n[sensor.robot]  # the robot's own CPU work next to a VLA (control-folder/plans/vla-robot-tests.md)\ninputs = \"/data/projects/pulak/clips/robot\"  # setup/robot_inputs.sh\nsets = { perception = [\"costmap\", \"kdnn\", \"sgm\", \"cameras\"], tracking = [\"tracking\", \"cameras\"] }\n\n# Sizes that give Ripple's traffic per job (1.1 GB, 250 MB, 370 MB) within 7%, measured on\n# 2026-12-24 with all three running and the cores at full clock: 1.15 GB, 258 MB, 391 MB. Caps: the lowest of those tried with\n# which each task still meets its deadline alone.\n[sensor.robot.options]\ncostmap-range-m = 120.0  # the LiDAR's range, at Nav2's 5 cm\nkdnn-iterations = 3\nkdnn-every = 16          # align with every 16th point of a scan\nsgm-scale = 2            # half of KITTI's resolution\nsgm-disparities = 64\nsgm-mode = \"full\"\n\n[sensor.robot.tasks.costmap]\nhz = 10.0\ncpus = [4, 5, 6, 7]\narithmetic_ms = 32.3\ncap_mbps = 30000.0\n\n[sensor.robot.tasks.kdnn]\nhz = 10.0\ncpus = [8, 9]\narithmetic_ms = 15.9\ncap_mbps = 15000.0\n\n[sensor.robot.tasks.sgm]\nhz = 10.0\ncpus = [10, 11, 12]\narithmetic_ms = 14.5\ncap_mbps = 25000.0\n\n[sensor.robot.tasks.tracking]  # EdgePace: a job every 50 ms, due after 40\nhz = 20.0\ncpus = [4]\ndeadline_ms = 40.0\narithmetic_ms = 4.35\ncap_mbps = 1000.0\n\n[sensor.robot.tasks.cameras]  # four raw 640x480 cameras; feeds the VLA, due before the next frame\nhz = 30.0\ncpus = [13]\ndeadline_ms = 33.3\narithmetic_ms = 4.45\n\n[policies.pi05]  # deadline: the longest delay Physical Intelligence trains real-time chunking for\ntype = \"pi05\"\ncheckpoint = \"lerobot/pi05_libero_finetuned_v044\"\ncommand = [\"/data/projects/pulak/envs/lerobot/bin/python\", \"-m\", \"harness.workers.pi05\", \"{checkpoint}\", \"5\"]\nperiod_s = 0.5\ndeadline_s = 0.2\nsms = 20\narithmetic_ms = 127.2  # on 20 SMs, from G1 (a labmate's idle process was on the GPU)\n# no cap_gbps: one compiled graph has nowhere to pause\n\n[policies.oft]  # this checkpoint gives 8 actions and LIBERO runs at 20 Hz: used up after 0.4 s\ntype = \"openvla-oft\"\ncheckpoint = \"/data/projects/pulak/models/openvla-7b-oft-libero-spatial\"\ncommand = [\"/data/projects/pulak/envs/openvla-oft/bin/python\", \"-m\", \"harness.workers.openvla_oft\", \"{checkpoint}\", \"/data/projects/pulak/src/openvla-oft\"]\nperiod_s = 0.4\ndeadline_s = 0.4\nsms = 14\narithmetic_ms = 249.7  # on 14 SMs, from G1\ncap_gbps = 45.0  # 15.4 GB of weights per call: about 360 ms of the 400\n\n[policies.llama]  # EdgePace's request: 246 tokens in, 16 out, every 1.6 s\ntype = \"llm\"\ncheckpoint = \"/data/projects/pulak/models/llama-3.1-8b-instruct-q4_0/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf\"\ncommand = [\"native:llama_worker.cpp\", \"{checkpoint}\", \"246\", \"16\"]\nperiod_s = 1.6\ndeadline_s = 1.6\nsms = 8\narithmetic_ms = 1077.7  # on 8 SMs, from G1\ncap_gbps = 90.0  # the lowest that meets the deadline alone (caps step)\n\n# --- G1: is there an effect at all? (blocks.py runs the Llama cells twice, the second time backwards) ---\n\n[[cells]]\nid = \"g1-cameras\"\npolicy = \"llama\"\ngpu = \"idle\"\nsensor = \"cameras\"\nduration_s = 40.0\n\n[[cells]]\nid = \"g1-cameras-hardware\"\npolicy = \"llama\"\ngpu = \"idle\"\nsensor = \"cameras-hardware\"\nduration_s = 40.0\n\n[[cells]]\nid = \"g1-llama-8sm\"\npolicy = \"llama\"\nsms_per_tenant = 8\nduration_s = 40.0\n\n[[cells]]\nid = \"g1-llama-8sm-cameras-hardware\"\npolicy = \"llama\"\nsms_per_tenant = 8\nsensor = \"cameras-hardware\"\nduration_s = 40.0\n\n[[cells]]\nid = \"g1-llama-8sm-cameras\"\npolicy = \"llama\"\nsms_per_tenant = 8\nsensor = \"cameras\"\nduration_s = 40.0\n\n[[cells]]\nid = \"g1-llama-20sm-cameras\"\npolicy = \"llama\"\nsms_per_tenant = 20\nsensor = \"cameras\"\nduration_s = 40.0\n\n[[cells]]\nid = \"g1-llama-20sm\"\npolicy = \"llama\"\nsms_per_tenant = 20\nduration_s = 40.0\n\n# Do the policies meet their deadlines alone? If not, their robot workload is not worth building\n# (control-folder/plans/vla-robot-tests.md).\n\n[[cells]]\nid = \"g1-pi05-20sm\"\npolicy = \"pi05\"\nsms_per_tenant = 20\nduration_s = 60.0\n\n[[cells]]\nid = \"g1-oft-14sm\"\npolicy = \"oft\"\nsms_per_tenant = 14\nduration_s = 40.0\n\n[[cells]]\nid = \"g1-oft-20sm\"\npolicy = \"oft\"\nsms_per_tenant = 20\nduration_s = 40.0\n\n# --- G2: EdgePace's setting: 30 streams decoded on the CPU, no partition and no cap ---\n\n[[cells]]\nid = \"g2-cameras\"\npolicy = \"llama\"\ngpu = \"idle\"\nsensor = \"cameras-software\"\nstreams = 30\nsharing = \"timeslice\"\nduration_s = 60.0\n\n[[cells]]\nid = \"g2-both\"\npolicy = \"llama\"\nsensor = \"cameras-software\"\nstreams = 30\nsharing = \"timeslice\"\nduration_s = 60.0\n\n# --- Caps, only if G1 finds an effect: the lowest at which each side alone still meets its deadline ---\n\n[[cells]]\nid = \"caps-cameras-20\"\npolicy = \"llama\"\ngpu = \"idle\"\nsensor = \"cameras\"\ncapped = true\ncap_mbps = 20000.0\nduration_s = 30.0\n\n[[cells]]\nid = \"caps-cameras-30\"\npolicy = \"llama\"\ngpu = \"idle\"\nsensor = \"cameras\"\ncapped = true\ncap_mbps = 30000.0\nduration_s = 30.0\n\n[[cells]]\nid = \"caps-cameras-40\"\npolicy = \"llama\"\ngpu = \"idle\"\nsensor = \"cameras\"\ncapped = true\ncap_mbps = 40000.0\nduration_s = 30.0\n\n[[cells]]\nid = \"caps-cameras-60\"\npolicy = \"llama\"\ngpu = \"idle\"\nsensor = \"cameras\"\ncapped = true\ncap_mbps = 60000.0\nduration_s = 30.0\n\n[[cells]]\nid = \"caps-llama-60\"\npolicy = \"llama\"\ncapped = true\ncap_gbps = 60.0\nduration_s = 40.0\n\n[[cells]]\nid = \"caps-llama-90\"\npolicy = \"llama\"\ncapped = true\ncap_gbps = 90.0\nduration_s = 40.0\n\n[[cells]]\nid = \"caps-llama-120\"\npolicy = \"llama\"\ncapped = true\ncap_gbps = 120.0\nduration_s = 40.0\n\n# --- G3 and the main run: six arms, and the effect again with room to spare on the GPU ---\n\n[[cells]]\nid = \"llama-A1\"\npolicy = \"llama\"\ngpu = \"idle\"\nsensor = \"cameras\"\nduration_s = 60.0\n\n[[cells]]\nid = \"llama-A2\"\npolicy = \"llama\"\nduration_s = 60.0\n\n[[cells]]\nid = \"llama-A3\"\npolicy = \"llama\"\nsensor = \"cameras\"\nduration_s = 60.0\n\n[[cells]]\nid = \"llama-A4\"\npolicy = \"llama\"\nsensor = \"arithmetic\"\nduration_s = 60.0\n\n[[cells]]\nid = \"llama-A5\"\npolicy = \"llama\"\ngpu = \"arithmetic\"\nsensor = \"cameras\"\nduration_s = 60.0\n\n[[cells]]\nid = \"llama-A6\"\npolicy = \"llama\"\nsensor = \"cameras\"\ncapped = true\nduration_s = 60.0\n\n[[cells]]\nid = \"llama-A2-20sm\"\npolicy = \"llama\"\nsms_per_tenant = 20\nduration_s = 60.0\n\n[[cells]]\nid = \"llama-A3-20sm\"\npolicy = \"llama\"\nsms_per_tenant = 20\nsensor = \"cameras\"\nduration_s = 60.0\n\n# --- The VLAs next to the robot's CPU work: the same six arms, for two kinds of work ---\n\n[[cells]]\nid = \"pi05-robot-A2\"\npolicy = \"pi05\"\nduration_s = 60.0\n\n[[cells]]\nid = \"pi05-perception-A1\"\npolicy = \"pi05\"\ngpu = \"idle\"\nsensor = \"robot-perception\"\nduration_s = 60.0\n\n[[cells]]\nid = \"pi05-perception-A3\"\npolicy = \"pi05\"\nsensor = \"robot-perception\"\nduration_s = 60.0\n\n[[cells]]\nid = \"pi05-perception-A4\"\npolicy = \"pi05\"\nsensor = \"robot-perception-arithmetic\"\nduration_s = 60.0\n\n[[cells]]\nid = \"pi05-perception-A5\"\npolicy = \"pi05\"\ngpu = \"arithmetic\"\nsensor = \"robot-perception\"\nduration_s = 60.0\n\n[[cells]]\nid = \"pi05-perception-A6\"\npolicy = \"pi05\"\nsensor = \"robot-perception\"\ncapped = true\nduration_s = 60.0\n\n[[cells]]\nid = \"pi05-tracking-A1\"\npolicy = \"pi05\"\ngpu = \"idle\"\nsensor = \"robot-tracking\"\nduration_s = 60.0\n\n[[cells]]\nid = \"pi05-tracking-A3\"\npolicy = \"pi05\"\nsensor = \"robot-tracking\"\nduration_s = 60.0\n\n[[cells]]\nid = \"pi05-tracking-A4\"\npolicy = \"pi05\"\nsensor = \"robot-tracking-arithmetic\"\nduration_s = 60.0\n\n[[cells]]\nid = \"pi05-tracking-A5\"\npolicy = \"pi05\"\ngpu = \"arithmetic\"\nsensor = \"robot-tracking\"\nduration_s = 60.0\n\n[[cells]]\nid = \"pi05-tracking-A6\"\npolicy = \"pi05\"\nsensor = \"robot-tracking\"\ncapped = true\nduration_s = 60.0\n\n[[cells]]\nid = \"oft-robot-A2\"\npolicy = \"oft\"\nduration_s = 60.0\n\n[[cells]]\nid = \"oft-perception-A1\"\npolicy = \"oft\"\ngpu = \"idle\"\nsensor = \"robot-perception\"\nduration_s = 60.0\n\n[[cells]]\nid = \"oft-perception-A3\"\npolicy = \"oft\"\nsensor = \"robot-perception\"\nduration_s = 60.0\n\n[[cells]]\nid = \"oft-perception-A4\"\npolicy = \"oft\"\nsensor = \"robot-perception-arithmetic\"\nduration_s = 60.0\n\n[[cells]]\nid = \"oft-perception-A5\"\npolicy = \"oft\"\ngpu = \"arithmetic\"\nsensor = \"robot-perception\"\nduration_s = 60.0\n\n[[cells]]\nid = \"oft-perception-A6\"\npolicy = \"oft\"\nsensor = \"robot-perception\"\ncapped = true\nduration_s = 60.0\n\n[[cells]]\nid = \"oft-tracking-A1\"\npolicy = \"oft\"\ngpu = \"idle\"\nsensor = \"robot-tracking\"\nduration_s = 60.0\n\n[[cells]]\nid = \"oft-tracking-A3\"\npolicy = \"oft\"\nsensor = \"robot-tracking\"\nduration_s = 60.0\n\n[[cells]]\nid = \"oft-tracking-A4\"\npolicy = \"oft\"\nsensor = \"robot-tracking-arithmetic\"\nduration_s = 60.0\n\n[[cells]]\nid = \"oft-tracking-A5\"\npolicy = \"oft\"\ngpu = \"arithmetic\"\nsensor = \"robot-tracking\"\nduration_s = 60.0\n\n[[cells]]\nid = \"oft-tracking-A6\"\npolicy = \"oft\"\nsensor = \"robot-tracking\"\ncapped = true\nduration_s = 60.0\n\n[[cells]]\nid = \"oft-robot-capped-alone\"  # does the capped model still meet its deadline?\npolicy = \"oft\"\ncapped = true\nduration_s = 40.0\n",
+  "harness_commit": "703ca5e-dirty",
+  "performance_eligible": true,
+  "measurement_scope": "screened",
+  "engine_kind": "worker",
+  "serving": {
+    "engine": "worker",
+    "client": "worker",
+    "protocol": "worker-pipe"
+  },
+  "client": {
+    "name": "worker",
+    "protocol": "worker-pipe"
+  },
+  "monitors": [
+    "device",
+    "tegrastats",
+    "gpu_util",
+    "processes",
+    "interference"
+  ],
+  "policy": {
+    "name": "llama",
+    "type": "llm",
+    "checkpoint": "/data/projects/pulak/models/llama-3.1-8b-instruct-q4_0/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf",
+    "device": "cuda",
+    "cameras": null,
+    "state_dim": null,
+    "command": [
+      "native:llama_worker.cpp",
+      "{checkpoint}",
+      "246",
+      "16"
+    ],
+    "period_s": 1.6,
+    "deadline_s": 1.6,
+    "sms": 8,
+    "cap_gbps": 90.0,
+    "arithmetic_ms": 1077.7
+  },
+  "model": "/data/projects/pulak/models/llama-3.1-8b-instruct-q4_0/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf",
+  "observations": {
+    "task": "pick up the black bowl and place it on the plate",
+    "source": "synthetic",
+    "pool_size": 16,
+    "first_seed": 0
+  },
+  "task": "pick up the black bowl and place it on the plate",
+  "gpu_side": "model",
+  "sensor": "none",
+  "sensor_settings": {
+    "clip": "/data/projects/pulak/clips/meva-g424-1080p30.mp4",
+    "streams": 14,
+    "cpus": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "model_cpus": [
+      2,
+      3
+    ],
+    "harness_cpus": [
+      0,
+      1
+    ],
+    "hz": 30.0,
+    "cap_mbps": 40000.0,
+    "arithmetic_ms": 4.29,
+    "software_clip": "/data/projects/pulak/clips/outdoor-car-1080p30-5mbps.mp4",
+    "robot": {
+      "inputs": "/data/projects/pulak/clips/robot",
+      "options": {
+        "costmap-range-m": 120.0,
+        "kdnn-iterations": 3,
+        "kdnn-every": 16,
+        "sgm-scale": 2,
+        "sgm-disparities": 64,
+        "sgm-mode": "full"
+      },
+      "tasks": {
+        "costmap": {
+          "hz": 10.0,
+          "cpus": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "deadline_ms": 0.0,
+          "arithmetic_ms": 32.3,
+          "cap_mbps": 30000.0
+        },
+        "kdnn": {
+          "hz": 10.0,
+          "cpus": [
+            8,
+            9
+          ],
+          "deadline_ms": 0.0,
+          "arithmetic_ms": 15.9,
+          "cap_mbps": 15000.0
+        },
+        "sgm": {
+          "hz": 10.0,
+          "cpus": [
+            10,
+            11,
+            12
+          ],
+          "deadline_ms": 0.0,
+          "arithmetic_ms": 14.5,
+          "cap_mbps": 25000.0
+        },
+        "tracking": {
+          "hz": 20.0,
+          "cpus": [
+            4
+          ],
+          "deadline_ms": 40.0,
+          "arithmetic_ms": 4.35,
+          "cap_mbps": 1000.0
+        },
+        "cameras": {
+          "hz": 30.0,
+          "cpus": [
+            13
+          ],
+          "deadline_ms": 33.3,
+          "arithmetic_ms": 4.45,
+          "cap_mbps": 0.0
+        }
+      },
+      "sets": {
+        "perception": [
+          "costmap",
+          "kdnn",
+          "sgm",
+          "cameras"
+        ],
+        "tracking": [
+          "tracking",
+          "cameras"
+        ]
+      }
+    }
+  },
+  "capped": false,
+  "clocks": {
+    "pinned": true,
+    "before": {
+      "cpu0": [
+        972000,
+        2601000
+      ],
+      "cpu1": [
+        972000,
+        2601000
+      ],
+      "cpu2": [
+        972000,
+        2601000
+      ],
+      "cpu3": [
+        972000,
+        2601000
+      ],
+      "cpu4": [
+        972000,
+        2601000
+      ],
+      "cpu5": [
+        972000,
+        2601000
+      ],
+      "cpu6": [
+        972000,
+        2601000
+      ],
+      "cpu7": [
+        972000,
+        2601000
+      ],
+      "cpu8": [
+        972000,
+        2601000
+      ],
+      "cpu9": [
+        972000,
+        2601000
+      ],
+      "cpu10": [
+        972000,
+        2601000
+      ],
+      "cpu11": [
+        972000,
+        2601000
+      ],
+      "cpu12": [
+        972000,
+        2601000
+      ],
+      "cpu13": [
+        972000,
+        2601000
+      ],
+      "gpu": [
+        315000000,
+        1386000000
+      ],
+      "memory": [
+        665600000,
+        4266000000
+      ]
+    },
+    "earlier_run_left_pinned": false,
+    "during": {
+      "cpu0": [
+        2601000,
+        2601000
+      ],
+      "cpu1": [
+        2601000,
+        2601000
+      ],
+      "cpu2": [
+        2601000,
+        2601000
+      ],
+      "cpu3": [
+        2601000,
+        2601000
+      ],
+      "cpu4": [
+        2601000,
+        2601000
+      ],
+      "cpu5": [
+        2601000,
+        2601000
+      ],
+      "cpu6": [
+        2601000,
+        2601000
+      ],
+      "cpu7": [
+        2601000,
+        2601000
+      ],
+      "cpu8": [
+        2601000,
+        2601000
+      ],
+      "cpu9": [
+        2601000,
+        2601000
+      ],
+      "cpu10": [
+        2601000,
+        2601000
+      ],
+      "cpu11": [
+        2601000,
+        2601000
+      ],
+      "cpu12": [
+        2601000,
+        2601000
+      ],
+      "cpu13": [
+        2601000,
+        2601000
+      ],
+      "gpu": [
+        1386000000,
+        1386000000
+      ],
+      "memory": [
+        4266000000,
+        4266000000
+      ]
+    }
+  },
+  "schedule": "mailbox",
+  "cadence_s": 1.6,
+  "deadline_s": 1.6,
+  "duration_s": null,
+  "co_runner": "none",
+  "power_mode_requested": "current",
+  "power_mode_before": "120W",
+  "power_mode_during": "120W",
+  "warmup_frames": 3,
+  "frames_requested": 38,
+  "wall_start": "2026-12-25T00:48:18-05:00",
+  "device": {
+    "nvpmodel_q": "NV Power Mode: 120W\n1\n",
+    "jetson_release": null,
+    "nv_tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026\n# KERNEL_VARIANT: oot\nTARGET_USERSPACE_LIB_DIR=nvidia\nTARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia\n",
+    "nvidia_smi": "Fri Dec 25 00:48:18 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.78                 Driver Version: 595.78         CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA Thor                    On  |   00000000:01:00.0 Off |                  N/A |\n| N/A   48C  N/A               6W /  N/A  | Not Supported          |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2589      G   /usr/lib/xorg/Xorg                       18MiB |\n|    0   N/A  N/A            2665      G   /usr/bin/gnome-shell                      5MiB |\n|    0   N/A  N/A         3661167    M+C   ...ive/llama_worker-e4c1b06700f1       4628MiB |\n|    0   N/A  N/A         3661169      C   nvidia-cuda-mps-server                   45MiB |\n+-----------------------------------------------------------------------------------------+\n",
+    "gpu_pg_mask": "512\n",
+    "gpu_pg_mask_next_boot": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: LicenseRef-NvidiaProprietary\n#\n# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual\n# property and proprietary rights in and to this material, related\n# documentation and any modifications thereto. Any use, reproduction,\n# disclosure or distribution of this material and related documentation\n# without an express license agreement from NVIDIA CORPORATION or\n# its affiliates is strictly prohibited.\n\ngpu_pg_mask_param=512 nvdec_pg_mask_param=4294967295 nvenc_pg_mask_param=4294967295 ofa_pg_mask_param=4294967295 nvjpg_pg_mask_param=4294967295\n"
+  },
+  "start_wait_s": 1.6,
+  "sensors": {
+    "gpu_power": true,
+    "board_power": true,
+    "gpu_clock": true,
+    "memory_clock": true,
+    "memory_clock_interval_s": 1.0
+  },
+  "preflight": {
+    "gpu_load_limit_pct": 5.0,
+    "window_s": 3.0,
+    "wait_s": 60.0,
+    "stopped_waiting": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "verdict": "pass"
+      }
+    ]
+  },
+  "tenancy": {
+    "tenants": 1,
+    "load": "none",
+    "background_period_s": 3.0,
+    "burst_size": 5,
+    "placement": "host",
+    "image": null,
+    "compute_neighbour": null,
+    "sharing": "mps-partitioned",
+    "sms_per_tenant": 8,
+    "sms_requested": [
+      8
+    ],
+    "sms_planned": [
+      8
+    ],
+    "sms_verified": [
+      8
+    ],
+    "gpu_sms": 20,
+    "sms_per_chunk": 2,
+    "partitions": [
+      "GPU-a7c66ad2-6dbb-0ab8-c1a2-37ba6dba3600/EwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    ],
+    "lspart": "GPU                  Partition                            free     used     free   used   clients\n                                                          chunks   chunks   SM     SM           \nGPU-a7                                                    6        4        12     8     \nGPU-a7               EwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA          4               8      No    \n",
+    "other_mps_at_start": ""
+  },
+  "engine": {
+    "protocol": "worker-pipe",
+    "version": "native",
+    "gpu": "model",
+    "cap_gbps": 0.0,
+    "cpus": [
+      2,
+      3
+    ],
+    "resident": {
+      "argv": [
+        "/home/pulak/.cache/lbi-native/llama_worker-e4c1b06700f1",
+        "/data/projects/pulak/models/llama-3.1-8b-instruct-q4_0/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf",
+        "246",
+        "16"
+      ],
+      "ready": true,
+      "warmup_ms": [
+        1107.342572,
+        1076.312803,
+        1075.300789,
+        1076.247273,
+        1074.855147
+      ],
+      "engine": "llama.cpp",
+      "model": "llama-3.1-8b-instruct",
+      "quant": "llama 8B Q4_0",
+      "weight_bytes": 4653375488
+    },
+    "answering": {
+      "ready": true,
+      "warmup_ms": [
+        1107.342572,
+        1076.312803,
+        1075.300789,
+        1076.247273,
+        1074.855147
+      ],
+      "engine": "llama.cpp",
+      "model": "llama-3.1-8b-instruct",
+      "quant": "llama 8B Q4_0",
+      "weight_bytes": 4653375488
+    }
+  },
+  "quant": "llama 8B Q4_0",
+  "inputs": {},
+  "dram": {
+    "counter": "/home/pulak/.cache/lbi-dram-counters/dram_counters",
+    "interval_ms": 10.0
+  },
+  "co_tenants_excluded_pids": [
+    3653756,
+    3662193,
+    3662212,
+    3662214
+  ],
+  "measurement_end_monotonic": 274805.593813686,
+  "wall_end": "2026-12-25T00:49:38-05:00",
+  "complete": true,
+  "stop_reason": "completed",
+  "process_monitor": {
+    "interval_s": 1.0,
+    "samples": [
+      {
+        "start": 274740.465834232,
+        "processes": [],
+        "end": 274740.483725557
+      },
+      {
+        "start": 274741.4659129,
+        "processes": [],
+        "end": 274741.481736293
+      },
+      {
+        "start": 274742.465905446,
+        "processes": [],
+        "end": 274742.482799517
+      },
+      {
+        "start": 274743.465905447,
+        "processes": [],
+        "end": 274743.483480173
+      },
+      {
+        "start": 274744.465908497,
+        "processes": [],
+        "end": 274744.48276741
+      },
+      {
+        "start": 274745.465909536,
+        "processes": [],
+        "end": 274745.483281066
+      },
+      {
+        "start": 274746.465910473,
+        "processes": [],
+        "end": 274746.482457407
+      },
+      {
+        "start": 274747.465910576,
+        "processes": [],
+        "end": 274747.48164741
+      },
+      {
+        "start": 274748.465918501,
+        "processes": [],
+        "end": 274748.481068226
+      },
+      {
+        "start": 274749.465922115,
+        "processes": [],
+        "end": 274749.480365294
+      },
+      {
+        "start": 274750.465914702,
+        "processes": [],
+        "end": 274750.480744431
+      },
+      {
+        "start": 274751.465917721,
+        "processes": [],
+        "end": 274751.480874314
+      },
+      {
+        "start": 274752.4659246,
+        "processes": [],
+        "end": 274752.481976372
+      },
+      {
+        "start": 274753.465911585,
+        "processes": [],
+        "end": 274753.481035993
+      },
+      {
+        "start": 274754.465911988,
+        "processes": [],
+        "end": 274754.480064486
+      },
+      {
+        "start": 274755.465916573,
+        "processes": [],
+        "end": 274755.481898713
+      },
+      {
+        "start": 274756.465912471,
+        "processes": [],
+        "end": 274756.480710144
+      },
+      {
+        "start": 274757.465922574,
+        "processes": [],
+        "end": 274757.481998798
+      },
+      {
+        "start": 274758.465917185,
+        "processes": [],
+        "end": 274758.480155692
+      },
+      {
+        "start": 274759.465909262,
+        "processes": [],
+        "end": 274759.481644677
+      },
+      {
+        "start": 274760.465915338,
+        "processes": [],
+        "end": 274760.480624777
+      },
+      {
+        "start": 274761.465894979,
+        "processes": [],
+        "end": 274761.48087781
+      },
+      {
+        "start": 274762.465917087,
+        "processes": [],
+        "end": 274762.481226273
+      },
+      {
+        "start": 274763.465917216,
+        "processes": [],
+        "end": 274763.481835667
+      },
+      {
+        "start": 274764.46591274,
+        "processes": [],
+        "end": 274764.481321556
+      },
+      {
+        "start": 274765.465924689,
+        "processes": [],
+        "end": 274765.481933568
+      },
+      {
+        "start": 274766.465919948,
+        "processes": [],
+        "end": 274766.481345328
+      },
+      {
+        "start": 274767.465916552,
+        "processes": [],
+        "end": 274767.480426199
+      },
+      {
+        "start": 274768.465918207,
+        "processes": [],
+        "end": 274768.480524847
+      },
+      {
+        "start": 274769.46591677,
+        "processes": [],
+        "end": 274769.480464483
+      },
+      {
+        "start": 274770.465917263,
+        "processes": [],
+        "end": 274770.481556321
+      },
+      {
+        "start": 274771.465910195,
+        "processes": [],
+        "end": 274771.483138436
+      },
+      {
+        "start": 274772.465905974,
+        "processes": [],
+        "end": 274772.481987287
+      },
+      {
+        "start": 274773.465909744,
+        "processes": [],
+        "end": 274773.481007832
+      },
+      {
+        "start": 274774.465917746,
+        "processes": [],
+        "end": 274774.481444801
+      },
+      {
+        "start": 274775.465917715,
+        "processes": [],
+        "end": 274775.480737716
+      },
+      {
+        "start": 274776.465917146,
+        "processes": [],
+        "end": 274776.481107142
+      },
+      {
+        "start": 274777.46591567,
+        "processes": [],
+        "end": 274777.480683187
+      },
+      {
+        "start": 274778.465919641,
+        "processes": [],
+        "end": 274778.480172348
+      },
+      {
+        "start": 274779.465916212,
+        "processes": [],
+        "end": 274779.481981141
+      },
+      {
+        "start": 274780.465916895,
+        "processes": [],
+        "end": 274780.480693052
+      },
+      {
+        "start": 274781.465914164,
+        "processes": [],
+        "end": 274781.480532652
+      },
+      {
+        "start": 274782.465917037,
+        "processes": [],
+        "end": 274782.480826398
+      },
+      {
+        "start": 274783.465913727,
+        "processes": [],
+        "end": 274783.480397621
+      },
+      {
+        "start": 274784.465908454,
+        "processes": [],
+        "end": 274784.482998006
+      },
+      {
+        "start": 274785.465907028,
+        "processes": [],
+        "end": 274785.481009353
+      },
+      {
+        "start": 274786.465909753,
+        "processes": [],
+        "end": 274786.480932447
+      },
+      {
+        "start": 274787.465911781,
+        "processes": [],
+        "end": 274787.480498072
+      },
+      {
+        "start": 274788.465912549,
+        "processes": [],
+        "end": 274788.480097863
+      },
+      {
+        "start": 274789.465913721,
+        "processes": [],
+        "end": 274789.482521182
+      },
+      {
+        "start": 274790.465909591,
+        "processes": [],
+        "end": 274790.482717572
+      },
+      {
+        "start": 274791.46591069,
+        "processes": [],
+        "end": 274791.480292821
+      },
+      {
+        "start": 274792.465910187,
+        "processes": [],
+        "end": 274792.482284321
+      },
+      {
+        "start": 274793.465909112,
+        "processes": [],
+        "end": 274793.481587802
+      },
+      {
+        "start": 274794.465906994,
+        "processes": [],
+        "end": 274794.482066551
+      },
+      {
+        "start": 274795.465910066,
+        "processes": [],
+        "end": 274795.483548194
+      },
+      {
+        "start": 274796.465910766,
+        "processes": [],
+        "end": 274796.483097917
+      },
+      {
+        "start": 274797.465908604,
+        "processes": [],
+        "end": 274797.482098133
+      },
+      {
+        "start": 274798.465911882,
+        "processes": [],
+        "end": 274798.481032667
+      },
+      {
+        "start": 274799.465908869,
+        "processes": [],
+        "end": 274799.480118931
+      },
+      {
+        "start": 274800.465912649,
+        "processes": [],
+        "end": 274800.483054317
+      },
+      {
+        "start": 274801.465907059,
+        "processes": [],
+        "end": 274801.482293303
+      },
+      {
+        "start": 274802.465908641,
+        "processes": [],
+        "end": 274802.482923354
+      },
+      {
+        "start": 274803.465910478,
+        "processes": [],
+        "end": 274803.480657721
+      },
+      {
+        "start": 274804.465912803,
+        "processes": [],
+        "end": 274804.480747454
+      },
+      {
+        "start": 274805.465922036,
+        "processes": [],
+        "end": 274805.480557425
+      }
+    ]
+  },
+  "frames_emitted": 38,
+  "frames_served": 38,
+  "frames_overwritten": 0,
+  "frames_error": 0,
+  "emitter_faults": [],
+  "resource_co_runner": {
+    "mode": "none",
+    "started": false,
+    "stopped": false
+  },
+  "cameras": {
+    "sensor": "none"
+  },
+  "power_mode_after": "120W",
+  "sensor_read_failures": {
+    "gpu_power": 0,
+    "board_power": 0,
+    "gpu_clock": 0,
+    "memory_clock": 0
+  }
+}

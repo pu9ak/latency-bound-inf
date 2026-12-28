@@ -56,6 +56,7 @@ from pathlib import Path
 import httpx
 
 from harness import config as config_module
+from harness import gpuq
 from harness.config import CellConfig
 from harness.device import (
     GPU_CLOCK_FILE,
@@ -851,6 +852,8 @@ def main() -> None:
         stop_service(args.stop)
         print(f"service {args.stop} stopped")
         return
+    if args.engine != "dummy":
+        gpuq.require_access()  # another job holds the GPU, or is waiting for it: do not start
     if args.ncu_program:
         if not args.name:
             parser.error("--ncu-program needs --name")
