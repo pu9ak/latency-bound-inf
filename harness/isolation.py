@@ -95,9 +95,9 @@ def summary(run: Path) -> dict:
     row = {"run": run.name, "cell": manifest["cell_id"], "block": manifest["label"],
            "sms": manifest["tenancy"]["sms_per_tenant"]}  # fmt: skip
     if manifest["gpu_side"] == "model":
-        late = [r.t_last_token is None or r.t_last_token > r.deadline for r in records]
-        served = [r for r in records if r.t_last_token is not None]
-        latency = [(r.t_last_token - r.t_scheduled) * 1e3 for r in served]
+        late = [r.missed for r in records]
+        served = [r for r in records if r.t_done is not None]
+        latency = [r.latency_s * 1e3 for r in served]
         busy = [
             sum(v for k, v in r.engine_stages_ms.items() if k not in ("preprocess", "paused"))
             for r in served

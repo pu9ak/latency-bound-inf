@@ -191,7 +191,8 @@ def write_run(folder: Path, cell: str, block: str, camera_late=0, model_late=0, 
             answer = t + (0.3 if i < model_late else 0.1)
             record = {
                 "req_id": i, "t_arrival": t, "t_send": t, "t_first_token": None,
-                "t_last_token": answer, "deadline": t + 0.2, "n_prompt_tokens": None,
+                "t_last_token": t + 0.09, "t_usable": answer, "deadline": t + 0.2,
+                "n_prompt_tokens": None,
                 "n_output_tokens": None, "output_text": "", "engine_prompt_ms": None,
                 "engine_decode_ms": None, "engine": "e", "model": "m", "quant": "q",
                 "power_mode": "p", "engine_stages_ms": {"preprocess": 5.0, "inference": 80.0},
@@ -229,6 +230,7 @@ def test_an_epoch_is_missed_if_any_stream_is_late_and_only_measured_time_counts(
     assert row["camera_miss"] == pytest.approx(7)
     assert row["frame_miss"] == pytest.approx(3.5)
     assert row["model_miss"] == pytest.approx(20)
+    assert row["latency_p99"] == pytest.approx(300)
     assert row["busy_ms"] == 80.0
 
 

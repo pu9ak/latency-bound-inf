@@ -1,0 +1,57 @@
+{
+  "cell": {
+    "id": "orin-oft",
+    "cadence_s": 0.4,
+    "frames": 100,
+    "schedule": "mailbox",
+    "duration_s": null,
+    "co_runner": "none",
+    "co_runner_bin": null,
+    "co_runner_size": 4096,
+    "co_runner_memory_mib": 512,
+    "co_runner_batch": 1,
+    "co_runner_pause_ms": 0.0,
+    "power_mode": "current",
+    "tenants": 1,
+    "load": "none",
+    "sharing": "timeslice",
+    "placement": "host",
+    "sms_per_tenant": null,
+    "deadline_s": 0.4,
+    "control": null,
+    "policy": "oft",
+    "gpu": "model",
+    "sensor": "none",
+    "capped": false,
+    "streams": null,
+    "cap_mbps": null,
+    "cap_gbps": null,
+    "label": ""
+  },
+  "facts": {
+    "ready": true,
+    "warmup_ms": [
+      1143.743,
+      589.009,
+      608.891,
+      632.303,
+      631.1
+    ],
+    "engine": "openvla-oft",
+    "model": "moojink/openvla-7b-oft-finetuned-libero-spatial",
+    "quant": "bfloat16",
+    "attention": "sdpa",
+    "parameters": 7709173191,
+    "weight_bytes": 15418346382,
+    "torch": "2.10.0+cu130"
+  },
+  "scheduled": 100,
+  "served": 64,
+  "misses": 100,
+  "faults": 0,
+  "ms": [
+    821.6527965269051,
+    1020.0026574416552,
+    1022.015955997631
+  ]
+}

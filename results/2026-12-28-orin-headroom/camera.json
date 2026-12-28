@@ -1,0 +1,37 @@
+{
+  "info": {
+    "sensor": "cameras",
+    "command": [
+      "/home/pulak/.cache/lbi-native/cameras-3b14b2702bb5",
+      "--mode",
+      "decoded",
+      "--clip",
+      "/data/projects/pulak/clips/meva-g424-1080p30.mp4",
+      "--streams",
+      "14",
+      "--cpus",
+      "4,5,6,7,8,9,10,11",
+      "--hz",
+      "30.0",
+      "--cpu-ms",
+      "4.29",
+      "--cap-mbps",
+      "0",
+      "--out",
+      "/data/projects/pulak/repos/latency-bound-inf/results/2026-12-28-orin-headroom/cameras.csv",
+      "--ready",
+      "/data/projects/pulak/repos/latency-bound-inf/results/2026-12-28-orin-headroom/cameras-ready.json"
+    ],
+    "pid": 431764,
+    "mode": "decoded",
+    "t_first_release": 581880.953359,
+    "returncode": 0
+  },
+  "epochs": 1200,
+  "misses": 0,
+  "ms": [
+    21.452499961014837,
+    22.504119992954656,
+    23.295999970287085
+  ]
+}

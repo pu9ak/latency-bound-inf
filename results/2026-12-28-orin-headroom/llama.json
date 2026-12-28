@@ -1,0 +1,54 @@
+{
+  "cell": {
+    "id": "orin-llama",
+    "cadence_s": 1.6,
+    "frames": 25,
+    "schedule": "mailbox",
+    "duration_s": null,
+    "co_runner": "none",
+    "co_runner_bin": null,
+    "co_runner_size": 4096,
+    "co_runner_memory_mib": 512,
+    "co_runner_batch": 1,
+    "co_runner_pause_ms": 0.0,
+    "power_mode": "current",
+    "tenants": 1,
+    "load": "none",
+    "sharing": "timeslice",
+    "placement": "host",
+    "sms_per_tenant": null,
+    "deadline_s": 1.6,
+    "control": null,
+    "policy": "llama",
+    "gpu": "model",
+    "sensor": "none",
+    "capped": false,
+    "streams": null,
+    "cap_mbps": null,
+    "cap_gbps": null,
+    "label": ""
+  },
+  "facts": {
+    "ready": true,
+    "warmup_ms": [
+      1000.628351,
+      840.905357,
+      821.680316,
+      819.863849,
+      822.664129
+    ],
+    "engine": "llama.cpp",
+    "model": "llama-3.1-8b-instruct",
+    "quant": "llama 8B Q4_0",
+    "weight_bytes": 4653375488
+  },
+  "scheduled": 25,
+  "served": 25,
+  "misses": 0,
+  "faults": 0,
+  "ms": [
+    859.7962020430714,
+    893.597529870458,
+    894.4850690895692
+  ]
+}

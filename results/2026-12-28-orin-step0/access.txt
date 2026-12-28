@@ -1,0 +1,2 @@
+scf_pmu event 0x60 unit 0 on CPU 0: perf_event_open: Permission denied
+scf_pmu event 0x61 unit 0 on CPU 0: perf_event_open: Permission denied
